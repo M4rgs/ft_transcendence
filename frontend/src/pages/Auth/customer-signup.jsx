@@ -67,7 +67,7 @@ export default function costumerSignup() {
       <div className="grid min-h-screen w-full lg:grid-cols-[30%_60%]">
         
         {/* tsawer */}
-        <div className="bg-gradient-to-br from-cyan-800 to-teal-600 flex flex-col justify-between p-12 relative overflow-hidden">
+        <div className="hidden lg:flex bg-gradient-to-br from-cyan-800 to-teal-600 flex flex-col justify-between p-12 relative overflow-hidden">
           <div className="pointer-events-none absolute -right-16 top-14 h-72 w-72 rounded-full bg-[#56b7ae]/25" />
           <div className="pointer-events-none absolute -left-20 bottom-20 h-72 w-72 rounded-full bg-[#56b7ae]/25" />
           <div className="pointer-events-none absolute bottom-16 right-8 h-40 w-40 rounded-full bg-[#56b7ae]/30" />
