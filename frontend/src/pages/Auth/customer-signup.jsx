@@ -39,7 +39,7 @@ export default function costumerSignup() {
     e.preventDefault();
 
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch("/api/auth/customer/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
