@@ -1,0 +1,76 @@
+services:
+
+
+  gateway:
+    build: ./backend/gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - customer-auth-service
+    networks:
+      - my-back
+    restart: always
+
+
+  customer-auth-service:
+    build: ./backend/customer-auth-service
+    container_name: customer-auth-service
+    depends_on:
+      databas:
+        condition: service_healthy
+    restart: always
+    networks:
+      - my-back
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://databas:3306/customer_auth_db
+      SPRING_DATASOURCE_USERNAME: envdb
+      SPRING_DATASOURCE_PASSWORD: r@@t
+
+
+  databas:
+    image: mariadb:11.8
+    container_name: databas
+    restart: always
+    env_file:
+      - ./.env/.env_db
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mariadb-admin",
+          "ping",
+          "-h",
+          "localhost",
+          "-uroot",
+          "-proot"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+    volumes:
+      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+    networks:
+      - my-back
+    ports:
+      - "3306:3306"
+
+
+  frontend:
+      build: ./frontend/
+      container_name: frontend
+      ports:
+        - "5173:5173"
+      volumes:
+        - ./frontend:/app
+        - /app/node_modules
+      stdin_open: true
+      tty: true
+      networks:
+        - my-back
+
+networks:
+  my-back:
+    driver: bridge
