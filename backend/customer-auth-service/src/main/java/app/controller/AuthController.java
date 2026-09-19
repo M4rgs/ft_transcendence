@@ -73,8 +73,11 @@ public class AuthController {
             return error;
 
         User user = new User(
-                req.getPhonenumber(),
-                encoder.encode(req.getPassword()));
+                req.getPhonenumber().startsWith("0") ? req.getPhonenumber().substring(1) : req.getPhonenumber(),
+                req.getFirstname(),
+                req.getLastname(),
+                encoder.encode(req.getPassword())
+        );
 
         userRepository.save(user);
 
