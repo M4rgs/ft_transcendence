@@ -22,40 +22,30 @@ services:
     networks:
       - my-back
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mariadb://databas:3306/customer_auth_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/customer_auth_db
       SPRING_DATASOURCE_USERNAME: envdb
       SPRING_DATASOURCE_PASSWORD: r@@t
 
 
   databas:
-    image: mariadb:11.8
+    image: postgres:17
     container_name: databas
     restart: always
     env_file:
       - ./.env/.env_db
-
     healthcheck:
       test:
         [
-          "CMD",
-          "mariadb-admin",
-          "ping",
-          "-h",
-          "localhost",
-          "-uroot",
-          "-proot"
+          "CMD-SHELL",
+          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"
         ]
       interval: 5s
       timeout: 3s
       retries: 10
-
-    volumes:
-      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql
-
     networks:
       - my-back
     ports:
-      - "3306:3306"
+      - "5432:5432"
 
 
   frontend:
