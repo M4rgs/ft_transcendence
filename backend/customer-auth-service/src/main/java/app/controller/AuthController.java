@@ -27,6 +27,11 @@ public class AuthController {
     // private static final Pattern EMAIL_PATTERN =
     //         Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$");
 
+    public static boolean isValidName(String str) {
+        if (str.length() < 2 || str.length() > 10)
+            return false;
+        return str.matches("^[a-zA-Z]+$");
+    }
     private static final Pattern SPECIAL_CHAR_PATTERN =
             Pattern.compile(".*[!@#$%^&*()].*");
 
@@ -52,6 +57,12 @@ public class AuthController {
 
         if (userRepository.findByPhone(req.getPhonenumber()) != null)
             return ResponseEntity.status(400).body("Phone already exists.");
+
+        if (!isValidName(req.getFirstname()) || !isValidName(req.getLastname()))
+            return ResponseEntity.status(400).body("Invalid Name.");
+
+        if (req.getPhonenumber().length() != 13)
+            return ResponseEntity.status(400).body("Invalid phone number..");
 
         if (req.getPassword().length() < 8 || req.getPassword().length() > 15)
             return ResponseEntity.status(400).body("Password must be between 8 and 15 characters.");
