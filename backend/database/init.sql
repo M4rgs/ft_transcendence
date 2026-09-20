@@ -1,7 +1,0 @@
-CREATE DATABASE IF NOT EXISTS customer_auth_db;
-
-CREATE USER IF NOT EXISTS 'envdb'@'%' IDENTIFIED BY 'r@@t';
-
-GRANT ALL PRIVILEGES ON customer_auth_db.* TO 'envdb'@'%';
-
-FLUSH PRIVILEGES;
