@@ -42,12 +42,12 @@ export default function Workersignup() {
           <div className="flex items-center gap-1 border border-slate-200 rounded-full p-1">
             <button
             type="button"
-            className="px-2 py-1 text-xs"
+            className="px-2 py-1 text-xs rounded-full bg-teal-600 text-white"
             >EN
             </button>
             <button
             type="button"
-            className="px-2 py-1 text-xs"
+            className="px-2 py-1 text-xs rounded-full text-slate-500"
             >FR
             </button>
           </div>
@@ -172,20 +172,46 @@ export default function Workersignup() {
           </div>
 
           <div className="flex items-center gap-2">
-          <label className="block text-sm font-medium mb-2" htmlFor="i-agree"> I agree to MOQAF's Terms of Service and Privacy Policy  </label>
           <input
           id="i-agree"
           type="checkbox"
           onChange={(event) => {
             setAgree(event.target.checked);
           }}/>
+          <label className="text-sm text-slate-500" htmlFor="i-agree"> I agree to MOQAF's Terms of Service and Privacy Policy  </label>
           </div>
 
           <div>
             <button
-            className="w-full py-3 rounded-lg font-medium font-medium bg-slate-900 text-white"
-            type="submit">Continue to Profile Setup </button>
+            className="w-full py-3 rounded-lg font-medium font-medium bg-teal-600 text-white text-sm flex items-center justify-center gap-2 hover:bg-teal-700 transition-colors duration-300"
+            type="submit">
+              <span>Continue to Profile Setup</span>
+            <span>→</span>
+            </button>
           </div>
+          <div className="flex items-center gap-3 my-5">
+            <div className="h-px bg-slate-200 flex-1"></div>
+            <span className="text-xs text-slate-400">or continue with</span>
+            <div className="h-px bg-slate-200 flex-1"></div>
+          </div>
+          <div className="flex gep-3">
+            <button
+            type="button"
+            className="flex-1 border border-slate-200 rounded-md py-2 text-sm bg-white hover:bg-slate-50 transition-colors duration-200">
+              Google
+            </button>
+            <button
+              type="button"
+              className="flex-1 border border-slate-200 rounded-md py-2 text-sm bg-white hover:bg-slate-50 transition-colors duration-200">
+                Phone
+            </button>
+          </div>
+          <p className="text-center text-xs text-slate-500 mt-4">
+            Already have an account?{" "}
+            <button
+            type="button"
+            className="text-teal-600 font-medium hover:text-teal-900 transition-colors duration-200">Login</button>
+          </p>
         </form>
       </section>
     </div>
