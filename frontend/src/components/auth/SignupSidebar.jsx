@@ -1,4 +1,4 @@
-import Plumber from "../../../public/plum.svg";
+import Plumber from "../../assets/plum.svg";
 
 export default function SignupSidebar() {
   return (

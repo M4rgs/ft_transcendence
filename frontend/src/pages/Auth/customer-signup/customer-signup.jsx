@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import 'react-phone-number-input/style.css'
-import Plumber from "../../../public/plum.svg";
+import Plumber from "../../../assets/plum.svg";
 import PhoneInput from 'react-phone-number-input'
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 
-import "../../App.css";
+import "../../../App.css";
 
 export default function costumerSignup() {
   const [firstName, setFirstName] = useState("");
