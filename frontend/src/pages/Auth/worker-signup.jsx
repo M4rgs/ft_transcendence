@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import SignupSidebar from "../../components/auth/SignupSidebar";
 
 export default function Workersignup() {
   const [fullName, setFullName] = useState("");
