@@ -4,6 +4,7 @@ public class LoginRequest {
     private String firstname;
     private String lastname;
     private String phonenumber;
+    private String email;
     private String password;
     private String confirmpassword;
 
@@ -13,6 +14,10 @@ public class LoginRequest {
 
     public void setFirstname(String firstname) {
         this.firstname = firstname;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getLastname() {
@@ -29,6 +34,10 @@ public class LoginRequest {
 
     public void setPhonenumber(String phonenumber) {
         this.phonenumber = phonenumber;
+    }
+
+    public String getEmail() {
+        return email;
     }
 
     public String getPassword() {
