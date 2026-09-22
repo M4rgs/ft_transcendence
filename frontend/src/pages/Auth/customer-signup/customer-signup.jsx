@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import 'react-phone-number-input/style.css'
 import Plumber from "../../../assets/plum.svg";
+import SignUpBar from "../../../components/auth/SignupSidebar.jsx";
 import PhoneInput from 'react-phone-number-input'
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 
@@ -67,48 +68,7 @@ export default function costumerSignup() {
       <div className="grid min-h-screen w-full lg:grid-cols-[30%_60%]">
         
         {/* tsawer */}
-        <div className="hidden lg:flex bg-gradient-to-br from-cyan-800 to-teal-600 flex flex-col justify-between p-12 relative overflow-hidden">
-          <div className="pointer-events-none absolute -right-16 top-14 h-72 w-72 rounded-full bg-[#56b7ae]/25" />
-          <div className="pointer-events-none absolute -left-20 bottom-20 h-72 w-72 rounded-full bg-[#56b7ae]/25" />
-          <div className="pointer-events-none absolute bottom-16 right-8 h-40 w-40 rounded-full bg-[#56b7ae]/30" />
-          <div className="pointer-events-none absolute left-[28%] top-[43%] h-72 w-72 rounded-[2rem] bg-[#15978e]/60" />
-  
-            <div className="relative z-10 space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-none overflow-hidden">
-                  <img 
-                    src={Plumber} 
-                    alt="Plumber badge" 
-                    className="h-8 w-8 object-cover" 
-                  />
-                </span>
-
-                <span className="font-extrabold text-2xl text-slate-900 tracking-tight">MOQAF</span>
-              </div>
-
-              <p className="mt-2 text-cyan-100 text-sm">
-                Find trusted skilled workers near you.
-              </p>
-            </div>
-
-            <div className="relative space-y-6 my-8">
-              {[
-                { icon: '🗺️', text: 'Find workers on the map' },
-                { icon: '🛡️', text: 'Trust & reliability scores' },
-                { icon: '📊', text: 'Real-time analytics' },
-                { icon: '💬', text: 'Direct communication' },
-              ].map(({ icon, text }) => (
-                <div key={text} className="flex items-center gap-3">
-                  <span className="text-2xl">{icon}</span>
-                  <span className="text-white font-medium">{text}</span>
-                </div>
-              ))}
-            </div>
-            
-            <div className="relative text-cyan-200 text-xs">
-              Morocco's digital skilled worker marketplace
-            </div>
-          </div>
+        <SignUpBar/>
 
 
         {/* 3mr lform */}
@@ -146,7 +106,7 @@ export default function costumerSignup() {
                   placeholder="Taha"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-cyan-100"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
                 />
               </div>
 
@@ -164,7 +124,7 @@ export default function costumerSignup() {
                   placeholder="Mounir"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-cyan-100"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
                 />
               </div>
             </div>
@@ -182,7 +142,7 @@ export default function costumerSignup() {
         placeholder="6X XX XX XX"
         defaultCountry="MA"
         onChange={handlePhoneChange}
-        className="flex gap-2 items-center w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none focus-within:border-[#087f77] focus-within:ring-2 focus-within:ring-cyan-100"
+        className="flex gap-2 items-center w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none focus-within:border-[#087f77] focus-within:ring-2 focus-within:ring-teal-100"
       />
     </div>
 
@@ -198,7 +158,7 @@ export default function costumerSignup() {
                      placeholder="••••••••"
                      value={password}
                      onChange={(e) => setPassword(e.target.value)}
-                     className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-10 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-cyan-100"
+                     className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-10 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
                    />
 
                  <button
@@ -223,7 +183,7 @@ export default function costumerSignup() {
                      placeholder="••••••••"
                      value={confirmPassword}
                      onChange={(e) => setConfirmPassword(e.target.value)}
-                     className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-10 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-cyan-100"
+                     className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-10 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
                    />
 
                  <button
@@ -238,18 +198,18 @@ export default function costumerSignup() {
 
             <label className="mb-4 flex items-start gap-2.5 cursor-pointer group">
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)}
-                  className="mt-1 accent-cyan-600 rounded" required />
+                  className="mt-1 accent-teal-600 rounded" required />
                 <span className="text-sm text-slate-600">
                   I agree to MOQAF's{' '}
-                  <Link to="https://google.com/"> <span className="text-cyan-700 hover:underline cursor-pointer">Terms of Service</span> </Link>
+                  <Link to="https://google.com/"> <span className="text-teal-700 hover:underline cursor-pointer">Terms of Service</span> </Link>
                   {' '}and{' '}
-                 <Link to="https://google.com/"> <span className="text-cyan-700 hover:underline cursor-pointer">Privacy Policy</span> </Link>
+                 <Link to="https://google.com/"> <span className="text-teal-700 hover:underline cursor-pointer">Privacy Policy</span> </Link>
                 </span>
               </label>
 
             <button
               type="submit"
-              className="mb-4 w-full py-3 px-6 rounded-xl bg-cyan-700 text-white font-semibold hover:bg-cyan-800 transition-colors mt-1 shadow-sm">
+              className="mb-4 w-full py-3 px-6 rounded-xl bg-teal-700 text-white font-semibold hover:bg-teal-800 transition-colors mt-1 shadow-sm">
               Sign Up
             </button>
             </form>
