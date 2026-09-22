@@ -1,4 +1,5 @@
 import Plumber from "../../assets/plum.svg";
+import {Map, Shield, ChartNoAxesCombined, MessagesSquare} from "lucide-react"
 
 export default function SignupSidebar() {
   return (
@@ -31,10 +32,10 @@ export default function SignupSidebar() {
 
       <div className="relative space-y-6 my-8">
         {[
-          { icon: "🗺️", text: "Find workers on the map" },
-          { icon: "🛡️", text: "Trust & reliability scores" },
-          { icon: "📊", text: "Real-time analytics" },
-          { icon: "💬", text: "Direct communication" },
+          { icon: <Map />, text: "Find workers on the map" },
+          { icon: <Shield />, text: "Trust & reliability scores" },
+          { icon: <ChartNoAxesCombined />, text: "Real-time analytics" },
+          { icon: <MessagesSquare />, text: "Direct communication" },
         ].map(({ icon, text }) => (
           <div key={text} className="flex items-center gap-3">
             <span className="text-2xl">{icon}</span>
