@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
+import { Link } from "react-router-dom";
+import PhoneInput from 'react-phone-number-input'
+import SignupSidebar from "../../components/auth/SignupSidebar";
+import PasswordStrength from "../../components/auth/PasswordStrength";
 
 function CompanySignup() {
     const [companyName, setCompanyName] = useState("");
@@ -13,8 +17,11 @@ function CompanySignup() {
     const [agreedToTerms, setAgreedToTerms] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [error, setError] = useState("");
 
-    const handleSubmit = (event) => {
+
+    const handleSubmit = (event) =>
+    {
         event.preventDefault();
 
         if (
@@ -27,153 +34,75 @@ function CompanySignup() {
             !location ||
             !companySize
         ) {
-            console.log("Please fill in all fields");
+            setError("Please fill in all fields");
             return;
         }
 
         if (password !== confirmPassword) {
-            console.log("Passwords do not match");
+            setError("Passwords do not match");
+            return;
+        }
+
+        if (password.length < 8) {
+            setError("Password must be at least 8 characters");
+            return;
+        }
+
+        if (!/[A-Z]/.test(password)) {
+            setError("Password must contain an uppercase letter");
+            return;
+        }
+
+        if (!/[a-z]/.test(password)) {
+            setError("Password must contain a lowercase letter");
+            return;
+        }
+
+        if (!/[0-9]/.test(password)) {
+            setError("Password must contain a number");
+            return;
+        }
+
+        if (!/[^A-Za-z0-9]/.test(password)) {
+            setError("Password must contain a special character");
             return;
         }
 
         if (!agreedToTerms) {
-            console.log("Please accept the terms and conditions");
+            setError("Please accept the terms and conditions");
             return;
         }
 
-        console.log({
-            companyName,
-            companyType,
-            phone,
-            email,
-            password,
-            location,
-            companySize,
-        });
+        console.log("Form is valid!");
     };
-
     return (
         <div className="min-h-screen flex bg-gray-50">
 
             {/* ================= LEFT SIDE ================= */}
-            <div className="hidden lg:flex lg:w-1/2 bg-teal-700 text-white p-12 flex-col justify-between relative overflow-hidden">
-
-                {/* Decorative circles */}
-                <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-teal-500/30"></div>
-
-                <div className="absolute top-1/3 -right-24 w-72 h-72 rounded-full bg-teal-500/20"></div>
-
-                <div className="absolute bottom-20 -left-20 w-64 h-64 rounded-full bg-teal-500/20"></div>
-
-                <div className="absolute bottom-0 right-0 w-72 h-72 rounded-full bg-teal-500/20"></div>
-
-
-                {/* Logo / Intro */}
-                <div className="relative z-10">
-
-                    <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center font-bold text-xl">
-                            M
-                        </div>
-
-                        <h1 className="text-2xl font-bold">
-                            MOQAF
-                        </h1>
-                    </div>
-
-                    <p className="text-lg text-teal-100">
-                        Find trusted skilled workers near you.
-                    </p>
-
-                </div>
-
-
-                {/* Features */}
-                <div className="relative z-10 space-y-8">
-
-                    <div className="flex items-center gap-4">
-                        <span className="text-3xl">
-                            🗺️
-                        </span>
-
-                        <span className="text-xl font-semibold">
-                            Find workers on the map
-                        </span>
-                    </div>
-
-
-                    <div className="flex items-center gap-4">
-                        <span className="text-3xl">
-                            🛡️
-                        </span>
-
-                        <span className="text-xl font-semibold">
-                            Trust & reliability scores
-                        </span>
-                    </div>
-
-
-                    <div className="flex items-center gap-4">
-                        <span className="text-3xl">
-                            📊
-                        </span>
-
-                        <span className="text-xl font-semibold">
-                            Real-time analytics
-                        </span>
-                    </div>
-
-
-                    <div className="flex items-center gap-4">
-                        <span className="text-3xl">
-                            💬
-                        </span>
-
-                        <span className="text-xl font-semibold">
-                            Direct communication
-                        </span>
-                    </div>
-
-                </div>
-
-
-                {/* Footer */}
-                <p className="relative z-10 text-teal-100">
-                    Morocco's digital skilled worker marketplace
-                </p>
-
-            </div>
-
+            <SignupSidebar />
 
             {/* ================= RIGHT SIDE ================= */}
-            <div className="w-full lg:w-1/2 p-6 sm:p-10 lg:p-16 overflow-y-auto">
-
+            <div className="w-full lg:w-1/2 p-6 sm:p-10 lg:p-16 overflow-y-auto flex-1">
                 <div className="max-w-xl mx-auto">
-
                     {/* ================= TOP NAVIGATION ================= */}
-                    <div className="flex items-center justify-between mb-5">
-
-                        <a
-                            href="/"
-                            className="text-gray-500 hover:text-gray-800 transition"
-                        >
-                            ← Back
-                        </a>
-
-
-                        
-
-                    </div>
-
+                <div className="mb-5 flex items-center justify-between text-xs text-slate-500">
+                    <Link
+                    to="/"
+                    className="flex items-center gap-1 font-semibold text-[#087f77] hover:text-[#066b65]"
+                    >
+                    <ArrowLeft size={16} />
+                    <span>Back</span>
+                    </Link>
+                </div>
 
                     {/* ================= HEADER ================= */}
                     <div className="mb-4">
 
-                        <h1 className="text-3xl font-bold text-gray-900">
+                        <h2 className="text-2xl font-bold text-[#17243d]">
                             Create your company account
-                        </h1>
+                        </h2>
 
-                        <p className="mt-2 text-gray-500">
+                        <p className="mt-1 text-sm text-slate-500">
                             Find and manage skilled workers for your projects.
                         </p>
 
@@ -184,8 +113,7 @@ function CompanySignup() {
                     <form onSubmit={handleSubmit}>
 
                         {/* Company Name */}
-                        <div className="mb-2">
-
+                        <div className="mb-5">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                 Company name <span className="text-red-500">*</span>
                             </label>
@@ -198,14 +126,11 @@ function CompanySignup() {
                                     setCompanyName(event.target.value)
                                 }
                                 required
-                                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                            />
-
+                                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"                            />
                         </div>
 
-
                         {/* Company Type */}
-                        <div className="mb-2">
+                        <div className="mb-5">
 
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                 Company type
@@ -216,7 +141,6 @@ function CompanySignup() {
                                 onChange={(event) =>
                                     setCompanyType(event.target.value)
                                 }
-                                required
                                 className="w-full rounded-xl border border-gray-300 px-4 py-3 bg-white outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                             >
                                 <option value="">
@@ -254,18 +178,12 @@ function CompanySignup() {
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                 Phone number <span className="text-red-500">*</span>
                             </label>
-
-                            <input
-                                type="tel"
-                                placeholder="+212 6XX XXX XXX"
-                                value={phone}
-                                onChange={(event) =>
-                                    setPhone(event.target.value)
-                                }
-                                required
-                                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                            <PhoneInput
+                                placeholder="6X XX XX XX"
+                                defaultCountry="MA"
+                                onChange={setPhone}
+                                className="flex gap-2 items-center w-full rounded-lg bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none focus-within:border-[#087f77] focus-within:ring-2 focus-within:ring-cyan-100"
                             />
-
                         </div>
 
 
@@ -273,7 +191,7 @@ function CompanySignup() {
                         <div className="mb-5">
 
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Email
+                                Email <span className="text-red-500">*</span>
                             </label>
 
                             <input
@@ -284,8 +202,7 @@ function CompanySignup() {
                                     setEmail(event.target.value)
                                 }
                                 required
-                                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                            />
+                                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"                            />
 
                         </div>
 
@@ -305,8 +222,8 @@ function CompanySignup() {
                                     value={password}
                                     onChange={(event) => setPassword(event.target.value)}
                                     required
-                                    className="w-full rounded-xl border border-gray-300 px-4 py-3 pr-12 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                                />
+                                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                                    />
                         
                                 <button
                                     type="button"
@@ -315,10 +232,9 @@ function CompanySignup() {
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
                                     {showPassword ? <Eye size={16} /> : <EyeOff size={16} />}
-                                </button>
-                                                    
+                                </button>                    
                             </div>
-                                                    
+                            <PasswordStrength password={password} />           
                         </div>
 
                         {/* Confirm Password */}
@@ -336,8 +252,7 @@ function CompanySignup() {
                                     value={confirmPassword}
                                     onChange={(event) => setConfirmPassword(event.target.value)}
                                     required
-                                    className="w-full rounded-xl border border-gray-300 px-4 py-3 pr-12 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                                />
+                                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"                                />
 
                                 <button
                                     type="button"
@@ -370,8 +285,7 @@ function CompanySignup() {
                                     setLocation(event.target.value)
                                 }
                                 required
-                                className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                            />
+                                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"                            />
 
                         </div>
 
@@ -387,7 +301,6 @@ function CompanySignup() {
                                 onChange={(event) =>
                                     setCompanySize(event.target.value)
                                 }
-                                required
                                 className="w-full rounded-xl border border-gray-300 px-4 py-3 bg-white outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                             >
                                 <option value="">
@@ -418,8 +331,7 @@ function CompanySignup() {
                                 onChange={(event) =>
                                     setAgreedToTerms(event.target.checked)
                                 }
-                                required
-                                className="h-4 w-4 shrink-0"
+                                className="mt-0 h-4 w-4 accent-teal-700 rounded"
                             />
 
                             <p className="text-sm text-gray-600">
@@ -442,6 +354,11 @@ function CompanySignup() {
                         </div>
 
 
+                        {error && (
+                            <p className="text-sm text-red-600">
+                                {error}
+                            </p>
+                        )}
                         {/* Submit Button */}
                         <button
                             type="submit"
@@ -452,9 +369,9 @@ function CompanySignup() {
 
 
                         {/* Divider */}
-                        <div className="flex items-center gap-4 my-6">
+                        <div className="flex items-center gap-2 my-6">
                             <div className="flex-1 h-px bg-gray-300"></div>
-                            <span className="text-sm text-gray-500 whitespace-nowrap">
+                            <span className="text-xs text-slate-400">
                                 or continue with
                             </span>
                             <div className="flex-1 h-px bg-gray-300"></div>
@@ -528,13 +445,9 @@ function CompanySignup() {
                                 Login
                             </a>
                         </p>
-
                     </form>
-
                 </div>
-
             </div>
-
         </div>
     );
 }
