@@ -24,16 +24,17 @@ public class AuthController {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
-    // private static final Pattern EMAIL_PATTERN =
-    //         Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$");
-
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,6}$");
+    
+    private static final Pattern SPECIAL_CHAR_PATTERN =
+            Pattern.compile(".*[!@#$%^&*()].*");
+    
     public static boolean isValidName(String str) {
         if (str.length() < 2 || str.length() > 10)
             return false;
         return str.matches("^[a-zA-Z]+$");
     }
-    private static final Pattern SPECIAL_CHAR_PATTERN =
-            Pattern.compile(".*[!@#$%^&*()].*");
 
     public AuthController(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -45,6 +46,7 @@ public class AuthController {
             req.getPassword() == null ||
             req.getPhonenumber() == null ||
             req.getFirstname() == null ||
+            req.getEmail() == null ||
             req.getLastname() == null)
             return ResponseEntity.status(400).body("Json request is missing !");
     
@@ -52,11 +54,15 @@ public class AuthController {
             req.getPassword().isBlank() ||
             req.getPhonenumber().isBlank() ||
             req.getFirstname().isBlank() ||
+            req.getEmail().isBlank() ||
             req.getLastname().isBlank())
             return ResponseEntity.status(400).body("Please don't leave any field empty!");
 
         if (userRepository.findByPhone(req.getPhonenumber()) != null)
-            return ResponseEntity.status(400).body("Phone already exists.");
+            return ResponseEntity.status(409).body("Phone already exists.");
+
+        if (userRepository.findByEmail(req.getEmail()) != null)
+            return ResponseEntity.status(409).body("Email already exists.");
 
         if (!isValidName(req.getFirstname()) || !isValidName(req.getLastname()))
             return ResponseEntity.status(400).body("Invalid Name.");
@@ -69,6 +75,9 @@ public class AuthController {
 
         if (!(req.getConfirmpassword().equals(req.getPassword())))
             return ResponseEntity.status(400).body("Password and confirm password are not the same.");
+
+        if (!EMAIL_PATTERN.matcher(req.getEmail()).matches())
+            return ResponseEntity.status(400).body("Wrong Email format.");
 
         if (!SPECIAL_CHAR_PATTERN.matcher(req.getPassword()).matches())
             return ResponseEntity.status(400).body("Password must contain at least one special character.");
@@ -84,9 +93,10 @@ public class AuthController {
             return error;
 
         User user = new User(
-                req.getPhonenumber().startsWith("0") ? req.getPhonenumber().substring(1) : req.getPhonenumber(),
+                req.getPhonenumber(),
                 req.getFirstname(),
                 req.getLastname(),
+                req.getEmail(),
                 encoder.encode(req.getPassword())
         );
 

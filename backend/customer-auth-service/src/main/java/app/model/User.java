@@ -11,6 +11,8 @@ public class User {
 
     private String phone;
 
+    private String email;
+
     private String firstname;
 
     private String lastname;
@@ -20,11 +22,12 @@ public class User {
 
     public User() {}
 
-    public User(String phone, String firstname, String lastname, String password) {
+    public User(String phone, String firstname, String lastname, String email, String password) {
         
         this.phone = phone;
         this.firstname = firstname;
         this.lastname = lastname;
+        this.email = email;
         this.password = password;
     }
 
@@ -48,8 +51,16 @@ public class User {
         return password;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public void setFirstName(String firstname) {
