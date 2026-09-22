@@ -58,17 +58,14 @@ public class AuthController {
             req.getLastname().isBlank())
             return ResponseEntity.status(400).body("Please don't leave any field empty!");
 
-        if (userRepository.findByPhone(req.getPhonenumber()) != null)
-            return ResponseEntity.status(409).body("Phone already exists.");
-
-        if (userRepository.findByEmail(req.getEmail()) != null)
-            return ResponseEntity.status(409).body("Email already exists.");
-
         if (!isValidName(req.getFirstname()) || !isValidName(req.getLastname()))
             return ResponseEntity.status(400).body("Invalid Name.");
 
         if (req.getPhonenumber().length() != 13)
             return ResponseEntity.status(400).body("Invalid phone number..");
+        
+        if (!EMAIL_PATTERN.matcher(req.getEmail()).matches())   
+            return ResponseEntity.status(400).body("Wrong Email format.");
 
         if (req.getPassword().length() < 8 || req.getPassword().length() > 15)
             return ResponseEntity.status(400).body("Password must be between 8 and 15 characters.");
@@ -76,11 +73,14 @@ public class AuthController {
         if (!(req.getConfirmpassword().equals(req.getPassword())))
             return ResponseEntity.status(400).body("Password and confirm password are not the same.");
 
-        if (!EMAIL_PATTERN.matcher(req.getEmail()).matches())
-            return ResponseEntity.status(400).body("Wrong Email format.");
-
         if (!SPECIAL_CHAR_PATTERN.matcher(req.getPassword()).matches())
             return ResponseEntity.status(400).body("Password must contain at least one special character.");
+        
+        if (userRepository.findByPhone(req.getPhonenumber()) != null)
+            return ResponseEntity.status(409).body("Phone already exists.");
+
+        if (userRepository.findByEmail(req.getEmail()) != null)
+            return ResponseEntity.status(409).body("Email already exists.");
 
         return null;
     }

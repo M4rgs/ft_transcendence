@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import 'react-phone-number-input/style.css'
-import Plumber from "../../../assets/plum.svg";
 import SignUpBar from "../../../components/auth/SignupSidebar.jsx";
+import PasswordStrength from "../../../components/auth/PasswordStrength.jsx";
 import PhoneInput from 'react-phone-number-input'
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 
@@ -189,6 +189,7 @@ export default function costumerSignup() {
                    {showPassword ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>
               </div>
+              <PasswordStrength password={password} />
             </div>
 
             <div className="mb-6">
