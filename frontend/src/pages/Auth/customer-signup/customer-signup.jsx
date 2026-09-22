@@ -13,6 +13,7 @@ export default function costumerSignup() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agree, setAgree] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -49,6 +50,7 @@ export default function costumerSignup() {
           firstname: firstName,
           lastname: lastName,
           phonenumber: phoneNumber,
+          email: email,
           password: password,
           confirmpassword: confirmPassword,
           
@@ -130,21 +132,39 @@ export default function costumerSignup() {
             </div>
 
             <div className="mb-5">
-      <label
-        htmlFor="phonenumber"
-        className="mb-2 block text-sm font-medium text-slate-600"
-      >
-        Phone Number
-      </label>
+              <label
+                htmlFor="phonenumber"
+                className="mb-2 block text-sm font-medium text-slate-600"
+              >
+                Phone Number
+              </label>
 
-      <PhoneInput
-        id="phonenumber"
-        placeholder="6X XX XX XX"
-        defaultCountry="MA"
-        onChange={handlePhoneChange}
-        className="flex gap-2 items-center w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none focus-within:border-[#087f77] focus-within:ring-2 focus-within:ring-teal-100"
-      />
-    </div>
+              <PhoneInput
+                id="phonenumber"
+                placeholder="6X XX XX XX"
+                defaultCountry="MA"
+                onChange={handlePhoneChange}
+                className="flex gap-2 items-center w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none focus-within:border-[#087f77] focus-within:ring-2 focus-within:ring-teal-100"
+              />
+            </div>
+
+            <div className="mb-5">
+              <label
+                  htmlFor="email"
+                  className="mb-2 block text-sm font-medium text-slate-600"
+                >
+                  Email
+                </label>
+              <input
+                id="email"
+                type="text"
+                placeholder="taha@gmail.com"
+                value={email}
+                onChange={(e)=> setEmail(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
+              >
+              </input>
+            </div>
 
             <div className="mb-5">
                 <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-600">
