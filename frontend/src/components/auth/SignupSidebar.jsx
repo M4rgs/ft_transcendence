@@ -2,7 +2,7 @@ import Plumber from "../../assets/plum.svg";
 
 export default function SignupSidebar() {
   return (
-    <div className="hidden lg:flex bg-gradient-to-br from-cyan-800 to-teal-600 flex-col justify-between p-12 relative overflow-hidden">
+    <div className="hidden lg:flex bg-gradient-to-br from-teal-800 to-teal-600 flex-col justify-between p-12 relative overflow-hidden">
       
       <div className="pointer-events-none absolute -right-16 top-14 h-72 w-72 rounded-full bg-[#56b7ae]/25" />
       <div className="pointer-events-none absolute -left-20 bottom-20 h-72 w-72 rounded-full bg-[#56b7ae]/25" />
@@ -24,7 +24,7 @@ export default function SignupSidebar() {
           </span>
         </div>
 
-        <p className="mt-2 text-cyan-100 text-sm">
+        <p className="mt-2 text-teal-100 text-sm">
           Find trusted skilled workers near you.
         </p>
       </div>
@@ -43,7 +43,7 @@ export default function SignupSidebar() {
         ))}
       </div>
 
-      <div className="relative text-cyan-200 text-xs">
+      <div className="relative text-teal-200 text-xs">
         Morocco's digital skilled worker marketplace
       </div>
     </div>
