@@ -3,9 +3,14 @@ import CustomerSignup from "./pages/Auth/customer-signup/customer-signup";
 import Workersignup from "./pages/Auth/worker-signup";
 import CompanySignup from "./pages/Auth/company-signup";
 import NotFound from "./pages/NotFound/NotFound";
+import LandingPage from "./Home/LandingPage";
+import Welcome from "./AuthPage/Welcome";
+
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<LandingPage/>} />
+      <Route path="/AuthPage/Welcome" element={<Welcome/>} />
       <Route path="/signup/customer/" element={<CustomerSignup />} />
       <Route path="/signup/worker/" element={<Workersignup />} />
       <Route path="/signup/company/" element={<CompanySignup />} />
