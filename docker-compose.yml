@@ -21,10 +21,14 @@ services:
     restart: always
     networks:
       - my-back
+    ports:
+    - "8888:8888"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/customer_auth_db
-      SPRING_DATASOURCE_USERNAME: envdb
-      SPRING_DATASOURCE_PASSWORD: r@@t
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
 
 
   databas:
@@ -32,7 +36,7 @@ services:
     container_name: databas
     restart: always
     env_file:
-      - ./.env/.env_db
+      - .env
     healthcheck:
       test:
         [
