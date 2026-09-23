@@ -6,15 +6,15 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - customer-auth-service
+      - auth-service
     networks:
       - my-back
     restart: always
 
 
-  customer-auth-service:
-    build: ./backend/customer-auth-service
-    container_name: customer-auth-service
+  auth-service:
+    build: ./backend/auth-service
+    container_name: auth-service
     depends_on:
       databas:
         condition: service_healthy

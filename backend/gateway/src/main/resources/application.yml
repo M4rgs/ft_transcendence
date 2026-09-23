@@ -8,6 +8,6 @@ spring:
         webmvc:
           routes:
             - id: auth-service
-              uri: http://customer-auth-service:8888
+              uri: http://auth-service:8888
               predicates:
                 - Path=/api/auth/customer/**
