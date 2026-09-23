@@ -3,7 +3,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "customers")
-public class User {
+public class Customer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,9 +25,9 @@ public class User {
     private String googleId;
 
 
-    public User() {}
+    public Customer() {}
 
-    public User(String phone, String firstname, String lastname, String email, String password) {
+    public Customer(String phone, String firstname, String lastname, String email, String password) {
         
         this.phone = phone;
         this.firstname = firstname;

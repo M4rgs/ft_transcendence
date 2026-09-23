@@ -13,10 +13,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.customer-auth-service</groupId>
+    <groupId>com.auth-service</groupId>
     <artifactId>test</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>customer-auth-service</name>
+    <name>auth-service</name>
     <description>Authentfication service</description>
 
     <properties>
