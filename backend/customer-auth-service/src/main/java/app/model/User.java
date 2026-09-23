@@ -8,9 +8,11 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    
+    @Column(unique = true)
     private String phone;
 
+    @Column(unique = true)
     private String email;
 
     private String firstname;
@@ -18,6 +20,9 @@ public class User {
     private String lastname;
 
     private String password;
+
+    @Column(unique = true)
+    private String googleId;
 
 
     public User() {}
@@ -55,6 +60,13 @@ public class User {
         return email;
     }
 
+    public String getGoogleId() {
+        return googleId;
+    }
+
+    public void setGoogleId(String googleId) {
+        this.googleId = googleId;
+    }
     public void setPhone(String phone) {
         this.phone = phone;
     }
