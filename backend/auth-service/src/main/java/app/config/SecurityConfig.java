@@ -1,23 +1,22 @@
 package app.config;
 
-import app.model.User;
-import app.repository.UserRepository;
+import app.model.Customer;
+import app.repository.CustomerRepository;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 @Configuration
 public class SecurityConfig {
 
-    private final UserRepository userRepository;
+    private final CustomerRepository customerRepository;
 
-    public SecurityConfig(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public SecurityConfig(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
     }
 
     @Bean
@@ -55,23 +54,23 @@ public class SecurityConfig {
             String firstname = googleUser.getAttribute("given_name");
             String lastname = googleUser.getAttribute("family_name");
 
-            User user = userRepository.findByEmail(email);
+            Customer customer = customerRepository.findByEmail(email);
 
-            if (user == null) {
+            if (customer == null) {
 
-                user = new User();
+                customer = new Customer();
 
-                user.setGoogleId(googleId);
-                user.setEmail(email);
-                user.setFirstName(firstname);
-                user.setLastName(lastname);
+                customer.setGoogleId(googleId);
+                customer.setEmail(email);
+                customer.setFirstName(firstname);
+                customer.setLastName(lastname);
 
-                userRepository.save(user);
+                customerRepository.save(customer);
             }
-            else if (user.getGoogleId() == null) {
+            else if (customer.getGoogleId() == null) {
 
-                user.setGoogleId(googleId);
-                userRepository.save(user);
+                customer.setGoogleId(googleId);
+                customerRepository.save(customer);
             }
             
             response.sendRedirect("http://localhost:5173/signup/customer/");

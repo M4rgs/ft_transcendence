@@ -1,9 +1,9 @@
 package app.controller;
 
 import app.model.LoginRequest;
-import app.model.User;
+import app.model.Customer;
 import app.model.ProfileRequest;
-import app.repository.UserRepository;
+import app.repository.CustomerRepository;
 import app.service.JwtService;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,9 +22,9 @@ import org.springframework.web.client.RestClient;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
-public class AuthController {
+public class CustomerAuthController {
 
-    private final UserRepository userRepository;
+    private final CustomerRepository customerRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
     private static final Pattern EMAIL_PATTERN =
@@ -39,8 +39,8 @@ public class AuthController {
         return str.matches("^[a-zA-Z]+$");
     }
 
-    public AuthController(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public CustomerAuthController(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
     }
 
     private ResponseEntity <String> validate(LoginRequest req) {
@@ -79,10 +79,10 @@ public class AuthController {
         if (!SPECIAL_CHAR_PATTERN.matcher(req.getPassword()).matches())
             return ResponseEntity.status(400).body("Password must contain at least one special character.");
         
-        if (userRepository.findByPhone(req.getPhonenumber()) != null)
+        if (customerRepository.findByPhone(req.getPhonenumber()) != null)
             return ResponseEntity.status(409).body("Phone already exists.");
 
-        if (userRepository.findByEmail(req.getEmail()) != null)
+        if (customerRepository.findByEmail(req.getEmail()) != null)
             return ResponseEntity.status(409).body("Email already exists.");
 
         return null;
@@ -95,7 +95,7 @@ public class AuthController {
         if (error != null)
             return error;
 
-        User user = new User(
+        Customer customer = new Customer(
                 req.getPhonenumber(),
                 req.getFirstname(),
                 req.getLastname(),
@@ -103,7 +103,7 @@ public class AuthController {
                 encoder.encode(req.getPassword())
         );
 
-        userRepository.save(user);
+        customerRepository.save(customer);
 
         // ProfileRequest profile = new ProfileRequest();
 
