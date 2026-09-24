@@ -1,0 +1,8 @@
+app/model/ProfileRequest.class
+app/repository/CustomerRepository.class
+app/config/SecurityConfig.class
+app/controller/CustomerAuthController.class
+app/model/Customer.class
+app/model/LoginRequest.class
+app/AuthApplication.class
+app/service/JwtService.class
