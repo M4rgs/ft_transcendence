@@ -1,16 +1,41 @@
 import { useState } from "react";
 import PhoneInput from 'react-phone-number-input'
 import SignupSidebar from "../../components/auth/SignupSidebar";
-import { useForm } from "react-hook-form"
+import PasswordStrength from "../../components/auth/PasswordStrength";
+import { Link } from "react-router-dom";
 
 export default function Workersignup() {
-  const {
-    register,
-    handleSubmit,
-  } = useForm();
-  const onSubmit = (data) => {
-    console.log(data);
+
+  const onSubmit = (e) => {
+  e.preventDefault();
+
+  if (fullName === "" ||
+      phone === "" ||
+      email === "" ||
+      password === "" ||
+      confirmPassword === "" ||
+      profession === "" ||
+      location === "" ||
+      agree === false
+
+  ) {
+    console.error("samething is missing");
+    return;
+  }
+
+  const workerFlow = {
+    fullName,
+    phone,
+    email,
+    password,
+    confirmPassword,
+    profession,
+    location,
+    agree
   };
+
+  console.log(workerFlow);
+};
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -20,20 +45,12 @@ export default function Workersignup() {
   const [location, setLocation] = useState("");
   const [agree, setAgree] = useState(false);
 
-  const workerFlow = {
-    fullName: fullName,
-    phone: phone,
-    email: email,
-    password: password,
-    confirmPassword: confirmPassword,
-    profession: profession,
-    location: location,
-    agree: agree
-  }
   return (
-    <div className="flex h-screen">
-    <SignupSidebar />
-    <div className="w-[80%] bg-slate-50 p-8 flex flex-col justify-center items-center text-black">
+    <div className="min-h-screen bg-slate-50 flex">
+    <div className="w-[30%] shrink-0 [&>div]:h-full">
+      <SignupSidebar />
+    </div>
+    <div className="flex-1 bg-slate-50 p-8 flex flex-col justify-center items-center text-black">
       <div className="flex items-center justify-between w-full max-w-sm mb-6">
         <button type="button" className="text-xs text-slate-500">← Back</button>
           <div className="flex items-center gap-1 border border-slate-200 rounded-full p-1">
@@ -55,68 +72,81 @@ export default function Workersignup() {
       </p>
       <section>
 
-        <form className="w-full max-w-sm space-y-4"
-          onSubmit = {handleSubmit(onSubmit)}>
+        <form className="w-full max-w-3xl space-y-4"
+          onSubmit={onSubmit}>
           <div>
-          <label className="block text-sm font-medium mb-2" htmlFor="full-name">FullName: </label>
+          <label className="block text-sm font-medium mb-2" htmlFor="fullname">FullName: <span className="text-red-500">*</span></label>
           <input
-            {...register("fullName")}
-            className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm"
+            onChange={(e) => setFullName(e.target.value)}
+            className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm outline-none transition duration-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 hover:border-teal-400"
             type="text" 
-            id="full-name"
+            id="fullname"
             placeholder="abdessamad bouabbadi"
+            required
             />
           </div>
 
           <div>
-          <label className="block text-sm font-medium mb-2" htmlFor="phone"> Phone: </label>
-          <input
-          {...register("phone")}
-          className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm"
-          type="tel"
-          id="phone"
-          placeholder="0698422187"
+          <label className="block text-sm font-medium mb-2" htmlFor="phone"> Phone: <span className="text-red-500">*</span></label>
+          <PhoneInput
+            className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm outline-none transition duration-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 hover:border-teal-400
+                      [&_input]:flex-1
+                      [&_input]:border-0
+                      [&_input]:outline-none
+                      [&_input]:bg-transparent
+                      [&_input]:text-sm
+                      [&_input]:ml-2"
+            placeholder="6XXXXXXXX"
+            defaultCountry="MA"
+            value={phone}
+            onChange={setPhone}
+            required
           />
+
           </div>
 
           <div>
-          <label className="block text-sm font-medium mb-2" htmlFor="email">Email: </label>
+          <label className="block text-sm font-medium mb-2" htmlFor="email">Email: <span className="text-red-500">*</span></label>
           <input
-          {...register("email")}
-          className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm"
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm outline-none transition duration-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 hover:border-teal-400"
           type="email"
           id="email"
           placeholder="example@gmail.com"
+          required
           />
           </div>
 
           <div>
-          <label className="block text-sm font-medium mb-2" htmlFor="password">Password: </label>
+          <label className="block text-sm font-medium mb-2" htmlFor="password">Password: <span className="text-red-500">*</span></label>
           <input
-          {...register("password")}
-            className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm"
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm outline-none transition duration-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 hover:border-teal-400"
           type="password"
           id="password"
           placeholder="••••••••"
+          required
           />
           </div>
+          <PasswordStrength password={password} />
 
           <div>
-          <label className="block text-sm font-medium mb-2" htmlFor="confirmpassword">Confirm Password</label>
+          <label className="block text-sm font-medium mb-2" htmlFor="confirmpassword">Confirm Password: <span className="text-red-500">*</span></label>
           <input
-          {...register("confirmPassword")}
-            className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm"
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm outline-none transition duration-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 hover:border-teal-400"
           type="password"
           id="confirmpassword"
           placeholder="••••••••"
+          required
           />
           </div>
 
           <div>
           <label className="block text-sm font-medium mb-2" htmlFor="profession">Profession :</label>
           <select
-          {...register("profession")}
-            className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm"
+          onChange={(e) => setProfession(e.target.value)}
+          className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm outline-none transition duration-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 hover:border-teal-400"
           id="profession"
           >
             <option value="">Select...</option>
@@ -131,31 +161,52 @@ export default function Workersignup() {
           </div>
 
           <div>
-          <label className="block text-sm font-medium mb-2" htmlFor="location">Location :</label>
+          <label className="block text-sm font-medium mb-2" htmlFor="location">Location: <span className="text-red-500">*</span></label>
           <input
-          {...register("location")}
-            className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm"
+          onChange={(e) => setLocation(e.target.value)}
+          className="w-full border border-slate-300 rounded-md px-3 py-2 bg-white text-sm outline-none transition duration-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-100 hover:border-teal-400"
           type="text"
           id="location"
           placeholder="Casablanca, Maarif"
+          required
           />
           </div>
 
           <div className="flex items-center gap-2">
           <input
-          {...register("agee")}
+          onChange={(e) => setAgree(e.target.checked)}
           id="i-agree"
           type="checkbox"
+          required
+          className="mt-1 h-5 w-5 accent-teal-600 cursor-pointer"
           />
-          <label className="text-sm text-slate-500" htmlFor="i-agree"> I agree to MOQAF's Terms of Service and Privacy Policy  </label>
+          <label
+            className="text-sm text-slate-600 leading-6"
+            htmlFor="i-agree"
+          >
+            I agree to MOQAF's{" "}
+            <Link
+              to="https://www.google.com/"
+              className="text-teal-600 hover:border-b hover:border-teal-400  transition-colors "
+            >
+              <span className="text-teal-700">Terms of Service</span>
+            </Link>{" "}
+            and{" "}
+            <Link
+              to="https://www.google.com/"
+              className="text-teal-600 hover:border-teal-400 hover:border-b hover:text-teal-700 transition-colors "
+            >
+              <span className="text-teal-700">Privecy Policy</span>
+            </Link>
+          </label>
           </div>
 
           <div>
             <button
-            className="w-full py-3 rounded-lg font-medium font-medium bg-teal-600 text-white text-sm flex items-center justify-center gap-2 hover:bg-teal-700 transition-colors duration-300"
+            className="w-full py-3 rounded-lg bg-teal-600 text-sm flex items-center justify-center gap-2 hover:bg-teal-700 transition-colors duration-300"
             type="submit">
-              <span>Continue to Profile Setup</span>
-            <span>→</span>
+              <span className="text-white">Continue to Profile Setup</span>
+            <span className="text-white">→</span>
             </button>
           </div>
           <div className="flex items-center gap-3 my-5">
