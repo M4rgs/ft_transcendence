@@ -67,10 +67,10 @@ export default function costumerSignup() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      <div className="grid min-h-screen w-full lg:grid-cols-[30%_60%]">
+      <div className="grid min-h-screen w-full lg:grid-cols-[30%_70%]">
         
         {/* tsawer */}
-        <SignUpBar/>
+        <SignUpBar role="customer"/>
 
 
         {/* 3mr lform */}
@@ -230,7 +230,7 @@ export default function costumerSignup() {
 
             <button
               type="submit"
-              className="mb-4 w-full py-3 px-6 rounded-xl bg-teal-700 text-white font-semibold hover:bg-teal-800 transition-colors mt-1 shadow-sm">
+              className="mb-4 w-full button button--primary">
               Sign Up
             </button>
             </form>
