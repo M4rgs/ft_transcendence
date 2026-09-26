@@ -2,9 +2,11 @@ package app.config;
 
 import app.model.Customer;
 import app.repository.CustomerRepository;
+import app.service.JwtService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.ResponseCookie;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -67,6 +69,7 @@ public class SecurityConfig {
                 customer.setEmail(email);
                 customer.setFirstName(firstname);
                 customer.setLastName(lastname);
+                customer.setRole("customer");
 
                 customerRepository.save(customer);
             }
@@ -75,8 +78,18 @@ public class SecurityConfig {
                 customer.setGoogleId(googleId);
                 customerRepository.save(customer);
             }
-            
-            response.sendRedirect("http://localhost:5173/signup/customer/");
+            String token = JwtService.generateToken(customer.getEmail(), customer.getRole());
+
+            ResponseCookie cookie = ResponseCookie.from("SESSION", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .sameSite("Strict")
+                .maxAge(60 * 60 * 24)
+                .build();
+
+            response.addHeader("Set-Cookie", cookie.toString());
+            response.sendRedirect("http://localhost:5173/");
         };
     }
 }

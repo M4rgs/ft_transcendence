@@ -24,20 +24,27 @@ public class Customer {
     @Column(unique = true)
     private String googleId;
 
+    private String role;
+
 
     public Customer() {}
 
-    public Customer(String phone, String firstname, String lastname, String email, String password) {
+    public Customer(String phone, String firstname, String lastname, String email, String role, String password) {
         
         this.phone = phone;
         this.firstname = firstname;
         this.lastname = lastname;
         this.email = email;
         this.password = password;
+        this.role = role;
     }
 
     public Long getId() {
         return id;
+    }
+
+    public String getRole() {
+        return role;
     }
 
     public String getPhone() {
@@ -67,8 +74,13 @@ public class Customer {
     public void setGoogleId(String googleId) {
         this.googleId = googleId;
     }
+    
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public void setEmail(String email) {

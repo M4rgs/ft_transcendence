@@ -100,6 +100,7 @@ public class CustomerAuthController {
                 req.getFirstname(),
                 req.getLastname(),
                 req.getEmail(),
+                "customer",
                 encoder.encode(req.getPassword())
         );
 
