@@ -1,11 +1,12 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import 'react-phone-number-input/style.css'
 import SignUpBar from "../../../components/auth/SignupSidebar.jsx";
 import PasswordStrength from "../../../components/auth/PasswordStrength.jsx";
 import PhoneInput from 'react-phone-number-input'
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import "../../../App.css";
 
@@ -22,7 +23,7 @@ export default function costumerSignup() {
 
 
   const [result, setResult] = useState("");
-
+  const navigate = useNavigate();
 
   const handlePhoneChange = (value) => {
     setPhoneNumber(value);
@@ -45,7 +46,8 @@ export default function costumerSignup() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-        },
+        },      
+        credentials: "include",
         body: JSON.stringify({
           firstname: firstName,
           lastname: lastName,
@@ -59,6 +61,8 @@ export default function costumerSignup() {
 
       const text = await response.text();
       setResult(text);
+      if (response.ok)
+          navigate("/");
     } catch (err) {
       console.error(err);
       setResult("Failed to connect to the server.");
