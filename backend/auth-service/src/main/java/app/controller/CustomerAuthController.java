@@ -154,6 +154,25 @@ public class CustomerAuthController {
         return ResponseEntity.ok("Reisteration completed !\nPlease login");
     }
 
+
+    @GetMapping("/api/auth/me")
+    public ResponseEntity<String> me(HttpServletRequest request) {
+    
+        Cookie[] cookies = request.getCookies();
+    
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("SESSION".equals(cookie.getName())
+                        && JwtService.isValidateJwt(cookie.getValue())) {
+                        
+                    return ResponseEntity.ok("Authenticated");
+                }
+            }
+        }
+    
+        return ResponseEntity.status(401).body("Not authenticated");
+    }
+
     // @PostMapping("/api/auth/login")
     // public ResponseEntity <String> login(@RequestBody LoginRequest req, HttpServletResponse response) {
         
