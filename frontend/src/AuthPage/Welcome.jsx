@@ -69,106 +69,142 @@ const cards = [
     },
 ]
 
-
-export default function Welcome(){
-
-    const [SelectRole, SetSelectRole] = useState("customer");
+export default function Welcome() {
+    const [selectRole, setSelectRole] = useState("customer");
     const navigate = useNavigate();
-
 
     const handleLogin = () => {
         navigate("/login");
-    }
+    };
+
     const handleAdmin = () => {
         navigate("/admin/login");
-    }
+    };
 
     return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white flex flex-col">
 
-        <div className=" min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 ">
-            <div className="fixed top-0 left-0 right-0 z-[2000] px-0 py-[18px]">
-                <div className="mx-auto w-[min(1320px,calc(100%-48px))] px-5">
+            {/* Logo */}
+            <header className="px-6 py-5 sm:px-8 sm:py-6">
+                <div className="mx-auto w-full max-w-[1320px]">
                     <Logo />
                 </div>
-            </div>
+            </header>
 
-            <div className="relative min-h-[calc(100vh-140px)] px-6 pt-16">
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
-                    <div className="text-center mb-12 max-w-lg">
-                        <div className="inline-flex items-center gap-2 bg-teal-50 border border-teal-100 text-teal-700 text-xs font-semibold px-4 py-2 rounded-full mb-6 tracking-wide uppercase">
-                            <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
-                            Morocco's Skilled Worker Marketplace
-                        </div>
-                        <h1 className="text-5xl font-bold text-slate-900 mb-4 leading-tight font-display">
-                            MOQAF
-                        </h1>
-                        <p className="text-lg text-slate-500 leading-tight">
-                            Find trusted skilled workers near you.
-                        </p>
+            {/* Main content */}
+            <main className="flex-1 flex flex-col items-center px-5 py-8 sm:px-6 sm:py-12">
+
+                {/* Hero */}
+                <div className="text-center mb-8 sm:mb-10 max-w-lg">
+                    <div className="inline-flex items-center gap-2 bg-teal-50 border border-teal-100 text-teal-700 text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-2 rounded-full mb-5 sm:mb-6 tracking-wide uppercase">
+                        <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+                        <span>Morocco's Skilled Worker Marketplace</span>
                     </div>
-                    <p className="text-base font-semibold text-slate-700 mb-6 text-center">
-                        How will you use MOQAF?
+
+                    <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-3 sm:mb-4 leading-tight font-display">
+                        MOQAF
+                    </h1>
+
+                    <p className="text-base sm:text-lg text-slate-500 leading-relaxed px-2">
+                        Find trusted skilled workers near you.
                     </p>
+                </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-3xl mb-8">
-                        {cards.map(({role, title, sub, icon, color}) => 
-                                <button
-                                    key={role}
-                                    onClick={() => SetSelectRole(role)}
-                                    className={`group relative bg-gradient-to-b ${color} border-2 rounded-2xl p-7 text-left transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer`}
-                                >
-                                    <div className="mb-5">
-                                        {icon}
-                                    </div>
-                                    <div className="mb-1">
-                                        <span className="text-lg font-bold text-slate-900 block">
-                                            {title}
-                                        </span>
-                                        <span className="text-sm text-slate-500 mt-1 block">
-                                            {sub}
-                                        </span>
-                                    </div>
-                                    <div className="absolute bottom-3 right-6 opacity-40 group-hover:opacity-100 transition-opacity">
-                                        <ArrowRight
-                                            size={20}
-                                            className="text-slate-400 group-hover:translate-x-0.5 transition-transform"
-                                        />
-                                    </div>
-                                </button>
-                        )}
+                {/* Question */}
+                <p className="text-sm sm:text-base font-semibold text-slate-700 mb-5 sm:mb-6 text-center">
+                    How will you use MOQAF?
+                </p>
 
-                    </div>
-                   
-                    <div className="text-sm text-slate-400">
-                        Already have an account?{" "}
+                {/* Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 w-full max-w-3xl mb-7 sm:mb-8">
+
+                    {cards.map(({ role, title, sub, icon, color }) => (
                         <button
-                                onClick={handleLogin}
-                                className="text-[#00786F] text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline transition-colors"
+                            key={role}
+                            onClick={() => setSelectRole(role)}
+                            className={`
+                                group relative
+                                bg-gradient-to-b ${color}
+                                border-2 rounded-2xl
+                                p-5 sm:p-7
+                                text-left
+                                transition-all duration-200
+                                hover:shadow-lg hover:-translate-y-0.5
+                                cursor-pointer
+                                min-h-[170px] sm:min-h-[190px]
+                            `}
                         >
-                            Log in
+                            <div className="mb-4 sm:mb-5">
+                                {icon}
+                            </div>
+
+                            <div className="mb-1 pr-7">
+                                <span className="text-base sm:text-lg font-bold text-slate-900 block">
+                                    {title}
+                                </span>
+
+                                <span className="text-xs sm:text-sm text-slate-500 mt-1 block leading-relaxed">
+                                    {sub}
+                                </span>
+                            </div>
+
+                            <div className="absolute bottom-4 sm:bottom-6 right-4 sm:right-6 opacity-40 group-hover:opacity-100 transition-opacity">
+                                <ArrowRight
+                                    size={18}
+                                    className="text-slate-400 group-hover:translate-x-0.5 transition-transform"
+                                />
+                            </div>
                         </button>
-                    </div>
+                    ))}
+
+                </div>
+
+                {/* Login */}
+                <p className="text-xs sm:text-sm text-slate-500 text-center">
+                    Already have an account?{" "}
                     <button
-                        onClick={handleAdmin}
-                        className="mt-4 text-sm font-medium text-slate-300  transition-colors hover:text-teal-800 hover:underline"
+                        onClick={handleLogin}
+                        className="text-teal-700 font-semibold hover:text-teal-800 hover:underline transition-colors"
                     >
-                        Admin access 
+                        Log in
                     </button>
+                </p>
+
+                {/* Admin */}
+                <button
+                    onClick={handleAdmin}
+                    className="mt-3 sm:mt-4 text-xs sm:text-sm font-medium text-slate-300 hover:text-teal-800 hover:underline transition-colors"
+                >
+                    Admin access
+                </button>
+
+            </main>
+
+            {/* Footer */}
+            <footer className="border-t border-slate-100 py-4 px-5 sm:px-8">
+                <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 text-center sm:text-left">
+
+                    <span>
+                        © 2026 MOQAF — Morocco's Skilled Worker Platform
+                    </span>
+
+                    <div className="flex gap-4">
+                        <span className="hover:text-slate-600 cursor-pointer">
+                            Privacy
+                        </span>
+
+                        <span className="hover:text-slate-600 cursor-pointer">
+                            Terms
+                        </span>
+
+                        <span className="hover:text-slate-600 cursor-pointer">
+                            Support
+                        </span>
+                    </div>
+
                 </div>
-            </div>
-        
-            <div className="border-t border-slate-100 py-4 px-8">
-                <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>© 2026 MOQAF — Morocco's Skilled Worker Platform</span>
-                <div className="flex gap-4">
-                    <span className="hover:text-slate-600 cursor-pointer">Privacy</span>
-                    <span className="hover:text-slate-600 cursor-pointer">Terms</span>
-                    <span className="hover:text-slate-600 cursor-pointer">Support</span>
-                </div>
-                </div>
-            </div>
+            </footer>
+
         </div>
     );
-
-
 }
