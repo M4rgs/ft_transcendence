@@ -1,8 +1,0 @@
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/AuthApplication.java
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/config/SecurityConfig.java
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/controller/CustomerAuthController.java
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/model/Customer.java
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/model/LoginRequest.java
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/model/ProfileRequest.java
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/repository/CustomerRepository.java
-/home/yhajji/Desktop/ft_transcend/backend/auth-service/src/main/java/app/service/JwtService.java

@@ -10,4 +10,4 @@ spring:
             - id: auth-service
               uri: http://auth-service:8888
               predicates:
-                - Path=/api/auth/customer/**
+                - Path=/api/auth/**
