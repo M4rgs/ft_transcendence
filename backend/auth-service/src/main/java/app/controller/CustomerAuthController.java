@@ -19,8 +19,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import java.util.regex.Pattern;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
-import jakarta.servlet.http.HttpServletResponse;
 
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Cookie;
 @RestController
 public class CustomerAuthController {
 
@@ -87,9 +89,22 @@ public class CustomerAuthController {
 
         return null;
     }
-
+    // Ba9i khasni nsayb wa7 route l GET /api/auth/me hwa lwl nchof wach deja logged in , si non rah ghaydoz l had post mapper, si oui rah gha redirect l home page !!
     @PostMapping("/api/auth/customer/register")
-    public ResponseEntity <String> register(@RequestBody LoginRequest req) {
+    public ResponseEntity <String> register(@RequestBody LoginRequest req, HttpServletRequest request, HttpServletResponse response) {
+        
+
+        Cookie[] cookies = request.getCookies();
+
+        if (cookies != null) {
+            for (Cookie cook : cookies) {
+                if (cook.getName().equals("SESSION")) {
+                    if (JwtService.isValidateJwt(cook.getValue())) {
+                        return ResponseEntity.status(409).body("You are already logged in");
+                    }
+                }
+            }
+        }
 
         ResponseEntity error = validate(req);
         if (error != null)
@@ -105,7 +120,18 @@ public class CustomerAuthController {
         );
 
         customerRepository.save(customer);
+        String token = JwtService.generateToken(customer.getEmail(), customer.getRole());
 
+        ResponseCookie cookie = ResponseCookie.from("SESSION", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .sameSite("Strict")
+                .maxAge(60 * 60 * 24)
+                .build();
+
+        response.addHeader("Set-Cookie", cookie.toString());
+        // response.sendRedirect("http://localhost:5173/");
         // ProfileRequest profile = new ProfileRequest();
 
         // profile.setUserId(user.getId());
@@ -125,7 +151,6 @@ public class CustomerAuthController {
         //     userRepository.delete(user);
         //     return ResponseEntity.status(500).body("Could not create profile.");
         // }
-        
         return ResponseEntity.ok("Reisteration completed !\nPlease login");
     }
 
