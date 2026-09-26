@@ -70,8 +70,22 @@ const cards = [
 ]
 
 export default function Welcome() {
-    const [selectRole, setSelectRole] = useState("customer");
+    const [selectRole, setSelectRole] = useState("");
     const navigate = useNavigate();
+
+    if (selectRole === "customer")
+    {   
+        navigate("/signup/customer");
+
+    }else if (selectRole === "company"){
+
+        navigate("/signup/company/");
+
+    }else if (selectRole === "worker"){
+
+        navigate("/signup/worker/");
+        
+    }
 
     const handleLogin = () => {
         navigate("/login");
@@ -94,7 +108,6 @@ export default function Welcome() {
             {/* Main content */}
             <main className="flex-1 flex flex-col items-center px-5 py-8 sm:px-6 sm:py-12">
 
-                {/* Hero */}
                 <div className="text-center mb-8 sm:mb-10 max-w-lg">
                     <div className="inline-flex items-center gap-2 bg-teal-50 border border-teal-100 text-teal-700 text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-2 rounded-full mb-5 sm:mb-6 tracking-wide uppercase">
                         <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
@@ -110,12 +123,10 @@ export default function Welcome() {
                     </p>
                 </div>
 
-                {/* Question */}
                 <p className="text-sm sm:text-base font-semibold text-slate-700 mb-5 sm:mb-6 text-center">
                     How will you use MOQAF?
                 </p>
 
-                {/* Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 w-full max-w-3xl mb-7 sm:mb-8">
 
                     {cards.map(({ role, title, sub, icon, color }) => (
@@ -159,7 +170,6 @@ export default function Welcome() {
 
                 </div>
 
-                {/* Login */}
                 <p className="text-xs sm:text-sm text-slate-500 text-center">
                     Already have an account?{" "}
                     <button
@@ -170,17 +180,8 @@ export default function Welcome() {
                     </button>
                 </p>
 
-                {/* Admin */}
-                <button
-                    onClick={handleAdmin}
-                    className="mt-3 sm:mt-4 text-xs sm:text-sm font-medium text-slate-300 hover:text-teal-800 hover:underline transition-colors"
-                >
-                    Admin access
-                </button>
-
             </main>
 
-            {/* Footer */}
             <footer className="border-t border-slate-100 py-4 px-5 sm:px-8">
                 <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 text-center sm:text-left">
 
@@ -204,7 +205,6 @@ export default function Welcome() {
 
                 </div>
             </footer>
-
         </div>
     );
 }

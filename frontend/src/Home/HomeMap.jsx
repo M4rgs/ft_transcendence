@@ -150,26 +150,20 @@ export default function MoroccoMap() {
             className="morocco-map"
             onClick={handleMapClick}
         >
-            {/* Background glow */}
+            
             <div className="map-glow map-glow--one" />
             <div className="map-glow map-glow--two" />
 
-            {/* Morocco */}
             <div className="morocco-map__shape">
                 <Morocco
                     type="select-single"
                     size={600}
                     hoverColor="#8FD694"
-                    onSelect={(region) => {
-                        console.log(
-                            "Selected region:",
-                            region
-                        );
-                    }}
+                    selectColor="#8FD694"
                 />
             
 
-            {/* Workers */}
+            
             {workers.map((worker, index) => {
                 const workerPosition =
                     cityPosition[worker.city];

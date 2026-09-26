@@ -83,8 +83,8 @@ export default function App () {
                             <p className="hero-kicker">Your local skills, <strong>now one click away.</strong></p>
                             <p className="hero-summary">MOQAF connects you with trusted skilled workers near you — electricians, plumbers, masons, painters and more.</p>
                             <div className="hero-actions">
-                                    <RouteButton route="/" icon="search"> Find a Worker </RouteButton>
-                                    <RouteButton className="button button--outline" icon="tools">I’m a Worker</RouteButton>
+                                    <RouteButton route="/signup/customer" icon="search"> Find a Worker </RouteButton>
+                                    <RouteButton route="/signup/worker/" className="button button--outline" icon="tools">I’m a Worker</RouteButton>
                             </div>
                             <div className="trust-points"><span><i><Icon size={12} name="check"/></i> Trusted Workers </span><span><i><Icon size={12} name="check"/></i>Local Discovery</span><span><i><Icon name="check" size={12}/></i> Ratings & Reliability</span><span><i><Icon name="check" size={12}/></i> Easy Booking</span></div>
                         </div>
