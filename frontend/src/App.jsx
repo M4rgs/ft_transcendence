@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import CustomerSignup from "./pages/Auth/customer-signup/customer-signup";
-import Workersignup from "./pages/Auth/worker-signup";
+import Workersignup from "./pages/Auth/worker-signup/worker-signup";
 import CompanySignup from "./pages/Auth/company-signup";
 import NotFound from "./pages/NotFound/NotFound";
 import LandingPage from "./Home/LandingPage";
