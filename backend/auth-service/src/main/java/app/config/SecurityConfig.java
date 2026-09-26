@@ -35,6 +35,9 @@ public class SecurityConfig {
             )
             .oauth2Login(oauth -> oauth
                 .successHandler(googleSuccessHandler())
+                .failureHandler((request, response, exception) -> {
+                    response.sendRedirect("http://localhost:5173/");
+                })
             );
 
         return http.build();
