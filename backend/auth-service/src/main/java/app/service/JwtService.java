@@ -34,4 +34,13 @@ public class JwtService {
     public static String getEmail(String token) {
         return getClaims(token).get("email", String.class);
     }
+
+    public static boolean isValidateJwt(String token) {
+        try {
+            getClaims(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+}
 }
