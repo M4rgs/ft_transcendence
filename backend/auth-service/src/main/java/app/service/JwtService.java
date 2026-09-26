@@ -12,10 +12,11 @@ public class JwtService {
             Keys.hmacShaKeyFor(
                     "my-super-secret-key-that-is-at-least-32-bytes".getBytes());
 
-    public static String generateToken(String phone) {
+    public static String generateToken(String email, String role) {
 
         return Jwts.builder()
-                .claim("phone", phone)
+                .claim("email", email)
+                .claim("role", role)
                 .expiration(new Date(System.currentTimeMillis() + 86400000))
                 .issuedAt(new Date())
                 .signWith(KEY)
@@ -30,7 +31,7 @@ public class JwtService {
                 .getPayload();
     }
 
-    public static String getPhone(String token) {
-        return getClaims(token).get("phone", String.class);
+    public static String getEmail(String token) {
+        return getClaims(token).get("email", String.class);
     }
 }

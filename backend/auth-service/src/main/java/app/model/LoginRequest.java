@@ -7,6 +7,7 @@ public class LoginRequest {
     private String email;
     private String password;
     private String confirmpassword;
+    private String role;
 
     public String getFirstname() {
         return firstname;
@@ -20,6 +21,10 @@ public class LoginRequest {
         this.email = email;
     }
 
+    public String getRole() {
+        return role;
+    }
+    
     public String getLastname() {
         return lastname;
     }
@@ -42,6 +47,10 @@ public class LoginRequest {
 
     public String getPassword() {
         return password;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public void setPassword(String password) {
