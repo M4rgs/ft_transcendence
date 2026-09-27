@@ -88,12 +88,12 @@ export default function Welcome() {
     }
 
     const handleLogin = () => {
-        navigate("/login");
+        navigate("/AuthPage/login");
     };
 
-    const handleAdmin = () => {
-        navigate("/admin/login");
-    };
+    // const handleAdmin = () => {
+    //     navigate("/admin/login");
+    // };
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white flex flex-col">
@@ -106,7 +106,7 @@ export default function Welcome() {
             </header>
 
             {/* Main content */}
-            <main className="flex-1 flex flex-col items-center px-5 py-8 sm:px-6 sm:py-12">
+            <main className="flex-1  flex flex-col items-center justify-center px-5 py-8 sm:px-6 sm:py-12">
 
                 <div className="text-center mb-8 sm:mb-10 max-w-lg">
                     <div className="inline-flex items-center gap-2 bg-teal-50 border border-teal-100 text-teal-700 text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-2 rounded-full mb-5 sm:mb-6 tracking-wide uppercase">
@@ -174,9 +174,9 @@ export default function Welcome() {
                     Already have an account?{" "}
                     <button
                         onClick={handleLogin}
-                        className="text-teal-700 font-semibold hover:text-teal-800 hover:underline transition-colors"
+                        className="!font-bold !text-[#00786F]  font-semibold hover:text-[#4C9B69] hover:underline transition-colors"
                     >
-                        Log in
+                        Login
                     </button>
                 </p>
 
@@ -188,7 +188,6 @@ export default function Welcome() {
                     <span>
                         © 2026 MOQAF — Morocco's Skilled Worker Platform
                     </span>
-
                     <div className="flex gap-4">
                         <span className="hover:text-slate-600 cursor-pointer">
                             Privacy
@@ -202,7 +201,6 @@ export default function Welcome() {
                             Support
                         </span>
                     </div>
-
                 </div>
             </footer>
         </div>
