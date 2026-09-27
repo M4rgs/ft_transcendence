@@ -55,10 +55,10 @@ export default function SignupSidebar({ role }) {
 
           <div className="mb-8">
             <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-white xl:text-4xl">
-              {role === "customer" ? "Find the right" : role === "worker" ? "Easily find" : "Welcome back"}
+              {role === "customer" ? "Find the right" : role === "worker" ? "Easily find" : role === "company" ? "Find skilled" : "Welcome back"}
 
               <span className="mt-1 block text-teal-200">
-                {role === "customer" ? "skilled workers" : role === "worker" ? "your customers" : "to MOQAF"}
+                {role === "customer" ? "skilled workers" : role === "worker" ? "your customers" : role === "company" ? "workers for your projects" : "to MOQAF"}
               </span>
             </h1>
 

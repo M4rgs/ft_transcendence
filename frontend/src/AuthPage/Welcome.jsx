@@ -70,30 +70,24 @@ const cards = [
 ]
 
 export default function Welcome() {
-    const [selectRole, setSelectRole] = useState("");
     const navigate = useNavigate();
 
-    if (selectRole === "customer")
-    {   
-        navigate("/signup/customer");
 
-    }else if (selectRole === "company"){
-
-        navigate("/signup/company/");
-
-    }else if (selectRole === "worker"){
-
-        navigate("/signup/worker/");
+    const handleRoleSelection = (role) => {
         
+        if (role === "customer")
+        {   
+            navigate("/signup/customer");
+    
+        }else if (role === "company"){
+    
+            navigate("/signup/company");
+    
+        }else if (role === "worker"){
+    
+            navigate("/signup/worker");
+        }
     }
-
-    const handleLogin = () => {
-        navigate("/AuthPage/login");
-    };
-
-    // const handleAdmin = () => {
-    //     navigate("/admin/login");
-    // };
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white flex flex-col">
@@ -132,7 +126,7 @@ export default function Welcome() {
                     {cards.map(({ role, title, sub, icon, color }) => (
                         <button
                             key={role}
-                            onClick={() => setSelectRole(role)}
+                            onClick={() => handleRoleSelection(role)}
                             className={`
                                 group relative
                                 bg-gradient-to-b ${color}
@@ -173,7 +167,7 @@ export default function Welcome() {
                 <p className="text-xs sm:text-sm text-slate-500 text-center">
                     Already have an account?{" "}
                     <button
-                        onClick={handleLogin}
+                        onClick={() => navigate("/AuthPage/login")}
                         className="!font-bold !text-[#00786F]  font-semibold hover:text-[#4C9B69] hover:underline transition-colors"
                     >
                         Login

@@ -67,9 +67,9 @@ export default function App () {
             <div className="nav-wrap"><Logo />
                 <nav className={navOpen ? "nav-links is-open" : "nav-links"} aria-label="Primary navigation">
                     <a href="#home" onClick={() => setNavOpen(false)}>Home</a><a href="#how" onClick={() => setNavOpen(false)}>How It Works</a><a href="#customers" onClick={() => setNavOpen(false)}>For Customers</a><a href="#workers" onClick={() => setNavOpen(false)}>For Workers</a><a href="#companies" onClick={() => setNavOpen(false)}>For Companies</a><a href="#about" onClick={() => setNavOpen(false)}>About</a>
-                    <div className="mobile-actions"><RouteButton route="/login" className="button button--ghost">Log In</RouteButton><RouteButton route="/AuthPage/Welcome">Get Started</RouteButton></div>
+                    <div className="mobile-actions"><RouteButton route="/AuthPage/login" className="button button--ghost">Log In</RouteButton><RouteButton route="/AuthPage/Welcome">Get Started</RouteButton></div>
                 </nav>
-                <div className="nav-actions"><RouteButton route="/login" className="login-link">Log In</RouteButton><RouteButton route="/AuthPage/Welcome" className="button button--primary button--small">Get Started</RouteButton></div>
+                <div className="nav-actions"><RouteButton route="/AuthPage/login" className="login-link">Log In</RouteButton><RouteButton route="/AuthPage/Welcome" className="button button--primary button--small">Get Started</RouteButton></div>
                 <button className="menu-button" onClick={() => setNavOpen(!navOpen)} aria-label="Toggle navigation"><Icon name={navOpen ? "close" : "menu"} /></button>
             </div>
             </header>

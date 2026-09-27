@@ -82,7 +82,7 @@ export default function costumerSignup() {
           <div className="w-full max-w-lg">
             <div className="mb-5 flex items-center justify-between text-xs text-slate-500">
               <Link
-                to="/"
+                onClick={() => navigate(-1)}
                 className="flex items-center gap-1 font-semibold text-[#087f77] hover:text-[#066b65]"
               >
                 <ArrowLeft size={16} />
@@ -259,7 +259,7 @@ export default function costumerSignup() {
           <p className="mt-6 text-center text-sm text-slate-500">
             Already have an account?{" "}
             <Link
-              to="/login"
+              onClick={() => navigate("/AuthPage/login")}
               className="font-semibold text-[#087f77] hover:text-[#066b65]"
             >
               Sign in

@@ -20,6 +20,7 @@ const onSubmit = (e) => {
     location.trim() === "" ||
     agree === false
   ) {
+    
     setErrors({ required: "Something is missing" });
     return;
   }
@@ -366,7 +367,7 @@ const onSubmit = (e) => {
             Already have an account?{" "}
             <Link
             type="button"
-            to="https://www.google.com/"
+            onClick={() => navigate("/AuthPage/login")}
             className="hover:border-teal-400 hover:border-b hover:text-teal-700 transition-colors">
               <span className="text-teal-700">Login</span></Link>
           </p>
