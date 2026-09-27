@@ -10,11 +10,12 @@ import {
 } from "lucide-react";
 
 export default function SignupSidebar({ role }) {
+
   const features = [
-  {
-    icon: role === "customer" ? <Map className="h-5 w-5" /> : <BriefcaseBusiness className="h-5 w-5" />,
-    text: role === "customer" ? "Find workers on the map" : "Find jobs near you",
-  },
+    {
+      icon: role === "customer" ? <Map className="h-5 w-5" /> : <BriefcaseBusiness className="h-5 w-5" />,
+      text: role === "customer" ? "Find workers on the map" : "Find jobs near you",
+    },
     {
       icon: role === "customer" ? <Shield className="h-5 w-5" /> : <BadgeCheck className="h-5 w-5" />,
       text: role == "customer" ? "Trust & reliability scores" : "Build your professional profile",
@@ -54,10 +55,10 @@ export default function SignupSidebar({ role }) {
 
           <div className="mb-8">
             <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-white xl:text-4xl">
-              {role === "customer" ? "Find the right" : "Easily find"}
+              {role === "customer" ? "Find the right" : role === "worker" ? "Easily find" : role === "company" ? "Find skilled" : "Welcome back"}
 
               <span className="mt-1 block text-teal-200">
-                {role === "customer" ? "skilled workers" : "your customers"}
+                {role === "customer" ? "skilled workers" : role === "worker" ? "your customers" : role === "company" ? "workers for your projects" : "to MOQAF"}
               </span>
             </h1>
 

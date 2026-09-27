@@ -70,16 +70,24 @@ const cards = [
 ]
 
 export default function Welcome() {
-    const [selectRole, setSelectRole] = useState("customer");
     const navigate = useNavigate();
 
-    const handleLogin = () => {
-        navigate("/login");
-    };
 
-    const handleAdmin = () => {
-        navigate("/admin/login");
-    };
+    const handleRoleSelection = (role) => {
+        
+        if (role === "customer")
+        {   
+            navigate("/signup/customer");
+    
+        }else if (role === "company"){
+    
+            navigate("/signup/company");
+    
+        }else if (role === "worker"){
+    
+            navigate("/signup/worker");
+        }
+    }
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-white flex flex-col">
@@ -92,9 +100,8 @@ export default function Welcome() {
             </header>
 
             {/* Main content */}
-            <main className="flex-1 flex flex-col items-center px-5 py-8 sm:px-6 sm:py-12">
+            <main className="flex-1  flex flex-col items-center justify-center px-5 py-8 sm:px-6 sm:py-12">
 
-                {/* Hero */}
                 <div className="text-center mb-8 sm:mb-10 max-w-lg">
                     <div className="inline-flex items-center gap-2 bg-teal-50 border border-teal-100 text-teal-700 text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-2 rounded-full mb-5 sm:mb-6 tracking-wide uppercase">
                         <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
@@ -110,18 +117,16 @@ export default function Welcome() {
                     </p>
                 </div>
 
-                {/* Question */}
                 <p className="text-sm sm:text-base font-semibold text-slate-700 mb-5 sm:mb-6 text-center">
                     How will you use MOQAF?
                 </p>
 
-                {/* Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 w-full max-w-3xl mb-7 sm:mb-8">
 
                     {cards.map(({ role, title, sub, icon, color }) => (
                         <button
                             key={role}
-                            onClick={() => setSelectRole(role)}
+                            onClick={() => handleRoleSelection(role)}
                             className={`
                                 group relative
                                 bg-gradient-to-b ${color}
@@ -159,35 +164,24 @@ export default function Welcome() {
 
                 </div>
 
-                {/* Login */}
                 <p className="text-xs sm:text-sm text-slate-500 text-center">
                     Already have an account?{" "}
                     <button
-                        onClick={handleLogin}
-                        className="text-teal-700 font-semibold hover:text-teal-800 hover:underline transition-colors"
+                        onClick={() => navigate("/AuthPage/login")}
+                        className="!font-bold !text-[#00786F]  font-semibold hover:text-[#4C9B69] hover:underline transition-colors"
                     >
-                        Log in
+                        Login
                     </button>
                 </p>
 
-                {/* Admin */}
-                <button
-                    onClick={handleAdmin}
-                    className="mt-3 sm:mt-4 text-xs sm:text-sm font-medium text-slate-300 hover:text-teal-800 hover:underline transition-colors"
-                >
-                    Admin access
-                </button>
-
             </main>
 
-            {/* Footer */}
             <footer className="border-t border-slate-100 py-4 px-5 sm:px-8">
                 <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 text-center sm:text-left">
 
                     <span>
                         © 2026 MOQAF — Morocco's Skilled Worker Platform
                     </span>
-
                     <div className="flex gap-4">
                         <span className="hover:text-slate-600 cursor-pointer">
                             Privacy
@@ -201,10 +195,8 @@ export default function Welcome() {
                             Support
                         </span>
                     </div>
-
                 </div>
             </footer>
-
         </div>
     );
 }

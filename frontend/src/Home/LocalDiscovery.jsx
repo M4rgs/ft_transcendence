@@ -97,7 +97,7 @@ function RouteButton({
 {
 
     return (
-        <a className={className} href={`#${route}`} data-route={route}>
+        <a className={className} href={`${route}`} data-route={route}>
             {icon && <Icon name={icon} size={18} />}
             {children}
         </a>
@@ -165,7 +165,7 @@ export default function LocalDiscovery() {
                         </div>
                     )}
                     </div>
-                        <RouteButton route="/home" className="button button--primary button--wide">Explore the map <Icon name="arrow" size={17}/></RouteButton>
+                        <RouteButton route="/signup/customer" className="button button--primary button--wide">Explore the map <Icon name="arrow" size={17}/></RouteButton>
                     </div>
                     <div className="large-map">
                         <CasablancaMap large/>

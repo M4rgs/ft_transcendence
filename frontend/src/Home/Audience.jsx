@@ -191,7 +191,7 @@ function RouteButton({
 {
 
     return (
-        <a className={className} href={`#${route}`} data-route={route}>
+        <a className={className} href={`${route}`} data-route={route}>
             {icon && <Icon name={icon} size={18} />}
             {children}
         </a>
@@ -262,7 +262,7 @@ export default function Audience() {
                                         {f}
                                     </span>)}
                         </div>
-                        <RouteButton route="/customer-map" icon="search">Find a Worker</RouteButton>
+                        <RouteButton route="/signup/customer" icon="search">Find a Worker</RouteButton>
                     </div>
                     <div className="audience-visual reveal">
                         <AudienceMockup type="customer" />
@@ -291,7 +291,7 @@ export default function Audience() {
                                 </span>
                             )}
                         </div>
-                        <RouteButton route="/worker-signup" icon="arrow">Join as a Worker</RouteButton>
+                        <RouteButton route="/signup/worker/" icon="arrow">Join as a Worker</RouteButton>
                         </div>
                 </div>
             </section>
@@ -309,7 +309,7 @@ export default function Audience() {
                                     <span key={f}><i><Icon name="check" size={13}/></i>{f}</span>
                             )}
                         </div>
-                        <RouteButton route="/company-signup" icon="building">For Companies</RouteButton>
+                        <RouteButton route="/signup/company/" icon="building">For Companies</RouteButton>
                     </div>
                     <div className="audience-visual reveal">
                         <AudienceMockup type="company"/>

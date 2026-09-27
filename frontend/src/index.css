@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@500;600;700&display=swap');
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
 
 
 
@@ -492,8 +494,18 @@ footer{padding:70px 0 25px;color:white;background:#062d2b}.footer-top{display:gr
   html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}
 }
 
-@media (max-width:768px){.floating-worker--a{left:20%}}
-@media (max-width:520px){.floating-worker--a{left:18%}}
+@media (max-width:768px){
+
+    .floating-worker--a{
+        left:20%
+    }
+}
+@media (max-width:520px){
+
+    .floating-worker--a{
+        left:18%
+    }
+}
 
 
 
@@ -1035,5 +1047,9 @@ footer{padding:70px 0 25px;color:white;background:#062d2b}.footer-top{display:gr
         display: none;
     }
 }
+
+
+
+
 
 

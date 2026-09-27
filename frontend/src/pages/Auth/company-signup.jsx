@@ -66,7 +66,7 @@ function CompanySignup() {
                         {/* Back */}
                         <div className="mb-5 flex items-center justify-between text-xs text-slate-500">
                             <Link
-                                to="/"
+                                onClick={() => navigate(-1)}
                                 className="flex items-center gap-1 font-semibold text-[#087f77] hover:text-[#066b65]"
                             >
                                 <ArrowLeft size={16} />

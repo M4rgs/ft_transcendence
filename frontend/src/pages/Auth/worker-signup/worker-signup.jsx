@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import SignupSidebar from "../../../components/auth/SignupSidebar";
 import PasswordStrength from "../../../components/auth/PasswordStrength";
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
@@ -20,6 +20,7 @@ const onSubmit = (e) => {
     location.trim() === "" ||
     agree === false
   ) {
+    
     setErrors({ required: "Something is missing" });
     return;
   }
@@ -112,6 +113,8 @@ const onSubmit = (e) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
 
+  const navigate = useNavigate();
+
   return (
     <div className="min-h-screen bg-slate-50 flex">
     <div className="w-[30%] shrink-0 [&>div]:h-full">
@@ -119,7 +122,7 @@ const onSubmit = (e) => {
     </div>
     <div className="flex-1 bg-slate-50 p-8 flex flex-col justify-center items-center text-black">
       <div className="flex items-center justify-between w-full max-w-sm mb-6">
-        <Link type="button" className="flex items-center gap-1 text-xs text-slate-500 hover:text-sm transition-all duration-100" to="/"><ArrowLeft size={14}/>back</Link>
+        <Link type="button" className="flex items-center gap-1 text-xs text-slate-500 hover:text-sm transition-all duration-100" onClick={() => navigate(-1)}><ArrowLeft size={14}/>back</Link>
       </div>
       <h1 className="text-2xl font-bold mb-1">Create your worker account</h1>
       <p className="text-sm text-slate-400 mb-6">
@@ -364,7 +367,7 @@ const onSubmit = (e) => {
             Already have an account?{" "}
             <Link
             type="button"
-            to="https://www.google.com/"
+            onClick={() => navigate("/AuthPage/login")}
             className="hover:border-teal-400 hover:border-b hover:text-teal-700 transition-colors">
               <span className="text-teal-700">Login</span></Link>
           </p>
