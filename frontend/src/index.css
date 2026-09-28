@@ -63,8 +63,19 @@ svg { display: block; }
 .language i { width:2px; height:2px; border-radius:50%; background:#94a3b8; }
 .login-link { font-size:13px; font-weight:700; color:var(--teal-dark); }
 .button { min-height:50px; padding:0 23px; display:inline-flex; align-items:center; justify-content:center; gap:10px; border:1px solid transparent; border-radius:14px; font-size:14px; font-weight:750; cursor:pointer; transition:transform .25s ease, box-shadow .25s ease, background .25s ease; }
-.button:hover { transform:translateY(-2px); }
-.button--primary { color:white; background:linear-gradient(135deg,#0f8b81,var(--teal)); box-shadow:0 12px 25px rgba(15,118,110,.22); }
+
+.button:hover { 
+
+    transform:translateY(-2px); 
+}
+
+.button--primary { 
+
+    color:white; 
+    background:linear-gradient(135deg,#0f8b81,var(--teal)); 
+    box-shadow:0 12px 25px rgba(15,118,110,.22); 
+}
+
 .button--primary:hover { box-shadow:0 16px 32px rgba(15,118,110,.3); }
 .button--small { min-height:42px; padding-inline:20px; border-radius:12px; }
 .button--outline { color:var(--teal); border-color:rgba(15,118,110,.45); background:rgba(255,255,255,.6); }
