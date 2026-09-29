@@ -86,7 +86,7 @@ export default function Login(){
                                 </label> 
                                 <button type="button" className="text-sm !text-teal-700 hover:text-teal-800 hover:underline" > Forgot password? </button> 
                             </div>
-                            <button type="submit" className="w-full py-3 px-6 rounded-xl bg-teal-700 !text-white !font-semibold hover:bg-teal-800 transition-colors mt-1 shadow-sm" > Login </button>
+                            <button type="submit" className="mb-4 w-full button button--primary !font-semibold" > Login </button>
 
                             <div className="flex items-center gap-3 my-1"> 
                                 <div className="flex-1 h-px bg-slate-200" /> 
@@ -125,7 +125,6 @@ export default function Login(){
                             <p className="text-center text-sm text-slate-500 mt-2"> 
                                 Don't have an account?{" "} 
                                 <button type="button" onClick={() => navigate("/AuthPage/Welcome") } className="!text-teal-700 font-semibold hover:text-teal-800 hover:underline" > Sign up </button> 
-                                {/* <p className="text-center text-xs text-slate-400 mt-2"> Admin access </p> */}
                             </p>
                         </form>
                     </div>
@@ -133,6 +132,5 @@ export default function Login(){
             </div>
         </div>
     );
-
 
 }
