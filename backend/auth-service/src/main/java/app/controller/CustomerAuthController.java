@@ -1,8 +1,7 @@
 package app.controller;
 
-import app.model.LoginRequest;
+import app.model.CustomerRequest;
 import app.model.Customer;
-import app.model.ProfileRequest;
 import app.repository.CustomerRepository;
 import app.service.JwtService;
 
@@ -45,7 +44,7 @@ public class CustomerAuthController {
         this.customerRepository = customerRepository;
     }
 
-    private ResponseEntity <String> validate(LoginRequest req) {
+    private ResponseEntity <String> validate(CustomerRequest req) {
 
         if (req.getConfirmpassword() == null ||
             req.getPassword() == null ||
@@ -89,9 +88,9 @@ public class CustomerAuthController {
 
         return null;
     }
-    // Ba9i khasni nsayb wa7 route l GET /api/auth/me hwa lwl nchof wach deja logged in , si non rah ghaydoz l had post mapper, si oui rah gha redirect l home page !!
+
     @PostMapping("/api/auth/customer/register")
-    public ResponseEntity <String> register(@RequestBody LoginRequest req, HttpServletRequest request, HttpServletResponse response) {
+    public ResponseEntity <String> register(@RequestBody CustomerRequest req, HttpServletRequest request, HttpServletResponse response) {
         
 
         Cookie[] cookies = request.getCookies();
@@ -131,26 +130,7 @@ public class CustomerAuthController {
                 .build();
 
         response.addHeader("Set-Cookie", cookie.toString());
-        // response.sendRedirect("http://localhost:5173/");
-        // ProfileRequest profile = new ProfileRequest();
 
-        // profile.setUserId(user.getId());
-        // profile.setFirstName(req.getFirstname());
-        // profile.setUsername(req.getUsernameee());
-        // profile.setLastName(req.getLastname());
-
-        // RestClient client = RestClient.create();
-        // try {
-        //     client.post()
-        //         .uri("http://user-service:8888/internal/users")
-        //         .body(profile)
-        //         .retrieve()
-        //         .toBodilessEntity();
-        // }
-        // catch (Exception e) {
-        //     userRepository.delete(user);
-        //     return ResponseEntity.status(500).body("Could not create profile.");
-        // }
         return ResponseEntity.ok("Reisteration completed !\nPlease login");
     }
 
@@ -173,32 +153,4 @@ public class CustomerAuthController {
         return ResponseEntity.status(401).body("Not authenticated");
     }
 
-    // @PostMapping("/api/auth/login")
-    // public ResponseEntity <String> login(@RequestBody LoginRequest req, HttpServletResponse response) {
-        
-    //     User user = userRepository.findByUsername(req.getUsernameee());
-
-    //     if (user == null || req.getPassword() == null)
-    //         return ResponseEntity.status(400).body("Invalid username or password.");
-
-    //     if (!encoder.matches(req.getPassword(), user.getPassword()))
-    //         return ResponseEntity.status(400).body("Invalid username or password.");
-
-    //     String token = JwtService.generateToken(
-    //                     user.getUsername(),
-    //                     user.getEmail()
-    //                 );
-
-    //     ResponseCookie cookie = ResponseCookie.from("SESSION", token)
-    //         .httpOnly(true)
-    //         .secure(false)
-    //         .path("/")
-    //         .sameSite("Strict")
-    //         .maxAge(60 * 60 * 24)
-    //         .build();
-
-    //     response.addHeader("Set-Cookie", cookie.toString());
-
-    //     return ResponseEntity.ok("Welcome " + user.getUsername() + " !");
-    // }
 }
