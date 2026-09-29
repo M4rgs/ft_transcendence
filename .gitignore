@@ -1,14 +1,7 @@
 frontend/node_modules
-
-# Secrets — NEVER commit
 .env
-.env.local
-
 # Maven build output
 **/target/
-
 # macOS
 .DS_Store
-
-# IDE
 .vscode/
