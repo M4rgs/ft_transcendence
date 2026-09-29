@@ -2,6 +2,7 @@ import SignupSidebar from "../../../components/auth/SignupSidebar";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 import { useState } from "react";
+import AuthLogin from "./api/authLogin";
 
 
 function Input ( {lable, value, type = "text", placeholder, onChange }) {
@@ -14,9 +15,9 @@ function Input ( {lable, value, type = "text", placeholder, onChange }) {
     return (
 
         <div className="flex flex-col gap-1.5">
-            <lable  className="text-sm font-medium text-slate-700">
+            <label  className="text-sm font-medium text-slate-700">
                 {lable} <span className="text-red-500">*</span>
-            </lable>
+            </label>
             
             <div className="relative">
                 <input 
@@ -51,11 +52,32 @@ export default function Login(){
     const [password, setPassword] = useState("");
     const [ rememberMe, setRememberMe ] = useState(false);
     const [ Email, SetEmail ] = useState("");
+    const [ Error,  setError ] = useState("");
 
     const navigate = useNavigate();
 
-    return (
 
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        
+        try {
+
+            const data = await  AuthLogin(Email, password);
+
+            console.log("Login successful:", data);
+
+        } catch (error) {
+            // set the Error alirte
+            setError(error.message);  
+
+        }finally{
+            // set the loading animation
+            console.log("login failed");
+        }
+        
+    }
+
+    return (
         <div className="min-h-screen bg-slate-50 flex">
             <div className="grid min-h-screen w-full lg:grid-cols-[30%_70%]">
                 <SignupSidebar role="Login" />
@@ -75,9 +97,10 @@ export default function Login(){
                             <p className="text-slate-500 text-sm"> Sign in to your MOQAF account </p> 
                         </div>
                         <form
+                            onSubmit={handleSubmit}
                             className="flex flex-col gap-4"
                         >   
-                            <Input lable="Email" placeholder="XXX@gmail.com" value={Email} onChange={SetEmail}/>
+                            <Input lable="Email" placeholder="tiger@example.com" value={Email} onChange={SetEmail}/>
                             <Input lable="Password" type="password" placeholder="••••••••" value={password} onChange={setPassword} />
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer" > 
@@ -86,7 +109,11 @@ export default function Login(){
                                 </label> 
                                 <button type="button" className="text-sm !text-teal-700 hover:text-teal-800 hover:underline" > Forgot password? </button> 
                             </div>
-                            <button type="submit" className="mb-4 w-full button button--primary !font-semibold" > Login </button>
+                            
+                            {Error && (
+                                <p className="text-sm text-red-600 mb-4">{Error}</p>
+                            )}
+                            <button  type="submit" className="mb-4 w-full button button--primary !font-semibold" > Login </button>
 
                             <div className="flex items-center gap-3 my-1"> 
                                 <div className="flex-1 h-px bg-slate-200" /> 
@@ -118,7 +145,6 @@ export default function Login(){
                                     >
                                         <path d="M19.581 16.851H24v-4.439ZM24 3.574h-4.419v4.42l-4.419 4.418v4.44h4.419v-4.44L24 7.993Zm-4.419 0h-4.419v4.42zm-6.324 8.838H4.419l8.838-8.838H8.838L0 12.412v3.595h8.838v4.419h4.419z" />
                                     </svg>
-
                                     Continue with 42
                                 </button>
                             </div>
@@ -132,5 +158,4 @@ export default function Login(){
             </div>
         </div>
     );
-
 }
