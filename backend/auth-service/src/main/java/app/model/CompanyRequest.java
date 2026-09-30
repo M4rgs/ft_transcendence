@@ -12,6 +12,7 @@ public class CompanyRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
+    @Pattern(regexp= ".*[!@#$%^&*()_+\\-=].*", message= "Wrong password format")
     @Size(min = 8, max = 15, message = "Password must be 8-15 chars")
     private String password;
 
@@ -33,5 +34,21 @@ public class CompanyRequest {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getCompanyName() { return companyName; }
+    public void setCompanyName(String companyName) { this.companyName = companyName; }
+
+    public String getCompanyType() { return companyType; }
+    public void setCompanyType(String companyType) { this.companyType = companyType; }
+
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
+
+    public String getCompanySize() { return companySize; }
+    public void setCompanySize(String companySize) { this.companySize = companySize; }
+
+    public String getConfirmpassword() { return confirmpassword; }
+    public void setConfirmpassword(String confirmpassword) { this.confirmpassword = confirmpassword; }
+
 
 }
