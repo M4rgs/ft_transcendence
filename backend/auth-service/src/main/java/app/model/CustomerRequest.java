@@ -1,12 +1,32 @@
 package app.model;
 
 public class CustomerRequest {
+
+    @NotBlank(message = "First name missing")
+    @Pattern(regexp = "^[a-zA-ZÀ-ÿ '-]+$", message= "Wrong firstname format")
     private String firstname;
+
+    @NotBlank(message = "Last name missing")
+    @Pattern(regexp = "^[a-zA-ZÀ-ÿ '-]+$", message= "Wrong lastname format")
     private String lastname;
+
+    @NotBlank(message = "Phone number missing")
+    @Pattern(regexp = "^\\+[0-9]{8,15}$", message "Wrong password format")
     private String phonenumber;
+
+    @NotBlank(message = "Email is missing")
+    @Email(message= "Wrong email format")
     private String email;
+
+    @NotBlank(message= "Password is missing")
+    @Pattern(regexp= ".*[!@#$%^&*()_+\\-=].*", message= "Wrong password format")
+    @Size(min = 8, max = 15, message= "Password must be 8-15 chars")
     private String password;
+
+    @NotBlank(message ="Confirm password is missing")
     private String confirmpassword;
+
+    
     private String role;
 
     public String getFirstname() {
