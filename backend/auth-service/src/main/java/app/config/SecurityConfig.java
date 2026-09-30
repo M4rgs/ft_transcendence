@@ -1,6 +1,6 @@
 package app.config;
 
-import app.model.Customer;
+import app.model.User;
 import app.repository.CustomerRepository;
 import app.service.JwtService;
 
@@ -85,29 +85,29 @@ public class SecurityConfig {
         String firstname = googleUser.getAttribute("given_name");
         String lastname = googleUser.getAttribute("family_name");
 
-        Customer customer =
+        User user =
             customerRepository.findByEmail(email);
 
-        if (customer == null) {
+        if (user == null) {
 
-            customer = new Customer();
+            user = new User();
 
-            customer.setGoogleId(googleId);
-            customer.setEmail(email);
-            customer.setFirstName(firstname);
-            customer.setLastName(lastname);
-            customer.setRole(role);
+            user.setGoogleId(googleId);
+            user.setEmail(email);
+            // user.setFirstName(firstname);
+            // user.setLastName(lastname);
+            user.setRole(role);
 
-            customerRepository.save(customer);
+            customerRepository.save(user);
         }
-        else if (customer.getGoogleId() == null) {
+        else if (user.getGoogleId() == null) {
 
-            customer.setGoogleId(googleId);
+            user.setGoogleId(googleId);
 
-            customerRepository.save(customer);
+            customerRepository.save(user);
         }
 
-        createSession(customer, response);
+        createSession(user, response);
     }
 
     private void handleIntra( OAuth2User intraUser, HttpServletResponse response, String role)  {
@@ -121,28 +121,28 @@ public class SecurityConfig {
         String lastname = intraUser.getAttribute("last_name");
 
 
-        Customer customer = customerRepository.findByEmail(email);
+        User user = customerRepository.findByEmail(email);
 
-        if (customer == null) {
+        if (user == null) {
 
-            customer = new Customer();
+            user = new User();
 
-            customer.setEmail(email);
-            customer.setFirstName(firstname);
-            customer.setLastName(lastname);
-            customer.setRole(role);
+            user.setEmail(email);
+            // user.setFirstName(firstname);
+            // user.setLastName(lastname);
+            user.setRole(role);
 
-            customerRepository.save(customer);
+            customerRepository.save(user);
         }
 
-        createSession(customer, response);
+        createSession(user, response);
     }
 
-    private void createSession( Customer customer, HttpServletResponse response) {
+    private void createSession( User user, HttpServletResponse response) {
 
         String token = JwtService.generateToken(
-            customer.getEmail(),
-            customer.getRole()
+            user.getEmail(),
+            user.getRole()
         );
 
         ResponseCookie cookie =
