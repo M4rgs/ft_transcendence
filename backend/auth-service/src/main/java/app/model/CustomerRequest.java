@@ -1,5 +1,11 @@
 package app.model;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+
 public class CustomerRequest {
 
     @NotBlank(message = "First name missing")
@@ -11,7 +17,7 @@ public class CustomerRequest {
     private String lastname;
 
     @NotBlank(message = "Phone number missing")
-    @Pattern(regexp = "^\\+[0-9]{8,15}$", message "Wrong password format")
+    @Pattern(regexp = "^\\+[0-9]{8,15}$", message = "Wrong password format")
     private String phonenumber;
 
     @NotBlank(message = "Email is missing")
