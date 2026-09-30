@@ -1,11 +1,11 @@
 package app.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import app.model.Customer;
+import app.model.User;
 
-public interface CustomerRepository extends JpaRepository<Customer, Long> {
+public interface CustomerRepository extends JpaRepository<User, Long> {
 
-    Customer findByPhone(String phone);
+    User findByPhone(String phone);
 
-    Customer findByEmail(String email);
+    User findByEmail(String email);
 }

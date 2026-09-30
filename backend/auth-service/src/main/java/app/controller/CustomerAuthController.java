@@ -1,7 +1,7 @@
 package app.controller;
 
 import app.model.CustomerRequest;
-import app.model.Customer;
+import app.model.User;
 import app.repository.CustomerRepository;
 import app.service.JwtService;
 
@@ -109,17 +109,15 @@ public class CustomerAuthController {
         if (error != null)
             return error;
 
-        Customer customer = new Customer(
+        User user = new User(
                 req.getPhonenumber(),
-                req.getFirstname(),
-                req.getLastname(),
                 req.getEmail(),
                 "customer",
                 encoder.encode(req.getPassword())
         );
 
-        customerRepository.save(customer);
-        String token = JwtService.generateToken(customer.getEmail(), customer.getRole());
+        customerRepository.save(user);
+        String token = JwtService.generateToken(user.getEmail(), user.getRole());
 
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
                 .httpOnly(true)

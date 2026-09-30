@@ -2,8 +2,8 @@ package app.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "customers")
-public class Customer {
+@Table(name = "users")
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -15,25 +15,19 @@ public class Customer {
     @Column(unique = true)
     private String email;
 
-    private String firstname;
-
-    private String lastname;
-
     private String password;
 
     @Column(unique = true)
     private String googleId;
-
+    
     private String role;
 
 
-    public Customer() {}
+    public User() {}
 
-    public Customer(String phone, String firstname, String lastname, String email, String role, String password) {
+    public User(String phone, String email, String role, String password) {
         
         this.phone = phone;
-        this.firstname = firstname;
-        this.lastname = lastname;
         this.email = email;
         this.password = password;
         this.role = role;
@@ -49,14 +43,6 @@ public class Customer {
 
     public String getPhone() {
         return phone;
-    }
-
-    public String getFirstName() {
-        return firstname;
-    }
-
-    public String getLastName() {
-        return lastname;
     }
 
     public String getPassword() {
@@ -87,13 +73,6 @@ public class Customer {
         this.email = email;
     }
 
-    public void setFirstName(String firstname) {
-        this.firstname = firstname;
-    }
-
-    public void setLastName(String lastname) {
-        this.lastname = lastname;
-    }
     public void setPassword(String password) {
         this.password = password;
     }
