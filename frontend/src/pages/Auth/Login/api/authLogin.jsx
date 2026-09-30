@@ -3,7 +3,7 @@ import React from "react";
 
 export default async function login (email, password){
 
-    const res = await fetch("http://localhost:8080/api/auth/login",{
+    const res = await fetch("/api/auth/login",{
 
         method: "POST",
 
