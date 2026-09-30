@@ -2,7 +2,7 @@ package app.controller;
 
 import app.model.CustomerRequest;
 import app.model.User;
-import app.repository.CustomerRepository;
+import app.repository.UserRepository;
 import app.service.JwtService;
 
 import jakarta.validation.Valid;
@@ -23,11 +23,11 @@ import jakarta.servlet.http.Cookie;
 @RestController
 public class CustomerAuthController {
 
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
-    public CustomerAuthController(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
+    public CustomerAuthController(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
 
@@ -47,10 +47,10 @@ public class CustomerAuthController {
         if (!req.getPassword().equals(req.getConfirmpassword()))
             return ResponseEntity.status(400).body("Passwords do not match.");
 
-        if (customerRepository.findByPhone(req.getPhonenumber()) != null)
+        if (userRepository.findByPhone(req.getPhonenumber()) != null)
             return ResponseEntity.status(409).body("Phone already exists.");
 
-        if (customerRepository.findByEmail(req.getEmail()) != null)
+        if (userRepository.findByEmail(req.getEmail()) != null)
             return ResponseEntity.status(409).body("Email already exists.");
 
         User user = new User(
@@ -60,7 +60,7 @@ public class CustomerAuthController {
                 encoder.encode(req.getPassword())
         );
 
-        customerRepository.save(user);
+        userRepository.save(user);
         String token = JwtService.generateToken(user.getEmail(), user.getRole());
 
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)

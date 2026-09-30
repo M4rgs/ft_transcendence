@@ -1,7 +1,7 @@
 package app.config;
 
 import app.model.User;
-import app.repository.CustomerRepository;
+import app.repository.UserRepository;
 import app.service.JwtService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,10 +19,10 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 @Configuration
 public class SecurityConfig {
 
-    private final CustomerRepository customerRepository;
+    private final UserRepository userRepository;
 
-    public SecurityConfig(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
+    public SecurityConfig(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     @Bean
@@ -86,7 +86,7 @@ public class SecurityConfig {
         String lastname = googleUser.getAttribute("family_name");
 
         User user =
-            customerRepository.findByEmail(email);
+            userRepository.findByEmail(email);
 
         if (user == null) {
 
@@ -98,13 +98,13 @@ public class SecurityConfig {
             // user.setLastName(lastname);
             user.setRole(role);
 
-            customerRepository.save(user);
+            userRepository.save(user);
         }
         else if (user.getGoogleId() == null) {
 
             user.setGoogleId(googleId);
 
-            customerRepository.save(user);
+            userRepository.save(user);
         }
 
         createSession(user, response);
@@ -121,7 +121,7 @@ public class SecurityConfig {
         String lastname = intraUser.getAttribute("last_name");
 
 
-        User user = customerRepository.findByEmail(email);
+        User user = userRepository.findByEmail(email);
 
         if (user == null) {
 
@@ -132,7 +132,7 @@ public class SecurityConfig {
             // user.setLastName(lastname);
             user.setRole(role);
 
-            customerRepository.save(user);
+            userRepository.save(user);
         }
 
         createSession(user, response);
