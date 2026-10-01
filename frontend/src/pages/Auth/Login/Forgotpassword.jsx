@@ -33,7 +33,6 @@ export default function Forgotpassword (){
     return (
         <div className="min-h-screen bg-slate-50 flex">
             <div className="grid min-h-screen w-full lg:grid-cols-[30%_70%]">
-                <div></div>
                 <SignupSidebar  role="Login" />
                 <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
                     <div className="w-full max-w-lg ">
