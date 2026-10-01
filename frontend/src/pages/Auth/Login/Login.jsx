@@ -5,7 +5,7 @@ import { useState } from "react";
 import AuthLogin from "./api/authLogin";
 
 
-export function Input ( {lable, value, type = "text", placeholder, onChange }) {
+function Input ( {lable, value, type = "text", placeholder, onChange }) {
 
     const [show, setShow] = useState(false);
 
@@ -34,9 +34,9 @@ export function Input ( {lable, value, type = "text", placeholder, onChange }) {
                         type="button"
                     >
                         {show ? (
-                            <Eye size={16} />
-                        ): (
                             <EyeOff size={16}/>
+                        ): (
+                            <Eye size={16} />
                         )}
                     </button>
                 )}
@@ -66,21 +66,13 @@ export default function Login(){
 
             console.log("Login successful:", data);
 
-            if (data.role === "customer")
-                navigate("/AuthPage/login/CustomerDashboard");
-            else if (data.role === "company"){
-                    navigate("/");
-            }else if (data.role === "worker"){
-                navigate("/");
-            }
-
         } catch (error) {
             // set the Error alirte
             setError(error.message);  
 
         }finally{
             // set the loading animation
-            // console.log("login failed");
+            console.log("login failed");
         }
         
     }
@@ -115,7 +107,7 @@ export default function Login(){
                                     <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe( e.target.checked ) } className="accent-teal-600 rounded" /> 
                                         Remember me 
                                 </label> 
-                                <button type="button" onClick={() => navigate("/AuthPage/forgotpassword")} className="text-sm !text-teal-700 hover:text-teal-800 hover:underline" > Forgot password? </button> 
+                                <button type="button" className="text-sm !text-teal-700 hover:text-teal-800 hover:underline" > Forgot password? </button> 
                             </div>
                             
                             {Error && (
