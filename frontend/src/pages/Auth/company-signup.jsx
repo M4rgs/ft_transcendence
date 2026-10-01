@@ -13,16 +13,18 @@ function CompanySignup() {
     const [phone, setPhone] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+    const [confirmpassword, setConfirmPassword] = useState("");
     const [location, setLocation] = useState("");
     const [companySize, setCompanySize] = useState("");
     const [agreedToTerms, setAgreedToTerms] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState("");
+    const [result, setResult] = useState("");
     const navigate = useNavigate();
 
-    const handleSubmit = (event) => {
+    async function handleSubmit(event) 
+    {
         event.preventDefault();
 
         if (
@@ -31,7 +33,7 @@ function CompanySignup() {
             !phone ||
             !email ||
             !password ||
-            !confirmPassword ||
+            !confirmpassword ||
             !location ||
             !companySize
         ) {
@@ -39,7 +41,7 @@ function CompanySignup() {
             return;
         }
 
-        if (password !== confirmPassword) {
+        if (password !== confirmpassword) {
             setError("Passwords do not match");
             return;
         }
@@ -49,8 +51,37 @@ function CompanySignup() {
             return;
         }
 
-        console.log("Form is valid!");
-    };
+        try
+        {
+            const response = await fetch("/api/auth/company/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    companyName: companyName,
+                    companyType: companyType,
+                    phone: phone,
+                    email: email,
+                    password: password,
+                    confirmpassword: confirmpassword,
+                    location: location,
+                    companySize: companySize,
+                }),
+            });
+
+            const text = await response.text();
+            setResult(text);
+            if (response.ok)
+                navigate("/");
+        }
+        catch (err) 
+        {
+            console.error(err);
+            setResult("Failed to connect to the server.");
+        }
+    }
 
     return (
         <div className="min-h-screen bg-slate-50 flex">
@@ -187,7 +218,7 @@ function CompanySignup() {
                                     <input
                                         type={showConfirmPassword ? "text" : "password"}
                                         placeholder="••••••••"
-                                        value={confirmPassword}
+                                        value={confirmpassword}
                                         onChange={(event) => setConfirmPassword(event.target.value)}
                                         required
                                         className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 pr-10 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"

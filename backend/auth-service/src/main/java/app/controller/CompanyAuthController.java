@@ -20,7 +20,6 @@ public class CompanyAuthController {
 
     @PostMapping("/api/auth/company/register")
     public ResponseEntity<String> register(@Valid @RequestBody CompanyRequest req) {
-        
         if (!req.getPassword().equals(req.getConfirmpassword()))
             return ResponseEntity.status(400).body("Passwords do not match");
         if (userRepository.findByEmail(req.getEmail()) != null)
