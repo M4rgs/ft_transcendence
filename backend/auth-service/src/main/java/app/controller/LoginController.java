@@ -10,8 +10,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import app.model.User;
 import app.repository.UserRepository;
-import java.util.Map;
-import java.util.HashMap;
 
 import app.service.JwtServiceLogin;
 
@@ -28,22 +26,17 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response){
+    public ResponseEntity<String> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response){
 
 
         User user = userRepository.findByEmail(request.getEmail());
 
         if (user == null){
-
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "Invalid email or password");
-            return ResponseEntity.status(401).body(error);
+            return ResponseEntity.status(401).body("Invalid email or password");
         }
 
         if (!encoder.matches(request.getPassword(), user.getPassword())){
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "Invalid email or password");
-            return ResponseEntity.status(401).body(error);
+            return ResponseEntity.status(401).body("Invalid email or password");
         }
         
         String token = JwtServiceLogin.generateToken(user.getId().toString(), user.getEmail(), user.getRole());
@@ -58,12 +51,7 @@ public class LoginController {
         
         response.addHeader("Set-Cookie", cookie.toString());
 
-        Map<String, String > result = new HashMap<>();
-        result.put("message", "Login successful");
-        result.put("role", user.getRole());
-        
-        
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok("Login successful");
     }    
 
 }
