@@ -2,11 +2,16 @@ package app.controller;
 
 import app.model.LoginRequest;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import app.model.User;
 import app.repository.UserRepository;
+
+import app.service.JwtServiceLogin;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -21,10 +26,8 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@Valid @RequestBody LoginRequest request){
+    public ResponseEntity<String> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response){
 
-        // String email = request.getEmail();
-        // String password = request.getPassword();
 
         User user = userRepository.findByEmail(request.getEmail());
 
@@ -36,11 +39,17 @@ public class LoginController {
             return ResponseEntity.status(401).body("Invalid email or password");
         }
         
+        String token = JwtServiceLogin.generateToken(user.getId().toString(), user.getEmail(), user.getRole());
 
-        // System.out.println(email);
-        // System.out.println(password);
-
-        System.out.println("LOGIN CONTROLLER WAS CALLED");
+        ResponseCookie cookie = ResponseCookie.from("SESSION", token)
+                        .httpOnly(true)
+                        .secure(false)
+                        .path("/")
+                        .sameSite("Strict")
+                        .maxAge(60 * 60 * 24)
+                        .build();
+        
+        response.addHeader("Set-Cookie", cookie.toString());
 
         return ResponseEntity.ok("Login successful");
     }    
