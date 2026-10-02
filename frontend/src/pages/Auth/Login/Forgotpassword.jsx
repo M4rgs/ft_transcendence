@@ -11,14 +11,19 @@ import { ImageOff } from "lucide-react";
 
 export default function Forgotpassword (){
     const [Email, setEmail ] = useState("");
+    const [Error, setError ] = useState(false);
     const [showBox, setShowBox ] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-         
-       setShowBox(true);
+        if (Email !== "") 
+            setShowBox(true);
+        else {
+            setError(true);
+            return ;
+        }
 
         try {
 
@@ -48,6 +53,9 @@ export default function Forgotpassword (){
                             
                         >
                             <Input lable="Email" placeholder="tiger@example.com" value={Email} onChange={setEmail} />
+                            {Error && (
+                                <p className="text-sm text-red-600 mb-4"> please Enter your email and we'll send you a verification code</p>
+                            )}
                             <button  onClick={handleSubmit} type="submit" className="mb-4 w-full button button--primary !font-semibold" > Send verification code </button>
                         </form>
                         <p className="text-center text-sm text-slate-500 mt-2">

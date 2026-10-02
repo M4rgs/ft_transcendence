@@ -1,8 +1,12 @@
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useRef, useState } from "react";
 
 
 export default function  NumberBox ({ email, onclose }) {
+
+    const inputRefs = useRef([]);
+    const [code, setCode] = useState(Array(6).fill(""));
 
     return (
         <motion.div
@@ -41,18 +45,76 @@ export default function  NumberBox ({ email, onclose }) {
                 </div>
 
                 <div className="flex justify-center gap-1.5 sm:gap-2 md:gap-3 mb-7">
-                    {Array.from({length: 6}).map((_, index) =>(
+                    {code.map((value, index) =>(
                         <input
                             key={index}
-                            type="te"
+                            ref={(el) => {
+                                inputRefs.current[index] = el;
+                            }}
+                            type="text"
                             inputMode="numeric"
                             maxLength={1}
-                            onKeyDown={(e) => {
-                                if (e.key === "Backspace" && !e.currentTarget.value && index > 0) {
-                                    inputRefs.current[index - 1]?.focus();
+                            value={value}
+
+                            onChange={(e) => {
+                                const value = e.target.value;
+
+                                if (!/^\d?$/.test(value)) {
+                                    return;
+                                }
+
+                                const newCode = [...code];
+                                newCode[index] = value;
+
+                                setCode(newCode);
+
+                                // Move to next box
+                                if (value && index < 5) {
+                                    inputRefs.current[index + 1]?.focus();
                                 }
                             }}
-                            className=" h-12 w-10 rounded-lg border border-slate-300 bg-slate-50 text-center text-lg font-semibold text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
+
+                            onKeyDown={(e) => {
+                                // Backspace
+                                if (e.key === "Backspace") {
+
+                                    if (code[index]) {
+                                        const newCode = [...code];
+                                        newCode[index] = "";
+                                        setCode(newCode);
+
+                                    } else if (index > 0) {
+                                        inputRefs.current[index - 1]?.focus();
+                                    }
+                                }
+                            }}
+
+                            onPaste={(e) => {
+                                e.preventDefault();
+
+                                const pasted = e.clipboardData
+                                    .getData("text")
+                                    .replace(/\D/g, "")
+                                    .slice(0, 6);
+
+                                if (!pasted) {
+                                    return;
+                                }
+
+                                const newCode = Array(6).fill("");
+
+                                pasted.split("").forEach((digit, i) => {
+                                    newCode[i] = digit;
+                                });
+
+                                setCode(newCode);
+
+                                // Focus after the last pasted digit
+                                const nextIndex = Math.min(pasted.length, 6) - 1;
+
+                                inputRefs.current[nextIndex]?.focus();
+                            }}
+                            className="  h-12 w-full max-w-10 aspect-square rounded-lg border border-slate-300 bg-slate-50 text-center text-lg font-semibold text-slate-900 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100"
                         />
                     ))}
                 </div>
