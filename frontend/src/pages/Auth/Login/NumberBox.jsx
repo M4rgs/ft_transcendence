@@ -59,7 +59,7 @@ export default function  NumberBox ({ email, onclose }) {
                     </h2>
 
                     <p className="mt-2 text-sm text-slate-500">
-                        We sent an 8-digit verification code to
+                        We sent an 6-digit verification code to
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-teal-700">
