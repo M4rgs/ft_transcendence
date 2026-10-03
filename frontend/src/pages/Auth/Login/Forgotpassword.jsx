@@ -7,7 +7,6 @@ import NumberBox from "./NumberBox";
 import { Forgotpass } from "./api/authLogin"
 
 
-
 export default function Forgotpassword (){
     const [Email, setEmail ] = useState("");
     const [Error, setError ] = useState("");
@@ -71,7 +70,7 @@ export default function Forgotpassword (){
                             className="flex flex-col gap-4 "
                             
                         >
-                            <Input lable="Email" placeholder="tiger@example.com" value={Email} onChange={setEmail} />
+                            <Input lable="Email" type="email" placeholder="tiger@example.com" value={Email} onChange={setEmail} />
                             {Error && (
                                 <p className="text-sm text-red-600 mb-4">{Error}</p>
                             )}
