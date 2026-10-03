@@ -1,6 +1,51 @@
 
 import React from "react";
 
+
+export async function ForgotpassVerif(email, code){
+
+    const res  = await fetch ("/api/auth/forgot-pass/verification", {
+
+        method: "POST",
+        headers: {
+            "Content-type": "application/json"
+        },
+        body: JSON.stringify({
+            email,
+            code
+        }),
+    })
+
+    const data = await res.json();
+
+    if(!res.ok)
+        throw new Error(data.message);
+
+    return data;
+}
+
+export async function Forgotpass(email){
+
+    const res  = await fetch ("/api/auth/forgot-pass", {
+
+        method: "POST",
+        headers: {
+            "Content-type": "application/json"
+        },
+        body: JSON.stringify({
+            email,
+        }),
+    })
+
+    const data = await res.json();
+
+    if(!res.ok)
+        throw new Error(data.message);
+
+    return data;
+}
+
+
 export default async function login (email, password){
 
     const res = await fetch("/api/auth/login",{
