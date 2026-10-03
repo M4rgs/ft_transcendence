@@ -7,6 +7,8 @@ import app.service.JwtService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Cookie;
+
 @RestController
 public class CustomerAuthController {
 
@@ -76,7 +79,12 @@ public class CustomerAuthController {
         return ResponseEntity.ok("Registration completed!");
     }
 
-
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidation(MethodArgumentNotValidException e) {
+        return ResponseEntity.badRequest()
+            .body(e.getBindingResult().getFieldError().getDefaultMessage());
+    }
+    
     @GetMapping("/api/auth/me")
     public ResponseEntity<String> me(HttpServletRequest request) {
     
