@@ -11,7 +11,7 @@ export function Input ( {lable, value, type = "text", placeholder, onChange }) {
 
 
     const inputType = type === "password" ? show ? "text" : "password" : type;
-
+    console.log(inputType);
     return (
 
         <div className="flex flex-col gap-1.5">

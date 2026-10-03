@@ -132,7 +132,7 @@ export default function  NumberBox ({ email, onclose }) {
 
                                 setCode(newCode);
 
-                                // Focus after the last pasted digit
+                                // Focus after the last pastd digit
                                 const nextIndex = Math.min(pasted.length, 6) - 1;
 
                                 inputRefs.current[nextIndex]?.focus();
