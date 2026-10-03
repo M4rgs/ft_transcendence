@@ -1,12 +1,35 @@
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
+import { ForgotpassVerif } from "./api/authLogin"
 
 
 export default function  NumberBox ({ email, onclose }) {
 
     const inputRefs = useRef([]);
     const [code, setCode] = useState(Array(6).fill(""));
+    const [Error , setError ] = useState("");
+
+    const handleVerify = async (e) => {
+
+        const verificationCode = code.join("");
+
+
+        console.log("emai", email);
+        console.log("code", verificationCode);
+
+        try {
+            
+            const data = await ForgotpassVerif(email,verificationCode);
+
+            console.log("Verifiction  successfull");
+
+        } catch (error) {
+            console.log(error); 
+            setError(error.message);
+            
+        }
+    }
 
     return (
         <motion.div
@@ -118,9 +141,12 @@ export default function  NumberBox ({ email, onclose }) {
                         />
                     ))}
                 </div>
-
+                {Error && (
+                    <p className="text-sm text-red-600 mb-4">{Error}</p>
+                )}
                 <button
                     type="button"
+                    onClick={handleVerify}
                     className=" mb-4 w-full button button--primary !font-semibold "
                 >
                     Verify code

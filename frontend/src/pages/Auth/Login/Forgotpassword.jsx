@@ -2,18 +2,27 @@ import { use, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import SignupSidebar from "../../../components/auth/SignupSidebar";
-
 import { Input } from "./Login";
 import NumberBox from "./NumberBox";
-import { ImageOff } from "lucide-react";
+import { Forgotpass } from "./api/authLogin"
 
 
 
 export default function Forgotpassword (){
     const [Email, setEmail ] = useState("");
-    const [Error, setError ] = useState(false);
+    const [Error, setError ] = useState("");
     const [showBox, setShowBox ] = useState(false);
     const navigate = useNavigate();
+
+    const ShowError = (message) => {
+
+        setError(message);
+
+        setTimeout(() => {
+            setError("");
+        }, 6000);
+
+    }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -21,16 +30,26 @@ export default function Forgotpassword (){
         if (Email !== "") 
             setShowBox(true);
         else {
-            setError(true);
+            ShowError("please Enter your email to send you a verification code")
             return ;
         }
 
+        // if (Email === "") {
+        //     ShowError("please Enter your email to send you a verification code")
+        //     return ;
+        // }
+
         try {
 
-            
-        } catch (error) {
+            const data = await Forgotpass(Email);
+            // setShowBox(true); // mali radi trje3 response and the code get send to the email and white for the box code
 
-            
+            console.log("email send successful", data);
+
+        } catch (error) {
+            // setShowBox(false);
+            console.log(error.message)
+            setError("Unable to send verification email");
         }
     }
 
@@ -54,7 +73,7 @@ export default function Forgotpassword (){
                         >
                             <Input lable="Email" placeholder="tiger@example.com" value={Email} onChange={setEmail} />
                             {Error && (
-                                <p className="text-sm text-red-600 mb-4"> please Enter your email and we'll send you a verification code</p>
+                                <p className="text-sm text-red-600 mb-4">{Error}</p>
                             )}
                             <button  onClick={handleSubmit} type="submit" className="mb-4 w-full button button--primary !font-semibold" > Send verification code </button>
                         </form>

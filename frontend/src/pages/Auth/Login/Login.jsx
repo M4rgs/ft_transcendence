@@ -22,7 +22,8 @@ export function Input ( {lable, value, type = "text", placeholder, onChange }) {
             <div className="relative">
                 <input 
                     required
-                    type={inputType} 
+                    type={inputType}
+                    value={value}
                     placeholder={placeholder}
                     onChange={(e) => onChange(e.target.value)}
                     className=" w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all "
