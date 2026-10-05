@@ -73,8 +73,11 @@ function CompanySignup() {
 
             const text = await response.text();
             setResult(text);
-            if (response.ok)
+            if (response.ok || text === "ALREADY_LOGGED_IN") {
                 navigate("/");
+            } else {
+                setError(text);
+            }
         }
         catch (err) 
         {
