@@ -13,7 +13,7 @@ public class PasswordResetLimits {
     private Long id;
 
     @Column(nullable = false)
-    private Long UserId;
+    private Long userId;
 
     @Column (nullable = false, name = "request_count")
     private  int requestCount;
@@ -21,7 +21,7 @@ public class PasswordResetLimits {
     @Column (nullable = false, name = "window_started_at")
     private LocalDateTime windowStartedAt;
 
-    @Column (nullable = false, name = "blocked_until")
+    @Column (name = "blocked_until")
     private LocalDateTime blockedUntil;
 
     public PasswordResetLimits() {}
@@ -31,7 +31,7 @@ public class PasswordResetLimits {
     }
 
     public Long getUserId(){
-        return UserId;
+        return userId;
     }
 
     public int getRequestCount(){
@@ -46,8 +46,8 @@ public class PasswordResetLimits {
         return blockedUntil;
     }
 
-    public void  setUserId(long UserId){
-        this.UserId = UserId;
+    public void  setUserId(long userId){
+        this.userId = userId;
     }
 
     public void setWindowStartedAt(LocalDateTime windowStartedAt){

@@ -11,11 +11,6 @@ clean:
 	docker compose down --rmi all --volumes --remove-orphans
 
 fclean: clean
-	docker container prune -f
-	docker image prune -a -f
-	docker volume prune -f
-	docker network prune -f
-	docker builder prune -a -f
 
 re: fclean all
 
