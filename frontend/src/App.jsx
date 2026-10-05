@@ -6,7 +6,6 @@ import NotFound from "./pages/NotFound/NotFound";
 import LandingPage from "./Home/LandingPage";
 import Welcome from "./AuthPage/Welcome";
 import AuthRoute from "./components/auth/AuthRoute"
-import CompanyAuthRoute from "./components/auth/CompanyAuthRoute"
 import Login from "./pages/Auth/Login/Login";
 import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
@@ -21,7 +20,7 @@ export default function App() {
       <Route path="/AuthPage/login" element={<Login/>} />
       <Route path="/signup/customer" element={<AuthRoute>    <CustomerSignup /></AuthRoute>}/>      
       <Route path="/signup/worker/" element={<Workersignup />} />
-      <Route path="/signup/company/" element={<CompanyAuthRoute> <CompanySignup /> </CompanyAuthRoute>} />
+      <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
