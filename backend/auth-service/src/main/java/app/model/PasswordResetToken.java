@@ -13,7 +13,7 @@ public class PasswordResetToken {
     private Long id;
 
     @Column(nullable = false)
-    private Long UserId;
+    private Long userId;
 
     @Column(nullable = false)
     private String codeHash;
@@ -29,9 +29,9 @@ public class PasswordResetToken {
 
     public  PasswordResetToken() {}
 
-    public PasswordResetToken(Long UserId, String codeHash, boolean used , LocalDateTime expiresAt , LocalDateTime createdAt) {
+    public PasswordResetToken(Long userId, String codeHash, boolean used , LocalDateTime expiresAt , LocalDateTime createdAt) {
 
-        this.UserId = UserId;
+        this.userId = userId;
         this.codeHash = codeHash;
         this.used = used;
         this.expiresAt = expiresAt;
@@ -43,7 +43,7 @@ public class PasswordResetToken {
     }
 
     public  Long getEmail(){
-        return UserId;
+        return userId;
     }
 
     public  String getcodeHash() {
@@ -62,8 +62,8 @@ public class PasswordResetToken {
     }
 
 
-    public  void setEmail(Long UserId){
-         this.UserId = UserId;
+    public  void setEmail(Long userId){
+         this.userId = userId;
     }
 
     public  void setcodeHash(String codeHash) {

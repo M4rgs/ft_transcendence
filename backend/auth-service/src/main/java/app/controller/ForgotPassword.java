@@ -19,6 +19,7 @@ import app.model.PasswordResetToken;
 import app.model.PasswordResetLimits;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -33,29 +34,34 @@ public class ForgotPassword {
     private  final ResetTokenRepository resetTokenRepository;
     private  final ResetLimitsRepository resetLimitsRepository;
 
+    private final EmailService emailService;
+
+    
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public  ForgotPassword(UserRepository userRepository, ResetTokenRepository resetTokenRepository, ResetLimitsRepository resetLimitsRepository){
+    public  ForgotPassword(
+            UserRepository userRepository,
+            ResetTokenRepository resetTokenRepository,
+            ResetLimitsRepository resetLimitsRepository,
+            EmailService emailService){
         this.userRepository = userRepository;
         this.resetTokenRepository = resetTokenRepository;
         this.resetLimitsRepository = resetLimitsRepository;
+        this.emailService = emailService;
     }
-
-
-
     
     @PostMapping("/forgot-pass")
     public ResponseEntity <Map<String, String>> sendVerifictionCode(@Valid @RequestBody ForgotRequest request, HttpServletResponse response){
         
+        Map<String, String> result = new HashMap<>();
+
         String email = request.getEmail();
 
         User user = userRepository.findByEmail(email);
         
         if (user == null){
-
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "The specified email account was not found");
-            return ResponseEntity.status(404).body(error);
+            result.put("message", "The specified email account was not found");
+            return ResponseEntity.status(404).body(result);
         }
 
         // check the rate table  here
@@ -73,7 +79,6 @@ public class ForgotPassword {
             createdAt
         );
         
-
         PasswordResetLimits rateLimit = new PasswordResetLimits();
         rateLimit.setUserId(user.getId());
         rateLimit.setRequestCount(1);
@@ -83,11 +88,12 @@ public class ForgotPassword {
         resetTokenRepository.save(passwordResetToken);
         resetLimitsRepository.save(rateLimit);
 
+        emailService.sendVerifictionEmail(email, VerifictionCode);
 
+        result.put("message", "Your verification code has been sent");
 
-        return ResponseEntity.ok(Map.of("status", "200")); // man ba3d wa nbadlha a khay zrynon 
+        return ResponseEntity.ok(result); // man ba3d wa nbadlha a khay zrynon 
     }
-
 
     public String GenerateCode() {
 

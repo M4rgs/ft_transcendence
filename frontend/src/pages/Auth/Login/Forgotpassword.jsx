@@ -26,29 +26,29 @@ export default function Forgotpassword (){
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (Email !== "") 
-            setShowBox(true);
-        else {
-            ShowError("please Enter your email to send you a verification code")
-            return ;
-        }
-
-        // if (Email === "") {
+        // if (Email !== "") 
+        //     setShowBox(true);
+        // else {
         //     ShowError("please Enter your email to send you a verification code")
         //     return ;
         // }
 
+        if (Email === "") {
+            ShowError("please Enter your email to send you a verification code")
+            return ;
+        }
+
         try {
 
             const data = await Forgotpass(Email);
-            // setShowBox(true); // mali radi trje3 response and the code get send to the email and white for the box code
-
+            setShowBox(true); // mali radi trje3 response and the code get send to the email and white for the box code
+            setError(data.message);
             console.log("email send successful", data);
 
         } catch (error) {
-            // setShowBox(false);
-            console.log(error.message)
-            setError("Unable to send verification email");
+            setShowBox(false);
+            // console.log(error.message)
+            setError(error.message);
         }
     }
 
