@@ -20,9 +20,11 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 public class SecurityConfig {
 
     private final UserRepository userRepository;
+    private final JwtService jwtService;
 
-    public SecurityConfig(UserRepository userRepository) {
+    public SecurityConfig(UserRepository userRepository, JwtService jwtService) {
         this.userRepository = userRepository;
+        this.jwtService = jwtService;
     }
 
     @Bean
@@ -140,7 +142,8 @@ public class SecurityConfig {
 
     private void createSession( User user, HttpServletResponse response) {
 
-        String token = JwtService.generateToken(
+        String token = jwtService.generateToken(
+            user.getId(),
             user.getEmail(),
             user.getRole()
         );

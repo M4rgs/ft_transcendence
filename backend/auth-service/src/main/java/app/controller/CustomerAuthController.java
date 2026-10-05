@@ -13,7 +13,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -27,10 +26,12 @@ import jakarta.servlet.http.Cookie;
 public class CustomerAuthController {
 
     private final UserRepository userRepository;
+    private final JwtService jwtService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
-    public CustomerAuthController(UserRepository userRepository) {
+    public CustomerAuthController(UserRepository userRepository, JwtService jwtService) {
         this.userRepository = userRepository;
+        this.jwtService = jwtService;
     }
 
 
@@ -42,7 +43,7 @@ public class CustomerAuthController {
 
         if (cookies != null) {
             for (Cookie cookie : cookies) {
-                if ("SESSION".equals(cookie.getName()) && JwtService.isValidateJwt(cookie.getValue()))
+                if ("SESSION".equals(cookie.getName()) && jwtService.isValidateJwt(cookie.getValue()))
                                 return ResponseEntity.status(409).body("You are already logged in");
             }
         }
@@ -64,7 +65,7 @@ public class CustomerAuthController {
         );
 
         userRepository.save(user);
-        String token = JwtService.generateToken(user.getEmail(), user.getRole());
+        String token = jwtService.generateToken(user.getId() , user.getEmail(), user.getRole());
 
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
                 .httpOnly(true)
@@ -83,24 +84,6 @@ public class CustomerAuthController {
     public ResponseEntity<String> handleValidation(MethodArgumentNotValidException e) {
         return ResponseEntity.badRequest()
             .body(e.getBindingResult().getFieldError().getDefaultMessage());
-    }
-    
-    @GetMapping("/api/auth/me")
-    public ResponseEntity<String> me(HttpServletRequest request) {
-    
-        Cookie[] cookies = request.getCookies();
-    
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if ("SESSION".equals(cookie.getName())
-                        && JwtService.isValidateJwt(cookie.getValue())) {
-                        
-                    return ResponseEntity.ok("Authenticated");
-                }
-            }
-        }
-    
-        return ResponseEntity.status(401).body("Not authenticated");
     }
 
 }

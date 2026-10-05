@@ -3,7 +3,7 @@ package app.controller;
 import app.model.CompanyRequest;
 import app.model.User;
 import app.repository.UserRepository;
-import  app.service.JwtServiceCompany;
+import  app.service.JwtService;
 
 import jakarta.validation.Valid;
 
@@ -15,7 +15,6 @@ import jakarta.servlet.http.Cookie;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -25,9 +24,11 @@ public class CompanyAuthController {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+    private final JwtService jwtService;
 
-    public CompanyAuthController(UserRepository userRepository) {
+    public CompanyAuthController(UserRepository userRepository, JwtService jwtService) {
         this.userRepository = userRepository;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/api/auth/company/register")
@@ -40,7 +41,7 @@ public class CompanyAuthController {
         {
             for(Cookie cookie: cookies)
             {
-                if ("SESSION".equals(cookie.getName()) && JwtServiceCompany.isValidateJwt(cookie.getValue()))
+                if ("SESSION".equals(cookie.getName()) && jwtService.isValidateJwt(cookie.getValue()))
                                 return ResponseEntity.status(409).body("ALREADY_LOGGED_IN");
             }
         }
@@ -59,7 +60,7 @@ public class CompanyAuthController {
             encoder.encode(req.getPassword())
         );
         userRepository.save(user);
-        String token = JwtServiceCompany.generateToken(user.getId(), user.getEmail(), user.getRole());
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
                 .httpOnly(true)
                 .secure(false)
@@ -72,19 +73,5 @@ public class CompanyAuthController {
             .header("Set-Cookie", cookie.toString())
             .body("Registration completed!");
     }
-    
-    @GetMapping("/api/auth/company/me")
-    public ResponseEntity<String> me(HttpServletRequest request) {
-    
-        Cookie[] cookies = request.getCookies();
-    
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if ("SESSION".equals(cookie.getName()) && JwtServiceCompany.isValidateJwt(cookie.getValue())) {
-                    return ResponseEntity.ok("Authenticated");
-                }
-            }
-        }
-        return ResponseEntity.status(401).body("Not authenticated");
-    }
+
 }
