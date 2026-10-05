@@ -1,5 +1,6 @@
 package app.controller;
 
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -9,24 +10,98 @@ import app.model.ForgotRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+import app.repository.UserRepository;
+import app.repository.ResetLimitsRepository;
+import app.repository.ResetTokenRepository;
+
+import app.model.User;
+import app.model.PasswordResetToken;
+import app.model.PasswordResetLimits;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController 
 @RequestMapping("/api/auth")
 public class ForgotPassword {
 
-    
-    @PostMapping("/forgot-pass")
-    public ResponseEntity <Map<String, Integer>> sendVerifictionCode(@Valid @RequestBody ForgotRequest request, HttpServletResponse response){
+    private final UserRepository userRepository;
 
-        String email = request.getEmail();
+    private  final ResetTokenRepository resetTokenRepository;
+    private  final ResetLimitsRepository resetLimitsRepository;
 
-        
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-
-        return ResponseEntity.ok(Map.of("status", 200));
+    public  ForgotPassword(UserRepository userRepository, ResetTokenRepository resetTokenRepository, ResetLimitsRepository resetLimitsRepository){
+        this.userRepository = userRepository;
+        this.resetTokenRepository = resetTokenRepository;
+        this.resetLimitsRepository = resetLimitsRepository;
     }
 
 
 
+    
+    @PostMapping("/forgot-pass")
+    public ResponseEntity <Map<String, String>> sendVerifictionCode(@Valid @RequestBody ForgotRequest request, HttpServletResponse response){
+        
+        String email = request.getEmail();
+
+        User user = userRepository.findByEmail(email);
+        
+        if (user == null){
+
+            Map<String, String> error = new HashMap<>();
+            error.put("message", "The specified email account was not found");
+            return ResponseEntity.status(404).body(error);
+        }
+
+        // check the rate table  here
+
+        String VerifictionCode = GenerateCode();
+
+        LocalDateTime createdAt = LocalDateTime.now();
+        LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(6);
+
+        PasswordResetToken  passwordResetToken = new PasswordResetToken(
+            user.getId(),
+            encoder.encode(VerifictionCode),
+            false,
+            expiresAt,
+            createdAt
+        );
+        
+
+        PasswordResetLimits rateLimit = new PasswordResetLimits();
+        rateLimit.setUserId(user.getId());
+        rateLimit.setRequestCount(1);
+        rateLimit.setWindowStartedAt(LocalDateTime.now());
+        rateLimit.setblockedUntil(null);
+
+        resetTokenRepository.save(passwordResetToken);
+        resetLimitsRepository.save(rateLimit);
+
+
+
+        return ResponseEntity.ok(Map.of("status", "200")); // man ba3d wa nbadlha a khay zrynon 
+    }
+
+
+    public String GenerateCode() {
+
+        StringBuilder code = new StringBuilder();
+
+        SecureRandom random = new SecureRandom();
+
+        while (code.length() < 6) {
+            
+            int digit = random.nextInt(10);
+
+            if (code.indexOf(String.valueOf(digit)) == -1)
+                    code.append(digit);
+        }
+        return  code.toString();
+    }
 }
