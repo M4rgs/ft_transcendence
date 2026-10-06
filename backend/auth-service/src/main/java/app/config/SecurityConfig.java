@@ -28,18 +28,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
-
-        http
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/api/auth/**",
-                    "/oauth2/**",
-                    "/login/**"
-                ).permitAll()
-                .anyRequest().permitAll()
-            )
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.csrf(csrf -> csrf.disable())
             .oauth2Login(oauth -> oauth
                 .successHandler(oAuth2SuccessHandler())
                 .failureHandler((request, response, exception) -> {

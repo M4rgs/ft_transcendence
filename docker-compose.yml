@@ -32,6 +32,8 @@ services:
       INTRA_CLIENT_ID: ${INTRA_CLIENT_ID}
       INTRA_CLIENT_SECRET: ${INTRA_CLIENT_SECRET}
       JWT_SECRET: ${JWT_SECRET}
+      mail_username: ${mail_username}
+      mail_password: ${mail_password}
 
 
 
