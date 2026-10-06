@@ -64,8 +64,14 @@ public class ForgotPassword {
             return ResponseEntity.status(404).body(result);
         }
 
-        // check the rate table  here
+        PasswordResetLimits restLimits = resetLimitsRepository.findByUserId(user.getId());
 
+        if (restLimits != null){
+            
+        }
+
+        // check the rate table  here
+        
         String VerifictionCode = GenerateCode();
 
         LocalDateTime createdAt = LocalDateTime.now();
@@ -88,9 +94,14 @@ public class ForgotPassword {
         resetTokenRepository.save(passwordResetToken);
         resetLimitsRepository.save(rateLimit);
 
-        emailService.sendVerifictionEmail(email, VerifictionCode);
-
-        result.put("message", "Your verification code has been sent");
+        
+        try {
+            emailService.sendVerifictionEmail(email, VerifictionCode);
+            result.put("message", "Your verification code has been sent");
+            
+        } catch (Exception e) {
+            result.put("message", "The verification code process is currently not working");
+        }
 
         return ResponseEntity.ok(result); // man ba3d wa nbadlha a khay zrynon 
     }

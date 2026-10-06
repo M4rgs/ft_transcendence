@@ -2,27 +2,46 @@ import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
 import { ForgotpassVerif } from "./api/authLogin"
+import { Forgotpass } from "./api/authLogin"
 
 
 export default function  NumberBox ({ email, onclose }) {
 
     const inputRefs = useRef([]);
     const [code, setCode] = useState(Array(6).fill(""));
-    const [Error , setError ] = useState("");
+    const [Succ, setSucc] = useState("");
+    const [Error, setError] = useState("");
+
+
+    const handleResendCode = async (e) => {
+
+        console.log("email", email);
+
+        try {
+            
+            const data = await Forgotpass(email);
+
+            setSucc(data.message);
+
+        } catch (error) {
+            setError(error.message);
+        }
+
+    }
 
     const handleVerify = async (e) => {
 
         const verificationCode = code.join("");
 
 
-        console.log("emai", email);
+        console.log("email", email);
         console.log("code", verificationCode);
 
         try {
             
             const data = await ForgotpassVerif(email,verificationCode);
 
-            console.log("Verifiction  successfull");
+            setSucc("Verifiction  successfull");
 
         } catch (error) {
             console.log(error); 
@@ -65,6 +84,12 @@ export default function  NumberBox ({ email, onclose }) {
                     <p className="mt-1 text-sm font-semibold text-teal-700">
                         {email}
                     </p>
+                    {Error && (
+                        <p className="text-sm text-red-600 mb-4">{Error}</p>
+                    )}
+                    {Succ && (
+                        <p className="text-sm text-green-600 mb-4">{ Succ }</p>
+                    )}
                 </div>
 
                 <div className="flex justify-center gap-1.5 sm:gap-2 md:gap-3 mb-7">
@@ -155,6 +180,7 @@ export default function  NumberBox ({ email, onclose }) {
                     Didn't receive the code? {" "}
                     <button
                         type="button"
+                        onClick={handleResendCode}
                         className=" !text-teal-700 font-semibold hover:text-teal-800 hover:underline"
                     >
                         Resend code

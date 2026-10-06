@@ -5,7 +5,7 @@ import SignupSidebar from "../../../components/auth/SignupSidebar";
 import PasswordStrength from "../../../components/auth/PasswordStrength";
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
-import S1PersonalInfo from "./step1-personal-information.jsx"
+// import S1PersonalInfo from "./step1-personal-information.jsx"
 
 export default function Workersignup() {
 
