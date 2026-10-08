@@ -1,6 +1,5 @@
 services:
 
-
   gateway:
     build: ./backend/gateway
     ports:
@@ -27,31 +26,37 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/auth_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
-      INTRA_CLIENT_ID: ${INTRA_CLIENT_ID}
-      INTRA_CLIENT_SECRET: ${INTRA_CLIENT_SECRET}
-      JWT_SECRET: ${JWT_SECRET}
-      mail_username: ${mail_username}
-      mail_password: ${mail_password}
-
-
-
-  databas:
-    image: postgres:17
-    container_name: databas
-    restart: always
     env_file:
       - .env
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"
-        ]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+
+
+  worker-service:
+    build: ./backend/worker-service
+    container_name: worker-service
+    depends_on:
+      databas:
+        condition: service_healthy
+    restart: always
+    networks:
+      - my-back
+    ports:
+      - "8889:8889"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/worker_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
+
+  
+  databas:
+    build: ./backend/databas
+    container_name: databas
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
     networks:
       - my-back
     ports:
@@ -74,3 +79,6 @@ services:
 networks:
   my-back:
     driver: bridge
+
+volumes:
+  postgres_data:
