@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import app.repository.ResetLimitsRepository;
+
 import app.repository.UserRepository;
 import app.repository.ResetTokenRepository;
 
@@ -35,35 +35,41 @@ public class VerificationCode {
     }
     
     @PostMapping("/forgot-pass/verification")
-    public ResponseEntity<Map<String, String>> verification(@Valid @RequestBody VerificationCodeRequest req){
+    public ResponseEntity<Map<String, Object>> verification(@Valid @RequestBody VerificationCodeRequest req){
 
-        Map<String, String> result = new HashMap<>();
+        Map<String, Object> result = new HashMap<>();
 
         User user = userRepository.findByEmail(req.getEmail());
 
         if (user == null) {
             result.put("message", "The specified email account was not found");
+            result.put("verified", false);
             return ResponseEntity.status(404).body(result);
         }
 
-        PasswordResetToken check = resetTokenRepository.findByUserId(user.getId());
+        PasswordResetToken check = resetTokenRepository.findTopByUserIdOrderByCreatedAtDesc(user.getId());
 
         if (check == null){
-            
+
             result.put("message", "No verification code was found. Please request a new code");
+            result.put("verified", false);
             return ResponseEntity.status(400).body(result);
+
         }
 
         if (check.getUsed()){
             
             result.put("message", "This verification code has already been used");
+            result.put("verified", false);
             return ResponseEntity.status(400).body(result);
+
         }
         else {
 
             if (LocalDateTime.now().isAfter(check.getExpires_at())){
     
                 result.put("message", "This verification code has expired. Please request a new code");
+                result.put("verified", false);
                 return ResponseEntity.status(400).body(result);
             }
             else {
@@ -71,14 +77,17 @@ public class VerificationCode {
                 if (!encoder.matches(req.getCode(), check.getcodeHash())){
 
                     result.put("message", "The verification code is incorrect");
+                    result.put("verified", false);
                     return ResponseEntity.status(400).body(result);
                 }
             }
 
         }
+        check.setUsed(true);
+        resetTokenRepository.save(check);
 
         result.put("message", "Verification code verified successfully");
-        result.put("stat", "OK");
+        result.put("verified", true);
         return ResponseEntity.status(200).body(result);
     }
     
