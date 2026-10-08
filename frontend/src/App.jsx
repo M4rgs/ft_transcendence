@@ -8,6 +8,7 @@ import Welcome from "./AuthPage/Welcome";
 import AuthRoute from "./components/auth/AuthRoute"
 import Login from "./pages/Auth/Login/Login";
 import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDashboard";
+import WorkerDashboard from "./pages/Dashboards/workerDashboard/WorkerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/signup/customer" element={<AuthRoute>    <CustomerSignup /></AuthRoute>}/>      
       <Route path="/signup/worker/" element={<Workersignup />} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
+      <Route path="worker-dashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

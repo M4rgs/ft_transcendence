@@ -1,20 +1,24 @@
 import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 
-const AuthRoute = ({ children }) => {
+const AuthRoute = ({ children, triedRole }) => {
     const [loading, setLoading] = useState(true);
-    const [loggedIn, setLoggedIn] = useState(false);
+    const [role, setRole] = useState(null);
 
     useEffect(() => {
         fetch("/api/auth/me", {
             credentials: "include"
         })
-            .then(res => {
-                setLoggedIn(res.ok);
+            .then(async res => {
+                if (res.ok) {
+                    const userRole = await res.text();
+                    setRole(userRole);
+                }
+
                 setLoading(false);
             })
             .catch(() => {
-                setLoggedIn(false);
+                setRole(null);
                 setLoading(false);
             });
     }, []);
@@ -22,7 +26,17 @@ const AuthRoute = ({ children }) => {
     if (loading)
         return null;
 
-    if (loggedIn)
+    if (!triedRole) {
+        if (role)
+            return <Navigate to="/" replace />;
+
+        return children;
+    }
+
+    if (!role)
+        return <Navigate to="/" replace />;
+
+    if (role !== triedRole)
         return <Navigate to="/" replace />;
 
     return children;

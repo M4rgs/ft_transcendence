@@ -23,7 +23,10 @@ public class MeController {
 
         for (Cookie cookie : cookies) {
             if ("SESSION".equals(cookie.getName()) && jwtService.isValidateJwt(cookie.getValue())) {
-                return ResponseEntity.ok("Authenticated");
+                
+                String role = jwtService.getRole(cookie.getValue()); 
+                               
+                return ResponseEntity.ok(role);
             }
         }
         return ResponseEntity.status(401).body("Not authenticated");
