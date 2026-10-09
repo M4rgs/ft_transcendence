@@ -1,4 +1,4 @@
-package app.model.ForgotPasswordRequest;
+package app.model.ForgotPasswordRequests;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

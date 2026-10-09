@@ -9,6 +9,7 @@ import AuthRoute from "./components/auth/AuthRoute"
 import Login from "./pages/Auth/Login/Login";
 import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
+import Resetpassword from  "./pages/Auth/Login/Resetpassword";
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
       <Route path="/" element={<LandingPage/>} />
       <Route path="/AuthPage/Welcome" element={<Welcome/>} />
       <Route path="/AuthPage/login/CustomerDashboard" element={< CustomerDashboard />} />
+      <Route path="/reset-password" element={< Resetpassword />} />
       <Route path="/AuthPage/forgotpassword" element={ < Forgotpassword />} />
       <Route path="/AuthPage/login" element={<Login/>} />
       <Route path="/signup/customer" element={<AuthRoute>    <CustomerSignup /></AuthRoute>}/>      

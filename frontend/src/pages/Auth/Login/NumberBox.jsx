@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
@@ -11,6 +12,8 @@ export default function  NumberBox ({ email, onclose }) {
     const [code, setCode] = useState(Array(6).fill(""));
     const [Succ, setSucc] = useState("");
     const [Error, setError] = useState("");
+    const navigate = useNavigate();
+
 
 
     const handleResendCode = async (e) => {
@@ -37,11 +40,28 @@ export default function  NumberBox ({ email, onclose }) {
         console.log("email", email);
         console.log("code", verificationCode);
 
+        setSucc("");
+        setError("");
+
         try {
             
-            const data = await ForgotpassVerif(email,verificationCode);
+            const data = await ForgotpassVerif(email, verificationCode);
 
-            setSucc("Verifiction  successfull");
+            if (data.verified){
+                setSucc("Verifiction  successfull");
+            }else {
+                setError(data.message || "Incorrect verification code.");
+            }
+
+            if (data.verified && data.resetToken) {
+                setSucc(data.message);
+
+                setTimeout(() => {
+                    navigate("/reset-password", {
+                        state: { resetToken: data.resetToken }
+                    });
+                }, 2000);
+            }
 
         } catch (error) {
             console.log(error); 
@@ -166,9 +186,6 @@ export default function  NumberBox ({ email, onclose }) {
                         />
                     ))}
                 </div>
-                {Error && (
-                    <p className="text-sm text-red-600 mb-4">{Error}</p>
-                )}
                 <button
                     type="button"
                     onClick={handleVerify}
