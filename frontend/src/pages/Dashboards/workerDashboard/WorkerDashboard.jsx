@@ -1,9 +1,24 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Logo } from "../../../Home/LandingPage";
 import {LayoutDashboard, Settings,Bell} from "lucide-react"
 
 export default function workerDashboard (){
+
+    useEffect(() => {
+      fetch("/api/worker/initialize", {
+          method: "POST",
+          credentials: "include"
+      })
+          .then(response => {
+              if (!response.ok) {
+                  console.error("Worker initialization failed");
+              }
+          })
+          .catch(error => {
+              console.error("Request failed:", error);
+          });
+    }, []);
 
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard')
