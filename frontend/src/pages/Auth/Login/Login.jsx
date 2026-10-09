@@ -11,7 +11,6 @@ export function Input ( {lable, value, type = "text", placeholder, onChange }) {
 
 
     const inputType = type === "password" ? show ? "text" : "password" : type;
-    console.log(inputType);
     return (
 
         <div className="flex flex-col gap-1.5">
@@ -50,7 +49,7 @@ export function Input ( {lable, value, type = "text", placeholder, onChange }) {
 
 export default function Login(){
 
-    const [password, setPassword] = useState("");
+    const [ password, setPassword ] = useState("");
     const [ rememberMe, setRememberMe ] = useState(false);
     const [ Email, SetEmail ] = useState("");
     const [ Error,  setError ] = useState("");
@@ -70,7 +69,7 @@ export default function Login(){
             if (data.role === "customer")
                 navigate("/AuthPage/login/CustomerDashboard");
             else if (data.role === "company"){
-                    navigate("/");
+                navigate("/");
             }else if (data.role === "worker"){
                 navigate("/");
             }

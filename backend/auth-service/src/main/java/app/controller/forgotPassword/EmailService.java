@@ -1,4 +1,4 @@
-package app.controller;
+package app.controller.forgotPassword;
 
 
 import org.springframework.stereotype.Service;
