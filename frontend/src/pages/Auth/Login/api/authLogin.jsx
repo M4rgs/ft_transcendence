@@ -3,23 +3,22 @@ import React from "react";
 
 export async function Resetpass(password) {
 
-    const res = await fetch("/forgot-pass/reset-passwrod",{
+    const res = await fetch("/api/auth/forgot-pass/reset-passwrod",{
 
         method: "POST",
         headers:{
-            "Content-type": "application/json"
+            "Content-Type": "application/json",
         },
         credentials: "include",
         body: JSON.stringify({
             password,
-        })
+        }),
     })
 
-    const data = await res.json();
+    const data = await res.text();
 
     if(!res.ok)
         throw new Error(data.message);
-
     return data;
 }
 

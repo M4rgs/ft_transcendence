@@ -4,7 +4,9 @@ import io.jsonwebtoken.*;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import org.springframework.stereotype.Service;
 
+@Service
 public class JwtResetTokenStore {
 
     private  static  final SecretKey KEY = Jwts.SIG.HS256.key().build();
