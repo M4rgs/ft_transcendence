@@ -8,4 +8,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     User findByPhone(String phone);
 
     User findByEmail(String email);
+
 }
