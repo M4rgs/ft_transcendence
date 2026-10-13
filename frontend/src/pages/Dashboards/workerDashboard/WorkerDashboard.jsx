@@ -1,7 +1,11 @@
 
 import { useState, useEffect } from "react";
 import { Logo } from "../../../Home/LandingPage";
-import {LayoutDashboard, Settings,Bell} from "lucide-react"
+import {LayoutDashboard, Settings,Bell, Calendar} from "lucide-react"
+import {CalendarSection} from "./sections/Calendar";
+import {Dashboard} from "./sections/Dashboard";
+import {Setting} from "./sections/Setting";
+
 
 export default function workerDashboard (){
 
@@ -20,11 +24,17 @@ export default function workerDashboard (){
           });
     }, []);
 
+    const sections = {
+      dashboard: Dashboard,
+      calendar: CalendarSection,
+      settings: Setting
+    };
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard')
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+        {id: 'calendar', icon: Calendar, label: 'Calendar'},
         { id: 'settings', icon: Settings, label: 'Settings'},
     ];
 
@@ -47,24 +57,24 @@ export default function workerDashboard (){
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-bold text-slate-700">Available now</span>
             <div onClick={() => setAvailability(!availability)}
-              className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer ${availability ? 'bg-teal-600' : 'bg-slate-300'}`}>
+              className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer ${availability ? 'bg-amber-600' : 'bg-slate-300'}`}>
               <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${availability ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </div>
           </div>
-          <p className={`text-[10px] ${availability ? 'text-teal-600' : 'text-slate-400'}`}>
+          <p className={`text-[10px] ${availability ? 'text-amber-600' : 'text-slate-400'}`}>
             {availability ? 'Customers can find you on the map' : 'You are not visible on the map'}
           </p>
         </div>
 
         {/* Nav */}
 
-        <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto ">
           {navItems.map(({ id, icon: Icon, label}) => (
             <button key={id} onClick={() => setCurrenteNav(id)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative ${
-                currentNav === id ? 'bg-teal-50 text-teal-700' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                currentNav === id ? 'bg-amber-50 text-amber-500' : 'text-amber-500 hover:bg-amber-50 hover:text-amber-500'
               }`}>
-              {currentNav === id && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-teal-600 rounded-r" />}
+              {currentNav === id && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-amber-600 rounded-r" />}
               <Icon size={16} />
               <span>{label}</span>
               
@@ -85,9 +95,16 @@ export default function workerDashboard (){
               <Bell size={18} />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" />
             </button>
-            <img src="https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4" alt="" className="w-9 h-9 rounded-full object-cover border-2 border-teal-100" />
+            <img src="https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4" alt="" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" />
           </div>
         </div>
+
+        <div className="p-6">
+          {(() => {
+            const Section = sections[currentNav];
+            return <Section />;
+          })()}
+         </div>
 
        </main>
     </div>  
