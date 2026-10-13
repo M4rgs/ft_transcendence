@@ -20,7 +20,7 @@ export default function App() {
       <Route path="/AuthPage/login/CustomerDashboard" element={< CustomerDashboard />} />
       <Route path="/reset-password" element={< Resetpassword />} />
       <Route path="/AuthPage/forgotpassword" element={ < Forgotpassword />} />
-      <Route path="/AuthPage/login" element={<Login/>} />
+      <Route path="/AuthPage/login" element={ <AuthRoute> <Login/> </AuthRoute> } />
       <Route path="/signup/customer" element={<AuthRoute>    <CustomerSignup /></AuthRoute>}/>      
       <Route path="/signup/worker/" element={<AuthRoute> <Workersignup /> </AuthRoute>} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
