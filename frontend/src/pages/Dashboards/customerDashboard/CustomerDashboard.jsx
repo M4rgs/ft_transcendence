@@ -1,7 +1,10 @@
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import Icon from "../../../Home/Icon";
 import { Logo } from "../../../Home/LandingPage"
-import LocationButton from "./LocationButton";
+import LocationButton from "./Customer/LocationButton";
+import CustomerSections from "./Customer/CustomerSections";
+import Header from "./Customer/Header";
 import { BarChart3, Bell, BookOpen, ChevronDown, Edit3, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Search, Settings, Star, User, UsersRound, X, } from "lucide-react";
 
 const navIthem = [
@@ -19,11 +22,25 @@ const navIthem = [
     { id: "support", label: "Help & Support", icon: HelpCircle },
 ]
 
+const avatar = "https://cdn.intra.42.fr/users/5f8d212aa15a19393f92e7ea4b2724e3/yhajji.jpg" // fetch form backend 
+
+
 
 export default function CustomerDashboard (){
 
     const [active, setActive] = useState("dashboard");
+    const [profileOpen, setProfileOpen] = useState(false);
+    const [selectedWorker, setSelectedWorker] = useState(null);
+    const [editProfileRequested, setEditProfileRequested] = useState(false);
+    const navigate = useNavigate();
 
+    const go = (page) => {
+        setActive(page);
+    };
+
+    const onOpenWorker = (worker) => {
+        setSelectedWorker(worker);
+    };
 
     return (
 
@@ -36,12 +53,12 @@ export default function CustomerDashboard (){
                     <div className="ml-0.5 mt-1 text-xs text-slate-400">Customer Portal</div>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700"> <LocationButton /></div>
-                <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1" >
+                <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1 text-[#62748E]" >
                     {navIthem.map(({id, label, icon: Icon, badge}) => 
                         <button
                             key={id}
                             onClick={() => go(id)}
-                            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm !font-medium transition-all ${
                                 active === id
                                 ? "bg-teal-50 text-teal-700"
                                 : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
@@ -61,7 +78,33 @@ export default function CustomerDashboard (){
                         </button>
                     )}
                 </nav>
+                <div className="border-t border-slate-100 p-3">
+                    <button onClick={() => navigate("/profile")} className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-50">
+                        <img src={avatar} alt="youssef hajji / fetch backend data" className="h-9 w-9 rounded-full object-cover" />
+                        <div className="min-w-0 flex-1">
+                            <div className="truncate text-xs font-bold text-slate-800">
+                                youssef hajji {/* fetch data from backend */}
+                            </div>
+                            <div className="text-[10px] text-emerald-600">
+                                Verified customer {/*fetch data from backend */}
+                            </div>
+                        </div>  
+                    </button>
+                </div>
             </aside>
+            <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+                <Header go={go} />
+
+                <div className="flex-1 overflow-y-auto p-4 md:p-6">
+                    < CustomerSections 
+                        page={active}
+                        navigate={go}
+                        onOpenWorker={onOpenWorker}
+                        editProfileRequested={editProfileRequested}
+                        onEditingHandled={() => setEditProfileRequested(false)}
+                    />
+                </div>
+            </main>
 
         </div>
 

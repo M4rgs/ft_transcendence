@@ -1,0 +1,128 @@
+
+import { CalendarDays, CheckCircle2, WalletCards, Heart } from "lucide-react";
+
+
+function Metric({label, value, icon: Icon, note, tone = "teal"}){
+
+    const tones = {
+        teal: "bg-teal-50 text-teal-700",
+        blue: "bg-blue-50 text-blue-700",
+        amber: "bg-amber-50 text-amber-700",
+        purple: "bg-purple-50 text-purple-700",
+    };
+
+    return (
+        <div className="rounded-2xl border border-slate-100 bg-white p-4" >
+            <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${tones[tone]}`}>
+                <Icon size={12} />
+            </div>
+            <div className="text-2xl font-bold text-slate-900"> {value}</div>
+            <div className="mt-1 text-xs font-semibold text-slate-600">{label}</div>
+            <p className="mt-1 text-[10px] text-slate-400">{note}</p>
+        </div>
+    );
+}
+
+function PageHeader({title, subtitle, action}){
+
+    return (
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+            <div>
+                <div className="text-xl font-bold text-slate-900">
+                    {title}
+                </div>
+                <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
+            </div>
+            {action}
+        </div>
+    )
+}
+
+
+export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
+
+    
+
+    const name = "youssef"; // fetch data backend
+    const BookingsVlaue = 28; // fetch data backend
+    const notevlalue  = 4 ; // fetch data backend
+    const CompletedValue = 23;// fetch data backend
+    const Completedvalu = 82;// fetch data backend
+    const Total = 8.500;// fetch data backend
+    const Totalprevious = 12;// fetch data backend
+    const FavoriteWorkers = 6;// fetch data backend
+    const FavoriteWorkersAvilible = 2;// fetch data backend
+    const UpcomingBooking = "Today, 24 May . 15:30";// fetch data backend
+    const workersphoto = "https://cdn.intra.42.fr/users/5f8d212aa15a19393f92e7ea4b2724e3/yhajji.jpg"
+
+    return (
+
+        <div className="space-y-5">
+            <PageHeader
+                title="My Dashboard"
+                subtitle={`Welcome back, ` + name + "!  Manage your bookings, discover trusted workers, and keep track of your activity." }
+            />
+
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+                <Metric 
+                    label="Total Bookings"
+                    value={BookingsVlaue}
+                    icon={CalendarDays}
+                    note={`+` + notevlalue + `  vs previous period`}
+                />
+
+                <Metric 
+                    label="Completed Jobs"
+                    value={CompletedValue}
+                    icon={CheckCircle2}
+                    note={Completedvalu + `%  completion rate`}
+                    tone="blue"
+                />
+                <Metric
+                    label="Total Spent"
+                    value={Total + ` DH`}
+                    icon={WalletCards}
+                    note={Totalprevious + `% vs previous period`}
+                    tone="amber"
+                />
+                <Metric
+                    label="Favorite Workers"
+                    value={FavoriteWorkers}
+                    icon={Heart}
+                    note={FavoriteWorkersAvilible + ` available now`}
+                    tone="purple"
+                />
+            </div>
+            <div className="grid gap-5 xl:grid-cols-3" >
+                <div className="rounded-2xl bg-slate-900 p-5 text-white xl:col-span-2">
+                    <div className="mb-4 flex items-center justify-between">
+                        <div>
+                            <div className="text-sm font-bold">Upcoming Booking</div>
+                            <p className="mt-1 text-xs text-slate-400">
+                                {UpcomingBooking}
+                            </p>
+                        </div>
+                        <span className="rounded-full bg-amber-400/15 px-3 py-1 text-[10px] font-bold text-amber-300">
+                            Arriving
+                        </span>
+                    </div>
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                        <img 
+                            src={workersphoto}
+                            alt={name}
+                            className="h-16 w-16 rounded-2xl object-cover"
+                        />
+                        <div className="flex-1" >
+                            <div className="font-bold">{name}</div>
+                            <div className="tex"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    );
+
+
+
+}

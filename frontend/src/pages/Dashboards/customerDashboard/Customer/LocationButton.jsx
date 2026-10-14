@@ -14,19 +14,21 @@ export default function LocationButton(){
 
     
     const getUserLocation = () => {
-    if (!navigator.geolocation) {
-        setLocationStatus("unsupported");
-        return;
-    }
+        
+        if (!navigator.geolocation) {
+            setLocationStatus("unsupported");
+            return;
+        }
 
-    setLocationStatus("loading");
+        setLocationStatus("loading");
 
-    navigator.geolocation.getCurrentPosition(
+        navigator.geolocation.getCurrentPosition(
+            
         (position) => {
-        const location = {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-        };
+            const location = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+            };
 
         setUserLocation(location);
         setLocationStatus("success");
