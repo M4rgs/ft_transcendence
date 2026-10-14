@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, Ban, Check, MoreHorizontal } from 'lucide-react';
 
-// ─── 1. REAL MOCK DATA FROM YOUR FIGMA SCREEN ───
 const userStats = [
   { "Total Users": "12,840", "Active Users": "12,104", "New Users": "864", "Suspended Users": "72" }
 ];
@@ -34,7 +33,7 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
   const tabs = ['All', 'Customers', 'Workers', 'Companies', 'Suspended'];
 
   return (
-    <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+    <div className="inline-flex items-center gap-1 p-1 bg-[#f4f5f8] rounded-xl border border-slate-100">
       {tabs.map((tab) => {
         const isActive = activeTab === tab;
         return (
@@ -42,10 +41,10 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
+            className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 border ${
               isActive
-                ? 'bg-white text-teal-700 shadow-xs border border-slate-200/30'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-white !text-emerald-600 shadow-xs border-slate-200/50'
+                : 'bg-transparent text-slate-500 hover:text-slate-800 border-transparent'
             }`}
           >
             {tab}
@@ -84,9 +83,6 @@ const AdminUsers = () => {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Users</h1>
           <p className="text-sm text-slate-400 mt-0.5">Manage every account across the MOQAF marketplace.</p>
         </div>
-        <button className="bg-teal-700 hover:bg-teal-800 text-white font-medium text-xs px-4 py-2 rounded-xl shadow-sm transition-colors">
-          + Add user
-        </button>
       </div>
 
       {/* ── Stat Cards Layout ── */}
@@ -100,13 +96,13 @@ const AdminUsers = () => {
       <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* ── Table Filter Strip ── */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="inline-flex w-full items-center gap-2 p-2 bg-white rounded-xl border border-slate-200">
         <input
           type="text"
           placeholder="Search users..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="px-4 py-2 text-xs bg-white border border-slate-200 rounded-xl w-64 focus:outline-none focus:border-teal-600 shadow-2xs"
+          className="px-4 py-2 text-xs bg-[#f4f5f8] border border-slate-200 rounded-xl w-120 focus:outline-none focus:border-teal-600 shadow-2xs"
         />
         <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
           <option>All roles</option>
