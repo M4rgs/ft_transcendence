@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {LayoutDashboard, Settings,Bell, Calendar} from "lucide-react";
 
-export function  Dashboard () {
+export function  DashboardSection () {
 
     return (
         <>

@@ -1,10 +1,11 @@
 
 import { useState, useEffect } from "react";
 import { Logo } from "../../../Home/LandingPage";
-import {LayoutDashboard, Settings,Bell, Calendar} from "lucide-react"
+import {LayoutDashboard, Settings,Bell, Calendar, User} from "lucide-react"
 import {CalendarSection} from "./sections/Calendar";
-import {Dashboard} from "./sections/Dashboard";
-import {Setting} from "./sections/Setting";
+import {DashboardSection} from "./sections/Dashboard";
+import {SettingSection} from "./sections/Setting";
+import {ProfileSection} from "./sections/Profile";
 
 
 export default function workerDashboard (){
@@ -25,9 +26,10 @@ export default function workerDashboard (){
     }, []);
 
     const sections = {
-      dashboard: Dashboard,
+      dashboard: DashboardSection,
       calendar: CalendarSection,
-      settings: Setting
+      profile: ProfileSection,
+      settings: SettingSection
     };
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard')
@@ -35,7 +37,8 @@ export default function workerDashboard (){
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
         {id: 'calendar', icon: Calendar, label: 'Calendar'},
-        { id: 'settings', icon: Settings, label: 'Settings'},
+        {id: 'profile', icon: User, label: 'Profile'},
+        { id: 'settings', icon: Settings, label: 'Settings'}
     ];
 
     return (
@@ -95,7 +98,13 @@ export default function workerDashboard (){
               <Bell size={18} />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" />
             </button>
-            <img src="https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4" alt="" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" />
+            <button type="button" onClick={() => setCurrenteNav('profile')}>
+                <img
+                    src="https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4"
+                    alt="Profile"
+                    className="w-9 h-9 rounded-full object-cover border-2 border-amber-300"
+                />
+            </button>
           </div>
         </div>
 
