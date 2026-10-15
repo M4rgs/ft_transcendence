@@ -1,6 +1,22 @@
 
-import { CalendarDays, CheckCircle2, WalletCards, Heart, MapPin, CircleDollarSign } from "lucide-react";
+import { CalendarDays, CheckCircle2, WalletCards, Heart, MapPin, CircleDollarSign, MessageSquare } from "lucide-react";
 
+
+
+// fetch data from backend
+export const bookings = [
+  {
+    id: 101,
+    workerId: 1,
+    worker: "youssef",
+    service: "Electrical repair",
+    status: "completed",
+    date: "2026-10-10",
+    time: "10:00",
+    price: 300,
+    address: "Maarif, Casablanca",
+  },
+]
 
 function Metric({label, value, icon: Icon, note, tone = "teal"}){
 
@@ -26,7 +42,7 @@ function Metric({label, value, icon: Icon, note, tone = "teal"}){
 function PageHeader({title, subtitle, action}){
 
     return (
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div classNayoussefme="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
             <div>
                 <div className="text-xl font-bold text-slate-900">
                     {title}
@@ -36,6 +52,32 @@ function PageHeader({title, subtitle, action}){
             {action}
         </div>
     )
+}
+
+export function Button({
+    children, 
+    onClick,
+    primary,
+    danger,
+    disabled, 
+    className = "",
+}){
+
+    return (
+        <button
+            disabled={disabled}
+            onClick={onClick}
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                primary 
+                ? "bg-teal-700 text-white hover:bg-teal-800"
+                : danger
+                ? "border border-red-100 bg-red-50 text-red-600 hover:bg-red-100"
+                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+            } ${className}`}
+        >
+            {children}
+        </button>
+    );
 }
 
 
@@ -134,10 +176,32 @@ export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
                             </div>
                         </div>
                         <div className="flex gap-2">
-
+                            <Button onClick={() => onOpenBooking(bookings[0])}>
+                                View Details
+                            </Button>
+                            <Button primary onClick={() => navigate("messages")}>
+                                <MessageSquare size={13} /> Chat
+                            </Button>
                         </div>
                     </div>
                 </div>
+
+                <button
+                    onClick={() => navigate("map")}
+                    className="group relative min-h-48 overflow-hidden rounded-2xl border-slate-100 bg-[#dce8d4] text-left"
+                >
+                    <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(#c0ccbc_1px,transparent_1px),linear-gradient(90deg,#c0ccbc_1px,transparent_1px)] [background-size:42px_42px]" />
+                    <div className="absolute left-[38%] top-[48%] h-4 w-4 rounded-full border-4 border-white bg-teal-600 shadow-lg" />
+                    <div className="absolute right-[20%] top-[30%] rounded-xl bg-white p-2 shadow">
+                        <MapPin size={15} className="text-teal-700" />
+                    </div>
+                    <div className="absolute inset-x-3 bottom-3 rounded-xl bg-white/95 p-3 shadow-sm">
+                        <div className="text-sm font-bold text-slate-800">
+                            Explore workers nearby
+                        </div>
+                    </div>
+                </button>
+
             </div>
         </div>
 
