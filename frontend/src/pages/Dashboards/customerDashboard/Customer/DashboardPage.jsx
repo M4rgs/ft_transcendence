@@ -1,5 +1,5 @@
 
-import { CalendarDays, CheckCircle2, WalletCards, Heart } from "lucide-react";
+import { CalendarDays, CheckCircle2, WalletCards, Heart, MapPin, CircleDollarSign } from "lucide-react";
 
 
 function Metric({label, value, icon: Icon, note, tone = "teal"}){
@@ -46,14 +46,20 @@ export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
     const name = "youssef"; // fetch data backend
     const BookingsVlaue = 28; // fetch data backend
     const notevlalue  = 4 ; // fetch data backend
-    const CompletedValue = 23;// fetch data backend
-    const Completedvalu = 82;// fetch data backend
-    const Total = 8.500;// fetch data backend
-    const Totalprevious = 12;// fetch data backend
-    const FavoriteWorkers = 6;// fetch data backend
-    const FavoriteWorkersAvilible = 2;// fetch data backend
-    const UpcomingBooking = "Today, 24 May . 15:30";// fetch data backend
+    const CompletedValue = 23; // fetch data backend
+    const Completedvalu = 82; // fetch data backend
+    const Total = 8.500; // fetch data backend
+    const Totalprevious = 12; // fetch data backend
+    const FavoriteWorkers = 6; // fetch data backend
+    const FavoriteWorkersAvilible = 2; // fetch data backend
+    const UpcomingBooking = "Today, 24 May . 15:30"; // fetch data backend
     const workersphoto = "https://cdn.intra.42.fr/users/5f8d212aa15a19393f92e7ea4b2724e3/yhajji.jpg"
+    const skille = "Electrician";
+    const task = "· Kitchen electrical repair";
+    const workerlocation = "Maarif, Casablanca";
+    const taskprix = 250;
+
+
 
     return (
 
@@ -114,7 +120,21 @@ export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
                         />
                         <div className="flex-1" >
                             <div className="font-bold">{name}</div>
-                            <div className="tex"></div>
+                            <div className="text-xs font-semibold text-teal-300">
+                                {skille}
+                                {task}
+                            </div>
+                            <div className="mt-2 fles flex-wrap gap-4 text-xs text-slate-400">
+                                <span className="flex items-center gap-1">
+                                    <MapPin size={12} /> {workerlocation}
+                                </span>
+                                <span className="flex items-center gap-1">
+                                    <CircleDollarSign size={12} /> {taskprix} {" "}DH
+                                </span>
+                            </div>
+                        </div>
+                        <div className="flex gap-2">
+
                         </div>
                     </div>
                 </div>
