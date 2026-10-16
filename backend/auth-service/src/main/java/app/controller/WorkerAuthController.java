@@ -2,6 +2,7 @@ package app.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 import app.repository.UserRepository;
+import app.service.RestClientConfig;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
@@ -12,6 +13,8 @@ import app.model.User;
 
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+
+import org.springframework.web.client.RestClient;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Cookie;
@@ -24,10 +27,13 @@ public class WorkerAuthController {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private final JwtService jwtService;
+    private final RestClient.Builder restClientBuilder;
 
-    public WorkerAuthController(UserRepository userRepository, JwtService jwtService) {
+    public WorkerAuthController(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.restClientBuilder = restClientBuilder;
+
     }
 
     @PostMapping("/api/auth/worker/register")
@@ -58,8 +64,31 @@ public class WorkerAuthController {
         );
 
         userRepository.save(user);
+
+        String profession = req.getProfession();
+        String location = req.getLocation();
+
+        try 
+        {
+            restClientBuilder.build()
+                .post()
+                .uri(
+                    "http://worker-service:8889/api/worker/initialize/{id}?profession={profession}&location={location}",
+                    user.getId(),
+                    profession,
+                    location
+                )
+                .retrieve()
+                .toBodilessEntity();
+        } 
+        catch (Exception e) 
+        {
+            userRepository.delete(user);
+            return ResponseEntity.status(503).body("Worker initialization failed");
+        }
         
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
+        
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
                 .httpOnly(true)
                 .secure(false)
