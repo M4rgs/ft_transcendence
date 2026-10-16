@@ -95,7 +95,7 @@ const onSubmit = async (e) => {
     const text = await response.text();
     setResult(text);
     if (response.ok)
-        navigate("/");
+        navigate("/worker-dashboard");
   }
   catch (err) {
     console.error(err);
@@ -159,7 +159,7 @@ const onSubmit = async (e) => {
                     htmlFor="firstname"
                     className="mb-2 block text-sm font-medium text-slate-600"
                   >
-                    First name: <span className="text-red-500">*</span>
+                    First Name: <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -183,7 +183,7 @@ const onSubmit = async (e) => {
                     htmlFor="lastname"
                     className="mb-2 block text-sm font-medium text-slate-600"
                   >
-                    last name: <span className="text-red-500">*</span>
+                    Last Name: <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -219,7 +219,7 @@ const onSubmit = async (e) => {
                   [&_input]:outline-none
                   [&_input]:bg-transparent
                   [&_input]:text-sm"
-                  placeholder="6XXXXXXXX"
+                  placeholder="6X XX XX XX"
                   defaultCountry="MA"
                   value={phone}
                   onChange={setPhone}
@@ -246,7 +246,7 @@ const onSubmit = async (e) => {
                   className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
                   type="email"
                   id="email"
-                  placeholder="example@gmail.com"
+                  placeholder="example@example.com"
                   required
                 />
 
