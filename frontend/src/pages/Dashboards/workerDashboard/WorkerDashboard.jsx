@@ -9,22 +9,6 @@ import {ProfileSection} from "./sections/Profile";
 
 
 export default function workerDashboard (){
-
-    useEffect(() => {
-      fetch("/api/worker/initialize", {
-          method: "POST",
-          credentials: "include"
-      })
-          .then(response => {
-              if (!response.ok) {
-                  console.error("Worker initialization failed");
-              }
-          })
-          .catch(error => {
-              console.error("Request failed:", error);
-          });
-    }, []);
-
     const sections = {
       dashboard: DashboardSection,
       calendar: CalendarSection,

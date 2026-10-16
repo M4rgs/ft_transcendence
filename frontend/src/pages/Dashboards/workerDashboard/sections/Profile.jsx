@@ -1,15 +1,21 @@
 import { useState, useEffect } from "react";
 import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye} from "lucide-react";
 
-const firstName = "Taha";
-const lastName = "Mounir"
-const phoneNumber = "+212 6 19 58 68 93"
-const email = "itstaha0000@gmail.com"
-const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4";
+const firstName = "Taha"; //profile
+const lastName = "Mounir" //profile
+const phoneNumber = "+212 6 19 58 68 93" //profile
+const email = "itstaha0000@gmail.com" //profile
+const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4"; //profile
 const profession = "Electrician";
 const skills = "Repairs"; // should be a map of skills
-const locationCity = "Agadir";
-const localitation = "Ait Melloul, Agadir";
+const locationCity = "Agadir"; //profile
+const localitation = "Ait Melloul, Agadir"; //profile
+
+
+const emailVerified = true;
+const identityVerified = true;
+const professionalVerified = true;
+
 
 const experienceTime = 12;
 const rating = 4.9;
@@ -247,9 +253,7 @@ export function ProfileSection() {
                     </div>
 
                 </div>
-                
-                {/* <button onClick={() => setShowPreview(true)} className="px-4 py-2 rounded-xl bg-amber-700 text-white">Preview Public Profil</button> */}
-                
+                                
             </div>
 
             {/* Infromation Bar */}
@@ -263,8 +267,7 @@ export function ProfileSection() {
 
                     <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profession, skills, localitation, experienceTime + ' years']} endpoint="/api/worker/profile/professional" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsOfExperience']}/>
 
-                    <ProfileForm title="Pricing" fields={['Starting Price', 'Hourly Price', 'Emergency Price']} values={[startingPrice, hourlyPrice, emergencyPrice]} endpoint="/api/worker/profile/skills" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsOfExperience']}/>
-                
+                    <ProfileForm title="Pricing" fields={['Starting Price', 'Hourly Price', 'Emergency Price']} values={[startingPrice, hourlyPrice, emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['startingPrice', 'hourlyPrice', 'emergencyPrice']}/>
                 </div>
 
                 {/* Right Column*/}
@@ -275,13 +278,17 @@ export function ProfileSection() {
                         <h3 className="font-bold text-sm">Verification</h3>
 
                         {[
-                            'Email verified',
-                            'Identity verified',
-                            'Professional verification'
-                        ].map(x => (
-                            <div key={x} className="flex items-center gap-2 mt-3 text-xs text-slate-600">
-                                <Check size={14} className="text-emerald-600 shrink-0" />
-                                {x}
+                            { label: "Email verified", verified: emailVerified },
+                            { label: "Identity verified", verified: identityVerified },
+                            { label: "Professional verification", verified: professionalVerified }
+                        ].map(({ label, verified }) => (
+                            <div key={label} className="flex items-center gap-2 mt-3 text-xs text-slate-600">
+                                {verified ? (
+                                    <Check size={14} className="text-emerald-600 shrink-0" />
+                                ) : (
+                                    <X size={14} className="text-red-500 shrink-0" />
+                                )}
+                                {label}
                             </div>
                         ))}
                     </div>
@@ -294,7 +301,7 @@ export function ProfileSection() {
                         <div className="grid grid-cols-2 gap-2 mt-3">
                             {[1, 2, 3].map(x => (
                                 <div key={x} className="h-20 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
-                                    <Image size={18} />
+                                    <img  src={avatar} className="h-20 w-80 rounded-xl bg-slate-100 flex items-center "/>  {/* mn b3d ghadi ndir map of igames from backend bach ndirhom hna */}
                                 </div>
                             ))}
 
