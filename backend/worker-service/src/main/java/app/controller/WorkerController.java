@@ -1,6 +1,7 @@
 package app.controller;
 
 import app.entity.Worker;
+import app.dto.PricingRequest;
 import app.repository.WorkerRepository;
 import app.service.JwtService;
 
@@ -12,9 +13,12 @@ import jakarta.servlet.http.Cookie;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-
+import org.springframework.web.bind.annotation.PathVariable;
 @RestController
 @RequestMapping("/api/worker")
 public class WorkerController{
@@ -27,29 +31,49 @@ public class WorkerController{
         this.workerRepository = workerRepository;
     }
 
-    @PostMapping("/initialize")
-    public ResponseEntity<String> initialize(HttpServletRequest request){
+    @PostMapping("/initialize/{id}")
+    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String profession, @RequestParam String  location) {
 
-        Cookie[] cookies = request.getCookies();
+        if (workerRepository.existsById(id))
+            return ResponseEntity.ok("Already initialized");
 
-        for (Cookie cookie : cookies){
-            if ("SESSION".equals(cookie.getName()) 
-                && jwtService.isValidateJwt(cookie.getValue())){
+        Worker worker = new Worker(id, false);
 
-                    Long id = Long.parseLong(jwtService.getUserId(cookie.getValue()));
+        worker.setProfession(profession);
 
-                    if (workerRepository.existsById(id))
-                        return ResponseEntity.ok("already initialized hhh");
-                    
-                    Worker worker = new Worker(id, false, false);
-                    workerRepository.save(worker);
+        worker.setLocation(location);
 
-                    return ResponseEntity.ok("initialized done ");
+        workerRepository.save(worker);
 
-                }
-        }
-
-        return ResponseEntity.status(401).body("Something wrong in session id");
-
+        return ResponseEntity.ok("Initialized");
     }
+
+    @PutMapping("/profile/pricing")
+    public ResponseEntity<String> setPricingValues( @RequestBody PricingRequest req, @CookieValue(value = "SESSION", required = false) String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        Long id = Long.parseLong(jwtService.getUserId(token));
+
+        Worker worker = workerRepository.findById(id).orElse(null);
+
+        if (worker == null)
+            return ResponseEntity.status(404).body("Worker not found");
+
+        if (req.startingPrice() > 0 && req.startingPrice() < 1000)
+            worker.setStartingPrice(req.startingPrice());
+
+        if (req.hourlyPrice() > 0 && req.hourlyPrice() < 1000)
+            worker.setHourlyPrice(req.hourlyPrice());
+
+        if (req.emergencyPrice() > 0 && req.emergencyPrice() < 1000)
+            worker.setEmergencyPrice(req.emergencyPrice());
+
+        workerRepository.save(worker);
+
+        return ResponseEntity.ok("Prices updated!");
+    }
+
+        
 }

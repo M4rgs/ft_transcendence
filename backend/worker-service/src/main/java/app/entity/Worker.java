@@ -11,12 +11,23 @@ public class Worker {
 
     private Boolean verified;
 
+    private String profession;
+
+    private String location;
+
+    private int experienceTime = 0;
+    private int completedJobs = 0;
+    private double rating = 0;
+
+    private double startingPrice = 0;
+    private double hourlyPrice = 0;
+    private double emergencyPrice = 0;
+
     public Worker() {}
 
-    public Worker(Long id, Boolean avaiable, Boolean verified){
-        this.avaiable = avaiable;
-        this.verified = verified;
+    public Worker(Long id, Boolean verified){
         this.id = id;
+        this.verified = verified;
     }
 
     public Boolean getAvaiable(){
@@ -41,5 +52,69 @@ public class Worker {
 
     public void setId(Long id){
         this.id = id;
+    }
+
+    public String getProfession() {
+    return profession;
+    }
+
+    public void setProfession(String profession) {
+        this.profession = profession;
+    }
+
+    public int getExperienceTime() {
+        return experienceTime;
+    }
+
+    public void setExperienceTime(int experienceTime) {
+        this.experienceTime = experienceTime;
+    }
+
+    public int getCompletedJobs() {
+        return completedJobs;
+    }
+
+    public void setCompletedJobs(int completedJobs) {
+        this.completedJobs = completedJobs;
+    }
+
+    public double getRating() {
+        return rating;
+    }
+
+    public void setRating(double rating) {
+        this.rating = rating;
+    }
+
+    public double getStartingPrice() {
+        return startingPrice;
+    }
+
+    public void setStartingPrice(double startingPrice) {
+        this.startingPrice = startingPrice;
+    }
+
+    public double getHourlyPrice() {
+        return hourlyPrice;
+    }
+
+    public void setHourlyPrice(double hourlyPrice) {
+        this.hourlyPrice = hourlyPrice;
+    }
+
+    public double getEmergencyPrice() {
+        return emergencyPrice;
+    }
+
+    public void setEmergencyPrice(double emergencyPrice) {
+        this.emergencyPrice = emergencyPrice;
+    }
+
+    public void setLocation(String location){
+        this.location = location;
+    }
+
+    public String getLocation(){
+        return this.location;
     }
 }
