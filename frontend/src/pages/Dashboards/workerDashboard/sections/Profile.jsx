@@ -229,7 +229,7 @@ export function ProfileSection() {
             </div>
 
             {/* Profile Bar */}
-            <div className="bg-slate-900 text-white rounded-2xl p-5 flex items-center gap-5">
+            <div className="bg-amber-900 text-white rounded-2xl p-5 flex items-center gap-5">
                 <img
                     src={avatar}
                     alt="Profile avatar"
@@ -244,7 +244,7 @@ export function ProfileSection() {
                         <ShieldCheck size={17} className="text-amber-400" />
                     </div>
 
-                    <p className="text-sm text-slate-400 mt-1">{profession} · {locationCity}</p>
+                    <p className="text-sm text-amber-400 mt-1">{profession} · {locationCity}</p>
 
                     <div className="flex gap-5 mt-3 text-xs">
                         <span>★ {rating} Rating</span>
@@ -301,7 +301,7 @@ export function ProfileSection() {
                         <div className="grid grid-cols-2 gap-2 mt-3">
                             {[1, 2, 3].map(x => (
                                 <div key={x} className="h-20 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
-                                    <img  src={avatar} className="h-20 w-80 rounded-xl bg-slate-100 flex items-center "/>  {/* mn b3d ghadi ndir map of igames from backend bach ndirhom hna */}
+                                    <img  className="h-20 w-80 rounded-xl bg-slate-100 flex items-center "/>  {/* mn b3d ghadi ndir map of igames from backend bach ndirhom hna */}
                                 </div>
                             ))}
 
