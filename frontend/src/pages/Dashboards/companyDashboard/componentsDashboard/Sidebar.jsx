@@ -1,0 +1,137 @@
+
+import {
+  Building2,
+  LayoutDashboard,
+  FolderKanban,
+  Users,
+  CalendarDays,
+  FileBarChart,
+  ChartNoAxesColumn,
+  Settings,
+  LogOut,
+} from "lucide-react";
+
+import { NavLink } from "react-router-dom";
+
+const navigation = [
+  {
+    label: "Dashboard",
+    path: "/company/dashboard/",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "Projects",
+    path: "/company/projects/",
+    icon: FolderKanban,
+  },
+  {
+    label: "Workers",
+    path: "/company/workers/",
+    icon: Users,
+  },
+  {
+    label: "Bookings",
+    path: "/company/bookings/",
+    icon: CalendarDays,
+    badge: 2,
+  },
+  {
+    label: "Reports",
+    path: "/company/reports/",
+    icon: FileBarChart,
+  },
+  {
+    label: "Analytics",
+    path: "/company/analytics/",
+    icon: ChartNoAxesColumn,
+  },
+  {
+    label: "Settings",
+    path: "/company/settings/",
+    icon: Settings,
+  },
+];
+
+export default function Sidebar() {
+  return (
+    <aside className="flex h-screen w-40 shrink-0 flex-col border-r border-slate-100 bg-white">
+
+      {/* Company branding */}
+      <div className="flex h-16 shrink-0 items-center gap-2 border-b border-slate-100 px-3">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white">
+          <Building2 size={17} />
+        </div>
+
+        <div className="min-w-0">
+          <h2 className="truncate text-xs font-bold text-slate-900">
+            Atlas Construction
+          </h2>
+
+          <p className="text-[10px] text-slate-400">
+            Company Account
+          </p>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 space-y-1 overflow-y-auto px-1.5 py-3">
+        {navigation.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <NavLink
+              key={item.label}
+              to={item.path}
+              end={item.label === "Dashboard"}
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-lg px-2 py-2 text-xs transition-colors ${
+                  isActive
+                    ? "bg-violet-50 font-medium text-violet-700"
+                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                }`
+              }
+            >
+              <Icon size={15} className="shrink-0" />
+
+              <span className="min-w-0 flex-1 truncate">
+                {item.label}
+              </span>
+
+              {item.badge !== undefined && (
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-semibold text-white">
+                  {item.badge}
+                </span>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      {/* Company profile */}
+      <div className="flex shrink-0 items-center gap-2 border-t border-slate-100 px-2 py-3">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[10px] font-bold text-violet-700">
+          AC
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[10px] font-semibold text-slate-800">
+            Atlas Construction
+          </p>
+
+          <p className="text-[9px] leading-tight text-slate-400">
+            Construction · Casablanca
+          </p>
+        </div>
+
+        <button
+          type="button"
+          aria-label="Log out"
+          className="shrink-0 rounded p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-700"
+        >
+          <LogOut size={13} />
+        </button>
+      </div>
+
+    </aside>
+  );
+}
