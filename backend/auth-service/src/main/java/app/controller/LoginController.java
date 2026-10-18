@@ -15,7 +15,7 @@ import app.repository.UserRepository;
 import java.util.Map;
 import java.util.HashMap;
 
-import app.service.JwtServiceLogin;
+import app.service.JwtService;
 
 
 @RestController
@@ -23,13 +23,15 @@ import app.service.JwtServiceLogin;
 public class LoginController {
 
     private final UserRepository userRepository;
+    private final JwtService jwtService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     
     
-    public  LoginController(UserRepository userRepository){
+    public  LoginController(UserRepository userRepository, JwtService jwyService){
         this.userRepository = userRepository;
+        this.jwtService = jwyService;
     }
-
+    // handle the logout 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request, HttpServletRequest req, HttpServletResponse response){
 
@@ -38,9 +40,9 @@ public class LoginController {
 
         if(cookies != null){
             for(Cookie cookie : cookies){
-                if ("SESSION".equals(cookie.getName()) && JwtServiceLogin.ValidateTokne(cookie.getValue())){
+                if ("SESSION".equals(cookie.getName()) && jwtService.isValidateJwt(cookie.getValue())){
                     result.put("message", "You are already logged in");
-                    result.put("role", JwtServiceLogin.getEole(cookie.getValue()));
+                    result.put("role", jwtService.getRole(cookie.getValue()));
                     return (ResponseEntity.ok(result));
                 }
             }
@@ -61,7 +63,7 @@ public class LoginController {
             return ResponseEntity.status(401).body(error);
         }
         
-        String token = JwtServiceLogin.generateToken(user.getId().toString(), user.getEmail(), user.getRole());
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
 
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
                         .httpOnly(true)

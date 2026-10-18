@@ -1,4 +1,4 @@
-package app.controller;
+package app.controller.forgotPassword;
 
 
 import org.springframework.http.ResponseEntity;
@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 import app.model.ForgotRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -64,8 +65,46 @@ public class ForgotPassword {
             return ResponseEntity.status(404).body(result);
         }
 
-        // check the rate table  here
+        PasswordResetLimits restLimits = resetLimitsRepository.findByUserId(user.getId());
 
+        if (restLimits == null){
+            
+            restLimits = new PasswordResetLimits();
+            restLimits.setUserId(user.getId());
+            restLimits.setRequestCount(1);
+            restLimits.setWindowStartedAt(LocalDateTime.now());
+            restLimits.setblockedUntil(null);
+            resetLimitsRepository.save(restLimits);
+
+        } else {
+
+            if (restLimits.getBlockedUntil() != null){
+
+                if (LocalDateTime.now().isBefore(restLimits.getBlockedUntil())){
+
+                    result.put("message", "Too many requests. Try again later.");
+                    return  ResponseEntity.status(429).body(result);
+
+                }
+
+                restLimits.setRequestCount(1);
+                restLimits.setWindowStartedAt(LocalDateTime.now());
+                restLimits.setblockedUntil(null);
+
+            }else {
+
+                if (restLimits.getRequestCount() >= 3){
+
+                    restLimits.setblockedUntil(LocalDateTime.now().plusHours(24));
+                    resetLimitsRepository.save(restLimits);
+                    result.put("message", "Too many requests. Try again in 24 hours");
+                    return  ResponseEntity.status(429).body(result);
+                    
+                }
+                restLimits.setRequestCount(restLimits.getRequestCount() + 1);
+            }
+        }
+        
         String VerifictionCode = GenerateCode();
 
         LocalDateTime createdAt = LocalDateTime.now();
@@ -79,18 +118,18 @@ public class ForgotPassword {
             createdAt
         );
         
-        PasswordResetLimits rateLimit = new PasswordResetLimits();
-        rateLimit.setUserId(user.getId());
-        rateLimit.setRequestCount(1);
-        rateLimit.setWindowStartedAt(LocalDateTime.now());
-        rateLimit.setblockedUntil(null);
-
         resetTokenRepository.save(passwordResetToken);
-        resetLimitsRepository.save(rateLimit);
+        resetLimitsRepository.save(restLimits);
+        
 
-        emailService.sendVerifictionEmail(email, VerifictionCode);
-
-        result.put("message", "Your verification code has been sent");
+        
+        try {
+            emailService.sendVerifictionEmail(email, VerifictionCode);
+            result.put("message", "Your verification code has been sent");
+            
+        } catch (Exception e) {
+            result.put("message", "The verification code process is currently not working");
+        }
 
         return ResponseEntity.ok(result); // man ba3d wa nbadlha a khay zrynon 
     }

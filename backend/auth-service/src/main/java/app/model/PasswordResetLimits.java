@@ -57,7 +57,7 @@ public class PasswordResetLimits {
 
     public void setRequestCount(int num) {
 
-        this.requestCount = getRequestCount() + num; 
+        this.requestCount = num; 
     }
 
     public  void setblockedUntil(LocalDateTime blockedUntil){

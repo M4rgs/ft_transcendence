@@ -13,19 +13,36 @@ import app.model.User;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Cookie;
+import org.springframework.http.ResponseCookie;
+import app.service.JwtService;
+
 @RestController
 public class WorkerAuthController {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+    private final JwtService jwtService;
 
-    public WorkerAuthController(UserRepository userRepository) {
+    public WorkerAuthController(UserRepository userRepository, JwtService jwtService) {
         this.userRepository = userRepository;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/api/auth/worker/register")
-    public ResponseEntity <String> register(@Valid @RequestBody WorkerRequest req) {
+    public ResponseEntity <String> register(@Valid @RequestBody WorkerRequest req, HttpServletRequest request) {
 
+        Cookie[] cookies = request.getCookies();
+
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("SESSION".equals(cookie.getName())
+                        && jwtService.isValidateJwt(cookie.getValue())) {
+                    return ResponseEntity.status(409).body("You are already logged in");
+                }
+            }
+        }
         if (!req.getPassword().equals(req.getConfirmPassword()))
             return ResponseEntity.status(400).body("Password do not match.");
         if (userRepository.findByPhone(req.getPhone()) != null)
@@ -41,12 +58,18 @@ public class WorkerAuthController {
         );
 
         userRepository.save(user);
-        return ResponseEntity.ok("Registration completed!");
-    }
+        
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
+        ResponseCookie cookie = ResponseCookie.from("SESSION", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .sameSite("Strict")
+                .maxAge(60 * 60 * 24)
+                .build();
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<String> handleValidation(MethodArgumentNotValidException e) {
-        return ResponseEntity.badRequest()
-            .body(e.getBindingResult().getFieldError().getDefaultMessage());
+        return ResponseEntity.ok()
+            .header("Set-Cookie", cookie.toString())
+            .body("Registration completed!");
     }
 }

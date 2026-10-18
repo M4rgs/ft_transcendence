@@ -21,7 +21,9 @@ import AdminDisputes from "./pages/Admin/AdminDisputes";
 import AdminReports from "./pages/Admin/AdminReports";
 import AdminPlatform from "./pages/Admin/AdminPlatform";
 import AdminSettings from "./pages/Admin/AdminSettings";
+import WorkerDashboard from "./pages/Dashboards/workerDashboard/WorkerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
+import Resetpassword from  "./pages/Auth/Login/Resetpassword";
 
 export default function App() {
   return (
@@ -29,10 +31,11 @@ export default function App() {
       <Route path="/" element={<LandingPage/>} />
       <Route path="/AuthPage/Welcome" element={<Welcome/>} />
       <Route path="/AuthPage/login/CustomerDashboard" element={< CustomerDashboard />} />
+      <Route path="/reset-password" element={< Resetpassword />} />
       <Route path="/AuthPage/forgotpassword" element={ < Forgotpassword />} />
       <Route path="/AuthPage/login" element={<Login/>} />
       <Route path="/signup/customer" element={<AuthRoute>    <CustomerSignup /></AuthRoute>}/>      
-      <Route path="/signup/worker/" element={<Workersignup />} />
+      <Route path="/signup/worker/" element={<AuthRoute> <Workersignup /> </AuthRoute>} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminOverview />} />
@@ -49,6 +52,7 @@ export default function App() {
         <Route path="platform" element={<AdminPlatform />} />
         <Route path="settings" element={<AdminSettings />} />
       </Route>
+      <Route path="worker-dashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
