@@ -22,6 +22,9 @@ public class User {
     
     private String role;
 
+    private boolean isBanned = false;
+    private boolean isVerified = false;
+
 
     public User() {}
 
@@ -76,4 +79,10 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+    public boolean isBanned() { return isBanned; }
+    public void setBanned(boolean banned) { this.isBanned = banned; }
+
+    public boolean isVerified() { return isVerified; }
+    public void setVerified(boolean verified) { this.isVerified = verified; }
+
 }
