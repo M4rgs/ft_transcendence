@@ -5,21 +5,34 @@ import StatsSection from "../companyDashboard/componentsDashboard/StatsSection";
 import SpendingChart from "../companyDashboard/componentsDashboard/SpendingChart";
 import ProjectsProgress from "../companyDashboard/componentsDashboard/ProjectsProgress";
 import TopWorkers from "../companyDashboard/componentsDashboard/TopWorkers";
+import { useState } from "react";
 
 export default function CompanyDashboard() {
+  const [activePage, setActivePage] = useState("Dashboard");
   return (
     <div className="flex h-screen bg-slate-50">
-      <Sidebar />
+      <Sidebar
+      activePage={activePage}
+      onNavigate={setActivePage}/>
 
       <main className="min-w-0 flex-1 overflow-y-auto p-6">
         {/* Dashboard content */}
-        <DashboardHeader />
-        <StatsSection />
-        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
-          <SpendingChart />
-          <ProjectsProgress />
-        </div>
-          <TopWorkers />
+        {activePage === "Dashboard" && (
+        <>
+          <DashboardHeader />
+          <StatsSection />
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <SpendingChart />
+            <ProjectsProgress />
+          </div>
+            <TopWorkers />
+        </>
+      )}
+      {activePage !== "Dashboard" && (
+          <h1 className="text-2xl font-bold text-slate-900">
+            {activePage}
+          </h1>
+        )}
       </main>
     </div>
   );

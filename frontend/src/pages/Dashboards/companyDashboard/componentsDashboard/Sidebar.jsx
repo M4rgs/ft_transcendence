@@ -16,43 +16,43 @@ import { NavLink } from "react-router-dom";
 const navigation = [
   {
     label: "Dashboard",
-    path: "/company/dashboard/",
+    id: "Dashboard",
     icon: LayoutDashboard,
   },
   {
     label: "Projects",
-    path: "/company/projects/",
+    id: "Projects",
     icon: FolderKanban,
   },
   {
     label: "Workers",
-    path: "/company/workers/",
+    id: "Workers",
     icon: Users,
   },
   {
     label: "Bookings",
-    path: "/company/bookings/",
+    id: "Bookings",
     icon: CalendarDays,
     badge: 2,
   },
   {
     label: "Reports",
-    path: "/company/reports/",
+    id: "Reports",
     icon: FileBarChart,
   },
   {
     label: "Analytics",
-    path: "/company/analytics/",
+    id: "Analytics",
     icon: ChartNoAxesColumn,
   },
   {
     label: "Settings",
-    path: "/company/settings/",
+    id: "Settings",
     icon: Settings,
   },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className="flex h-screen w-40 shrink-0 flex-col border-r border-slate-100 bg-white">
 
@@ -79,30 +79,29 @@ export default function Sidebar() {
           const Icon = item.icon;
 
           return (
-            <NavLink
-              key={item.label}
-              to={item.path}
-              end={item.label === "Dashboard"}
-              className={({ isActive }) =>
-                `flex items-center gap-2 rounded-lg px-2 py-2 text-xs transition-colors ${
-                  isActive
-                    ? "bg-violet-50 font-medium text-violet-700"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                }`
-              }
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs transition-colors ${
+                activePage === item.id
+                  ? "bg-violet-50 font-medium text-violet-700"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              }`}
             >
               <Icon size={15} className="shrink-0" />
-
-              <span className="min-w-0 flex-1 truncate">
+            
+              <span className="min-w-0 flex-1 truncate text-left">
                 {item.label}
               </span>
-
+            
               {item.badge !== undefined && (
                 <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-semibold text-white">
                   {item.badge}
                 </span>
               )}
-            </NavLink>
+            </button>
+
           );
         })}
       </nav>
