@@ -62,7 +62,6 @@ public class WorkerAuthController {
             "worker",
             encoder.encode(req.getPassword())
         );
-
         userRepository.save(user);
 
         String profession = req.getProfession();

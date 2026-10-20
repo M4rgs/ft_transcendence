@@ -8,10 +8,10 @@ spring:
         webmvc:
           routes:
             - id: auth-service
-              uri: http://${BACKEND_HOST}:8888
+              uri: http://auth-service:8888
               predicates:
                 - Path=/api/auth/**
-            - id: worker-servvice
-              uri: http://${BACKEND_HOST}:8889
+            - id: worker-service
+              uri: http://worker-service:8889
               predicates:
                 - Path=/api/worker/**
