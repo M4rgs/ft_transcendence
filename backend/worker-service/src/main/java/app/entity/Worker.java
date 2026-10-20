@@ -18,6 +18,7 @@ public class Worker {
     private int experienceTime = 0;
     private int completedJobs = 0;
     private double rating = 0;
+    private String skills;
 
     private double startingPrice = 0;
     private double hourlyPrice = 0;
@@ -62,6 +63,13 @@ public class Worker {
         this.profession = profession;
     }
 
+    public String getSkills() {
+    return skills;
+    }
+
+    public void setSkills(String skills) {
+        this.skills = skills;
+    }
     public int getExperienceTime() {
         return experienceTime;
     }
