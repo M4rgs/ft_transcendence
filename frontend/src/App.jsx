@@ -24,7 +24,7 @@ export default function App() {
       <Route path="/signup/customer" element={<AuthRoute>    <CustomerSignup /></AuthRoute>}/>      
       <Route path="/signup/worker/" element={<AuthRoute> <Workersignup /> </AuthRoute>} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
-      <Route path="worker-dashboard" element={<AuthRoute > <WorkerDashboard/> </AuthRoute>} />
+      <Route path="worker-dashboard" element={<AuthRoute triedRole={"worker"}> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

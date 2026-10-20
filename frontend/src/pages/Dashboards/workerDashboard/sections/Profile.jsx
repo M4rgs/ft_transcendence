@@ -6,35 +6,23 @@ const lastName = "Mounir" //profile
 const phoneNumber = "+212 6 19 58 68 93" //profile
 const email = "itstaha0000@gmail.com" //profile
 const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4"; //profile
-const profession = "Electrician";
-const skills = "Repairs"; // should be a map of skills
-const locationCity = "Agadir"; //profile
-const localitation = "Ait Melloul, Agadir"; //profile
 
 
 const emailVerified = true;
 const identityVerified = true;
 const professionalVerified = true;
 
-
-const experienceTime = 12;
-const rating = 4.9;
-const completedJobs = 154;
-
-const startingPrice = 150;
-const hourlyPrice = 220;
-const emergencyPrice = 350;
-
 const Metric = ({label,value,note}) => 
     <div className="bg-white border border-slate-100 rounded-2xl p-4"><p className="text-xs text-slate-400">{label}</p><p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>{note&&<p className="text-[10px] text-emerald-600 mt-1">{note}</p>}
     </div>;
+
 
 const Button = ({children,primary,onClick,danger}) => 
 (
   <button onClick={onClick} className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${primary?'bg-teal-700 text-white hover:bg-teal-800':danger?'bg-red-50 text-red-600':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{children}</button>
 );
 
-function PublicPreview({ onClose }) {
+function PublicPreview({ onClose, profile }) {
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
             <div className="max-w-3xl mx-auto bg-slate-50 rounded-3xl overflow-hidden">
@@ -61,25 +49,25 @@ function PublicPreview({ onClose }) {
                                 {firstName} {lastName}
                             </h3>
                             <p className="text-sm text-amber-700 font-semibold">
-                                Verified {profession} · {locationCity}
+                                {profile.profession} · {profile.location}
                             </p>
                             <p className="text-sm text-slate-500 mt-1">
-                                {localitation}
+                                {profile.location}
                             </p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-                        <Metric label="Customer Rating" value={`${rating} ★`} />
-                        <Metric label="Experience" value={`${experienceTime} years`} />
-                        <Metric label="Jobs Completed" value={completedJobs} />
+                        <Metric label="Customer Rating" value={`${profile.rating} ★`} />
+                        <Metric label="Experience" value={`${profile.experienceTime} years`} />
+                        <Metric label="Jobs Completed" value={profile.completedJobs} />
                     </div>
 
                     <div className="bg-white rounded-2xl p-5 mt-5">
                         <h4 className="font-bold">About</h4>
                         <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                            Professional {profession.toLowerCase()} offering {skills.toLowerCase()}
-                            {" "}services in {locationCity}.
+                            Professional {profile.profession.toLowerCase() || ""} offering {(profile.skills  || "").toLowerCase()}
+                            {" "}services in {profile.location}.
                         </p>
                     </div>
                 </div>
@@ -96,6 +84,12 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys})
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
+    useEffect(() => {
+        const stringified = values.map(String);
+        setFormValues(stringified);
+        setSavedValues(stringified);
+    }, [values.join(",")]);
+    
     async function handleSave()
     {
         setSaving(true);
@@ -137,6 +131,58 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys})
         setError("");
     }
 
+    function renderField(x, i) {
+        const isExperience = fieldKeys[i] === "yearsofExperience";
+        const isProfession = fieldKeys[i] === "profession";
+
+        if (isProfession && editing) {
+          return (
+            <select
+              value={formValues[i]}
+              onChange={e =>
+                setFormValues(prev =>
+                  prev.map((v, index) =>
+                    index === i ? e.target.value : v
+                  )
+                )
+              }
+              className="block w-full rounded-xl px-3 py-2.5 mt-1 text-xs bg-white border border-amber-300"
+              required
+            >
+              <option value="">Select profession...</option>
+              <option value="Electrician">Electrician</option>
+              <option value="Plumber">Plumber</option>
+              <option value="Painter">Painter</option>
+              <option value="Mason">Mason</option>
+              <option value="Carpenter">Carpenter</option>
+              <option value="Welder">Welder</option>
+              <option value="Other">Other</option>
+            </select>
+          );
+        }
+
+        return (
+          <input
+            type={isExperience && editing ? "number" : "text"}
+            min={isExperience && editing ? 0 : undefined}
+            value={
+              isExperience && !editing ? (formValues[i] !== "" ? `${formValues[i]} years` : ""): formValues[i]}
+            readOnly={!editing}
+            onChange={e =>
+              setFormValues(prev =>
+                prev.map((v, index) =>
+                  index === i ? e.target.value : v
+                )
+              )
+            }
+            className={`block w-full rounded-xl px-3 py-2.5 mt-1 text-xs font-normal outline-none ${
+              editing ? "bg-white border border-amber-300 focus:ring-2 focus:ring-amber-100" : "bg-slate-50 border border-transparent"
+            }`}
+          />
+        );
+}   
+
+
     return (
         <div className="bg-white border border-slate-100 rounded-2xl p-5">
             <div className="flex justify-between items-center">
@@ -160,21 +206,18 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys})
             </div>
 
             <div className="grid grid-cols-2 gap-4 mt-4">
-                {fields.map((x, i) =>
-                    <label key={x} className="text-[10px] font-bold text-slate-500">{x}
-                        <input
-                            value={formValues[i]}
-                            readOnly={!editing}
-                            onChange={e => setFormValues(prev => prev.map((v, index) => index === i ? e.target.value : v))}
-                            className={`block w-full rounded-xl px-3 py-2.5 mt-1 text-xs font-normal outline-none ${editing ? "bg-white border border-amber-300 focus:ring-2 focus:ring-amber-100" : "bg-slate-50 border border-transparent"}`}
-                        />
+                {fields.map((x, i) => (
+                    <label
+                        key={x}
+                        className="text-[10px] font-bold text-slate-500"
+                    >
+                        {x}
+                        {renderField(x, i)}
                     </label>
-                )}
+                ))}
             </div>
 
-            {error && (
-                <p className="text-xs text-red-500 mt-3">{error}</p>
-            )}
+            {error && (<p className="text-xs text-red-500 mt-3">{error}</p>)}
         </div>
     );
 }
@@ -183,33 +226,36 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys})
 
 export function ProfileSection() {
     const [showPreview, setShowPreview] = useState(false);
-    // const [profile, setProfile] = useState({ avatar: "", firstName: "", lastName: "", phone: "", email: "", localisation: ""});
+    const [profile, setProfile] = useState({skills: "", location: "", experienceTime: 0, completedJobs: 0, rating: 0, startingPrice: 0,  hourlyPrice: 0, emergencyPrice:0});
 
-    // useEffect(() => {
-    //     fetch("/api/profile/me", {
-    //         method: "GET",
-    //         credentials: "include"
-    //     })
-    //         .then(response => {
-    //             if (!response.ok) {
-    //                 throw new Error("Failed to fetch profile");
-    //             }
-    //             return response.json();
-    //         })
-    //         .then(data => {
-    //             setProfile({
-    //                 avatar: data.avatar || "",
-    //                 firstName: data.firstName || "",
-    //                 lastName: data.lastName || "",
-    //                 phone: data.phone || "",
-    //                 email: data.email || "",
-    //                 localisation: data.localisation || ""
-    //             });
-    //         })
-    //         .catch(error => {
-    //             console.error("Request failed:", error);
-    //         });
-    // }, []);
+    useEffect(() => {
+        fetch("/api/worker/profile/me", {
+            method: "GET",
+            credentials: "include"
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Failed to fetch profile");
+                }
+                return response.json();
+            })
+            .then(data => {
+                setProfile({
+                    profession: data.profession,
+                    skills: data.skills,
+                    location: data.location,
+                    experienceTime: data.experienceTime,
+                    completedJobs: data.completedJobs,
+                    rating: data.rating,
+                    startingPrice: data.startingPrice,
+                    hourlyPrice: data.hourlyPrice,
+                    emergencyPrice: data.emergencyPrice,
+                });
+            })
+            .catch(error => {
+                console.error("Request failed:", error);
+            });
+    }, []);
 
 
 
@@ -244,12 +290,12 @@ export function ProfileSection() {
                         <ShieldCheck size={17} className="text-amber-400" />
                     </div>
 
-                    <p className="text-sm text-amber-400 mt-1">{profession} · {locationCity}</p>
+                    <p className="text-sm text-amber-400 mt-1">{profile.profession} · {profile.location}</p>
 
                     <div className="flex gap-5 mt-3 text-xs">
-                        <span>★ {rating} Rating</span>
+                        <span>★ {profile.rating} Rating</span>
                         <span>96% Reliability</span>
-                        <span>{completedJobs} Jobs</span>
+                        <span>{profile.completedJobs} Jobs</span>
                     </div>
 
                 </div>
@@ -263,11 +309,11 @@ export function ProfileSection() {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[firstName, lastName, phoneNumber, email, localitation]} endpoint="/api/worker/profile/personal" fieldKeys={['firstName', 'lastName', 'phoneNumber', 'email', 'location']}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[firstName, lastName, phoneNumber, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstName', 'lastName', 'phoneNumber', 'email', 'location']}/>
 
-                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profession, skills, localitation, experienceTime + ' years']} endpoint="/api/worker/profile/professional" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsOfExperience']}/>
+                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.skills, profile.location, profile.experienceTime]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsofExperience']}/>
 
-                    <ProfileForm title="Pricing" fields={['Starting Price', 'Hourly Price', 'Emergency Price']} values={[startingPrice, hourlyPrice, emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['startingPrice', 'hourlyPrice', 'emergencyPrice']}/>
+                    <ProfileForm title="Pricing" fields={['Starting Price', 'Hourly Price', 'Emergency Price']} values={[profile.startingPrice, profile.hourlyPrice, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['startingPrice', 'hourlyPrice', 'emergencyPrice']}/>
                 </div>
 
                 {/* Right Column*/}
@@ -315,8 +361,8 @@ export function ProfileSection() {
                         
             </div>
 
-        {showPreview && (
-    <PublicPreview onClose={() => setShowPreview(false)} />
-)}</div>
+        {showPreview && (<PublicPreview onClose={() => setShowPreview(false)} profile={profile} />)}
+
+        </div>
     );
 }
