@@ -1,5 +1,4 @@
 all:
-	@sed -i '/^BACKEND_HOST=/d' .env && echo "BACKEND_HOST=$$(hostname)" >> .env
 	docker compose up 
 
 stop:
