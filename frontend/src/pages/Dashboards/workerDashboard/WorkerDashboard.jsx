@@ -1,11 +1,12 @@
 
 import { useState, useEffect } from "react";
 import { Logo } from "../../../Home/LandingPage";
-import {LayoutDashboard, Settings,Bell, Calendar, User} from "lucide-react"
+import {LayoutDashboard, Settings,Bell, Calendar, User, DollarSign} from "lucide-react"
 import {CalendarSection} from "./sections/Calendar";
 import {DashboardSection} from "./sections/Dashboard";
 import {SettingSection} from "./sections/Setting";
 import {ProfileSection} from "./sections/Profile";
+import {EarningSection} from "./sections/Earnings";
 
 
 export default function workerDashboard (){
@@ -13,6 +14,7 @@ export default function workerDashboard (){
       dashboard: DashboardSection,
       calendar: CalendarSection,
       profile: ProfileSection,
+      earnings: EarningSection,
       settings: SettingSection
     };
     const [availability, setAvailability]= useState(false);
@@ -22,6 +24,7 @@ export default function workerDashboard (){
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
         {id: 'calendar', icon: Calendar, label: 'Calendar'},
         {id: 'profile', icon: User, label: 'Profile'},
+        { id: 'earnings', icon: DollarSign, label: 'Earnings'},
         { id: 'settings', icon: Settings, label: 'Settings'}
     ];
 
