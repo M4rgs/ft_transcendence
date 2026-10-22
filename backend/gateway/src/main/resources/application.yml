@@ -15,3 +15,7 @@ spring:
               uri: http://worker-service:8889
               predicates:
                 - Path=/api/worker/**
+            - id: admin-service
+              uri: http://admin-service:8890
+              predicates:
+                - Path=/api/admin/**

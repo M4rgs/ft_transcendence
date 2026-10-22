@@ -19,7 +19,7 @@ public class AdminUserService {
     }
 
     public List<VerificationView> getPendingVerifications() {
-    return authClient.getPendingVerifications();
+        return authClient.getPendingVerifications();
     }
 
     private void log(Long adminId, String action, Long targetId, String reason) 

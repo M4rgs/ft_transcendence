@@ -1,5 +1,4 @@
 package app.controller;
-import java.util.List;
 
 import jakarta.servlet.http.Cookie;
 import org.springframework.http.ResponseEntity;

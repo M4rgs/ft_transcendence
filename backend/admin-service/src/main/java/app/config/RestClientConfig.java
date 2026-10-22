@@ -7,6 +7,6 @@ import org.springframework.context.annotation.Configuration;
 public class RestClientConfig {
     @Bean
     public RestClient authClient() {
-        return RestClient.create("http://auth-service:8081");
+        return RestClient.create("http://auth-service:8888");
     }
 }
