@@ -6,6 +6,7 @@ import SpendingChart from "../companyDashboard/componentsDashboard/SpendingChart
 import ProjectsProgress from "../companyDashboard/componentsDashboard/ProjectsProgress";
 import TopWorkers from "../companyDashboard/componentsDashboard/TopWorkers";
 import { useState } from "react";
+import ProjectsPage from "../companyDashboard/componentsDashboard/ProjectsPage";
 
 export default function CompanyDashboard() {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -28,7 +29,9 @@ export default function CompanyDashboard() {
             <TopWorkers />
         </>
       )}
-      {activePage !== "Dashboard" && (
+        {activePage === "Projects" && <ProjectsPage />}
+
+        {!["Dashboard", "Projects"].includes(activePage) && (
           <h1 className="text-2xl font-bold text-slate-900">
             {activePage}
           </h1>
