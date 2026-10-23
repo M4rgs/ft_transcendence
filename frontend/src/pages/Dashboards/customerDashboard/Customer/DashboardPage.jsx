@@ -3,12 +3,61 @@ import { CalendarDays, CheckCircle2, WalletCards, Heart, MapPin, CircleDollarSig
 
 
 
+
+
+
+// fetch the workers base on the locationn the customer
+export const workers = [
+  {
+    id: 1,
+    name: "Ahmed Benali",
+    profession: "Electrician",
+    rating: 4.9,
+    photo: "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
+    reviews: 124,
+    price: 150,
+    experience: 6,
+    distance: 1.2,
+    available: true,
+    location: "Maarif, Casablanca",
+    image: "",
+  },
+  {
+    id: 2,
+    name: "Yassine Amrani",
+    profession: "Plumber",
+    rating: 4.8,
+     photo: "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
+    reviews: 98,
+    price: 120,
+    experience: 4,
+    distance: 2.5,
+    available: true,
+    location: "Gauthier, Casablanca",
+    image: "",
+  },
+  {
+    id: 3,
+    name: "Omar Idrissi",
+    profession: "Painter",
+    rating: 4.7,
+     photo: "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
+    reviews: 76,
+    price: 200,
+    experience: 8,
+    distance: 3.1,
+    available: false,
+    location: "Anfa, Casablanca",
+    image: "",
+  },
+]
+
 // fetch booking  data  from backend
 export const bookings = [
   {
     id: 101,
     workerId: 1,
-    worker: "youssef",
+    worker: workers[0],
     service: "Electrical repair",
     status: "completed",
     date: "2026-10-10",
@@ -20,9 +69,9 @@ export const bookings = [
   {
     id: 102,
     workerId: 2,
-    worker: "youssef",
+    worker: workers[1],
     service: "Electrical repair",
-    status: "pending",
+    status: "disputed",
     date: "2026-10-10",
     time: "10:00",
     price: 300,
@@ -79,11 +128,11 @@ function Metric({label, value, icon: Icon, note, tone = "teal"}){
         </div>
     );
 }
-
-function PageHeader({title, subtitle, action}){
+ 
+export function PageHeader({title, subtitle, action}){
 
     return (
-        <div classNayoussefme="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
             <div>
                 <div className="text-xl font-bold text-slate-900">
                     {title}
@@ -110,7 +159,7 @@ export function Button({
             onClick={onClick}
             className={`inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 primary 
-                ? "bg-teal-700 text-white hover:bg-teal-800"
+                ? "bg-teal-700 !text-white hover:bg-teal-800"
                 : danger
                 ? "border border-red-100 bg-red-50 text-red-600 hover:bg-red-100"
                 : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -119,6 +168,55 @@ export function Button({
             { children }
         </button>
     );
+}
+
+
+export function WorkerMiniCard({ worker, onOpen, onRemove }) {
+  return (
+    <div className="rounded-2xl border border-slate-100 bg-white p-4">
+      <div className="flex items-center gap-3">
+        <div className="relative">
+          <img
+            src={worker.photo}
+            alt={worker.name}
+            className="h-12 w-12 rounded-xl object-cover"
+          />
+          <span
+            className={`absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-2 border-white ${
+              worker.available ? "bg-emerald-500" : "bg-slate-300"
+            }`}
+          />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-bold text-slate-800">
+            {worker.name}
+          </div>
+          <div className="text-xs font-semibold text-teal-700">
+            {worker.profession}
+          </div>
+          <div className="mt-1 flex gap-3 text-[10px] text-slate-500">
+            <span>★ {worker.rating}</span>
+            <span>{worker.reliability}% reliable</span>
+            <span>{worker.distance} km</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex gap-2 border-t border-slate-50 pt-3">
+        <Button onClick={onOpen} className="flex-1">
+          View Profile
+        </Button>
+        {onRemove ? (
+          <Button onClick={onRemove} danger>
+            <Trash2 size={13} />
+          </Button>
+        ) : (
+          <Button primary>Book</Button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 
@@ -137,13 +235,20 @@ export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
     const FavoriteWorkers = 6; // fetch data backend
     const FavoriteWorkersAvilible = 2; // fetch data backend
     const UpcomingBooking = "Today, 24 May . 15:30"; // fetch data backend
-    const workersphoto = "https://cdn.intra.42.fr/users/5f8d212aa15a19393f92e7ea4b2724e3/yhajji.jpg" // fetch data backend
+    const workersphoto = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250" // fetch data backend
     const skille = "Electrician"; // fetch data backend
     const task = " · Kitchen electrical repair"; // fetch data backend
     const workerlocation = "Maarif, Casablanca"; // fetch data backend
     const taskprix = 250; // fetch data backend
-    const numberofworkerclosetocustomerAria = 5;
+    const numberofworkerclosetocustomerAria = 5; 
     const custonerCity = "Maarif"
+    // fetch cutomer data 
+    const activity = [
+    ["Booking accepted", "Ahmed confirmed your electrical repair", "8 min ago"],
+    ["Worker arriving", "Ahmed is 8 minutes away", "18 min ago"],
+    ["Job completed", "Living room painting was completed", "2 days ago"],
+    ["New message", "Omar replied to your question", "3 days ago"],
+  ];
 
 
 
@@ -300,12 +405,46 @@ export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
                     </div>
                 </div>
                 
+                <div className="rounded-2xl border border-slate-100 bg-white p-5">
+                    <div className="text-sm font-bold text-slate-900">Recent Activity</div>
+                    <div className="mt-4 space-y-4">
+                        {activity.map(([title, text, time], index) => (
+                            <div key={title} className="flex gap-3">
+                                <div className={`mt-1 h-2.5 w-2.5 rounded-full
+                                    ${index < 2 ? "bg-teal-500" : "bg-slate-300"}
+                                    `} />
+                                <div>
+                                    <div className="text-xs font-bold text-slate-700">
+                                        {title}
+                                    </div>
+                                    <p className="mt-0.5 text-[10px] text-slate-500">{text}</p>
+                                    <span className="text-[9px] text-slate-400">{time}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div className="mb-3 flex items-center justify-between">
+                    <div className="text-sm font-bold text-slate-900">
+                        Recommended for you
+                    </div>
+                    <span className="text-[10px] text-slate-400">
+                        Based on location, availability and past activity
+                    </span>
+                </div>
 
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {workers.slice(0, 3).map((worker) => (
+                        <WorkerMiniCard
+                            key={worker.id}
+                            worker={worker}
+                            onOpen={() => onOpenWorker(worker)}
+                        />
+                    ))}
+                </div>
             </div>
         </div>
-
     );
-
-
-
 }

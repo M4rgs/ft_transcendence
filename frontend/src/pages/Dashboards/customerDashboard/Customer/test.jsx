@@ -2776,7 +2776,7 @@ export default function CustomerSections({
         onOpenBooking={setBookingDetail}
       />
     ),
-    // map: <MapPage onOpenWorker={onOpenWorker} />,
+    map: <MapPage onOpenWorker={onOpenWorker} />,
     bookings: <BookingsPage navigate={navigate} />,
     messages: <MessagesPage />,
     favorites: <FavoritesPage onOpenWorker={onOpenWorker} />,

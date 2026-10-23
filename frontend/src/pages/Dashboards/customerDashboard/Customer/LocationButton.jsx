@@ -1,91 +1,151 @@
-import { useState  } from "react";
-import { useNavigate } from "react-router-dom";
 
-import { Map } from "lucide-react"
+import { useState, useEffect, useRef } from "react";
+import { Map } from "lucide-react";
 
-
-
-export default function LocationButton(){
-    
-    const [userLocation, setUserLocation] = useState(null);
+export default function LocationButton({ onUserLocation, onCityName }) {
     const [locationStatus, setLocationStatus] = useState("idle");
-    const [ cityName, setCityName ] = useState("");
+    
+    const watchIdRef = useRef(null);
 
+
+
+    const getCityName = async (latitude, longitude) => {
+    try {
+        const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`
+        );
+
+        if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const address = data.address || {};
+
+        const city =
+        address.city ||
+        address.town ||
+        address.village ||
+        address.municipality ||
+        address.county ||
+        address.state;
+
+        onCityName(city || "City not found");
+    } catch (error) {
+        console.error("Reverse geocoding failed:", error);
+        onCityName("your location");
+    }
+    };
 
     
     const getUserLocation = () => {
-        
         if (!navigator.geolocation) {
             setLocationStatus("unsupported");
             return;
         }
 
+        // Avoid starting multiple watchers.
+        if (watchIdRef.current !== null) return;
+
         setLocationStatus("loading");
 
-        navigator.geolocation.getCurrentPosition(
-            
-        (position) => {
-            const location = {
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-            };
+        watchIdRef.current = navigator.geolocation.watchPosition(
+            (position) => {
+                const { latitude, longitude, accuracy } = position.coords;
 
-        setUserLocation(location);
-        setLocationStatus("success");
+                console.log("Latitude:", latitude);
+                console.log("Longitude:", longitude);
+                console.log("Accuracy:", accuracy, "meters");
 
-        console.log("User location:", location.latitude , location.longitude);
+                const location = {
+                    latitude,
+                    longitude,
+                    accuracy,
+                };
 
-        },
+                // Always share the latest coordinates.
+                onUserLocation(location);
+                getCityName(latitude, longitude);
+                setLocationStatus(
+                    accuracy > 5000 ? "low-accuracy" : "success"
+                );
+            },
             (error) => {
-            if (error.code === error.PERMISSION_DENIED) {
-                setLocationStatus("denied");
-            } else {
-                setLocationStatus("error");
-            }
+                console.error("Geolocation error:", error.message);
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    setLocationStatus("denied");
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    setLocationStatus("unavailable");
+                } else {
+                    setLocationStatus("error");
+                }
+
+                // Stop watching after an error.
+                if (watchIdRef.current !== null) {
+                    navigator.geolocation.clearWatch(watchIdRef.current);
+                    watchIdRef.current = null;
+                }
             },
             {
                 enableHighAccuracy: true,
-                timeout: 10000,
+                timeout: 20000,
                 maximumAge: 0,
             }
         );
     };
 
+    // Automatically request location when the component first mounts.
+    useEffect(() => {
+        getUserLocation();
+
+        return () => {
+            if (watchIdRef.current !== null) {
+                navigator.geolocation.clearWatch(watchIdRef.current);
+                watchIdRef.current = null;
+            }
+        };
+    }, []);
 
     return (
-
         <button
             type="button"
             onClick={getUserLocation}
             disabled={locationStatus === "loading"}
-            className={`mx-3 my-3 w-[calc(100%-1.5rem)] rounded-xl border border-teal-200 bg-teal-50 p-3 text-left shadow-sm transition-all duration-300 hover:border-teal-400 hover:bg-teal-100 ${locationStatus === "idle" ? "location-pulse" : ""} disabled:opacity-70`} 
+            className={`mx-3 my-3 w-[calc(100%-1.5rem)] rounded-xl border border-teal-200 bg-teal-50 p-3 text-left shadow-sm transition-all duration-300 hover:border-teal-400 hover:bg-teal-100 ${
+                locationStatus === "idle" ? "location-pulse" : ""
+            } disabled:opacity-70`}
         >
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
                 <Map size={14} className="text-teal-700" />
 
                 {locationStatus === "loading"
-                ? "Finding your location..."
-                : locationStatus === "success"
+                    ? "Finding your location..."
+                    : locationStatus === "success"
                     ? "Your current location"
+                    : locationStatus === "low-accuracy"
+                    ? "Location detected (low accuracy)"
                     : "No location shared"}
             </div>
 
             <p className="mt-1 text-[10px] text-slate-400">
                 {locationStatus === "idle" &&
-                "Tap to share your location"}
+                    "Tap to share your location"}
                 {locationStatus === "loading" &&
-                "Please allow location access"}
+                    "Please allow location access"}
                 {locationStatus === "success" &&
-                "Location detected successfully"}
+                    "Your location is updating automatically"}
+                {locationStatus === "low-accuracy" &&
+                    "Location is approximate; trying to improve it"}
                 {locationStatus === "denied" &&
-                "Location blocked. Enable it in browser settings."}
+                    "Location blocked. Enable it in browser settings."}
                 {locationStatus === "error" &&
-                "Couldn't get your location. Try again."}
+                    "Couldn't get your location. Tap to try again."}
+                {locationStatus === "unavailable" &&
+                    "Location unavailable. Check your device settings."}
                 {locationStatus === "unsupported" &&
-                "Your browser doesn't support geolocation."}
+                    "Your browser doesn't support geolocation."}
             </p>
         </button>
-
     );
-
 }

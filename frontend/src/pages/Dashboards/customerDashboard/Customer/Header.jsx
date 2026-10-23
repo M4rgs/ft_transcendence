@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { Logo } from "../../../../Home/LandingPage";
 
 
-const avatar = "https://cdn.intra.42.fr/users/5f8d212aa15a19393f92e7ea4b2724e3/yhajji.jpg"
+const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250"
 
 
 export default function Header (go){
@@ -139,8 +139,5 @@ export default function Header (go){
                 </div>
             </div>
         </header>
-
-
     );
-
 }

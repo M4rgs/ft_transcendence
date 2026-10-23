@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Icon from "../../../Home/Icon";
 import { Logo } from "../../../Home/LandingPage"
 import LocationButton from "./Customer/LocationButton";
@@ -22,7 +22,7 @@ const navIthem = [
     { id: "support", label: "Help & Support", icon: HelpCircle },
 ]
 
-const avatar = "https://cdn.intra.42.fr/users/5f8d212aa15a19393f92e7ea4b2724e3/yhajji.jpg" // fetch form backend 
+const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250" // fetch form backend 
 
 
 
@@ -32,7 +32,15 @@ export default function CustomerDashboard (){
     const [profileOpen, setProfileOpen] = useState(false);
     const [selectedWorker, setSelectedWorker] = useState(null);
     const [editProfileRequested, setEditProfileRequested] = useState(false);
+
+    const [cityName, setCityName] = useState("");
+
+    const [userLocation, setUserLocation] = useState(null);
+
     const navigate = useNavigate();
+
+
+    console.log("Cutomer Dashboard", cityName);
 
     const go = (page) => {
         setActive(page);
@@ -52,7 +60,7 @@ export default function CustomerDashboard (){
                     </div>
                     <div className="ml-0.5 mt-1 text-xs text-slate-400">Customer Portal</div>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-700"> <LocationButton /></div>
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-700"> <LocationButton  onUserLocation={setUserLocation} onCityName={setCityName}  /></div>
                 <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1 text-[#62748E]" >
                     {navIthem.map(({id, label, icon: Icon, badge}) => 
                         <button
@@ -101,6 +109,8 @@ export default function CustomerDashboard (){
                         navigate={go}
                         onOpenWorker={onOpenWorker}
                         editProfileRequested={editProfileRequested}
+                        userLocation={userLocation}
+                        cityName={cityName}
                         onEditingHandled={() => setEditProfileRequested(false)}
                     />
                 </div>
