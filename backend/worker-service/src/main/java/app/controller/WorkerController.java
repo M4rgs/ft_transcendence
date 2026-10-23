@@ -7,6 +7,7 @@ import app.dto.ProfessionRequest;
 import app.repository.WorkerRepository;
 import app.service.JwtService;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 
@@ -41,7 +42,7 @@ public class WorkerController{
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");
 
-        Worker worker = new Worker(id, false);
+        Worker worker = new Worker(id, true);
 
         worker.setProfession(profession);
 
@@ -65,10 +66,9 @@ public class WorkerController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
 
-        InfromationsRequest infos = new InfromationsRequest(worker.getProfession(), worker.getSkills(), worker.getLocation(), worker.getExperienceTime(), worker.getCompletedJobs(), worker.getRating(),  worker.getStartingPrice(), worker.getHourlyPrice(), worker.getEmergencyPrice());
+        InfromationsRequest infos = new InfromationsRequest(worker.getProfession(), worker.getSkills(), worker.getLocation(), worker.getExperienceTime(), worker.getCompletedJobs(), worker.getRating(),  worker.getStartingPrice(), worker.getHourlyPrice(), worker.getEmergencyPrice(), worker.getVerified());
         
 
         return ResponseEntity.ok(infos);
     }
-        
 }

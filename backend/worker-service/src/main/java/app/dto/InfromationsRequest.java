@@ -8,4 +8,5 @@ public record InfromationsRequest(String profession,
                                 double rating,
                                 double startingPrice,
                                 double hourlyPrice,
-                                double emergencyPrice) {}
+                                double emergencyPrice,
+                                Boolean verified) {}
