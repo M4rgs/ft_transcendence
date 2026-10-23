@@ -1,4 +1,8 @@
 package app.model;
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -25,6 +29,8 @@ public class User {
     private boolean isBanned = false;
     private boolean isVerified = false;
 
+    @CreationTimestamp
+    private LocalDateTime createdAt;
 
     public User() {}
 
@@ -84,5 +90,7 @@ public class User {
 
     public boolean isVerified() { return isVerified; }
     public void setVerified(boolean verified) { this.isVerified = verified; }
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
 
 }

@@ -2,7 +2,7 @@ package app.service;
 
 import org.springframework.stereotype.Service;
 
-import app.dto.VerificationView;
+import app.dto.UserView;
 import app.model.AdminActionLog;
 import app.repository.AdminActionLogRepository;
 import java.util.List;
@@ -18,7 +18,7 @@ public class AdminUserService {
         this.logRepo = logRepo;
     }
 
-    public List<VerificationView> getPendingVerifications() {
+    public List<UserView> getPendingVerifications() {
         return authClient.getPendingVerifications();
     }
 

@@ -1,7 +1,7 @@
 package app.dto;
 import java.time.LocalDateTime;
 
-public class VerificationView {
+public class UserView {
     private Long id;
     private String email;
     private String phone;
@@ -10,7 +10,7 @@ public class VerificationView {
     private boolean isBanned;
     private LocalDateTime createdAt; 
 
-    public VerificationView() {} 
+    public UserView() {} 
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

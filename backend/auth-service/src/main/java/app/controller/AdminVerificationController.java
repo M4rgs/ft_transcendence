@@ -2,7 +2,7 @@ package app.controller;
 
 import app.model.User;
 import app.model.VerificationUpdateRequest;
-import app.model.VerificationView;
+import app.model.UserView;
 import app.repository.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,9 +19,9 @@ public class AdminVerificationController {
     }
 
     @GetMapping("/api/auth/verifications/pending")
-    public List<VerificationView> getPendingVerifications() {
+    public List<UserView> getPendingVerifications() {
         List<User> users = userRepository.findByRoleAndIsVerifiedFalse("worker");
-        return users.stream().map(VerificationView::from).toList();
+        return users.stream().map(UserView::from).toList();
     }
 
     @PatchMapping("/api/auth/users/{id}/verification")

@@ -66,6 +66,28 @@ const AdminVerification = () => {
       load();
     }, []);
 
+  const handleApprove = async (id) => {
+    const res = await fetch(`/api/admin/verifications/${id}/approve`, {
+      method: 'PATCH',
+      credentials: 'include'
+    });
+    if (res.ok) {
+      setUsers(prev => prev.filter(u => u.id !== id));
+    }
+  };
+
+  const handleReject = async (id) => {
+    const res = await fetch(`/api/admin/verifications/${id}/reject`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ reason: reviewerNote })
+    });
+    if (res.ok) {
+      setUsers(prev => prev.filter(u => u.id !== id));
+    }
+  };
+  
   const selectedUser = users.find(u => u.id === selectedUserId) || users[0];
   if (loading) return <div className="p-8">Loading...</div>;
   if (error)   return <div className="p-8">Error: {error}</div>;
@@ -180,13 +202,13 @@ const AdminVerification = () => {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-3 pt-1">
-            <button className="px-5 py-2.5 bg-[#007a64] hover:bg-[#006855] !text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
+            <button onClick={() => handleApprove(selectedUser.id)} className="px-5 py-2.5 bg-[#007a64] hover:bg-[#006855] !text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
               Approve
             </button>
             <button className="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition-colors">
               Request information
             </button>
-            <button className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100/80 !text-rose-600 text-xs font-semibold rounded-lg transition-colors">
+            <button onClick={() => handleReject(selectedUser.id)} className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100/80 !text-rose-600 text-xs font-semibold rounded-lg transition-colors">
               Reject
             </button>
           </div>

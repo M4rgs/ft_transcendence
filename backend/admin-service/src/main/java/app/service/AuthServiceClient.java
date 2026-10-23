@@ -1,7 +1,7 @@
 package app.service;
 
 import app.dto.VerificationDecisionRequest;
-import app.dto.VerificationView;
+import app.dto.UserView;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -19,12 +19,12 @@ public class AuthServiceClient {
     }
 
     // method 1: getPendingVerifications()
-    public List<VerificationView> getPendingVerifications() 
+    public List<UserView> getPendingVerifications() 
     {
         return client.get()
             .uri("/api/auth/verifications/pending")
             .retrieve()
-            .body(new ParameterizedTypeReference<List<VerificationView>>() {});
+            .body(new ParameterizedTypeReference<List<UserView>>() {});
     }
     // method 2: approveVerification(Long id)
 
