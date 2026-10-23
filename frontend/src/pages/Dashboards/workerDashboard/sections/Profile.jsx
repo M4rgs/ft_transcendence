@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye} from "lucide-react";
+import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye, ArrowUp, ArrowDown} from "lucide-react";
 
 const firstName = "Taha"; //profile
 const lastName = "Mounir" //profile
@@ -12,8 +12,8 @@ const emailVerified = true;
 const identityVerified = true;
 const professionalVerified = true;
 
-const Metric = ({label,value,note}) => 
-    <div className="bg-white border border-slate-100 rounded-2xl p-4"><p className="text-xs text-slate-400">{label}</p><p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>{note&&<p className="text-[10px] text-emerald-600 mt-1">{note}</p>}
+export const Metric = ({label,value,note}) => 
+    <div className="bg-white border border-slate-100 rounded-2xl p-4"><p className="text-xs text-slate-400">{label}</p><p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>{note&&<div className="mt-3 flex items-center gap-1.5 text-xs text-amber-200">{note > 0 ? <ArrowUp size={12} className="text-green-300" /> : <ArrowDown size={12} className="text-red-300" /> }{note > 0 ? <span className="text-green-300 font-semibold">{note} %</span> : <span className="text-red-300 font-semibold">{note} %</span>}</div>}
     </div>;
 
 
@@ -76,7 +76,7 @@ function PublicPreview({ onClose, profile }) {
     );
 }
 
-function ProfileForm({title, fields, values, endpoint, fieldKeys})
+function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile})
 {
     const [formValues, setFormValues] = useState(values.map(String));
     const [savedValues, setSavedValues] = useState(values.map(String));
@@ -84,12 +84,6 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys})
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        const stringified = values.map(String);
-        setFormValues(stringified);
-        setSavedValues(stringified);
-    }, [values.join(",")]);
-    
     async function handleSave()
     {
         setSaving(true);
@@ -115,11 +109,30 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys})
                 throw new Error("Failed to save changes");
             }
 
+            const updatedValues = {};
+
+            fieldKeys.forEach((key, i) => {
+              const value = formValues[i];
+            
+                if (key === "yearsofExperience") 
+                    updatedValues.experienceTime = Number(value);
+
+                else if (key === "serviceArea")
+                    updatedValues.location = value;
+
+                else
+                    updatedValues[key] = value;
+            });
+
+            updateProfile(updatedValues);
+
             setSavedValues([...formValues]);
             setEditing(false);
-        } catch (err) {
+        } 
+        catch (err) {
             setError(err.message);
-        } finally {
+        } 
+        finally {
             setSaving(false);
         }
     }
@@ -224,40 +237,9 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys})
 
 
 
-export function ProfileSection() {
+export function ProfileSection({profile, updateProfile}) {
+
     const [showPreview, setShowPreview] = useState(false);
-    const [profile, setProfile] = useState({skills: "", location: "", experienceTime: 0, completedJobs: 0, rating: 0, startingPrice: 0,  hourlyPrice: 0, emergencyPrice:0});
-
-    useEffect(() => {
-        fetch("/api/worker/profile/me", {
-            method: "GET",
-            credentials: "include"
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Failed to fetch profile");
-                }
-                return response.json();
-            })
-            .then(data => {
-                setProfile({
-                    profession: data.profession,
-                    skills: data.skills,
-                    location: data.location,
-                    experienceTime: data.experienceTime,
-                    completedJobs: data.completedJobs,
-                    rating: data.rating,
-                    startingPrice: data.startingPrice,
-                    hourlyPrice: data.hourlyPrice,
-                    emergencyPrice: data.emergencyPrice,
-                });
-            })
-            .catch(error => {
-                console.error("Request failed:", error);
-            });
-    }, []);
-
-
 
     return (  
         <div className="space-y-6">
@@ -309,11 +291,11 @@ export function ProfileSection() {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[firstName, lastName, phoneNumber, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstName', 'lastName', 'phoneNumber', 'email', 'location']}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[firstName, lastName, phoneNumber, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstName', 'lastName', 'phoneNumber', 'email', 'location']} updateProfile={updateProfile}/>
 
-                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.skills, profile.location, profile.experienceTime]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsofExperience']}/>
+                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.skills, profile.location, profile.experienceTime]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsofExperience']} updateProfile={updateProfile}/>
 
-                    <ProfileForm title="Pricing" fields={['Starting Price', 'Hourly Price', 'Emergency Price']} values={[profile.startingPrice, profile.hourlyPrice, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['startingPrice', 'hourlyPrice', 'emergencyPrice']}/>
+                    <ProfileForm title="Pricing" fields={['Starting Price', 'Hourly Price', 'Emergency Price']} values={[profile.startingPrice, profile.hourlyPrice, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['startingPrice', 'hourlyPrice', 'emergencyPrice']} updateProfile={updateProfile}/>
                 </div>
 
                 {/* Right Column*/}

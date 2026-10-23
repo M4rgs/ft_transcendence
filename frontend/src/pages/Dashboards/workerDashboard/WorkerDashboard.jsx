@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Logo } from "../../../Home/LandingPage";
-import {LayoutDashboard, Settings,Bell, Calendar, User, DollarSign} from "lucide-react"
+import {LayoutDashboard, Settings,Bell, Calendar, User, DollarSign, LogOut, ChevronDown, MenuIcon, Edit3, BookOpen, BarChart3, HelpCircle} from "lucide-react"
 import {CalendarSection} from "./sections/Calendar";
 import {DashboardSection} from "./sections/Dashboard";
 import {SettingSection} from "./sections/Setting";
@@ -10,6 +10,27 @@ import {EarningSection} from "./sections/Earnings";
 
 
 export default function workerDashboard (){
+
+    const handleLogout = async () => {
+      try {
+          await fetch("/api/auth/logout", {
+              method: "POST",
+              credentials: "include"
+          });
+      }
+      finally {
+          window.location.href = "/";
+      }
+    };
+  
+    const updateProfile = (updatedValues) => {
+      setProfile(prev => ({
+        ...prev,
+        ...updatedValues
+      }));
+    };
+
+    
     const sections = {
       dashboard: DashboardSection,
       calendar: CalendarSection,
@@ -17,6 +38,8 @@ export default function workerDashboard (){
       earnings: EarningSection,
       settings: SettingSection
     };
+    
+    const [profileOpen, setProfileOpen] = useState(false);
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard')
 
@@ -27,6 +50,41 @@ export default function workerDashboard (){
         { id: 'earnings', icon: DollarSign, label: 'Earnings'},
         { id: 'settings', icon: Settings, label: 'Settings'}
     ];
+
+    const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4";
+
+    const [profile, setProfile] = useState({skills: "", location: "", experienceTime: 0, completedJobs: 0, rating: 0, startingPrice: 0,  hourlyPrice: 0, emergencyPrice:0, verified:false});
+
+    useEffect(() => {
+        fetch("/api/worker/profile/me", {
+            method: "GET",
+            credentials: "include"
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Failed to fetch profile");
+                }
+                return response.json();
+            })
+            .then(data => {
+                setProfile({
+                    profession: data.profession,
+                    skills: data.skills,
+                    location: data.location,
+                    experienceTime: data.experienceTime,
+                    completedJobs: data.completedJobs,
+                    rating: data.rating,
+                    startingPrice: data.startingPrice,
+                    hourlyPrice: data.hourlyPrice,
+                    emergencyPrice: data.emergencyPrice,
+                    verified: data.verified,
+                });
+            })
+            .catch(error => {
+                console.error("Request failed:", error);
+            });
+    }, []);
+
 
     return (
     <div className="h-screen flex bg-slate-50 overflow-hidden">  
@@ -71,7 +129,23 @@ export default function workerDashboard (){
             </button>
           ))}
         </nav>
+
         
+        <div className="p-1 border-t border-slate-100">
+          <div className="flex items-center gap-2.5 p-2">
+            <img src={avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-bold text-slate-800 truncate">Taha Mounir</div>
+              <div className="text-[10px] text-slate-400">{profile.profession} · ⭐ {profile.rating} </div>
+            </div>
+            <button
+                onClick={handleLogout}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <LogOut size={14} />
+            </button>
+          </div>
+        </div>
       </aside>
 
        <main className="flex-1 overflow-y-auto">
@@ -85,20 +159,22 @@ export default function workerDashboard (){
               <Bell size={18} />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" />
             </button>
-            <button type="button" onClick={() => setCurrenteNav('profile')}>
-                <img
-                    src="https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4"
-                    alt="Profile"
-                    className="w-9 h-9 rounded-full object-cover border-2 border-amber-300"
-                />
-            </button>
+             <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><img src={avatar} alt="Customer profile" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" /><ChevronDown size={14} className="text-slate-400" /></button>
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
+                  <div className="border-b border-slate-100 p-4"><div className="flex gap-3"><img src={avatar} className="h-12 w-12 rounded-full object-cover" /><div><div className="text-sm font-bold">Taha Mounir</div><p className="text-[10px] text-slate-400">itstaha0000@gmail.com</p><span className={profile.verified ? "mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700" : "mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-700"}>{profile.verified ? "Verified account" : "Not Verified"}</span></div></div></div>
+                  <div className="p-2">{[["Profile", "profile", User], ["Settings", "settings", Settings], ].map(([label, page, Icon]) => { const MenuIcon = Icon; return<button key={label} onClick={() => { setCurrenteNav(page);  setProfileOpen(false); }}className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><MenuIcon size={14} />{label}
+            </button>; })}
+          </div>
+          <div className="border-t border-slate-100 p-2"><button onClick={() => {handleLogout}} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50"><LogOut size={14} />Log Out</button></div></div>
+              )}
           </div>
         </div>
 
         <div className="p-6">
           {(() => {
             const Section = sections[currentNav];
-            return <Section />;
+            return <Section profile={profile} updateProfile={updateProfile}/>;
           })()}
          </div>
 

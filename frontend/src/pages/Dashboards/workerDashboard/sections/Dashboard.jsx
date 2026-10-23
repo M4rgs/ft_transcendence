@@ -13,13 +13,13 @@ import {
   Cell
 } from 'recharts';
 
-function calculatePercentage(lastRaw, thisRaw) {
+export function calculatePercentage(lastRaw, thisRaw) {
     if (lastRaw === 0) 
         return thisRaw > 0 ? 100 : 0;
     return Math.trunc(((thisRaw - lastRaw) / lastRaw) * 100);
 }
 
-export function  DashboardSection () {
+export function  DashboardSection ({profile, updateProfile}) {
 
     const dataEarning = [
       { month: 'Jan', earnings: 4200 },
