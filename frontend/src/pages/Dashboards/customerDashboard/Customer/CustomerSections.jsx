@@ -16,9 +16,19 @@ export const worker = [
     reviews: 124,
     price: 150,
     experience: 6,
+    Maximumprice: 300,
+    Minimumprice: 150,
     distance: 0.4,
     available: true,
     location: "Near your location",
+    reliability: 92,
+    isVerified: true,
+    availableSlots: [
+      {
+        start: "2026-10-25T10:00",
+        end: "2026-10-25T18:00",
+      },
+    ],
     latitude: 32.8791,
     longitude: -6.9075,
   },
@@ -33,8 +43,18 @@ export const worker = [
     price: 120,
     experience: 4,
     distance: 0.8,
+    Maximumprice: 650,
+    Minimumprice: 150,
     available: true,
     location: "Near your location",
+    reliability: 92,
+    isVerified: true,
+    availableSlots: [
+      {
+        start: "2026-10-26T12:00",
+        end: "2026-10-26T17:00",
+      },
+    ],
     latitude: 32.8749,
     longitude: -6.9038,
   },
@@ -48,11 +68,47 @@ export const worker = [
     reviews: 76,
     price: 200,
     experience: 8,
+    Maximumprice: 500,
+    Minimumprice: 200,
     distance: 1.2,
     available: false,
+    reliability: 92,
+    isVerified: true,
+    availableSlots: [
+      {
+        start: "2026-10-26T12:00",
+        end: "2026-10-26T20:00",
+      },
+    ],
     location: "Near your location",
     latitude: 32.8812,
     longitude: -6.9121,
+  },
+  {
+    id: 1,
+    name: "Ahmed Benali",
+    profession: "other",
+    rating: 4.9,
+    photo:
+      "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
+    reviews: 124,
+    price: 150,
+    Maximumprice: 800,
+    Minimumprice: 100,
+    experience: 6,
+    distance: 0.4,
+    available: true,
+    location: "Near your location",
+    reliability: 92,
+    isVerified: true,
+    availableSlots: [
+      {
+        start: "2026-10-25T010:00",
+        end: "2026-10-25T18:00",
+      },
+    ],
+    latitude: 32.8781,
+    longitude: -6.9000,
   },
 ];
 
@@ -106,7 +162,7 @@ export default function CustomerSections({page, navigate, onOpenWorker, editProf
 
     const [bookingDetail, setBookingDetail] = useState(null);
     const content = {
-        dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} onOpenBooking={setBookingDetail} />,
+        dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} onOpenBooking={setBookingDetail} cityName={cityName} />,
         map: <MapPage onOpenWorker={onOpenWorker} workers={worker} userLocation={userLocation} cityName={cityName} />
     }
     console.log("CustomerSections", cityName);

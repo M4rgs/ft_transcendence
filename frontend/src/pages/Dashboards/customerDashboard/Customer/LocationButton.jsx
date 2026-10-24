@@ -10,35 +10,36 @@ export default function LocationButton({ onUserLocation, onCityName }) {
 
 
     const getCityName = async (latitude, longitude) => {
-    try {
-        const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`
-        );
+        try {
+            const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`
+            );
 
-        if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+            if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const address = data.address || {};
+
+            // const city =
+            // address.city ||
+            // address.town ||
+            // address.village ||
+            // address.municipality ||
+            // address.county ||
+            // address.state;
+
+            onCityName(address || " ");
+        } catch (error) {
+            console.error("Reverse geocoding failed:", error);
+            onCityName("your location");
         }
-
-        const data = await response.json();
-        const address = data.address || {};
-
-        const city =
-        address.city ||
-        address.town ||
-        address.village ||
-        address.municipality ||
-        address.county ||
-        address.state;
-
-        onCityName(city || "City not found");
-    } catch (error) {
-        console.error("Reverse geocoding failed:", error);
-        onCityName("your location");
-    }
     };
 
     
     const getUserLocation = () => {
+
         if (!navigator.geolocation) {
             setLocationStatus("unsupported");
             return;

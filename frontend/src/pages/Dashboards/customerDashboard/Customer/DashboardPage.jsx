@@ -220,7 +220,7 @@ export function WorkerMiniCard({ worker, onOpen, onRemove }) {
 }
 
 
-export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
+export default function DashboardPage({navigate, onOpenWorker, onOpenBooking, cityName}){
 
     
 
@@ -353,7 +353,7 @@ export default function DashboardPage({navigate, onOpenWorker, onOpenBooking}){
                             Explore workers nearby
                         </div>
                         <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
-                            <span>{numberofworkerclosetocustomerAria} {" "} available in {custonerCity}</span>
+                            <span>{numberofworkerclosetocustomerAria} {" "} available in {cityName.city}</span>
                             <ChevronRight size={14} className="transition group-hover:translate-x-1" />
                         </div>
                     </div>
