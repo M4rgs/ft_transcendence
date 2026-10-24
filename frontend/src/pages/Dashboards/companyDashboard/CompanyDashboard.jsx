@@ -8,24 +8,13 @@ import SpendingChart from "../companyDashboard/componentsDashboard/SpendingChart
 import ProjectsProgress from "../companyDashboard/componentsDashboard/ProjectsProgress";
 import TopWorkers from "../companyDashboard/componentsDashboard/TopWorkers";
 import ProjectsPage from "./pages/ProjectsPage";
+import WorkersPage from "./pages/WorkersPage";
+import BookingsPage from "./pages/BookingsPage";
+import ReportsPage from "./pages/ReportsPage";
 
 
 export default function CompanyDashboard() {
   const [activePage, setActivePage] = useState("Dashboard");
-
-
-  const filteredProjects = projectdata.filter((project) => {
-    const search = searchTerm.trim().toLowerCase();
-
-    const matchesSearch =
-      project.name.toLowerCase().includes(search) ||
-      project.location.toLowerCase().includes(search);
-
-    const matchesStatus =
-      statusFilter === "All" || project.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
 
   return (
     <div className="flex h-screen bg-slate-50">
@@ -53,9 +42,12 @@ export default function CompanyDashboard() {
 
         {/* Projects page */}
         {activePage === "Projects" && <ProjectsPage />}
+        {activePage === "Workers" && <WorkersPage />}
+        {activePage === "Bookings" && <BookingsPage />}
+        {activePage === "Reports" && <ReportsPage />}
 
         {/* Other sidebar pages */}
-        {!["Dashboard", "Projects"].includes(activePage) && (
+        {!["Dashboard", "Projects", "Workers", "Bookings", "Reports"].includes(activePage) && (
           <h1 className="text-2xl font-bold text-slate-900">
             {activePage}
           </h1>
