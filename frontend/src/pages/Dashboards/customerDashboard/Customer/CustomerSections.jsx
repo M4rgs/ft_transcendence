@@ -16,8 +16,8 @@ export const worker = [
     reviews: 124,
     price: 150,
     experience: 6,
-    Maximumprice: 300,
-    Minimumprice: 150,
+    Maximumprice: 800,
+    Minimumprice: 450,
     distance: 0.4,
     available: true,
     location: "Near your location",
@@ -25,6 +25,7 @@ export const worker = [
     isVerified: true,
     availableSlots: [
       {
+        id: 0,
         start: "2026-10-25T10:00",
         end: "2026-10-25T18:00",
       },
@@ -85,10 +86,10 @@ export const worker = [
     longitude: -6.9121,
   },
   {
-    id: 1,
+    id: 4,
     name: "Ahmed Benali",
     profession: "other",
-    rating: 4.9,
+    rating: 5.0,
     photo:
       "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
     reviews: 124,

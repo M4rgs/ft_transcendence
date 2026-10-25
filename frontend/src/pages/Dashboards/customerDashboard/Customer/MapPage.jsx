@@ -1,7 +1,18 @@
-import { useState } from "react";
-import { APIProvider, Map, AdvancedMarker, useMap } from "@vis.gl/react-google-maps";
+import { useState, useEffect,useRef } from "react";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  useMap,
+} from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { PageHeader, WorkerMiniCard, Button } from "./DashboardPage";
 import { Search, Filter, MapPin, Flag,  } from "lucide-react";
+import MarkerClusterGroup from "react-leaflet-cluster";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
 
 
 function Field({
@@ -52,39 +63,138 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
 }
 
 
+
+const userLocationIcon = L.divIcon({
+  className: "user-location-marker-container",
+  html: `
+    <div class="user-location-marker">
+      <div class="user-location-pulse"></div>
+      <div class="user-location-icon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="23"
+          height="23"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+          <circle cx="12" cy="10" r="2.5"/>
+        </svg>
+      </div>
+    </div>
+  `,
+  iconSize: [46, 46],
+  iconAnchor: [23, 23],
+});
+
+
 function LocateUser({ userLocation }) {
     const map = useMap();
+    const popupRef = useRef(null);
+    const timerRef = useRef(null);
+
+    if (!userLocation) return null;
+
+    const lat = Number(userLocation.latitude);
+    const lng = Number(userLocation.longitude);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        return null;
+    }
+
+    const position = [lat, lng];
 
     const handleClick = () => {
-        if (!map || !userLocation) return;
+        map.flyTo(position, 17, { duration: 1.2 });
 
-        map.panTo({
-            lat: Number(userLocation.latitude),
-            lng: Number(userLocation.longitude),
-        });
+        popupRef.current?.openOn(map);
 
-        map.setZoom(21);
+       
+        clearTimeout(timerRef.current);
+
+        timerRef.current = setTimeout(() => {
+        popupRef.current?.close();
+        }, 5000);
     };
 
-    return (
-        <AdvancedMarker
-            position={{
-                lat: Number(userLocation.latitude),
-                lng: Number(userLocation.longitude),
-            }}
-            title="Click to locate yourself"
-            clickable={true}
-            zIndex={50}
-            onClick={handleClick}
-        >
-            <div className="user-location-marker cursor-pointer">
-                <div className="user-location-pulse" />
-                <div className="user-location-icon">
-                    <MapPin size={23} strokeWidth={2.5} />
-                </div>
-            </div>
-        </AdvancedMarker>
-    );
+    useEffect(() => {
+        return () => clearTimeout(timerRef.current);
+    }, []);
+
+  return (
+    <Marker
+      position={position}
+      icon={userLocationIcon}
+      zIndexOffset={1000}
+      eventHandlers={{ click: handleClick }}
+    >
+      <Popup
+        autoClose={false}
+        closeOnClick={false}
+        ref={popupRef}
+        className="moqaf-location-popup"
+      >
+        <div className="location-popup-content">
+          <div className="location-popup-icon">
+            <MapPin size={20} strokeWidth={2.5} />
+          </div>
+
+          <div className="location-popup-text">
+            <h3>Your location</h3>
+            <p>You're exploring nearby workers</p>
+            <span className="location-popup-status">
+              <span className="location-status-dot" />
+              Location active
+            </span>
+          </div>
+        </div>
+      </Popup>
+    </Marker>
+  );
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+}
+
+function createWorkerIcon(worker) {
+  const profession = escapeHtml(worker.profession);
+  const rating = escapeHtml(worker.rating ?? "N/A");
+
+  const photo =
+    typeof worker.photo === "string" &&
+    /^https?:\/\//i.test(worker.photo)
+      ? escapeHtml(worker.photo)
+      : "";
+
+  return L.divIcon({
+    className: "worker-marker-icon",
+    html: `
+      <div class="worker-map-label">
+        ${
+          photo
+            ? `<img src="${photo}" alt="" class="worker-map-photo" />`
+            : `<div class="worker-map-photo worker-map-placeholder">👷</div>`
+        }
+        <div class="worker-map-info">
+          <div class="worker-map-profession">${profession}</div>
+          <div class="worker-map-rating">★ ${rating}</div>
+        </div>
+      </div>
+    `,
+    iconSize: [150, 46],
+    iconAnchor: [75, 23],
+  });
 }
 
 
@@ -170,18 +280,42 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                     Number(worker.longitude)
                 )
 
+    
                 if (workerDistance > distance){
                     return false;
                 }
 
             }
 
-            const price = Number(worker.price);
+            const workerMinPrice = Number(worker.Minimumprice);
+            const workerMaxPrice = Number(worker.Maximumprice);
 
-            if (!Number.isFinite(price) || price < Number(minPrice || 0) || price > (maxPrice === "" ? Infinity : Number(maxPrice))){
+            const customerMinPrice = Number(minPrice || 0);
+            const customerMaxPrice = maxPrice === "" ? Infinity : Number(maxPrice);
+
+            console.log("Price comparison:", {
+                worker: worker.name,
+                workerMinPrice,
+                workerMaxPrice,
+                customerMinPrice,
+                customerMaxPrice,
+            });
+
+            if (
+                !Number.isFinite(workerMinPrice) ||
+                !Number.isFinite(workerMaxPrice)
+            ) {
                 return false;
             }
 
+            if (workerMinPrice < customerMinPrice) {
+                console.log("l9ra3 wald l9awad")
+                return false;
+            }
+
+            if (workerMaxPrice > customerMaxPrice) {
+                return false;
+            }
 
             if (available && worker.available !== true){
                 return false;
@@ -199,18 +333,17 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                     return false;
             }
 
+            if (Number(worker.reliability ?? 0) < reliability) {
+                    return false;
+            }
+
             return true;
         }
     );
 
-
-    console.log( "filteer",  filtered);
     
-    // const apiKey = "AIzaSyAhbdoFoWgd3LypwSoFavFkV-T1bHg-SsQ" //import.meta.env.GOOGLE_MAPS;
-    const apiKey = "AIzaSyAgIaDFre0LqjOKMK2-6DG7OoNNdTB74os";
-    // console.log(apiKey)
 
-    if (!apiKey || !userLocation){
+    if (!userLocation){
         return( 
             <div className="flex min-h-[430px] items-center justify-center p-6 text-sm text-red-600">
                 The map cannot be displayed because no location was provided.
@@ -331,7 +464,7 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                         </label>
 
                         <label className="text-xs font-semibold text-slate-600">
-                        Minimum reliability · {reliability}%
+                            Minimum reliability · {reliability}%
                         <input
                             type="range"
                             min="50"
@@ -416,95 +549,101 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                 </div>
             )}
 
-        {/* Real Google Map in the middle */}
         <div className="grid min-h-[590px] overflow-hidden rounded-2xl border border-slate-100 bg-white xl:grid-cols-[1fr_360px]">
 
             <div className="relative min-h-[930px] overflow-hidden">
-                <APIProvider apiKey={apiKey}>
-                    <Map
-                        className="h-full w-full"
-                        defaultCenter={mapCenter}
-                        defaultZoom={MapZoom}
-                        onZoomChanged={(e) => setMapZoom(e.detail.zoom)}
-                        mapId="DEMO_MAP_ID"
-                        mapTypeId={mapType}
-                        gestureHandling="greedy"
-                        style={{ width: "100%", height: "100%", minHeight: "430px" }}
-                    >
+                <MapContainer
+                    center={[mapCenter.lat, mapCenter.lng]}
+                    zoom={13}
+                    scrollWheelZoom={true}
+                    className="h-full w-full"
+                    style={{ width: "100%", height: "100%", minHeight: "430px" }}
+                >
+                        <TileLayer
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        />
+
                         {userLocation && (
                             <LocateUser userLocation={userLocation} />
                         )}
 
-                        {filtered.map((worker) => (
-                        <AdvancedMarker
-                            key={worker.id}
-                            position={getPosition(worker)}
-                            title={worker.profession}
-                            onClick={() => onOpenWorker(worker)}
+                        <MarkerClusterGroup
+                        chunkedLoading
+                        showCoverageOnHover={false}
+                        spiderfyOnMaxZoom
+                        maxClusterRadius={50}
+                        iconCreateFunction={(cluster) => {
+                            const count = cluster.getChildCount();
+
+                            return L.divIcon({
+                            html: `
+                                <div class="moqaf-cluster">
+                                    <span>${count}</span>
+                                </div>
+                            `,
+                            className: "moqaf-cluster-wrapper",
+                            iconSize: L.point(48, 48, true),
+                            });
+                        }}
                         >
-                            <button
-                            type="button"
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onOpenWorker(worker);
-                            }}
-                            className="rounded-xl border border-white bg-white px-2.5 py-2 shadow-lg transition hover:scale-105"
+                        {filtered.map((worker) => (
+                            <Marker
+                                key={worker.id}
+                                position={[
+                                    getPosition(worker).lat,
+                                    getPosition(worker).lng,
+                                ]}
+                                icon={createWorkerIcon(worker)}
+                                title={worker.profession}
+                                eventHandlers={{
+                                    click: () => onOpenWorker(worker),
+                                }}
                             >
-                            <div className="flex items-center gap-2">
-                                <img
-                                src={worker.photo}
-                                alt=""
-                                className="h-7 w-7 rounded-full object-cover"
-                                />
-                                <div className="text-left">
-                                <div className="text-[10px] font-bold text-slate-800">
-                                    {worker.profession}
-                                </div>
-                                <div className="text-[9px] text-slate-500">
-                                    ★ {worker.rating}
-                                </div>
-                                </div>
-                            </div>
-                            </button>
-                        </AdvancedMarker>
+                                
+                                <Popup className="moqaf-worker-popup">
+                                    <div className="worker-popup-card">
+                                        <div className="worker-popup-header">
+                                        <div className="worker-popup-avatar">
+                                            {worker.name?.charAt(0)?.toUpperCase() ?? "W"}
+                                        </div>
+
+                                        <div className="worker-popup-info">
+                                            <h3>{worker.name}</h3>
+                                            <p>{worker.profession}</p>
+                                        </div>
+                                        </div>
+
+                                        <div className="worker-popup-rating">
+                                        <span className="worker-popup-star">★</span>
+                                        <strong>{worker.rating ?? "N/A"}</strong>
+                                        <span className="worker-popup-rating-label">Worker rating</span>
+                                        </div>
+
+                                        <button
+                                        type="button"
+                                        className="worker-popup-button"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            onOpenWorker(worker);
+                                        }}
+                                        >
+                                        View Profile
+                                        <span aria-hidden="true">→</span>
+                                        </button>
+                                    </div>
+                                </Popup>
+                            </Marker>
                         ))}
-                    </Map>
-                </APIProvider>
+                        </MarkerClusterGroup>
+                    </MapContainer>
 
-                {/* Map / Satellite switch */}
-                <div className="absolute left-3 top-3 z-10 flex gap-1 rounded-xl bg-white p-1 shadow-md">
-                    <button
-                        type="button"
-                        onClick={() => setMapType("roadmap")}
-                        className={`rounded-lg px-3 py-2 text-xs font-semibold ${
-                        mapType === "roadmap"
-                            ? "bg-teal-700 text-white"
-                            : "text-slate-600 hover:bg-slate-100"
-                        }`}
-                    >
-                        Map
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setMapType("satellite")}
-                        className={`rounded-lg px-3 py-2 text-xs font-semibold ${
-                        mapType === "satellite"
-                            ? "bg-teal-700 text-white"
-                            : "text-slate-600 hover:bg-slate-100"
-                        }`}
-                    >
-                        Satellite
-                    </button>
-                </div>
-
-                {/* Matching workers count */}
+            
                 <div className="absolute bottom-4 left-4 z-10 rounded-xl bg-white/95 px-3 py-2 text-xs font-bold text-teal-700 shadow">
                     {filtered.length} matching workers
                 </div>
             </div>
 
-            {/* Keep your existing worker sidebar */}
             <div className="overflow-y-auto border-l border-slate-100 p-3">
                 <div className="mb-3 px-1 text-sm font-bold">
                 Workers near {cityName.city}
