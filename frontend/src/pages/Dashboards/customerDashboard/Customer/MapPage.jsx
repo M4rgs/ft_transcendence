@@ -9,7 +9,7 @@ import {
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { PageHeader, WorkerMiniCard, Button } from "./DashboardPage";
-import { Search, Filter, MapPin, Flag,  } from "lucide-react";
+import { Search, Filter, MapPin, Flag, ArrowLeft  } from "lucide-react";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
@@ -235,14 +235,14 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
     const [mapType, setMapType] = useState("satellite");
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [profession, setProfession] = useState("All professions");
-    const [distance, setDistance] = useState(10);
-    const [rating, setRating] = useState(4);
-    const [reliability, setReliability] = useState(85);
+    const [distance, setDistance] = useState(0);
+    const [rating, setRating] = useState(0);
+    const [reliability, setReliability] = useState(0);
     const [verified, setVerified] = useState(true);
     const [available, setAvailable] = useState(false);
     const [MapZoom, setMapZoom] = useState(13);
-    const [minPrice, setMinPrice] = useState("100");
-    const [maxPrice, setMaxPrice] = useState("800");
+    const [minPrice, setMinPrice] = useState("");
+    const [maxPrice, setMaxPrice] = useState("");
     const [serviceStart, setServiceStart] = useState("");
     const [serviceEnd, setServiceEnd] = useState("");
     const [Experience, setExperience] = useState(false);
@@ -251,6 +251,11 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
 
     const filtered = (Array.isArray(workers) ? workers : []).filter(
         (worker) => {
+
+            if (profession == "All professions" && distance == 0 && rating == 0 && reliability == 0
+                && minPrice == "" && maxPrice == ""){
+                    return true;
+                }
 
             if (profession != "All professions" && worker.profession?.toLowerCase() != profession?.toLowerCase())
                 return false;
@@ -301,14 +306,13 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                 customerMaxPrice,
             });
 
-            if (
-                !Number.isFinite(workerMinPrice) ||
-                !Number.isFinite(workerMaxPrice)
-            ) {
+            if (!Number.isFinite(workerMinPrice) || !Number.isFinite(workerMaxPrice)){
                 return false;
             }
 
-            if (workerMinPrice < customerMinPrice) {
+            console.log(minPrice);
+            console.log(workerMinPrice);
+            if (workerMinPrice > customerMinPrice) {
                 console.log("l9ra3 wald l9awad")
                 return false;
             }
@@ -531,15 +535,15 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                             <Button
                                 onClick={() => {
                                 setProfession("All professions");
-                                setDistance(10);
-                                setRating(4);
-                                setReliability(85);
+                                setDistance(0);
+                                setRating(0);
+                                setReliability(0);
                                 setVerified(true);
                                 setAvailable(false);
                                 setExperience(false)
                                 setServiceStart("");
-                                setMinPrice("100");
-                                setMaxPrice("800");
+                                setMinPrice("");
+                                setMaxPrice("");
                                 }}
                             >
                                 Clear All
@@ -549,9 +553,9 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                 </div>
             )}
 
-        <div className="grid min-h-[590px] overflow-hidden rounded-2xl border border-slate-100 bg-white xl:grid-cols-[1fr_360px]">
+        <div className="grid h-[950px] min-h-0 overflow-hidden rounded-2xl border border-slate-100 bg-white xl:grid-cols-[1fr_360px]">
 
-            <div className="relative min-h-[930px] overflow-hidden">
+            <div className="relative h-full min-h-0 overflow-hidden">
                 <MapContainer
                     center={[mapCenter.lat, mapCenter.lng]}
                     zoom={13}
@@ -569,72 +573,72 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                         )}
 
                         <MarkerClusterGroup
-                        chunkedLoading
-                        showCoverageOnHover={false}
-                        spiderfyOnMaxZoom
-                        maxClusterRadius={50}
-                        iconCreateFunction={(cluster) => {
-                            const count = cluster.getChildCount();
+                            chunkedLoading
+                            showCoverageOnHover={false}
+                            spiderfyOnMaxZoom
+                            maxClusterRadius={50}
+                            iconCreateFunction={(cluster) => {
+                                const count = cluster.getChildCount();
 
-                            return L.divIcon({
-                            html: `
-                                <div class="moqaf-cluster">
-                                    <span>${count}</span>
-                                </div>
-                            `,
-                            className: "moqaf-cluster-wrapper",
-                            iconSize: L.point(48, 48, true),
-                            });
-                        }}
-                        >
-                        {filtered.map((worker) => (
-                            <Marker
-                                key={worker.id}
-                                position={[
-                                    getPosition(worker).lat,
-                                    getPosition(worker).lng,
-                                ]}
-                                icon={createWorkerIcon(worker)}
-                                title={worker.profession}
-                                eventHandlers={{
-                                    click: () => onOpenWorker(worker),
-                                }}
-                            >
-                                
-                                <Popup className="moqaf-worker-popup">
-                                    <div className="worker-popup-card">
-                                        <div className="worker-popup-header">
-                                        <div className="worker-popup-avatar">
-                                            {worker.name?.charAt(0)?.toUpperCase() ?? "W"}
-                                        </div>
-
-                                        <div className="worker-popup-info">
-                                            <h3>{worker.name}</h3>
-                                            <p>{worker.profession}</p>
-                                        </div>
-                                        </div>
-
-                                        <div className="worker-popup-rating">
-                                        <span className="worker-popup-star">★</span>
-                                        <strong>{worker.rating ?? "N/A"}</strong>
-                                        <span className="worker-popup-rating-label">Worker rating</span>
-                                        </div>
-
-                                        <button
-                                        type="button"
-                                        className="worker-popup-button"
-                                        onClick={(event) => {
-                                            event.stopPropagation();
-                                            onOpenWorker(worker);
-                                        }}
-                                        >
-                                        View Profile
-                                        <span aria-hidden="true">→</span>
-                                        </button>
+                                return L.divIcon({
+                                html: `
+                                    <div class="moqaf-cluster">
+                                        <span>${count}</span>
                                     </div>
-                                </Popup>
-                            </Marker>
-                        ))}
+                                `,
+                                className: "moqaf-cluster-wrapper",
+                                iconSize: L.point(48, 48, true),
+                                });
+                            }}
+                        >
+                            {filtered.map((worker) => (
+                                <Marker
+                                    key={worker.id}
+                                    position={[
+                                        getPosition(worker).lat,
+                                        getPosition(worker).lng,
+                                    ]}
+                                    icon={createWorkerIcon(worker)}
+                                    title={worker.profession}
+                                    eventHandlers={{
+                                        click: () => onOpenWorker(worker),
+                                    }}
+                                >
+                                    
+                                    <Popup className="moqaf-worker-popup">
+                                        <div className="worker-popup-card">
+                                            <div className="worker-popup-header">
+                                            <div className="worker-popup-avatar">
+                                                {worker.name?.charAt(0)?.toUpperCase() ?? "W"}
+                                            </div>
+
+                                            <div className="worker-popup-info">
+                                                <h3>{worker.name}</h3>
+                                                <p>{worker.profession}</p>
+                                            </div>
+                                            </div>
+
+                                            <div className="worker-popup-rating">
+                                                <span className="worker-popup-star">★</span>
+                                                <strong>{worker.rating ?? "N/A"}</strong>
+                                                <span className="worker-popup-rating-label">Worker rating</span>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                className="worker-popup-button"
+                                                onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    onOpenWorker(worker);
+                                                }}
+                                            >
+                                                View Profile
+                                                <span aria-hidden="true"><ArrowLeft size={16} /></span>
+                                            </button>
+                                        </div>
+                                    </Popup>
+                                </Marker>
+                            ))}
                         </MarkerClusterGroup>
                     </MapContainer>
 
@@ -644,25 +648,29 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                 </div>
             </div>
 
-            <div className="overflow-y-auto border-l border-slate-100 p-3">
-                <div className="mb-3 px-1 text-sm font-bold">
-                Workers near {cityName.city}
+            <div className="flex h-full min-h-0 flex-col overflow-hidden border-l border-slate-100">
+                <div className="shrink-0 border-b border-slate-100 bg-white p-3">
+                    <div className="px-1 text-sm font-bold">
+                        Workers near {cityName.city}
+                    </div>
                 </div>
-
-                <div className="space-y-3">
-                    {filtered.map((worker) => (
-                        <WorkerMiniCard
-                        key={worker.id}
-                        worker={worker}
-                        onOpen={() => onOpenWorker(worker)}
-                        />
-                    ))}
+                
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+                    <div className="space-y-3">
+                        {filtered.map((worker) => (
+                            <WorkerMiniCard
+                                key={worker.id}
+                                worker={worker}
+                                onOpen={() => onOpenWorker(worker)}
+                            />
+                        ))}
+                    </div>
                 </div>
 
                 {!filtered.length && (
-                <div className="py-20 text-center text-sm text-slate-400">
-                    No workers match these filters.
-                </div>
+                    <div className="py-20 text-center text-sm text-slate-400">
+                        No workers match these filters.
+                    </div>
                 )}
             </div>
         </div>
