@@ -1,9 +1,9 @@
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate} from "react-router-dom";
 import SignupSidebar from "../../../components/auth/SignupSidebar";
 import PasswordStrength from "../../../components/auth/PasswordStrength";
-import { ArrowLeft,Eye, EyeOff} from "lucide-react";
+import { ArrowLeft,Eye, EyeOff,MapPin} from "lucide-react";
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 
 export default function Workersignup() {
@@ -120,7 +120,25 @@ const onSubmit = async (e) => {
   const [result, setResult] = useState("");
   const navigate = useNavigate();
 
+  const getCity = async () => {
+    try {
+      
+        const apiKey = import.meta.env.VITE_IPGEOLOCATION_API_KEY;        
+        
+        const response = await fetch(`https://api.ipgeolocation.io/v3/ipgeo?apiKey=90770b993dd04b3fb95b4aa007f9fd0c&include=*`);
 
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        setLocation(data.location?.city || "");
+      } catch (error) {
+        console.error("Failed to fetch city:", error);
+      }
+  };
+
+  useEffect(() => {getCity();}, []);
   return (
     <div className="min-h-screen bg-slate-50 flex">
       <div className="grid min-h-screen w-full lg:grid-cols-[30%_70%]">
@@ -362,29 +380,36 @@ const onSubmit = async (e) => {
                 )}
               </div>
 
-              <div className="mb-6">
-                <label
-                  htmlFor="location"
-                  className="mb-2 block text-sm font-medium text-slate-600"
-                >
-                  Location: <span className="text-red-500">*</span>
-                </label>
+          <div className="mb-6">
+              <label
+                htmlFor="location"
+                className="mb-2 block text-sm font-medium text-slate-600"
+              >
+                Your Location <span className="text-red-500">*</span>
+              </label>
 
+              <div className="relative">
                 <input
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
+                  value={location}
+                  readOnly
+                  className="w-full rounded-lg border border-slate-200 bg-slate-100 px-4 py-3 pr-10 text-sm text-slate-700 shadow-sm outline-none cursor-not-allowed"
                   type="text"
                   id="location"
-                  placeholder="Casablanca, Maarif"
+                  placeholder="Detecting your location..."
                   required
                 />
 
-                {errors.location && (
-                  <p className="text-red-500 text-xs mt-1">
-                    {errors.location}
-                  </p>
-                )}
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[#087f77]">
+                  <MapPin size={18} />
+                </span>
               </div>
+
+              {errors.location && (
+                <p className="mt-1 text-xs text-red-500">
+                  {errors.location}
+                </p>
+              )}
+          </div>
 
               <label className="mb-4 flex items-start gap-2.5 cursor-pointer group">
                 <input
@@ -476,3 +501,28 @@ const onSubmit = async (e) => {
     </div>
   )
 }
+
+
+// {
+//     id: 1,
+//     rating: 4.9,
+//     reviews: 124,
+//     price: 150,
+//     experience: 6,
+//     Maximumprice: 300,
+//     Minimumprice: 150,
+//     distance: 0.4,
+//     available: true,
+//     location: "Near your location",
+//     reliability: 92,
+//     isVerified: true,
+//     availableSlots: [
+//       {
+//         id: 0,
+//         start: "2026-10-25T10:00",
+//         end: "2026-10-25T18:00",
+//       },
+//     ],
+//     latitude: 32.8791,
+//     longitude: -6.9075,
+//   },

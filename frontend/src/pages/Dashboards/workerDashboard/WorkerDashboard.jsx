@@ -41,7 +41,8 @@ export default function workerDashboard (){
     
     const [profileOpen, setProfileOpen] = useState(false);
     const [availability, setAvailability]= useState(false);
-    const [currentNav, setCurrenteNav]= useState('dashboard')
+    const [currentNav, setCurrenteNav]= useState('dashboard');
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -85,10 +86,10 @@ export default function workerDashboard (){
             });
     }, []);
 
-
     return (
     <div className="h-screen flex bg-slate-50 overflow-hidden">  
-    <aside className="w-56 bg-white border-r border-slate-100 flex flex-col shrink-0">
+    
+    <aside className="hidden md:flex w-56 bg-white border-r border-slate-100 flex-col shrink-0">
 
 
             {/* Logo */}
@@ -166,7 +167,7 @@ export default function workerDashboard (){
                   <div className="p-2">{[["Profile", "profile", User], ["Settings", "settings", Settings], ].map(([label, page, Icon]) => { const MenuIcon = Icon; return<button key={label} onClick={() => { setCurrenteNav(page);  setProfileOpen(false); }}className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><MenuIcon size={14} />{label}
             </button>; })}
           </div>
-          <div className="border-t border-slate-100 p-2"><button onClick={() => {handleLogout}} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50"><LogOut size={14} />Log Out</button></div></div>
+          <div className="border-t border-slate-100 p-2"><button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50"><LogOut size={14} />Log Out</button></div></div>
               )}
           </div>
         </div>
