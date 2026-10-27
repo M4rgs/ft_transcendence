@@ -3,6 +3,7 @@ import { useState } from "react";
 import DashboardPage from "./DashboardPage";
 import BookingDetail from "./BookingDetail"
 import MapPage from "./MapPage";
+import WorkerProfilePage from "../ViewProfile/WorkerProfile";
 
 
 export const worker = [
@@ -60,8 +61,8 @@ export const worker = [
   },
   {
     id: 4,
-    name: "Hamza Berrada",
-    profession: "Electrician",
+    name: "hamza rami",
+    profession: "Plumber",
     rating: 4.6,
     photo: "https://i.pravatar.cc/250?img=13",
     reviews: 54,
@@ -397,11 +398,14 @@ export const demoBookings = [
 export default function CustomerSections({page, navigate, onOpenWorker, editProfileRequest, userLocation, cityName,  onEditingHandled, }){
 
     const [bookingDetail, setBookingDetail] = useState(null);
+
     const content = {
-        dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} onOpenBooking={setBookingDetail} cityName={cityName} />,
-        map: <MapPage onOpenWorker={onOpenWorker} workers={worker} userLocation={userLocation} cityName={cityName} />
+        dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} workers={worker} onOpenBooking={setBookingDetail} cityName={cityName} />,
+        map: <MapPage onOpenWorker={onOpenWorker} workers={worker} userLocation={userLocation} cityName={cityName} />,
     }
-    console.log("CustomerSections", cityName);
+
+    
+
     return (
 
         <>

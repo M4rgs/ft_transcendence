@@ -198,35 +198,38 @@ function createWorkerIcon(worker) {
 }
 
 
-function hasMatchingSlot(worker, requestedStart, requestEnd) {
+function hasMatchingSlot(worker, requestedStart, requestedEnd) {
 
-    if (!requestEnd || !requestedStart)
-        return false;
-    
-    const bookingStart = new Date(requestedStart).getTime();
-    const BookingEnd = new Date(requestEnd).getTime();
-
-
-    if (!Number.isFinite(bookingStart) || 
-        !Number.isFinite(BookingEnd) ||
-        BookingEnd <= bookingStart
-    ){
+    if (!requestedStart || !requestedEnd) {
         return false;
     }
 
-    return worker.availableSlots?.some((s) => {
+    const bookingStart = new Date(requestedStart).getTime();
+    const bookingEnd = new Date(requestedEnd).getTime();
 
-        const slotStart = new Date(s.start).getTime();
-        const slotEnd = new Date(s.end).getTime();
+    if (
+        !Number.isFinite(bookingStart) ||
+        !Number.isFinite(bookingEnd) ||
+        bookingEnd <= bookingStart
+    ) {
+        return false;
+    }
+
+    return worker.availableSlots?.some((slot) => {
+        const slotStart = new Date(slot.start).getTime();
+        const slotEnd = new Date(slot.end).getTime();
 
         return (
             Number.isFinite(slotStart) &&
             Number.isFinite(slotEnd) &&
+            slotEnd > slotStart &&
             bookingStart >= slotStart &&
-            BookingEnd <= slotEnd
+            bookingEnd <= slotEnd
         );
     }) ?? false;
 }
+
+
 
 
 
@@ -240,7 +243,7 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
     const [reliability, setReliability] = useState(0);
     const [verified, setVerified] = useState(true);
     const [available, setAvailable] = useState(false);
-    const [MapZoom, setMapZoom] = useState(13);
+    const [searchQuery, setSearchQuery] = useState("");
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
     const [serviceStart, setServiceStart] = useState("");
@@ -252,10 +255,21 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
     const filtered = (Array.isArray(workers) ? workers : []).filter(
         (worker) => {
 
+            const query = searchQuery.trim().toLowerCase();
+
+            const  matchesSearch = 
+                worker.name?.toLowerCase().includes(query) ||
+                worker.profession?.toLowerCase().includes(query);
+            
+            if (!matchesSearch){
+                return false ;
+            }
+
             if (profession == "All professions" && distance == 0 && rating == 0 && reliability == 0
                 && minPrice == "" && maxPrice == ""){
                     return true;
                 }
+            
 
             if (profession != "All professions" && worker.profession?.toLowerCase() != profession?.toLowerCase())
                 return false;
@@ -328,7 +342,7 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
             if (Experience && Number(worker.experience ?? 0) < 3){
                 return false;
             }
-
+            
             if (verified && worker.isVerified !== true)
                 return false;
 
@@ -370,7 +384,7 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
     
         // console.log("2. mapCenter:", mapCenter);
 
-    console.log( "testetst", cityName);
+    // console.log( "testetst", cityName);
 
         // get the worker position 
     const getPosition = (worker) => ({
@@ -399,7 +413,11 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                         size={15}
                         className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                     />
+
                     <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-teal-400"
                         placeholder="Search profession or worker"
                     />
@@ -600,8 +618,8 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                                     ]}
                                     icon={createWorkerIcon(worker)}
                                     title={worker.profession}
-                                    eventHandlers={{
-                                        click: () => onOpenWorker(worker),
+                                    eventHandlers={{ 
+                                        click: () => onOpenWorker(worker)
                                     }}
                                 >
                                     

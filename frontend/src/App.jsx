@@ -11,12 +11,17 @@ import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDash
 import WorkerDashboard from "./pages/Dashboards/workerDashboard/WorkerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
 import Resetpassword from  "./pages/Auth/Login/Resetpassword";
+import WorkerProfilePage from "./pages/Dashboards/customerDashboard/ViewProfile/WorkerProfile"
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage/>} />
       <Route path="/AuthPage/Welcome" element={<Welcome/>} />
+      <Route
+        path="/customer/workers/:workerId"
+        element={<WorkerProfilePage />}
+      />
       <Route path="/AuthPage/login/CustomerDashboard" element={< CustomerDashboard />} />
       <Route path="/reset-password" element={< Resetpassword />} />
       <Route path="/AuthPage/forgotpassword" element={ < Forgotpassword />} />

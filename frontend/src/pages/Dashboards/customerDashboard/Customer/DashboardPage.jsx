@@ -7,50 +7,7 @@ import { CalendarDays, CheckCircle2, WalletCards, Heart, MapPin, CircleDollarSig
 
 
 // fetch the workers base on the locationn the customer
-export const workers = [
-  {
-    id: 1,
-    name: "Ahmed Benali",
-    profession: "Electrician",
-    rating: 4.9,
-    photo: "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
-    reviews: 124,
-    price: 150,
-    experience: 6,
-    distance: 1.2,
-    available: true,
-    location: "Maarif, Casablanca",
-    image: "",
-  },
-  {
-    id: 2,
-    name: "Yassine Amrani",
-    profession: "Plumber",
-    rating: 4.8,
-     photo: "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
-    reviews: 98,
-    price: 120,
-    experience: 4,
-    distance: 2.5,
-    available: true,
-    location: "Gauthier, Casablanca",
-    image: "",
-  },
-  {
-    id: 3,
-    name: "Omar Idrissi",
-    profession: "Painter",
-    rating: 4.7,
-     photo: "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
-    reviews: 76,
-    price: 200,
-    experience: 8,
-    distance: 3.1,
-    available: false,
-    location: "Anfa, Casablanca",
-    image: "",
-  },
-]
+
 
 // fetch booking  data  from backend
 export const bookings = [
@@ -171,7 +128,14 @@ export function Button({
 }
 
 
-export function WorkerMiniCard({ worker, onOpen, onRemove }) {
+export function WorkerMiniCard({ worker, onOpen, onRemove, navigate }) {
+
+    const handleClick = () => {
+        onOpen(worker);
+        navigate("workerProfile");
+
+    }
+
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4">
       <div className="flex items-center gap-3">
@@ -204,7 +168,7 @@ export function WorkerMiniCard({ worker, onOpen, onRemove }) {
       </div>
 
       <div className="mt-3 flex gap-2 border-t border-slate-50 pt-3">
-        <Button onClick={onOpen} className="flex-1">
+        <Button onClick={handleClick} className="flex-1">
           View Profile
         </Button>
         {onRemove ? (
@@ -220,7 +184,7 @@ export function WorkerMiniCard({ worker, onOpen, onRemove }) {
 }
 
 
-export default function DashboardPage({navigate, onOpenWorker, onOpenBooking, cityName}){
+export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBooking, cityName}){
 
     
 
@@ -441,6 +405,7 @@ export default function DashboardPage({navigate, onOpenWorker, onOpenBooking, ci
                             key={worker.id}
                             worker={worker}
                             onOpen={() => onOpenWorker(worker)}
+                            navigate={navigate}
                         />
                     ))}
                 </div>
