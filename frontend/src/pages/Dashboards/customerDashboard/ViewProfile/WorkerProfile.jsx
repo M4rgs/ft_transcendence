@@ -1,129 +1,122 @@
-import { useNavigate, useParams } from "react-router-dom";
-import { worker as workers } from "../Customer/CustomerSections";
-import { ArrowLeft, Star, MapPin, CheckCircle2, BadgeCheck, MessageSquare, CalendarClock } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Award, CalendarDays, Check, ChevronRight, Clock3, Heart, Languages, MapPin, MessageSquare, Phone, Share2, ShieldCheck, Star, Wrench } from "lucide-react";
+import { Logo } from "../../../../Home/LandingPage";
 
-export default function WorkerProfile() {
-    const { workerId } = useParams();
-    const navigate = useNavigate();
-    const worker = workers.find((item) => String(item.id) === String(workerId));
 
-    if (!worker) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-                <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-                    <h2 className="text-xl font-bold text-slate-800">Worker not found</h2>
-                    <button
-                        onClick={() => navigate("/AuthPage/login/CustomerDashboard")}
-                        className="mt-4 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white"
-                    >
-                        Back to dashboard
-                    </button>
-                </div>
-            </div>
-        );
-    }
+
+export default function WorkerProfile({worker, onBack,  onBook, onChat}){
+    
+    // send the favorite worker to backend !!!
+    const [favorite, setFavorite] = useState(false);
+
+
+
 
     return (
-        <div className="min-h-screen bg-slate-50 p-4 md:p-8">
-            <div className="mx-auto max-w-5xl">
-                <button
-                    onClick={() => navigate("/AuthPage/login/CustomerDashboard")}
-                    className="mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm"
-                >
-                    <ArrowLeft size={16} />
-                    Back to dashboard
-                </button>
+        <div
+            className="min-h-screen bg-slate-50"
+        >
+            <header className="sticky top-0 z-30 border-b border-slate-100 bg-white">
+                <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="flex h-9 w-9 items-center justify-center rounded-xl !text-slate-500 hover:bg-slate-50"
+                        aria-label="Back to worker discovery"
+                    >
+                        <ArrowLeft size={17} />
+                    </button>
+                    <div className="border-b border-slate-50">
+                        <div className="flex items-center gap-2.5">
+                            <Logo />
+                        </div>
+                        <div>
+                            <div className="ml-0.5 mt-1 text-xs text-slate-400">Trusted worker profile</div>
+                        </div>
+                    </div>
+                    <div className="ml-auto flex items-center gap-2">
+                        <button
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                            aria-label="Share worker profile"
+                        >
+                            <Share2 size={16} />
+                        </button>
+                        <button
+                            onClick={() => setFavorite(!favorite)}
+                            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                            favorite
+                            ? "border-red-100 bg-red-50 text-red-500"
+                            : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                        }`}
+                            aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+                        >
+                            <Heart size={16} fill={favorite ? "currentColor" : "none"} />
+                        </button>
+                    </div>
+                </div>
+            </header> 
 
-                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-                    <div className="bg-gradient-to-r from-teal-600 to-cyan-500 px-6 py-8 text-white md:px-8">
-                        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                            <div className="flex items-center gap-4">
+            <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
+                <section className="overflow-hidden rounded-3xl border border-slate-100 bg-white">
+                    <div className="h-28 bg-gradient-to-r from-teal-800 via-teal-700 to-teal-600 sm:h-36" />
+                    <div className="px-5 pb-6 sm:px-7">
+                        <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end">
+                            <div className="relative w-fit">
                                 <img
                                     src={worker.photo}
                                     alt={worker.name}
-                                    className="h-20 w-20 rounded-full border-4 border-white object-cover"
+                                    className="h-24 w-24 rounded-3xl border-4 border-white object-cover shadow-lg sm:h-28 sm:w-28"
                                 />
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h1 className="text-2xl font-bold">{worker.name}</h1>
-                                        {worker.isVerified && <BadgeCheck size={18} className="text-emerald-200" />}
-                                    </div>
-                                    <p className="mt-1 text-sm text-teal-50">{worker.profession}</p>
-                                    <div className="mt-2 flex items-center gap-3 text-sm text-teal-50">
-                                        <span className="inline-flex items-center gap-1"><Star size={14} fill="currentColor" /> {worker.rating}</span>
-                                        <span>{worker.reviews} reviews</span>
-                                        <span>{worker.distance} km away</span>
-                                    </div>
+                                <span
+                                    className={`absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-4 border-white ${
+                                    worker.available ? "bg-emerald-500" : "bg-slate-400"
+                                    }`}
+                                />
+                            </div>
+                            <div className="min-w-0 flex-1 pb-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <div className="text-2xl font-bold text-slate-900">{worker.name}</div>
+                                    {worker.verified && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700">
+                                        <ShieldCheck size={12} />
+                                        Verified Professional
+                                    </span>
+                                    )}
+                                </div>
+                                <div className="mt-1 text-sm font-semibold text-teal-700">
+                                    {worker.profession}
+                                </div>
+                                <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-500">
+                                    <span className="flex items-center gap-1">
+                                        <MapPin size={13} />
+                                        {worker.location}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                        <Wrench size={13} />
+                                        {worker.experience} years experience
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                        <Languages size={13} />
+                                        Arabic, French, English
+                                    </span>
                                 </div>
                             </div>
-
-                            <button className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-teal-700 shadow-sm">
-                                Book now
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="grid gap-6 p-6 md:grid-cols-3 md:p-8">
-                        <div className="space-y-5 md:col-span-2">
-                            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                                <div className="mb-3 flex items-center gap-2 font-semibold text-slate-800">
-                                    <CheckCircle2 size={18} className="text-emerald-600" />
-                                    Overview
-                                </div>
-                                <p className="text-sm leading-6 text-slate-600">
-                                    Skilled {worker.profession.toLowerCase()} with {worker.experience} years of hands-on experience.
-                                    Known for reliable work, clear communication, and consistent quality on local residential projects.
-                                </p>
-                            </div>
-
-                            <div className="grid gap-4 sm:grid-cols-3">
-                                <div className="rounded-2xl border border-slate-200 p-4">
-                                    <div className="text-xs uppercase tracking-wide text-slate-400">Experience</div>
-                                    <div className="mt-2 text-xl font-bold text-slate-800">{worker.experience} yrs</div>
-                                </div>
-                                <div className="rounded-2xl border border-slate-200 p-4">
-                                    <div className="text-xs uppercase tracking-wide text-slate-400">Price</div>
-                                    <div className="mt-2 text-xl font-bold text-slate-800">{worker.price} MAD</div>
-                                </div>
-                                <div className="rounded-2xl border border-slate-200 p-4">
-                                    <div className="text-xs uppercase tracking-wide text-slate-400">Reliability</div>
-                                    <div className="mt-2 text-xl font-bold text-slate-800">{worker.reliability}%</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <div className="rounded-2xl border border-slate-200 p-4">
-                                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                                    <MapPin size={16} className="text-teal-600" />
-                                    Location
-                                </div>
-                                <p className="mt-2 text-sm text-slate-600">{worker.location}</p>
-                            </div>
-
-                            <div className="rounded-2xl border border-slate-200 p-4">
-                                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                                    <CalendarClock size={16} className="text-teal-600" />
-                                    Availability
-                                </div>
-                                <p className="mt-2 text-sm text-slate-600">
-                                    {worker.available ? "Available for new jobs" : "Currently unavailable"}
-                                </p>
-                            </div>
-
-                            <div className="rounded-2xl border border-slate-200 p-4">
-                                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                                    <MessageSquare size={16} className="text-teal-600" />
-                                    Quick action
-                                </div>
-                                <button className="mt-3 w-full rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white">
-                                    Send message
-                                </button>
+                            <div className="flex flex-wrap gap-2">
+                                <ActionButton onClick={onChat}>
+                                    <MessageSquare size={14} />
+                                    Message
+                                </ActionButton>
+                                <ActionButton primary onClick={onBook}>
+                                    <CalendarDays size={14} />
+                                    Book Now
+                                </ActionButton>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
+                </section>
+            </main>
         </div>
+        
     );
+
+
 }

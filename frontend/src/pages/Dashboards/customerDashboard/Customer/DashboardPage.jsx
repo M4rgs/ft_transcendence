@@ -10,50 +10,7 @@ import { CalendarDays, CheckCircle2, WalletCards, Heart, MapPin, CircleDollarSig
 
 
 // fetch booking  data  from backend
-export const bookings = [
-  {
-    id: 101,
-    workerId: 1,
-    worker: workers[0],
-    service: "Electrical repair",
-    status: "completed",
-    date: "2026-10-10",
-    time: "10:00",
-    price: 300,
-    address: "Maarif, Casablanca",
-  },
 
-  {
-    id: 102,
-    workerId: 2,
-    worker: workers[1],
-    service: "Electrical repair",
-    status: "disputed",
-    date: "2026-10-10",
-    time: "10:00",
-    price: 300,
-    address: "Maarif, Casablanca",
-  },
-]
-
-
-const demoBookings = [
-  ...bookings,
-  {
-    ...bookings[1],
-    id: "BK-2404",
-    date: "8 May 2026",
-    service: "Bedroom repainting",
-    price: 520,
-  },
-  {
-    ...bookings[0],
-    id: "BK-2391",
-    date: "2 May 2026",
-    service: "Lighting installation",
-    price: 350,
-  },
-];
 
 const statusStyles = {
   pending: "bg-slate-100 text-slate-600",
@@ -132,8 +89,6 @@ export function WorkerMiniCard({ worker, onOpen, onRemove, navigate }) {
 
     const handleClick = () => {
         onOpen(worker);
-        navigate("workerProfile");
-
     }
 
   return (
@@ -208,12 +163,56 @@ export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBo
     const custonerCity = "Maarif"
     // fetch cutomer data 
     const activity = [
-    ["Booking accepted", "Ahmed confirmed your electrical repair", "8 min ago"],
-    ["Worker arriving", "Ahmed is 8 minutes away", "18 min ago"],
-    ["Job completed", "Living room painting was completed", "2 days ago"],
-    ["New message", "Omar replied to your question", "3 days ago"],
-  ];
+        ["Booking accepted", "Ahmed confirmed your electrical repair", "8 min ago"],
+        ["Worker arriving", "Ahmed is 8 minutes away", "18 min ago"],
+        ["Job completed", "Living room painting was completed", "2 days ago"],
+        ["New message", "Omar replied to your question", "3 days ago"],
+    ];
 
+    const bookings = [
+        {
+            id: 101,
+            workerId: 1,
+            worker: workers[0],
+            service: "Electrical repair",
+            status: "completed",
+            date: "2026-10-10",
+            time: "10:00",
+            price: 300,
+            address: "Maarif, Casablanca",
+        },
+
+        {
+            id: 102,
+            workerId: 2,
+            worker: workers[1],
+            service: "Electrical repair",
+            status: "disputed",
+            date: "2026-10-10",
+            time: "10:00",
+            price: 300,
+            address: "Maarif, Casablanca",
+        },
+    ]
+
+
+    const demoBookings = [
+        ...bookings,
+        {
+            ...bookings[1],
+            id: "BK-2404",
+            date: "8 May 2026",
+            service: "Bedroom repainting",
+            price: 520,
+        },
+        {
+            ...bookings[0],
+            id: "BK-2391",
+            date: "2 May 2026",
+            service: "Lighting installation",
+            price: 350,
+        },
+    ];
 
 
     return (

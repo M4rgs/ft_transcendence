@@ -3,7 +3,7 @@ import { useState } from "react";
 import DashboardPage from "./DashboardPage";
 import BookingDetail from "./BookingDetail"
 import MapPage from "./MapPage";
-import WorkerProfilePage from "../ViewProfile/WorkerProfile";
+import WorkerProfilePage from "../ViewProfile/WorkerProfilePage";
 
 
 export const worker = [
@@ -22,7 +22,7 @@ export const worker = [
     available: true,
     location: "Maarif, Casablanca",
     reliability: 95,
-    isVerified: true,
+    isVerified: false,
     availableSlots: [
       {
         id: 0,
@@ -394,7 +394,6 @@ export const demoBookings = [
 
 
 
-
 export default function CustomerSections({page, navigate, onOpenWorker, editProfileRequest, userLocation, cityName,  onEditingHandled, }){
 
     const [bookingDetail, setBookingDetail] = useState(null);
@@ -405,20 +404,17 @@ export default function CustomerSections({page, navigate, onOpenWorker, editProf
     }
 
     
-
     return (
-
-        <>
-            {content[page]}
-            {bookingDetail && (
-                <BookingDetail 
-                    booking={bookingDetail}
-                    onClose={() => setBookingDetail(null)}
-                    navigate={navigate}
-                />
-            )}
-        </>
-
+      <>
+          {content[page]}
+          {bookingDetail && (
+              <BookingDetail 
+                  booking={bookingDetail}
+                  onClose={() => setBookingDetail(null)}
+                  navigate={navigate}
+              />
+          )}
+      </>
     );
 
 }

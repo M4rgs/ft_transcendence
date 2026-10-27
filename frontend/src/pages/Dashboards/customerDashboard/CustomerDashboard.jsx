@@ -40,15 +40,13 @@ export default function CustomerDashboard (){
     const navigate = useNavigate();
 
 
-    // console.log("Cutomer Dashboard", cityName);
-
     const go = (page) => {
         setActive(page);
     };
 
     const onOpenWorker = (worker) => {
         setSelectedWorker(worker);
-        navigate(`/customer/workers/${worker.id}`);
+        navigate(`/customer/workers/${ worker.id}`);
     };
 
     return (

@@ -1,18 +1,12 @@
 import { useState, useEffect,useRef } from "react";
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Popup,
-  useMap,
-} from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { PageHeader, WorkerMiniCard, Button } from "./DashboardPage";
-import { Search, Filter, MapPin, Flag, ArrowLeft  } from "lucide-react";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
+import "leaflet/dist/leaflet.css";
+import { PageHeader, WorkerMiniCard, Button } from "./DashboardPage";
+import { Search, Filter, MapPin, Flag, ArrowLeft  } from "lucide-react";
 
 
 function Field({
@@ -552,16 +546,16 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                         <div className="ml-auto flex gap-2">
                             <Button
                                 onClick={() => {
-                                setProfession("All professions");
-                                setDistance(0);
-                                setRating(0);
-                                setReliability(0);
-                                setVerified(true);
-                                setAvailable(false);
-                                setExperience(false)
-                                setServiceStart("");
-                                setMinPrice("");
-                                setMaxPrice("");
+                                    setProfession("All professions");
+                                    setDistance(0);
+                                    setRating(0);
+                                    setReliability(0);
+                                    setVerified(true);
+                                    setAvailable(false);
+                                    setExperience(false)
+                                    setServiceStart("");
+                                    setMinPrice("");
+                                    setMaxPrice("");
                                 }}
                             >
                                 Clear All
