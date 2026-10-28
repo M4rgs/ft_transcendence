@@ -1,11 +1,15 @@
 package app.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import app.dto.UserView;
 import app.model.AdminActionLog;
+import app.model.UserPageResponse;
 import app.repository.AdminActionLogRepository;
 import java.util.List;
+import app.model.UserStatsResponse;
 
 @Service 
 public class AdminUserService {
@@ -43,4 +47,41 @@ public class AdminUserService {
         log(adminId, "REJECT_VERIFICATION", userId, reason);
         return result;
     }
+
+    public UserStatsResponse getUserStats() {
+        return authClient.getUserStats();
+    }
+
+    public UserPageResponse getUsers(String role, String status, String search, int page, int size)
+    {
+        return authClient.getUsers(role, status, search, page, size);
+    }
+
+    public UserView banUser(Long adminId, Long userId)
+    {
+        if (adminId.equals(userId)) 
+        {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "admin cannot ban themselves"
+            );
+        }
+        UserView result = authClient.banUser(userId);
+        log(adminId, "BAN_USER", userId, null);
+        return result;
+    }
+    public UserView unbanUser(Long adminId, Long userId)
+    {
+        if (adminId.equals(userId)) 
+        {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "admin cannot unban themselves"
+            );
+        }
+        UserView result = authClient.unbanUser(userId);
+        log(adminId, "UNBAN_USER", userId, null);
+        return result;
+    }
+
 }
