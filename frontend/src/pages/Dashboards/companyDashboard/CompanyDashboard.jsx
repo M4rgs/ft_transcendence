@@ -11,6 +11,7 @@ import ProjectsPage from "./pages/ProjectsPage";
 import WorkersPage from "./pages/WorkersPage";
 import BookingsPage from "./pages/BookingsPage";
 import ReportsPage from "./pages/ReportsPage";
+import AnalyticsPage from "./pages/AnalyticsPage";
 
 
 export default function CompanyDashboard() {
@@ -45,9 +46,10 @@ export default function CompanyDashboard() {
         {activePage === "Workers" && <WorkersPage />}
         {activePage === "Bookings" && <BookingsPage />}
         {activePage === "Reports" && <ReportsPage />}
+        {activePage === "Analytics" && <AnalyticsPage />}
 
         {/* Other sidebar pages */}
-        {!["Dashboard", "Projects", "Workers", "Bookings", "Reports"].includes(activePage) && (
+        {!["Dashboard", "Projects", "Workers", "Bookings", "Reports", "Analytics"].includes(activePage) && (
           <h1 className="text-2xl font-bold text-slate-900">
             {activePage}
           </h1>
