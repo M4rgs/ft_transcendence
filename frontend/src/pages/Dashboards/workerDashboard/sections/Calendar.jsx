@@ -1,26 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Trash2, Edit3, X, Check } from "lucide-react";
-
-// ---------- Settings ----------
 const START_HOUR = 8;
 const END_HOUR = 24;
-const ROW_HEIGHT = 30; // height of one hour in pixels
-const BLOCK_HOURS = 2; // slots are selected in blocks of this many hours
+const ROW_HEIGHT = 30;
+const BLOCK_HOURS = 2;
 const HOURS = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
-// Start hour of each block: 8, 10, 12, 14, 16
 const BLOCK_STARTS = HOURS.filter((hour) => (hour - START_HOUR) % BLOCK_HOURS === 0);
-
-// ---------- API ----------
-const OPEN_SLOTS_URL = "/api/worker/profile/openslots";
-const OPEN_SLOTS_METHOD = "POST"; // change to "PUT" if your API expects it
-
-// ---------- Helpers ----------
 const pad = (n) => String(n).padStart(2, "0");
-const hourToTime = (hour) => `${pad(hour)}:00`; // 9 -> "09:00"
+const hourToTime = (hour) => `${pad(hour)}:00`;
 
 function timeToHour(time) {
   const [h, m] = time.split(":").map(Number);
-  return h + m / 60; // "09:30" -> 9.5
+  return h + m / 60;
 }
 
 function dateToString(date) {
@@ -61,8 +52,6 @@ function formatLongDay(dateString) {
     year: "numeric",
   });
 }
-
-// "24:00" is not a valid time, so a slot ending at midnight ends at 00:00 of the next day.
 function toApiDateTime(date, time) {
   if (time !== "24:00") return `${date}T${time}`;
 
@@ -70,8 +59,6 @@ function toApiDateTime(date, time) {
   nextDay.setDate(nextDay.getDate() + 1);
   return `${dateToString(nextDay)}T00:00`;
 }
-
-// { id, date, start, end } -> { id, start: "2026-10-25T10:00", end: "2026-10-25T18:00" }
 function toApiSlot(slot) {
   return {
     id: slot.id,
@@ -79,14 +66,9 @@ function toApiSlot(slot) {
     end: toApiDateTime(slot.date, slot.end),
   };
 }
-
-// Two slots overlap if they are on the same day and their times cross.
 function overlaps(a, b) {
   return a.date === b.date && a.start < b.end && b.start < a.end;
 }
-
-// An hour is in the past if its day is before today,
-// or it is today and the hour has already started.
 function isPast(date, hour) {
   const now = new Date();
   const today = dateToString(now);
@@ -94,8 +76,6 @@ function isPast(date, hour) {
   if (date < today) return true;
   return date === today && hour <= now.getHours();
 }
-
-// Returns the 7 dates (Monday to Sunday) of the week containing `dateString`.
 function getWeek(dateString) {
   const monday = stringToDate(dateString);
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
@@ -106,26 +86,47 @@ function getWeek(dateString) {
     return dateToString(day);
   });
 }
-
-// ---------- Component ----------
 export function CalendarSection() {
   const [selectedDate, setSelectedDate] = useState(dateToString(new Date()));
-  const [slots, setSlots] = useState([]); // { id, date, start: "09:00", end: "13:00" }
-  const [drag, setDrag] = useState(null); // { date, from, to } while dragging
-  const [editing, setEditing] = useState(null); // { id, start, end } while editing
+  const [slots, setSlots] = useState([]);
+  const [drag, setDrag] = useState(null);
+  const [editing, setEditing] = useState(null);
   const [error, setError] = useState("");
 
   const weekDays = getWeek(selectedDate);
-
-  // Slots of today, shown in "Today's Schedule".
   const today = dateToString(new Date());
   const todaySlots = slots
     .filter((slot) => slot.date === today)
     .sort((a, b) => a.start.localeCompare(b.start));
+  function fromApiSlot(slot) {
+    return {
+      id: slot.id,
+      date: slot.start.split("T")[0],
+      start: slot.start.split("T")[1].slice(0, 5),
+      end: slot.end.split("T")[1].slice(0, 5),
+    };
+  }
+  async function fetchSlots() {
+      try {
+        const response = await fetch("/api/worker/profile/getslots", {
+          method: "GET",
+          credentials: "include",
+        });
+      
+        if (!response.ok)
+          throw new Error("Request failed");
+      
+        const data = await response.json();
+        setSlots(data.map(fromApiSlot));
+      } catch {
+        setError("Could not load your availability. Please try again.");
+      }
+    }
 
-  // ----- Saving -----
-  // Every change (add, edit, delete) updates the screen and sends the full list.
-  // A deleted slot is simply missing from the list, so it is deleted on the server too.
+    useEffect(() => {
+      fetchSlots();
+    }, []);
+
   async function updateSlots(newSlots) {
     setSlots(newSlots);
 
@@ -133,6 +134,7 @@ export function CalendarSection() {
       const response = await fetch("/api/worker/profile/openslots", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ availableSlots: newSlots.map(toApiSlot) }),
       });
 
@@ -142,13 +144,9 @@ export function CalendarSection() {
       setError("Could not save your availability. Please try again.");
     }
   }
-
-  // Ids start at 0 and go up by one: 0, 1, 2 ...
   function getNextId() {
     return slots.length ? Math.max(...slots.map((slot) => slot.id)) + 1 : 0;
   }
-
-  // ----- Week navigation -----
   function moveWeek(direction) {
     const date = stringToDate(selectedDate);
     date.setDate(date.getDate() + direction * 7);
@@ -162,9 +160,6 @@ export function CalendarSection() {
     setEditing(null);
     setError("");
   }
-
-  // ----- Dragging to create a slot -----
-  // Which block is the pointer over? (returns the block's start hour)
   function getHourFromPointer(event) {
     const box = event.currentTarget.getBoundingClientRect();
     const block = Math.floor((event.clientY - box.top) / (ROW_HEIGHT * BLOCK_HOURS));
@@ -174,11 +169,9 @@ export function CalendarSection() {
 
   function handlePointerDown(event, date) {
     const hour = getHourFromPointer(event);
-
-    // Past blocks cannot be selected.
     if (isPast(date, hour)) return;
 
-    event.currentTarget.setPointerCapture(event.pointerId); // keep receiving events while dragging
+    event.currentTarget.setPointerCapture(event.pointerId);
 
     setDrag({ date, from: hour, to: hour });
     setSelectedDate(date);
@@ -188,15 +181,11 @@ export function CalendarSection() {
 
   function handlePointerMove(event) {
     if (!drag) return;
-
-    // If the pointer goes over past blocks, stop at the first available block.
     let hour = getHourFromPointer(event);
     while (isPast(drag.date, hour)) hour += BLOCK_HOURS;
 
     setDrag({ ...drag, to: hour });
   }
-
-  // When the user releases the mouse, the slot is created right away.
   function handlePointerUp() {
     if (!drag) return;
 
@@ -216,8 +205,6 @@ export function CalendarSection() {
 
     updateSlots([...slots, newSlot]);
   }
-
-  // ----- Editing / deleting -----
   function startEditing(slot) {
     setSelectedDate(slot.date);
     setEditing({ id: slot.id, start: slot.start, end: slot.end });
@@ -265,8 +252,6 @@ export function CalendarSection() {
     setEditing(null);
     setError("");
   }
-
-  // ----- Position of a block inside a day column -----
   function getBlockStyle(startHour, endHour) {
     return {
       top: (startHour - START_HOUR) * ROW_HEIGHT,
@@ -276,7 +261,7 @@ export function CalendarSection() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      
       <div>
         <h2 className="text-2xl font-bold text-slate-900">My Calendar</h2>
         <p className="mt-1 text-sm text-slate-500">
@@ -284,11 +269,10 @@ export function CalendarSection() {
         </p>
       </div>
 
-      {/* Calendar + Availability side by side */}
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-        {/* Calendar */}
+        
         <div className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          {/* Week navigation + Today */}
+          
           <div className="flex items-center justify-between border-b border-slate-200 p-4">
             <div className="flex items-center gap-3">
               <button
@@ -318,7 +302,7 @@ export function CalendarSection() {
 
           <div className="overflow-x-auto">
             <div className="min-w-[850px]">
-              {/* Day headers */}
+              
               <div className="grid grid-cols-[72px_repeat(7,minmax(0,1fr))] border-b border-slate-200">
                 <div />
                 {weekDays.map((date) => (
@@ -336,9 +320,8 @@ export function CalendarSection() {
                 ))}
               </div>
 
-              {/* Hours + day columns */}
               <div className="grid select-none grid-cols-[72px_repeat(7,minmax(0,1fr))]">
-                {/* Hour labels: one per block (08:00, 10:00, 12:00 ...) */}
+                
                 <div>
                   {BLOCK_STARTS.map((hour) => (
                     <div
@@ -351,7 +334,6 @@ export function CalendarSection() {
                   ))}
                 </div>
 
-                {/* One column per day */}
                 {weekDays.map((date) => (
                   <div
                     key={date}
@@ -362,7 +344,7 @@ export function CalendarSection() {
                     className="relative cursor-crosshair touch-none border-l border-slate-100"
                     style={{ height: HOURS.length * ROW_HEIGHT }}
                   >
-                    {/* Blocks (past blocks are gray and cannot be selected) */}
+                    
                     {BLOCK_STARTS.map((hour) => (
                       <div
                         key={hour}
@@ -375,7 +357,6 @@ export function CalendarSection() {
                       />
                     ))}
 
-                    {/* Saved slots: one block, as tall as the whole slot */}
                     {slots
                       .filter((slot) => slot.date === date)
                       .map((slot) => (
@@ -403,7 +384,6 @@ export function CalendarSection() {
                         </div>
                       ))}
 
-                    {/* Preview while dragging */}
                     {drag && drag.date === date && (
                       <div
                         style={getBlockStyle(
@@ -420,9 +400,8 @@ export function CalendarSection() {
           </div>
         </div>
 
-        {/* Right column: Availability + Today's Schedule */}
         <div className="w-full shrink-0 space-y-6 xl:w-72">
-          {/* Availability: one line per day of the week */}
+          
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <h3 className="font-bold text-slate-900">Availability</h3>
 
@@ -448,7 +427,6 @@ export function CalendarSection() {
             </div>
           </div>
 
-          {/* Today's Schedule */}
           <div className="rounded-2xl bg-slate-900 p-5 text-white">
             <h3 className="font-bold">{"Today's Schedule"}</h3>
 
@@ -470,7 +448,6 @@ export function CalendarSection() {
         </div>
       </div>
 
-      {/* Edit form (only for existing slots) */}
       {editing && (
         <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
           <div className="flex items-start justify-between">
@@ -527,7 +504,6 @@ export function CalendarSection() {
         </div>
       )}
 
-      {/* Error message */}
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>
       )}

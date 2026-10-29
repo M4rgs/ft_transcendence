@@ -80,6 +80,8 @@ const onSubmit = async (e) => {
     confirmPassword,
     profession,
     location: location,
+    latitude:latitude,
+    longitude:longitude,
   };
 
   try {
@@ -113,6 +115,8 @@ const onSubmit = async (e) => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [profession, setProfession] = useState("");
   const [location, setLocation] = useState("");
+  const [latitude, setLatitude] = useState(0);
+  const [longitude, setLongitude] = useState(0);
   const [agree, setAgree] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -133,6 +137,9 @@ const onSubmit = async (e) => {
 
         const data = await response.json();
         setLocation(data.location?.city || "");
+        setLatitude(data.location?.latitude || 0);
+        setLongitude(data.location?.longitude || 0);
+
       } catch (error) {
         console.error("Failed to fetch city:", error);
       }
