@@ -66,16 +66,20 @@ public class WorkerAuthController {
 
         String profession = req.getProfession();
         String location = req.getLocation();
+        double latitude = req.getLatitude();
+        double longitude = req.getLongitude();
 
         try 
         {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?profession={profession}&location={location}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?profession={profession}&location={location}&latitude={latitude}&longitude={longitude}",
                     user.getId(),
                     profession,
-                    location
+                    location,
+                    latitude,
+                    longitude
                 )
                 .retrieve()
                 .toBodilessEntity();
