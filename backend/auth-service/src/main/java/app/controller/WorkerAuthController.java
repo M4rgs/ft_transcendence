@@ -64,6 +64,9 @@ public class WorkerAuthController {
         );
         userRepository.save(user);
 
+        String firstName = req.getFirstname();
+        String lastName = req.getLastname();
+        String phone = req.getPhone();
         String profession = req.getProfession();
         String location = req.getLocation();
         double latitude = req.getLatitude();
@@ -74,8 +77,11 @@ public class WorkerAuthController {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?profession={profession}&location={location}&latitude={latitude}&longitude={longitude}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}",
                     user.getId(),
+                    firstName,
+                    lastName,
+                    phone,
                     profession,
                     location,
                     latitude,
