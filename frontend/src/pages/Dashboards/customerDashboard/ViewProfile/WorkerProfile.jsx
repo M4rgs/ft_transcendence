@@ -4,13 +4,110 @@ import { Logo } from "../../../../Home/LandingPage";
 
 
 
+
+const portfolio = [
+  {
+    title: "Residential repair",
+    image:
+      "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=640&h=420&fit=crop&auto=format",
+  },
+  {
+    title: "Apartment installation",
+
+    image:
+      "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=640&h=420&fit=crop&auto=format",
+  },
+  {
+    title: "Safety upgrade",
+    image:
+      "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=640&h=420&fit=crop&auto=format",
+  },
+];
+
+
+const reviews = [
+  {
+    name: "Salma Bennis",
+    service: "Home repair",
+    date: "18 May 2026",
+    rating: 5,
+    text: "Very professional, punctual and careful. The issue was explained clearly before the repair started.",
+  },
+  {
+    name: "Omar Tazi",
+    service: "New installation",
+    date: "9 May 2026",
+    rating: 5,
+    text: "Excellent communication and clean work. The final price matched the estimate.",
+  },
+  {
+    name: "Nadia Alaoui",
+    service: "Safety inspection",
+    date: "27 April 2026",
+    rating: 4,
+    text: "Arrived on time and provided useful recommendations. I would book this worker again.",
+  },
+]
+
+
+function ActionButton({
+  children,
+  onClick,
+  primary,
+  className = "",
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors ${
+        primary
+          ? "bg-teal-700 !text-white hover:bg-teal-800"
+          : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+      } ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+
+function TrustMetric({
+  icon: Icon,
+  value,
+  label,
+  note,
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-100 bg-white p-4">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+        <Icon size={17} />
+      </div>
+      <div className="mt-3 text-xl font-bold text-slate-900">{value}</div>
+      <div className="mt-0.5 text-xs font-semibold text-slate-600">{label}</div>
+      <p className="mt-1 text-[10px] text-slate-400">{note}</p>
+    </div>
+  );
+}
+
 export default function WorkerProfile({worker, onBack,  onBook, onChat}){
     
     // send the favorite worker to backend !!!
     const [favorite, setFavorite] = useState(false);
+      const [activeTab, setActiveTab] = useState("Overview");
 
 
 
+    const ratingStats = worker.ratingStats;
+
+    const ratingBars = [5, 4, 3, 2, 1].map((star) => {
+
+        const count = ratingStats.distribution[star] ?? 0;
+
+        const percentage = Number(ratingStats.totalReviews) > 0 
+                ? (count / ratingStats.totalReviews ) * 100
+                : 0;
+        return { star, count, percentage };
+    })
 
     return (
         <div
@@ -19,7 +116,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
             <header className="sticky top-0 z-30 border-b border-slate-100 bg-white">
                 <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
                     <button
-                        onClick={() => navigate(-1)}
+                        onClick={onBack}
                         className="flex h-9 w-9 items-center justify-center rounded-xl !text-slate-500 hover:bg-slate-50"
                         aria-label="Back to worker discovery"
                     >
@@ -75,7 +172,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                             <div className="min-w-0 flex-1 pb-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <div className="text-2xl font-bold text-slate-900">{worker.name}</div>
-                                    {worker.verified && (
+                                    {worker.isVerified && (
                                     <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700">
                                         <ShieldCheck size={12} />
                                         Verified Professional
@@ -113,6 +210,197 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                         </div>
                     </div>
                 </section>
+                <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                    <TrustMetric
+                        icon={Star}
+                        value={`${worker.rating} / 5`}
+                        label="Customer Rating"
+                        note={`Based on ${worker.reviews} reviews`}
+                    />
+                    <TrustMetric
+                        icon={ShieldCheck}
+                        value={`${worker.reliability}%`}
+                        label="Reliability"
+                        note="Completion, punctuality and no-shows"
+                    />
+                    <TrustMetric
+                        icon={Check}
+                        value={String(worker.jobsCompleted)}
+                        label="Jobs Completed"
+                        note="Verified MOQAF bookings"
+                    />
+                </section>
+                <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+                    <div className="space-y-5">
+                        <div className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
+                            {["Overview", "Portfolio", "Reviews"].map((tab) => (
+                                <button
+                                    key={tab}
+                                    onClick={() => setActiveTab(tab)}
+                                    className={`min-w-28 flex-1 rounded-lg px-4 py-2.5 text-xs font-bold transition ${
+                                        activeTab === tab
+                                        ? "bg-white text-teal-700 shadow-sm"
+                                        : "text-slate-500"
+                                    }`}
+                                >
+                                {tab}
+                                {tab === "Reviews" ? ` (${worker.reviews})` : ""}
+                                </button>
+                            ))}
+                        </div>
+
+                        {activeTab === "Overview" && (
+                            <>
+                                <section className="rounded-2xl border border-slate-100 bg-white p-5">
+                                    <div className="text-base font-bold text-slate-900">About</div>
+                                    <p className="mt-3 text-sm leading-7 text-slate-600">
+                                        {worker.about}
+                                    </p>
+                                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                                        {worker.skills.map(({id, skill}) => (
+                                            <div
+                                                key={id}
+                                                className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-600"
+                                            >
+                                                <Check size={13} className="text-teal-600" />
+                                                {skill}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                                <section className="rounded-2xl border border-slate-100 bg-white p-5">
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <div className="text-base font-bold text-slate-900">Recent Work</div>
+                                            <p className="mt-1 text-xs text-slate-400">
+                                                Selected completed projects
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => setActiveTab("Portfolio")}
+                                            className="flex items-center gap-1 text-xs font-bold text-teal-700"
+                                        >
+                                            View portfolio
+                                            <ChevronRight size={13} />
+                                        </button>
+                                    </div>
+                                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                                        {portfolio.map((project) => (
+                                        <button
+                                            key={project.title}
+                                            onClick={() => setActiveTab("Portfolio")}
+                                            className="overflow-hidden rounded-xl border border-slate-100 text-left"
+                                        >
+                                            <img
+                                                src={project.image}
+                                                alt={project.title}
+                                                className="h-32 w-full object-cover"
+                                            />
+                                            <div className="p-3">
+                                                <div className="text-xs font-bold">{project.title}</div>
+                                                <div className="mt-1 text-[10px] text-slate-400">
+                                                    {project.detail}
+                                                </div>
+                                            </div>
+                                        </button>
+                                        ))}
+                                    </div>
+                                </section>
+                            </>
+                        )}
+                        {activeTab === "Portfolio" && (
+                            <section className="rounded-2xl border border-slate-100 bg-white p-5">
+                                <div className="text-base font-bold">Project Portfolio</div>
+                                    <p className="mt-1 text-xs text-slate-400">
+                                        Illustrative examples of this professional’s recent work.
+                                    </p>
+                                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                                    {[...portfolio, ...portfolio.slice(0, 1)].map((project, index) => (
+                                        <div
+                                            key={`${project.title}-${index}`}
+                                            className="overflow-hidden rounded-2xl border border-slate-100"
+                                        >
+                                        <img
+                                            src={project.image}
+                                            alt={project.title}
+                                            className="h-52 w-full object-cover"
+                                        />
+                                        <div className="p-4">
+                                            <div className="text-sm font-bold">{project.title}</div>
+                                            <div className="mt-1 text-xs text-slate-400">{project.detail}</div>
+                                        </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
+                        {activeTab === "Reviews" && (
+                            <section className="space-y-3">
+                                <div className="rounded-2xl border border-slate-100 bg-white p-5">
+                                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                                    <div>
+                                    <div className="text-4xl font-bold text-slate-900">
+                                        {worker.rating}
+                                    </div>
+                                    <div className="mt-1 text-sm text-amber-500">★★★★★</div>
+                                    <p className="mt-1 text-[10px] text-slate-400">
+                                        {worker.ratingStats.totalReviews} verified reviews
+                                    </p>
+                                    </div>
+                                    <div className="flex-1 space-y-2">
+                                    {ratingBars.map(({star, count,  percentage}) => (
+                                        <div key={star} className="flex items-center gap-2">
+                                        <span className="w-7 text-[10px] text-slate-500">
+                                            {star} star
+                                        </span>
+                                        <div className="h-2 flex-1 rounded-full bg-slate-100">
+                                            <div
+                                            className="h-full rounded-full bg-amber-400"
+                                            style={{ width: `${percentage > 100 ? 100: percentage}%` }}
+                                            />
+                                        </div>
+                                        <span className="w-7 text-right text-[10px] text-slate-400">
+                                            {Number(percentage).toFixed(0) > 100 ? 100 : Number(percentage).toFixed(0)}%
+                                        </span>
+                                        </div>
+                                    ))}
+                                    </div>
+                                </div>
+                                </div>
+                                {reviews.map((review) => (
+                                <div
+                                    key={review.name}
+                                    className="rounded-2xl border border-slate-100 bg-white p-5"
+                                >
+                                    <div className="flex items-start gap-3">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-700">
+                                        {review.name.charAt(0)}
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                        <div className="text-sm font-bold">{review.name}</div>
+                                        <span className="text-xs text-amber-500">
+                                            {"★".repeat(review.rating)}
+                                        </span>
+                                        <span className="text-[10px] text-slate-400">
+                                            {review.date}
+                                        </span>
+                                        </div>
+                                        <div className="mt-1 text-[10px] font-semibold text-teal-700">
+                                        {review.service} · Verified booking
+                                        </div>
+                                        <p className="mt-3 text-sm leading-6 text-slate-600">
+                                        {review.text}
+                                        </p>
+                                    </div>
+                                    </div>
+                                </div>
+                                ))}
+                            </section>
+                        )}
+                    </div>
+                </div>
             </main>
         </div>
         

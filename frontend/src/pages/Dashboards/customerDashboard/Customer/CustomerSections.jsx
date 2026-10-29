@@ -3,7 +3,7 @@ import { useState } from "react";
 import DashboardPage from "./DashboardPage";
 import BookingDetail from "./BookingDetail"
 import MapPage from "./MapPage";
-import WorkerProfilePage from "../ViewProfile/WorkerProfilePage";
+
 
 
 export const worker = [
@@ -13,16 +13,50 @@ export const worker = [
     profession: "Plumber",
     rating: 4.8,
     photo: "https://i.pravatar.cc/250?img=12",
-    reviews: 98,
+    reviews: 100,
+    ratingStats: {
+      totalReviews: 50,
+      distribution: {
+        5:  30,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 200,
     experience: 7,
     Maximumprice: 700,
     Minimumprice: 200,
     distance: 2.1,
-    available: true,
+    available: false,
     location: "Maarif, Casablanca",
     reliability: 95,
-    isVerified: false,
+    isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -40,6 +74,17 @@ export const worker = [
     rating: 4.7,
     photo: "https://i.pravatar.cc/250?img=47",
     reviews: 76,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 180,
     experience: 5,
     Maximumprice: 600,
@@ -49,6 +94,30 @@ export const worker = [
     location: "Ain Diab, Casablanca",
     reliability: 91,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -66,6 +135,17 @@ export const worker = [
     rating: 4.6,
     photo: "https://i.pravatar.cc/250?img=13",
     reviews: 54,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 250,
     experience: 4,
     Maximumprice: 800,
@@ -74,6 +154,30 @@ export const worker = [
     available: false,
     location: "Sidi Maarouf, Casablanca",
     reliability: 87,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     isVerified: false,
     availableSlots: [],
     latitude: 33.5307,
@@ -90,6 +194,17 @@ export const worker = [
     rating: 4.9,
     photo: "https://i.pravatar.cc/250?img=14",
     reviews: 143,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 220,
     experience: 9,
     Maximumprice: 750,
@@ -99,6 +214,30 @@ export const worker = [
     location: "Agdal, Rabat",
     reliability: 98,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -116,6 +255,17 @@ export const worker = [
     rating: 4.8,
     photo: "https://i.pravatar.cc/250?img=44",
     reviews: 87,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 170,
     experience: 6,
     Maximumprice: 650,
@@ -125,6 +275,30 @@ export const worker = [
     location: "Hassan, Rabat",
     reliability: 94,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -142,6 +316,17 @@ export const worker = [
     rating: 4.5,
     photo: "https://i.pravatar.cc/250?img=15",
     reviews: 39,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 300,
     experience: 3,
     Maximumprice: 900,
@@ -151,6 +336,30 @@ export const worker = [
     location: "Hay Riad, Rabat",
     reliability: 85,
     isVerified: false,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -172,6 +381,17 @@ export const worker = [
     rating: 4.9,
     photo: "https://i.pravatar.cc/250?img=11",
     reviews: 112,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 230,
     experience: 8,
     Maximumprice: 850,
@@ -181,6 +401,30 @@ export const worker = [
     location: "Iberia, Tangier",
     reliability: 96,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -198,6 +442,17 @@ export const worker = [
     rating: 4.7,
     photo: "https://i.pravatar.cc/250?img=45",
     reviews: 63,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 150,
     experience: 5,
     Maximumprice: 500,
@@ -207,6 +462,30 @@ export const worker = [
     location: "Malabata, Tangier",
     reliability: 92,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -224,6 +503,17 @@ export const worker = [
     rating: 4.6,
     photo: "https://i.pravatar.cc/250?img=16",
     reviews: 48,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 280,
     experience: 6,
     Maximumprice: 800,
@@ -233,6 +523,30 @@ export const worker = [
     location: "Bni Makada, Tangier",
     reliability: 88,
     isVerified: false,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [],
     latitude: 35.7545,
     longitude: -5.8302,
@@ -241,19 +555,54 @@ export const worker = [
     id: 11,
     name: "Ahmed Benali",
     profession: "Electrician",
-    rating: 4.9,
+    rating: 4.9, // should calculate in backend 
     photo:
       "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
     reviews: 124,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
     price: 150,
     experience: 6,
     Maximumprice: 800,
     Minimumprice: 100,
+    jobsCompleted: 100,
     distance: 0.4,
     available: true,
     location: "Near your location",
     reliability: 92,
     isVerified: true,
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         id: 0,
@@ -277,6 +626,17 @@ export const worker = [
     photo:
       "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
     reviews: 98,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 120,
     experience: 4,
     distance: 0.8,
@@ -286,6 +646,30 @@ export const worker = [
     location: "Near your location",
     reliability: 92,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         start: "2026-10-26T12:00",
@@ -303,6 +687,17 @@ export const worker = [
     photo:
       "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
     reviews: 76,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 200,
     experience: 8,
     Maximumprice: 500,
@@ -311,6 +706,30 @@ export const worker = [
     available: false,
     reliability: 92,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         start: "2026-10-26T12:00",
@@ -329,6 +748,17 @@ export const worker = [
     photo:
       "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
     reviews: 124,
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 98,
+      distribution: {
+        5: 80,
+        4:  12,
+        3:  4,
+        2:  1,
+        1:  1
+      }
+    },
     price: 150,
     Maximumprice: 800,
     Minimumprice: 100,
@@ -338,6 +768,30 @@ export const worker = [
     location: "Near your location",
     reliability: 92,
     isVerified: true,
+    jobsCompleted: 100,
+    about: "Experienced Electrician serving homes and small businesses across Casablanca. Known for clear estimates, careful work, dependable arrival times and practical explanations before each service",
+    skills: [
+      {
+        id: 0,
+        skill: "Electrical installation",
+      },
+      {
+        id: 1,
+        skill: "Home wiring",
+      },
+      {
+        id: 2,
+        skill: "Lighting",
+      },
+      {
+        id: 3,
+        skill: "Panel upgrades",
+      },
+      {
+        id: 4,
+        skill: "Troubleshooting",
+      }
+    ],
     availableSlots: [
       {
         start: "2026-10-25T010:00",

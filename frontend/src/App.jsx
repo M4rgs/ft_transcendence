@@ -11,7 +11,7 @@ import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDash
 import WorkerDashboard from "./pages/Dashboards/workerDashboard/WorkerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
 import Resetpassword from  "./pages/Auth/Login/Resetpassword";
-import WorkerProfilePage from "./pages/Dashboards/customerDashboard/ViewProfile/WorkerProfile"
+import WorkerProfilePage from "./pages/Dashboards/customerDashboard/ViewProfile/WorkerProfilePage"
 
 export default function App() {
   return (
