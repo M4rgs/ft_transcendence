@@ -400,6 +400,25 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                             </section>
                         )}
                     </div>
+
+                    <aside className="space-y-4">
+                        <section className="rounded-2xl border border-slate-100 bg-white p-5">
+                            <div className="flex items-center justify-between">
+                                <div className="text-sm font-bold">
+                                   Availability 
+                                </div>
+                                <span
+                                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold
+                                        ${worker.available ? "bg-emerald-50 text-emerald-700" : 
+                                            "bg-slate-100 text-slate-600"
+                                        }
+                                    `}
+                                >
+                                    {worker.available ? "Available now" : "Currently busy"}
+                                </span>
+                            </div>
+                        </section>
+                    </aside>
                 </div>
             </main>
         </div>
