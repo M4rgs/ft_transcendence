@@ -1,9 +1,6 @@
 import { useState, useEffect } from "react";
 import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye, ArrowUp, ArrowDown} from "lucide-react";
 
-const firstName = "Taha"; //profile
-const lastName = "Mounir" //profile
-const phoneNumber = "+212 6 19 58 68 93" //profile
 const email = "itstaha0000@gmail.com" //profile
 const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4"; //profile
 
@@ -39,14 +36,14 @@ function PublicPreview({ onClose, profile }) {
                 <div className="p-7">
                     <img
                         src={avatar}
-                        alt={`${firstName} ${lastName}`}
+                        alt={`${profile.firstname} ${profile.lastname}`}
                         className="w-24 h-24 object-cover rounded-2xl border-4 border-white -mt-20 relative"
                     />
 
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mt-3">
                         <div>
                             <h3 className="text-2xl font-bold">
-                                {firstName} {lastName}
+                                {profile.firstname} {profile.lastname}
                             </h3>
                             <p className="text-sm text-amber-700 font-semibold">
                                 {profile.profession} · {profile.location}
@@ -267,7 +264,7 @@ export function ProfileSection({profile, updateProfile}) {
                 <div className="flex-1">
                     <div className="flex items-center gap-2">
                         <h3 className="text-xl font-bold">
-                            {firstName} {lastName}
+                            {profile.firstname} {profile.lastname}
                         </h3>
                         <ShieldCheck size={17} className="text-amber-400" />
                     </div>
@@ -291,7 +288,7 @@ export function ProfileSection({profile, updateProfile}) {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[firstName, lastName, phoneNumber, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstName', 'lastName', 'phoneNumber', 'email', 'location']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['profile.firstname', 'profile.lastname', 'profile.phone', 'email', 'location']} updateProfile={updateProfile}/>
 
                     <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.skills, profile.location, profile.experienceTime]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsofExperience']} updateProfile={updateProfile}/>
 
