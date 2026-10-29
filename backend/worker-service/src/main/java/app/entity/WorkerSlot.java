@@ -44,4 +44,16 @@ public class WorkerSlot {
     public LocalDateTime getEnd() {
         return end;
     }
+
+    public void setWorker(Worker worker) {
+        this.worker = worker;
+    }
+
+    public void setStart(LocalDateTime start){
+        this.start = start;
+    }
+
+    public void setEnd(LocalDateTime end) {
+        this.end = end;
+    }
 }

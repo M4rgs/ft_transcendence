@@ -37,7 +37,7 @@ public class WorkerController{
     }
 
     @PostMapping("/initialize/{id}")
-    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String profession, @RequestParam String  location) {
+    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude) {
 
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");
@@ -47,6 +47,10 @@ public class WorkerController{
         worker.setProfession(profession);
 
         worker.setLocation(location);
+
+        worker.setLatitude(latitude);
+
+        worker.setLongitude(longitude);
 
         workerRepository.save(worker);
 
