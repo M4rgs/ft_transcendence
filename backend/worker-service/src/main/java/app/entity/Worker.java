@@ -6,6 +6,10 @@ import jakarta.persistence.*;
 public class Worker {
     @Id
     private Long id;
+        
+    private String firstName;
+    private String lastName;
+    private String phone;
 
     private Boolean avaiable;
 
@@ -32,6 +36,30 @@ public class Worker {
     public Worker(Long id, Boolean verified){
         this.id = id;
         this.verified = verified;
+    }
+
+    public void setFirstName(String firstName){
+        this.firstName = firstName;
+    }
+
+    public String getFirstName(){
+        return firstName;
+    }
+
+    public void setLastName(String lastName){
+        this.lastName = lastName;
+    }
+
+    public String getLastName(){
+        return lastName;
+    }
+
+    public void setPhone(String phone){
+        this.phone = phone;
+    }
+
+    public String getPhone(){
+        return phone;
     }
 
     public Boolean getAvaiable(){

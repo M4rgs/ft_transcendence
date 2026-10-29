@@ -1,6 +1,9 @@
 package app.dto;
 
-public record InfromationsRequest(String profession, 
+public record InfromationsRequest(String firstName,
+                                String lastName,
+                                String phone,
+                                String profession, 
                                 String skills, 
                                 String location, 
                                 int experienceTime, 

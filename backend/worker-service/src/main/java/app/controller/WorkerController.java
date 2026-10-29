@@ -37,14 +37,20 @@ public class WorkerController{
     }
 
     @PostMapping("/initialize/{id}")
-    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude) {
+    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude) {
 
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");
 
         Worker worker = new Worker(id, true);
 
+        worker.setFirstName(firstName);
+
+        worker.setLastName(lastName);
+
         worker.setProfession(profession);
+
+        worker.setPhone(phone);
 
         worker.setLocation(location);
 
@@ -70,7 +76,7 @@ public class WorkerController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
 
-        InfromationsRequest infos = new InfromationsRequest(worker.getProfession(), worker.getSkills(), worker.getLocation(), worker.getExperienceTime(), worker.getCompletedJobs(), worker.getRating(),  worker.getStartingPrice(), worker.getHourlyPrice(), worker.getEmergencyPrice(), worker.getVerified());
+        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(),worker.getLastName(),worker.getPhone(), worker.getProfession(), worker.getSkills(), worker.getLocation(), worker.getExperienceTime(), worker.getCompletedJobs(), worker.getRating(),  worker.getStartingPrice(), worker.getHourlyPrice(), worker.getEmergencyPrice(), worker.getVerified());
         
 
         return ResponseEntity.ok(infos);
