@@ -1,5 +1,5 @@
 package app.dto;
 
-public record ProfessionRequest(String profession, String skills, String serviceArea, int yearsofExperience) {
+public record ProfessionRequest(String profession, String primarySkills, String serviceArea, int experience) {
     
 }

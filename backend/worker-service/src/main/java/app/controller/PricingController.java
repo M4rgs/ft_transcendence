@@ -48,11 +48,11 @@ public class PricingController{
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
 
-        if (req.startingPrice() > 0 && req.startingPrice() < 1000)
-            worker.setStartingPrice(req.startingPrice());
+        if (req.minimumRate() > 0 && req.minimumRate() < 1000)
+            worker.setMinimumRate(req.minimumRate());
 
-        if (req.hourlyPrice() > 0 && req.hourlyPrice() < 1000)
-            worker.setHourlyPrice(req.hourlyPrice());
+        if (req.maximumRate() > 0 && req.maximumRate() < 1000)
+            worker.setMaximumRate(req.maximumRate());
 
         if (req.emergencyPrice() > 0 && req.emergencyPrice() < 1000)
             worker.setEmergencyPrice(req.emergencyPrice());

@@ -22,13 +22,13 @@ public class Worker {
     private double longitude;
 
 
-    private int experienceTime = 0;
-    private int completedJobs = 0;
+    private int experience;
+    private int completedJobs;
     private double rating = 0;
-    private String skills;
+    private String primarySkills;
 
-    private double startingPrice = 0;
-    private double hourlyPrice = 0;
+    private double minimumRate;
+    private double maximumRate;
     private double emergencyPrice = 0;
 
     public Worker() {}
@@ -102,8 +102,8 @@ public class Worker {
         this.longitude = longitude;
     }
 
-    public String getSkills() {
-    return skills;
+    public String getPrimarySkills() {
+    return primarySkills;
     }
 
     public double getLatitude() {
@@ -114,15 +114,15 @@ public class Worker {
         return longitude;
     }
 
-    public void setSkills(String skills) {
-        this.skills = skills;
+    public void setPrimarySkills(String primarySkills) {
+        this.primarySkills = primarySkills;
     }
-    public int getExperienceTime() {
-        return experienceTime;
+    public int getExperience() {
+        return experience;
     }
 
-    public void setExperienceTime(int experienceTime) {
-        this.experienceTime = experienceTime;
+    public void setExperience(int experience) {
+        this.experience = experience;
     }
 
     public int getCompletedJobs() {
@@ -141,20 +141,20 @@ public class Worker {
         this.rating = rating;
     }
 
-    public double getStartingPrice() {
-        return startingPrice;
+    public double getMinimumRate() {
+        return minimumRate;
     }
 
-    public void setStartingPrice(double startingPrice) {
-        this.startingPrice = startingPrice;
+    public void setMinimumRate(double minimumRate) {
+        this.minimumRate = minimumRate;
     }
 
-    public double getHourlyPrice() {
-        return hourlyPrice;
+    public double getMaximumRate() {
+        return maximumRate;
     }
 
-    public void setHourlyPrice(double hourlyPrice) {
-        this.hourlyPrice = hourlyPrice;
+    public void setMaximumRate(double maximumRate) {
+        this.maximumRate = maximumRate;
     }
 
     public double getEmergencyPrice() {

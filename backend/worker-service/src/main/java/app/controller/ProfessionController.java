@@ -50,14 +50,14 @@ public class ProfessionController{
         if (req.profession() != null && !req.profession().isBlank() && req.profession().length() <= 12)
             worker.setProfession(req.profession());
 
-        if (req.skills() != null && req.skills().length() <= 12)
-            worker.setSkills(req.skills());
+        if (req.primarySkills() != null && req.primarySkills().length() <= 12)
+            worker.setPrimarySkills(req.primarySkills());
 
         if (req.serviceArea() != null && req.serviceArea().length() <= 12)
             worker.setLocation(req.serviceArea());
 
-        if (req.yearsofExperience() >= 0 && req.yearsofExperience() < 60)
-            worker.setExperienceTime(req.yearsofExperience());
+        if (req.experience() >= 0 && req.experience() < 60)
+            worker.setExperience(req.experience());
 
         workerRepository.save(worker);
 
