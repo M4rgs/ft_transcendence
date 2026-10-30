@@ -142,42 +142,18 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile}
     }
 
     function renderField(x, i) {
-        const isExperience = fieldKeys[i] === "yearsofExperience";
-        const isProfession = fieldKeys[i] === "profession";
-
-        if (isProfession && editing) {
-          return (
-            <select
-              value={formValues[i]}
-              onChange={e =>
-                setFormValues(prev =>
-                  prev.map((v, index) =>
-                    index === i ? e.target.value : v
-                  )
-                )
-              }
-              className="block w-full rounded-xl px-3 py-2.5 mt-1 text-xs bg-white border border-amber-300"
-              required
-            >
-              <option value="">Select profession...</option>
-              <option value="Electrician">Electrician</option>
-              <option value="Plumber">Plumber</option>
-              <option value="Painter">Painter</option>
-              <option value="Mason">Mason</option>
-              <option value="Carpenter">Carpenter</option>
-              <option value="Welder">Welder</option>
-              <option value="Other">Other</option>
-            </select>
-          );
-        }
-
+      const isExperience = fieldKeys[i] === "yearsofExperience";
+      const isProfession = fieldKeys[i] === "profession";
+      const isFirstName = fieldKeys[i] === "firstname";
+      const isLastName = fieldKeys[i] === "lastname";
+        
+      // Determine if this specific input should be locked
+      const isReadOnly = !editing || isFirstName || isLastName;
+        
+      if (isProfession && editing) {
         return (
-          <input
-            type={isExperience && editing ? "number" : "text"}
-            min={isExperience && editing ? 0 : undefined}
-            value={
-              isExperience && !editing ? (formValues[i] !== "" ? `${formValues[i]} years` : ""): formValues[i]}
-            readOnly={!editing}
+          <select
+            value={formValues[i]}
             onChange={e =>
               setFormValues(prev =>
                 prev.map((v, index) =>
@@ -185,11 +161,41 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile}
                 )
               )
             }
-            className={`block w-full rounded-xl px-3 py-2.5 mt-1 text-xs font-normal outline-none ${
-              editing ? "bg-white border border-amber-300 focus:ring-2 focus:ring-amber-100" : "bg-slate-50 border border-transparent"
-            }`}
-          />
+            className="block w-full rounded-xl px-3 py-2.5 mt-1 text-xs bg-white border border-amber-300"
+            required
+          >
+            <option value="">Select profession...</option>
+            <option value="Electrician">Electrician</option>
+            <option value="Plumber">Plumber</option>
+            <option value="Painter">Painter</option>
+            <option value="Mason">Mason</option>
+            <option value="Carpenter">Carpenter</option>
+            <option value="Welder">Welder</option>
+            <option value="Other">Other</option>
+          </select>
         );
+      }
+    
+      return (
+        <input
+          type={isExperience && editing ? "number" : "text"}
+          min={isExperience && editing ? 0 : undefined}
+          value={isExperience && !editing ? (formValues[i] !== "" ? `${formValues[i]} years` : "") : formValues[i]}
+          readOnly={isReadOnly}
+          onChange={e =>
+            setFormValues(prev =>
+              prev.map((v, index) =>
+                index === i ? e.target.value : v
+              )
+            )
+          }
+          className={`block w-full rounded-xl px-3 py-2.5 mt-1 text-xs font-normal outline-none ${
+            isReadOnly ? "bg-slate-50 border border-transparent text-gray-500 cursor-not-allowed" : "bg-white border border-amber-300 focus:ring-2 focus:ring-amber-100"
+          }`}
+        />
+      );
+
+
 }   
 
 
@@ -288,7 +294,7 @@ export function ProfileSection({profile, updateProfile}) {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['profile.firstname', 'profile.lastname', 'profile.phone', 'email', 'location']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'profile.phone', 'email', 'location']} updateProfile={updateProfile}/>
 
                     <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.skills, profile.location, profile.experienceTime]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsofExperience']} updateProfile={updateProfile}/>
 
