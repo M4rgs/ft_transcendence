@@ -362,13 +362,13 @@ export default function AnalyticsPage() {
       : selectedPeriod;
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-5">
+    <div className="w-full min-w-0 space-y-5">
       {/* Page header */}
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Analytics</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Overview of your performance metrics.
+            Overview of your performance metrics. 
           </p>
         </div>
 

@@ -1,2 +1,3 @@
 CREATE DATABASE auth_db;
 CREATE DATABASE worker_db;
+CREATE DATABASE company_db;

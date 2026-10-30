@@ -12,6 +12,7 @@ import WorkersPage from "./pages/WorkersPage";
 import BookingsPage from "./pages/BookingsPage";
 import ReportsPage from "./pages/ReportsPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
+import SettingsPage from "./pages/SettingsPage";
 
 
 export default function CompanyDashboard() {
@@ -24,7 +25,7 @@ export default function CompanyDashboard() {
         onNavigate={setActivePage}
       />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-6">
+      <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
         {/* Dashboard page */}
         {activePage === "Dashboard" && (
           <>
@@ -47,9 +48,10 @@ export default function CompanyDashboard() {
         {activePage === "Bookings" && <BookingsPage />}
         {activePage === "Reports" && <ReportsPage />}
         {activePage === "Analytics" && <AnalyticsPage />}
+        {activePage === "Settings" && <SettingsPage />}
 
         {/* Other sidebar pages */}
-        {!["Dashboard", "Projects", "Workers", "Bookings", "Reports", "Analytics"].includes(activePage) && (
+        {!["Dashboard", "Projects", "Workers", "Bookings", "Reports", "Analytics", "Settings"].includes(activePage) && (
           <h1 className="text-2xl font-bold text-slate-900">
             {activePage}
           </h1>
