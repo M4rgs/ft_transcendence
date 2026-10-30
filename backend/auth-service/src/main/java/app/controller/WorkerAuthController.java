@@ -71,13 +71,17 @@ public class WorkerAuthController {
         String location = req.getLocation();
         double latitude = req.getLatitude();
         double longitude = req.getLongitude();
+        String primarySkills = req.getPrimarySkills();
+        double maximumRate = req.getMaximumRate();
+        double minimumRate = req.getMinimumRate();
+        int experience = req.getExperience();
 
         try 
         {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}",
                     user.getId(),
                     firstName,
                     lastName,
@@ -85,11 +89,16 @@ public class WorkerAuthController {
                     profession,
                     location,
                     latitude,
-                    longitude
+                    longitude,
+                    primarySkills,
+                    maximumRate,
+                    minimumRate,
+                    experience
                 )
                 .retrieve()
                 .toBodilessEntity();
         } 
+        // 
         catch (Exception e) 
         {
             userRepository.delete(user);
@@ -111,3 +120,4 @@ public class WorkerAuthController {
             .body("Registration completed!");
     }
 }
+

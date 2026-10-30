@@ -51,6 +51,25 @@ public class WorkerRequest {
     @DecimalMax("180.0")
     private double longitude;
 
+    @NotBlank(message= "Skills must not be blank")
+    @Size(min = 3, max = 15, message = "Skills string is too long")
+    private String primarySkills;
+
+    @NotNull
+    @DecimalMin("1.0")
+    @DecimalMax("600.0")
+    private double maximumRate;
+
+     
+    @NotNull
+    @DecimalMin("1.0")
+    @DecimalMax("600.0")
+    private double minimumRate;
+
+    @NotNull
+    @DecimalMin("1")
+    @DecimalMax("30")
+    private int experience;
 
     public void setFirstname(String firstname) {this.firstname = firstname;}
     public void setLastname(String lastname) {this.lastname = lastname;}
@@ -60,8 +79,12 @@ public class WorkerRequest {
     public void setConfirmPassword(String confirmPassword) {this.confirmPassword = confirmPassword;}
     public void setProfession(String profession) {this.profession = profession;}
     public void setLocation(String location) {this.location = location;}
+    public void setPrimarySkills(String primarySkills) {this.primarySkills = primarySkills;}
     public void setLatitude(double latitude) {this.latitude = latitude;}
     public void setLongitude(double longitude) {this.longitude = longitude;}
+    public void setMaximumRate(double maximumRate) {this.maximumRate = maximumRate;}
+    public void setMinimumRate(double minimumRate) {this.minimumRate = minimumRate;}
+    public void setExperience(int experience) {this.experience = experience;}
 
     public String getFirstname() {return firstname;}
     public String getLastname() {return lastname;}
@@ -71,6 +94,10 @@ public class WorkerRequest {
     public String getConfirmPassword() {return confirmPassword;}
     public String getProfession() {return profession;}
     public String getLocation() {return location;}
+    public String getPrimarySkills() {return primarySkills;}
     public double getLatitude() {return latitude;}
     public double getLongitude() {return longitude;}
+    public double getMaximumRate() {return maximumRate;}
+    public double getMinimumRate() {return minimumRate;}
+    public int getExperience() {return experience;}
 }
