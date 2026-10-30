@@ -19,6 +19,7 @@ const Button = ({children,primary,onClick,danger}) =>
   <button onClick={onClick} className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${primary?'bg-teal-700 text-white hover:bg-teal-800':danger?'bg-red-50 text-red-600':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{children}</button>
 );
 
+
 function PublicPreview({ onClose, profile }) {
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
@@ -56,7 +57,7 @@ function PublicPreview({ onClose, profile }) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
                         <Metric label="Customer Rating" value={`${profile.rating} ★`} />
-                        <Metric label="Experience" value={`${profile.experienceTime} years`} />
+                        <Metric label="Experience" value={`${profile.experience} years`} />
                         <Metric label="Jobs Completed" value={profile.completedJobs} />
                     </div>
 
@@ -147,7 +148,6 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile}
       const isFirstName = fieldKeys[i] === "firstname";
       const isLastName = fieldKeys[i] === "lastname";
         
-      // Determine if this specific input should be locked
       const isReadOnly = !editing || isFirstName || isLastName;
         
       if (isProfession && editing) {
@@ -294,11 +294,11 @@ export function ProfileSection({profile, updateProfile}) {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'profile.phone', 'email', 'location']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location']} updateProfile={updateProfile}/>
 
-                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.skills, profile.location, profile.experienceTime]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'skills', 'serviceArea', 'yearsofExperience']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} updateProfile={updateProfile}/>
 
-                    <ProfileForm title="Pricing" fields={['Starting Price', 'Hourly Price', 'Emergency Price']} values={[profile.startingPrice, profile.hourlyPrice, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['startingPrice', 'hourlyPrice', 'emergencyPrice']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Pricing" fields={['Minimum Price', 'Maximum Price', 'Emergency Price']} values={[profile.minimumRate, profile.maximumRate, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['minimumRate', 'maximumRate', 'emergencyPrice']} updateProfile={updateProfile}/>
                 </div>
 
                 {/* Right Column*/}

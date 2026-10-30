@@ -54,7 +54,7 @@ export default function workerDashboard (){
 
     const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4";
 
-    const [profile, setProfile] = useState({firstname: "", lastname: "", phone: "", skills: "", location: "", experienceTime: 0, completedJobs: 0, rating: 0, startingPrice: 0,  hourlyPrice: 0, emergencyPrice:0, verified:false});
+    const [profile, setProfile] = useState({firstname: "", lastname: "", phone: "", primarySkills: "", location: "", experience: 0, completedJobs: 0, rating: 0, minimumRate: 0,  maximumRate: 0, emergencyPrice:0, verified:false});
 
     useEffect(() => {
         fetch("/api/worker/profile/me", {
@@ -73,13 +73,13 @@ export default function workerDashboard (){
                     lastname: data.lastName,
                     phone: data.phone,
                     profession: data.profession,
-                    skills: data.skills,
+                    primarySkills: data.primarySkills,
                     location: data.location,
-                    experienceTime: data.experienceTime,
+                    experience: data.experience,
                     completedJobs: data.completedJobs,
                     rating: data.rating,
-                    startingPrice: data.startingPrice,
-                    hourlyPrice: data.hourlyPrice,
+                    minimumRate: data.minimumRate,
+                    maximumRate: data.maximumRate,
                     emergencyPrice: data.emergencyPrice,
                     verified: data.verified,
                 });
