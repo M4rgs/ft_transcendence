@@ -106,9 +106,6 @@ export default function Workersignup() {
 
     setOnboardingData(previous => ({
       ...previous,
-      fullName: `${firstname} ${lastname}`.trim(),
-      phone,
-      city: location,
       profession
     }));
 
@@ -186,7 +183,7 @@ export default function Workersignup() {
       setResult(text);
 
       if (response.ok) {
-        navigate("/worker-dashboard");
+        setTimeout(() => {navigate("/worker-dashboard");}, 2000);
       } else {
         setOnboardingError(text || "Registration failed.");
       }
