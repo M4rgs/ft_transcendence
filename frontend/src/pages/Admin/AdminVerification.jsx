@@ -1,57 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronRight, Check, Eye } from 'lucide-react';
 
 const verfication_stat = [
   { "Pending Verification": "34", "Workers": "30", "Companies": "6" }
 ];
 
-const mockUsers = [
-  {
-    id: 1,
-    name: "Mouad El Fassi",
-    role: "Electrician",
-    location: "Casablanca",
-    timeAgo: "Submitted 2 days ago",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200",
-    status: "Pending",
-    verifications: [
-      { title: "Identity Document", status: "Validated", type: "success" },
-      { title: "Professional Certificate", status: "Validated", type: "success" },
-      { title: "Phone Verification", status: "Validated", type: "success" },
-      { title: "Portfolio", status: "Validated", type: "success" }
-    ]
-  },
-  {
-    id: 2,
-    name: "Karim Idrissi",
-    role: "Plumber",
-    location: "Rabat",
-    timeAgo: "Submitted 3 days ago",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200",
-    status: "Pending",
-    verifications: [
-      { title: "Identity Document", status: "Validated", type: "success" },
-      { title: "Professional Certificate", status: "Needs manual review", type: "warning" },
-      { title: "Phone Verification", status: "Validated", type: "success" },
-      { title: "Portfolio", status: "Validated", type: "success" }
-    ]
-  },
-  {
-    id: 3,
-    name: "Riad Build Group",
-    role: "Company",
-    location: "Marrakesh",
-    timeAgo: "Submitted 4 days ago",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200",
-    status: "Pending",
-    verifications: [
-      { title: "Identity Document", status: "Validated", type: "success" },
-      { title: "Professional Certificate", status: "Needs manual review", type: "warning" },
-      { title: "Phone Verification", status: "Validated", type: "success" },
-      { title: "Portfolio", status: "Needs manual review", type: "warning" }
-    ]
-  }
-];
+
+
+const mapUser = (apiUser) => ({
+  id: apiUser.id,
+  name: apiUser.email,
+  role: apiUser.role,
+  location: apiUser.phone,
+  timeAgo: `Submitted ${apiUser.createdAt}`,
+  avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${apiUser.email}`,
+  status: 'Pending',
+  verifications: [
+    { title: "Identity Document", status: "Validated", type: "success" },
+    { title: "Professional Certificate", status: "Validated", type: "success" },
+    { title: "Phone Verification", status: "Validated", type: "success" },
+    { title: "Portfolio", status: "Validated", type: "success" }
+  ]
+});
 
 const StatCard = ({ label, value }) => {
   return (
@@ -67,7 +37,61 @@ const AdminVerification = () => {
   const [selectedUserId, setSelectedUserId] = useState(1);
   const [reviewerNote, setReviewerNote] = useState('');
 
-  const selectedUser = mockUsers.find(user => user.id === selectedUserId) || mockUsers[0];
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+      const load = async () => {
+        try 
+        {
+          const res = await fetch('/api/admin/verifications', {
+            credentials: 'include'});
+
+          if (!res.ok) 
+            throw new Error('HTTP ' + res.status);
+
+          const data = await res.json();
+          setUsers(data.map(mapUser));
+        } 
+        catch (e) 
+        {
+          setError(e.message);
+        } 
+        finally 
+        {
+          setLoading(false);
+        }
+      };
+      load();
+    }, []);
+
+  const handleApprove = async (id) => {
+    const res = await fetch(`/api/admin/verifications/${id}/approve`, {
+      method: 'PATCH',
+      credentials: 'include'
+    });
+    if (res.ok) {
+      setUsers(prev => prev.filter(u => u.id !== id));
+    }
+  };
+
+  const handleReject = async (id) => {
+    const res = await fetch(`/api/admin/verifications/${id}/reject`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ reason: reviewerNote })
+    });
+    if (res.ok) {
+      setUsers(prev => prev.filter(u => u.id !== id));
+    }
+  };
+  
+  const selectedUser = users.find(u => u.id === selectedUserId) || users[0];
+  if (loading) return <div className="p-8">Loading...</div>;
+  if (error)   return <div className="p-8">Error: {error}</div>;
+  if (!selectedUser) return <div className="p-8">No pending verifications</div>;
 
   return (
     <div className="p-8 space-y-6 bg-[#f8fafc] min-h-screen font-sans">
@@ -92,7 +116,7 @@ const AdminVerification = () => {
         
         {/* Left List Section */}
         <div className="lg:col-span-5 space-y-3">
-          {mockUsers.map((user) => {
+          {users.map((user) => {
             const isSelected = user.id === selectedUserId;
             return (
               <div
@@ -178,13 +202,13 @@ const AdminVerification = () => {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-3 pt-1">
-            <button className="px-5 py-2.5 bg-[#007a64] hover:bg-[#006855] !text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
+            <button onClick={() => handleApprove(selectedUser.id)} className="px-5 py-2.5 bg-[#007a64] hover:bg-[#006855] !text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
               Approve
             </button>
             <button className="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition-colors">
               Request information
             </button>
-            <button className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100/80 !text-rose-600 text-xs font-semibold rounded-lg transition-colors">
+            <button onClick={() => handleReject(selectedUser.id)} className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100/80 !text-rose-600 text-xs font-semibold rounded-lg transition-colors">
               Reject
             </button>
           </div>

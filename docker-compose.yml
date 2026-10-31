@@ -48,6 +48,23 @@ services:
     env_file:
       - .env
 
+  admin-service:
+    build: ./backend/admin-service
+    container_name: admin-service
+    depends_on:
+      databas:
+        condition: service_healthy
+    restart: always
+    networks:
+      - my-back
+    ports:
+      - "8890:8890"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/admin_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
   
   databas:
     build: ./backend/databas
