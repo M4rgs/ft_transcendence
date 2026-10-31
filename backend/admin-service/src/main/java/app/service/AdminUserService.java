@@ -54,6 +54,18 @@ public class AdminUserService {
 
     public UserPageResponse getUsers(String role, String status, String search, int page, int size)
     {
+        if (status != null && !status.isBlank() && !"active".equals(status) && !"banned".equals(status)) 
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "status must be banned or active");
+        }
+
+        if (page < 0 || size <= 0) 
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be >= 0 and size must be >= 1");
+        }
+
+        if (size > 100)
+            size = 100;
         return authClient.getUsers(role, status, search, page, size);
     }
 

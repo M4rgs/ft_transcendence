@@ -1,16 +1,12 @@
 package app.controller;
 
 import jakarta.servlet.http.Cookie;
-
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import app.service.AdminGuard;
@@ -50,20 +46,7 @@ public class AdminUserController {
                 }
             }
         }
-        ResponseEntity<String> error =  adminGuard.check(token);
-        if (error != null)
-            return error;
-       else if (status != null && !status.isBlank() && !"active".equals(status) && !"banned".equals(status)) 
-        {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"status must be banned or active");
-        }
-
-        if (search == null)
-            search = "";
-        if (size > 100)
-            size = 100;
-        if (size <= 0 || page < 0)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be >= 0 and size must be >= 1");
+        adminGuard.check(token);
         return ResponseEntity.ok(adminService.getUsers(role, status, search, page, size));
     } 
 
@@ -80,9 +63,7 @@ public class AdminUserController {
                 }
             }
         }
-        ResponseEntity<String> error =  adminGuard.check(token);
-        if (error != null)
-            return error;
+        adminGuard.check(token);
         return ResponseEntity.ok(adminService.getUserStats());
     }  
     @PatchMapping("/{id}/ban")
@@ -98,9 +79,7 @@ public class AdminUserController {
                 }
             }
         }
-        ResponseEntity<String> error =  adminGuard.check(token);
-        if (error != null)
-            return error;
+        adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
         return ResponseEntity.ok(adminService.banUser(adminId, id));
@@ -118,9 +97,7 @@ public class AdminUserController {
                 }
             }
         }
-        ResponseEntity<String> error =  adminGuard.check(token);
-        if (error != null)
-            return error;
+        adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
         return ResponseEntity.ok(adminService.unbanUser(adminId, id));

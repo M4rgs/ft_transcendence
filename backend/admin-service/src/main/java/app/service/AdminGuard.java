@@ -1,8 +1,9 @@
 package app.service;
 
 
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AdminGuard {
@@ -13,16 +14,15 @@ public class AdminGuard {
         this.jwtService = jwtService;
     }
 
-    public ResponseEntity<String> check(String token) {
+    public void check(String token) {
         if (token == null) {
-            return ResponseEntity.status(401).body("Not logged in");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not logged in");
         }
         if (!jwtService.isValidateJwt(token)) {
-            return ResponseEntity.status(401).body("Invalid session");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid session");
         }
         if (!"admin".equals(jwtService.getRole(token))) {
-            return ResponseEntity.status(403).body("Not an admin");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not an admin");
         }
-        return null;
     }
 }

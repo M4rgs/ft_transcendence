@@ -54,10 +54,9 @@ public class AuthServiceClient {
     }
 
     public UserPageResponse getUsers(String role, String status, String search, int page, int size) 
-        {
+    {
+        return client.get().uri(uriBuilder -> {
 
-        return client.get()
-            .uri(uriBuilder -> {
             uriBuilder.path("/api/auth/users");
 
             if (role != null && !role.isBlank())
@@ -76,7 +75,7 @@ public class AuthServiceClient {
         })
         .retrieve()
         .body(UserPageResponse.class);
-        }
+    }
 
         public UserStatsResponse getUserStats() 
         {

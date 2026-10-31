@@ -40,9 +40,7 @@ public class AdminVerificationController {
                 }
             }
         }
-        ResponseEntity<String> error =  adminGuard.check(token);
-        if (error != null)
-            return error;
+        adminGuard.check(token);
         return ResponseEntity.ok(adminService.getPendingVerifications());
     }
 
@@ -58,8 +56,7 @@ public class AdminVerificationController {
                 }
             }
         }
-        ResponseEntity<String> error = adminGuard.check(token);
-        if (error != null) return error;
+        adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
         return ResponseEntity.ok(adminService.approveVerification(adminId, id));
@@ -84,8 +81,7 @@ public class AdminVerificationController {
                 }
             }
         }
-        ResponseEntity<String> error = adminGuard.check(token);
-        if (error != null) return error;
+        adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
         return ResponseEntity.ok(adminService.rejectVerification(adminId, id, body.getReason()));

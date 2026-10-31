@@ -1,12 +1,15 @@
 package app.config;
 import org.springframework.web.client.RestClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 
 @Configuration
 public class RestClientConfig {
     @Bean
-    public RestClient authClient() {
-        return RestClient.create("http://auth-service:8888");
+    public RestClient authClient(@Value("${auth.service.base-url}") String authBaseUrl)
+    {
+        return RestClient.create(authBaseUrl);
     }
 }
