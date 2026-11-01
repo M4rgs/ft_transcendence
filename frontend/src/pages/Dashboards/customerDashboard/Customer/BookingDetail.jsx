@@ -1,11 +1,9 @@
-
 import { X, Check, MessageSquare, MapPin, Star } from "lucide-react";
 import { Button } from "./DashboardPage";
-import { Label } from "recharts";
+
 
 
 export default function BookingDetail({ booking, onClose, navigate }) {
-
 
     const steps = [
         "Requested",

@@ -3,7 +3,11 @@ import { useState } from "react";
 import DashboardPage from "./DashboardPage";
 import BookingDetail from "./BookingDetail"
 import MapPage from "./MapPage";
-
+import Customerbookings  from "../Bookings/CustomerBookings";
+import FavoritesWorkers from "../FavoritesWorker/FavoritesWorkers";
+import { workers } from "./test";
+import ReviewsPage from "../Reviews/ReviewsPage";
+import SpendingPage from "../Spending/SpendingPage";
 
 
 export const worker = [
@@ -28,6 +32,8 @@ export const worker = [
     experience: 7,
     Maximumprice: 700,
     Minimumprice: 200,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 2.1,
     available: false,
     location: "Maarif, Casablanca",
@@ -89,6 +95,8 @@ export const worker = [
     experience: 5,
     Maximumprice: 600,
     Minimumprice: 180,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 3.4,
     available: true,
     location: "Ain Diab, Casablanca",
@@ -150,6 +158,8 @@ export const worker = [
     experience: 4,
     Maximumprice: 800,
     Minimumprice: 250,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 4.2,
     available: false,
     location: "Sidi Maarouf, Casablanca",
@@ -209,6 +219,8 @@ export const worker = [
     experience: 9,
     Maximumprice: 750,
     Minimumprice: 220,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 1.2,
     available: true,
     location: "Agdal, Rabat",
@@ -270,6 +282,8 @@ export const worker = [
     experience: 6,
     Maximumprice: 650,
     Minimumprice: 170,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 2.5,
     available: true,
     location: "Hassan, Rabat",
@@ -331,6 +345,8 @@ export const worker = [
     experience: 3,
     Maximumprice: 900,
     Minimumprice: 300,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 5.1,
     available: true,
     location: "Hay Riad, Rabat",
@@ -396,6 +412,8 @@ export const worker = [
     experience: 8,
     Maximumprice: 850,
     Minimumprice: 230,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 1.8,
     available: true,
     location: "Iberia, Tangier",
@@ -457,6 +475,8 @@ export const worker = [
     experience: 5,
     Maximumprice: 500,
     Minimumprice: 150,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 3.0,
     available: true,
     location: "Malabata, Tangier",
@@ -575,6 +595,8 @@ export const worker = [
     experience: 6,
     Maximumprice: 800,
     Minimumprice: 100,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     jobsCompleted: 100,
     distance: 0.4,
     available: true,
@@ -606,13 +628,18 @@ export const worker = [
     availableSlots: [
       {
         id: 0,
-        start: "2026-10-25T10:00",
-        end: "2026-10-25T18:00",
+        start: "2026-10-29T10:00",
+        end: "2026-10-29T18:00",
       },
       {
         id: 1,
-        start: "2026-10-26T09:00",
-        end: "2026-10-26T13:00",
+        start: "2026-10-30T09:00",
+        end: "2026-10-30T13:00",
+      },
+      {
+        id: 2,
+        start: "2026-10-31T09:00",
+        end: "2026-10-31T13:00",
       },
     ],
     latitude: 32.8791,
@@ -642,6 +669,8 @@ export const worker = [
     distance: 0.8,
     Maximumprice: 650,
     Minimumprice: 150,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     available: true,
     location: "Near your location",
     reliability: 92,
@@ -702,6 +731,8 @@ export const worker = [
     experience: 8,
     Maximumprice: 500,
     Minimumprice: 200,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     distance: 1.2,
     available: false,
     reliability: 92,
@@ -762,6 +793,8 @@ export const worker = [
     price: 150,
     Maximumprice: 800,
     Minimumprice: 100,
+    EmergencyService: 350,
+    Calloutestimate: 250,
     experience: 6,
     distance: 0.4,
     available: true,
@@ -847,15 +880,188 @@ export const demoBookings = [
 ];
 
 
+export const favoritesWorkers = {
+  favorites: [
+    {
+      favoriteId: "fav-001",
+      customerId: "customer-001",
+      workerId: worker[0].id,
+      createdAt: "2026-10-28T14:30:00",
+      worker: worker[0],
+    },
+    {
+      favoriteId: "fav-002",
+      customerId: "customer-002",
+      workerId: worker[1].id,
+      createdAt: "2026-10-27T10:15:00",
+      worker: worker[1],
+    },
+    {
+      favoriteId: "fav-001",
+      customerId: "customer-003",
+      workerId: worker[2].id,
+      createdAt: "2026-10-28T14:30:00",
+      worker: worker[2],
+    },
+    {
+      favoriteId: "fav-002",
+      customerId: "customer-004",
+      workerId: worker[3].id,
+      createdAt: "2026-10-27T10:15:00",
+      worker: worker[3],
+    },
+    {
+      favoriteId: "fav-001",
+      customerId: "customer-005",
+      workerId: worker[6].id,
+      createdAt: "2026-10-28T14:30:00",
+      worker: worker[6],
+    },
+    {
+      favoriteId: "fav-002",
+      customerId: "customer-006",
+      workerId: worker[5].id,
+      createdAt: "2026-10-27T10:15:00",
+      worker: worker[5],
+    },
+  ],
+  totalFavorites: 6,
+};
+
+
+const reviews = [
+    {
+      worker: worker[0],
+      booking: "BK-2391",
+      date: "13 May 2026",
+      rating: 5,
+      text: "Ahmed was punctual, explained the repair clearly, and left the work area clean.",
+      date: "2026-11-20",
+    },
+    {
+      worker: worker[1],
+      booking: "BK-2404",
+      date: "10 May 2026",
+      rating: 5,
+      text: "Beautiful finish and careful preparation. I would happily book Omar again.",
+      date: "2026-09-22",
+    },
+    {
+      worker: worker[4],
+      booking: "BK-2318",
+      date: "18 Apr 2026",
+      rating: 4,
+      text: "Solid cabinet work and good communication throughout the installation.",
+      date: "2026-09-21",
+    },
+  ];
+
+
+export const spendingData = {
+
+  summary: {
+    totalSpent: 8450,
+    paidBookings: 23,
+    averageCompletedJob: 367.39,
+    spendingThisMonth: 1250,
+    currency: "DH",
+  },
+
+  spendingOverTime: [
+    { month: "Jan", spent: 900, bookings: 3, average: 300 },
+    { month: "Feb", spent: 1100, bookings: 3, average: 366.67 },
+    { month: "Mar", spent: 1400, bookings: 4, average: 350 },
+    { month: "Apr", spent: 1800, bookings: 5, average: 360 },
+    { month: "May", spent: 1250, bookings: 3, average: 416.67 },
+    { month: "Jun", spent: 2000, bookings: 5, average: 400 },
+  ],
+
+  spendingByProfession: [
+    { name: "Plumber", value: 2800, color: "#0f766e" },
+    { name: "Electrician", value: 2450, color: "#3b82f6" },
+    { name: "Painter", value: 1800, color: "#f59e0b" },
+    { name: "Carpenter", value: 900, color: "#8b5cf6" },
+    { name: "Cleaner", value: 500, color: "#ec4899" },
+  ],
+
+  transactions: [
+    {
+      id: "TXN-1001",
+      bookingId: 101,
+      worker: {
+        id: 2,
+        name: "Youssef El Amrani",
+        profession: "Plumber",
+      },
+      service: "Pipe repair",
+      bookingDate: "2026-05-03",
+      paymentDate: "2026-05-03",
+      amount: 300,
+      paymentMethod: "Card",
+      paymentStatus: "paid",
+    },
+    {
+      id: "TXN-1002",
+      bookingId: 102,
+      worker: {
+        id: 3,
+        name: "Salma Idrissi",
+        profession: "Painter",
+      },
+      service: "Bedroom repainting",
+      bookingDate: "2026-05-08",
+      paymentDate: "2026-05-09",
+      amount: 520,
+      paymentMethod: "Cash",
+      paymentStatus: "paid",
+    },
+    {
+      id: "TXN-1003",
+      bookingId: 101,
+      worker: {
+        id: 4,
+        name: "Hamza Rami",
+        profession: "Plumber",
+      },
+      service: "Bathroom repair",
+      bookingDate: "2026-05-15",
+      paymentDate: "2026-05-15",
+      amount: 430,
+      paymentMethod: "Card",
+      paymentStatus: "paid",
+    },
+    {
+      id: "TXN-1004",
+      bookingId: 102,
+      worker: {
+        id: 8,
+        name: "Amine Tazi",
+        profession: "Electrician",
+      },
+      service: "Lighting installation",
+      bookingDate: "2026-05-20",
+      paymentDate: null,
+      amount: 350,
+      paymentMethod: null,
+      paymentStatus: "pending",
+    },
+  ],
+
+  totalTransactions: 23,
+};
 
 export default function CustomerSections({page, navigate, onOpenWorker, editProfileRequest, userLocation, cityName,  onEditingHandled, }){
 
     const [bookingDetail, setBookingDetail] = useState(null);
 
     const content = {
-        dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} workers={worker} onOpenBooking={setBookingDetail} cityName={cityName} />,
+        dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} workers={worker} onOpenBooking={setBookingDetail} demoBookings={demoBookings} bookings={bookings} cityName={cityName} />,
         map: <MapPage onOpenWorker={onOpenWorker} workers={worker} userLocation={userLocation} cityName={cityName} />,
-    }
+        bookings: <Customerbookings navigate={navigate} worker={worker} demoBookings={demoBookings}/>,
+        favorites: <FavoritesWorkers onOpenWorker={onOpenWorker}  favoritesWorkers={favoritesWorkers} />,
+        reviews : <ReviewsPage onOpenWorker={onOpenWorker} worker={worker} reviews={reviews} />,
+        spending: <SpendingPage onOpenBooking={setBookingDetail}  spendingData={spendingData} />
+      } 
 
     
     return (

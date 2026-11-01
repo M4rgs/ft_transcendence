@@ -22,7 +22,17 @@ const navIthem = [
     { id: "support", label: "Help & Support", icon: HelpCircle },
 ]
 
+const mobileNavItems = [
+  { id: "dashboard", label: "Home", icon: LayoutDashboard },
+  { id: "map", label: "Explore", icon: Map },
+  { id: "bookings", label: "Bookings", icon: BookOpen },
+  { id: "messages", label: "Messages", icon: MessageSquare },
+  { id: "profile", label: "Profile", icon: User },
+];
+
 const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250" // fetch form backend 
+
+
 
 
 
@@ -49,15 +59,19 @@ export default function CustomerDashboard (){
         navigate(`/customer/workers/${ worker.id}`);
     };
 
+
     return (
 
         <div className="flex h-screen overflow-hidden bg-slate-50">
             <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-100 bg-white md:flex" >
                 <div className="border-b border-slate-50 px-5 py-5">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex w-full min-w-0 items-center gap-2.5 overflow-hidden">
                         <Logo />
                     </div>
-                    <div className="ml-0.5 mt-1 text-xs text-slate-400">Customer Portal</div>
+
+                    <div className="ml-0.5 mt-1 text-xs text-slate-400">
+                        Customer Portal
+                    </div>
                 </div>
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700"> <LocationButton  onUserLocation={setUserLocation} onCityName={setCityName}  /></div>
                 <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1 text-[#62748E]" >
@@ -113,6 +127,27 @@ export default function CustomerDashboard (){
                         onEditingHandled={() => setEditProfileRequested(false)}
                     />
                 </div>
+                
+                <nav className="flex shrink-0 items-center justify-around border-t border-slate-100 bg-white px-2 py-1 md:hidden">
+                    {mobileNavItems.map(({ id, label, icon: Icon }) => (
+                        <button
+                        key={id}
+                        onClick={() => go(id)}
+                        className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
+                            active === id
+                            ? "!text-teal-700"
+                            : "text-slate-400 hover:text-teal-600"
+                        }`}
+                        >
+                        <Icon size={19} />
+
+                        <span className="text-[10px] font-semibold">
+                            {label}
+                        </span>
+                        </button>
+                    ))}
+
+                </nav>
             </main>
 
         </div>

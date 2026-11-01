@@ -35,8 +35,10 @@ export default function Header (go){
 
         <header className="z-30 flex shrink-0 items-center gap-3 border-b border-slate-100 bg-white px-4 py-3 md:px-6">
             <div className="flex items-center gap-2 md:hidden">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-700 text-sm font-bold text-white">
-                    <Logo />
+                <div className="border-b border-slate-50 px-1 py-1">
+                    <div className="flex w-full min-w-0 items-center gap-2.5 overflow-hidden">
+                        <Logo />
+                    </div>
                 </div>
             </div>
             <div className="relative hidden max-w-md flex-1 lg:block">

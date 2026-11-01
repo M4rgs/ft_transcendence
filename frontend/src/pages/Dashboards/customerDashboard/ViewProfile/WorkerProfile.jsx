@@ -91,7 +91,9 @@ function TrustMetric({
 
 export default function WorkerProfile({worker, onBack,  onBook, onChat}){
     
-    // send the favorite worker to backend !!!
+    // send the favorite worker to backend !!! the icon heart is the one that will add the favorite to the table of favorites 
+
+
     const [favorite, setFavorite] = useState(false);
       const [activeTab, setActiveTab] = useState("Overview");
 
@@ -108,6 +110,45 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                 : 0;
         return { star, count, percentage };
     })
+
+    const availableSlots = worker.availableSlots ?? [];
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+    const availabilityByDay = [0, 1, 2].map((offset) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() + offset);
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const dayOfMonth = String(date.getDate()).padStart(2, "0");
+
+        const dateKey = `${year}-${month}-${dayOfMonth}`;
+        
+
+        const slots = availableSlots
+            .filter((slot) => slot.start.startsWith(dateKey))
+            .sort((a, b) => a.start.localeCompare(b.start));
+
+        let day;
+
+        if (offset === 0) {
+            day = "Today";
+        } else if (offset === 1) {
+            day = "Tomorrow";
+        } else {
+            day = date.toLocaleDateString("en-US", {
+                weekday: "long",
+            });
+        }
+
+        const time = slots.length > 0
+            ? `${slots[0].start.slice(11, 16)} - ${slots[slots.length - 1].end.slice(11, 16)}`
+            : "Not available";
+
+        return { day, time };
+    });
 
     return (
         <div
@@ -416,6 +457,83 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                 >
                                     {worker.available ? "Available now" : "Currently busy"}
                                 </span>
+                            </div>
+                            <div className="mt-4 space-y-3">
+                                {availabilityByDay.map(({ day, time }) => ( 
+                                    <div
+                                        key={day}
+                                        className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-xs"
+                                    >
+                                        <span className="font-semibold text-slate-600">
+                                            {day}
+                                        </span>
+
+                                        <span className="text-slate-500">
+                                            {time}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                            <ActionButton primary onClick={onBook} className="mt-4 w-full">
+                                Check Availability
+                            </ActionButton>
+                        </section>
+                        <section className="rounded-2xl border border-slate-100 bg-white p-5">
+                            <div className="text-sm font-bold">Pricing</div>
+                            <div className="mt-4 rounded-xl bg-teal-50 p-4">
+                                <div className="text-[10px] font-semibold uppercase tracking-wide text-teal-600">
+                                    Typical price range
+                                </div>
+                                <div className="mt-1 text-2xl font-bold text-teal-800">
+                                    {worker.Minimumprice}-{worker.Maximumprice}
+                                </div>
+                                <p className="mt-1 text-[10px] text-teal-600">
+                                    Final price depends on the job scope and materials.
+                                </p>
+                            </div>
+                            <div className="mt-4 space-y-3 text-xs">
+                                <div className="flex justify-between">
+                                    <span className="text-slate-500">Call-out estimate</span>
+                                <   b>From {worker.Calloutestimate} DH</b>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-slate-500">Emergency service</span>
+                                    <b>From {worker.EmergencyService} DH</b>
+                                </div>
+                            </div>
+                        </section>
+                         <section className="rounded-2xl border border-slate-100 bg-white p-5">
+                            <div className="flex items-center gap-2 text-sm font-bold">
+                            <Award size={16} className="text-teal-700" />
+                            Verification
+                            </div>
+                            <div className="mt-4 space-y-3">
+                            {[
+                                "Identity verified",
+                                "Phone number verified",
+                                "Professional details reviewed",
+                                "Payment profile confirmed",
+                            ].map((item) => (
+                                <div key={item} className="flex items-center gap-2 text-xs text-slate-600">
+                                <Check size={13} className="text-emerald-600" />
+                                {item}
+                                </div>
+                            ))}
+                            </div>
+                        </section>
+                        <section className="rounded-2xl bg-slate-900 p-5 text-white">
+                            <div className="text-sm font-bold">Need to ask a question?</div>
+                            <p className="mt-2 text-xs leading-5 text-slate-400">
+                                Message {worker.name.split(" ")[0]} before booking to confirm service details.
+                            </p>
+                            <div className="mt-4 grid grid-cols-1 gap-1">
+                                <button
+                                    onClick={onChat}
+                                    className="flex items-center justify-center gap-1 rounded-xl bg-white/10 px-3 py-2.5 text-xs font-bold hover:bg-white/15"
+                                >
+                                    <MessageSquare size={13} />
+                                    Message
+                                </button>
                             </div>
                         </section>
                     </aside>

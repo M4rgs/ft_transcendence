@@ -1058,9 +1058,6 @@ function BookingsPage({ navigate }) {
             className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs outline-none focus:border-teal-400"
           />
         </div>
-        <Button>
-          <Filter size={13} /> More Filters
-        </Button>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white">

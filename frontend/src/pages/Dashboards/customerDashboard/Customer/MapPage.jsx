@@ -9,7 +9,7 @@ import { PageHeader, WorkerMiniCard, Button } from "./DashboardPage";
 import { Search, Filter, MapPin, Flag, ArrowLeft  } from "lucide-react";
 
 
-function Field({
+export function Field({
   label,
   value,
   onChange,
@@ -336,7 +336,6 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
             if (Experience && Number(worker.experience ?? 0) < 3){
                 return false;
             }
-            
             if (verified && worker.isVerified !== true)
                 return false;
 
@@ -344,11 +343,9 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                 if (!hasMatchingSlot(worker, serviceStart, serviceEnd))
                     return false;
             }
-
             if (Number(worker.reliability ?? 0) < reliability) {
                     return false;
             }
-
             return true;
         }
     );

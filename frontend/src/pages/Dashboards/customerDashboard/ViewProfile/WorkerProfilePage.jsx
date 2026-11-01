@@ -6,6 +6,8 @@ import WorkerProfile from "./WorkerProfile";
 
 
 
+// request fetch for the profile page to get the info 
+
 
 export default function WorkerProfilePage() {
 
