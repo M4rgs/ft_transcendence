@@ -1,9 +1,7 @@
 package app.controller;
 
 import app.entity.Worker;
-import app.dto.PricingRequest;
-import app.dto.InfromationsRequest;
-import app.dto.ProfessionRequest;
+import app.dto.PersonalRequest;
 import app.repository.WorkerRepository;
 import app.service.JwtService;
 
@@ -25,18 +23,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/api/worker/profile")
-public class PersonalRequest{
+public class PersonalController{
 
     private final JwtService jwtService;
     private final WorkerRepository workerRepository;
 
-    public PersonalRequest(WorkerRepository workerRepository, JwtService jwtService) {
+    public PersonalController(WorkerRepository workerRepository, JwtService jwtService) {
         this.jwtService = jwtService;
         this.workerRepository = workerRepository;
     }
 
     @PutMapping("/personal")
-    public ResponseEntity<String> updatePersonalInfo(@Valid @RequestBody PersonalRequest req, @CookieValue(value = "SESSION", required = false) String token) {
+    public ResponseEntity<String> updatePersonalInfo( @RequestBody PersonalRequest req, @CookieValue(value = "SESSION", required = false) String token) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
@@ -52,6 +50,7 @@ public class PersonalRequest{
 
         if (workByPhone != null && !workByPhone.getId().equals(id))
             return ResponseEntity.status(409).body("Phone already in use!");
+        
 
         worker.setPhone(req.phone());
         workerRepository.save(worker);
