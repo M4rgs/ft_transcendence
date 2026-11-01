@@ -1,17 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, Ban, Check, MoreHorizontal } from 'lucide-react';
 
-const userStats = [
-  { "Total Users": "12,840", "Active Users": "12,104", "New Users": "864", "Suspended Users": "72" }
-];
 
-const usersData = [
-  { name: 'Youssef Benali', email: 'customer@moqaf.ma', role: 'Customer', phone: '+212 6 42 18 39 33', city: 'Casablanca', joined: '24 May 2026', status: 'Active', avatar: 'https://unsplash.com' },
-  { name: 'Mouad El Fassi', email: 'worker@moqaf.ma', role: 'Worker', phone: '+212 6 71 54 82 11', city: 'Rabat', joined: '22 May 2026', status: 'Pending', avatar: 'https://unsplash.com' },
-  { name: 'Sara Bannis', email: 'customer@moqaf.ma', role: 'Customer', phone: '+212 6 12 35 74 20', city: 'Marrakesh', joined: '18 May 2026', status: 'Active', avatar: 'https://unsplash.com' },
-  { name: 'Atlas Facility SARL', email: 'company@moqaf.ma', role: 'Company', phone: '+212 5 22 44 10 16', city: 'Casablanca', joined: '12 May 2026', status: 'Active', avatar: 'https://unsplash.com' },
-  { name: 'Karim Idrisi', email: 'worker@moqaf.ma', role: 'Worker', phone: '+212 6 65 29 51 37', city: 'Tangier', joined: '08 May 2026', status: 'Suspended', avatar: 'https://unsplash.com' },
-];
+
+const mapUserData = (Users) => ({
+  id: Users.id,
+  email: Users.email,
+  phone: Users.phone,
+  role: Users.role,
+  isBanned: Users.isBanned,
+  isVerified: Users.isVerified,
+  createdAt: Users.createdAt,
+
+});
+
+
+const mapUserstats = (apiUser) => ({
+  "Total Users": apiUser.totalUsers,
+  "Active Users": apiUser.activeUsers,
+  "New Users": apiUser.newThisMonth,
+  "Suspended Users": apiUser.bannedUsers,
+
+});
 
 // ─── 2. STAT CARD COMPONENT ───
 const StatCard = ({ label, value }) => {
@@ -19,11 +29,6 @@ const StatCard = ({ label, value }) => {
     <div className="bg-white rounded-2xl p-6 border border-slate-100/80 shadow-[0_2px_8px_-3px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow">
       <p className="text-xs font-medium text-slate-400 mb-2">{label}</p>
       <p className="text-3xl font-bold text-slate-900 tracking-tight">{value}</p>
-      {label === "New Users" && (
-        <span className="text-[11px] font-semibold text-emerald-600 block mt-1.5 bg-emerald-50/50 w-fit px-1.5 py-0.5 rounded">
-          +18.4% this month
-        </span>
-      )}
     </div>
   );
 };
@@ -57,22 +62,79 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
 
 // ─── 4. MAIN ADMIN LAYOUT COMPONENT ───
 const AdminUsers = () => {
-  const statsObject = userStats[0];
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [role, setRole] = useState('');
+  const [status, setstatus] = useState('');
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
 
-  // Filtering data based on active tab select and text search input matching
-  const filteredUsers = usersData.filter((user) => {
-    const matchesTab = 
-      activeTab === 'All' || 
-      activeTab === `${user.role}s` || 
-      (activeTab === 'Suspended' && user.status === 'Suspended');
-      
-    const matchesSearch = user.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          user.email.toLowerCase().includes(searchQuery.toLowerCase());
+  const [userStats, setStats] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    return matchesTab && matchesSearch;
-  });
+
+  const [usersData, setUsersData] = useState([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [errorData, setErrorData] = useState(null);
+
+  
+  useEffect(() => {
+    const loadStats = async () => {
+      try 
+      {
+        const res = await fetch('/api/admin/users/stats', {
+          credentials: 'include',
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        setStats(mapUserstats(data));
+      } 
+      catch (e) 
+      {
+        setError(e.message);
+      } 
+      finally 
+      {
+        setLoading(false);
+      }
+    };
+    loadStats();
+  }, []);
+
+
+  useEffect(() => {
+    const loadUsers = async () => {
+      try {
+        const res = await fetch('/api/admin/users?page=0&size=10', {
+          credentials: 'include',
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const pageData = await res.json();
+        setUsersData(pageData.data);
+      } 
+      catch (e) 
+      {
+        setErrorData(e.message);
+      } 
+      finally 
+      {
+        setLoadingData(false);
+      }
+    };
+    loadUsers();
+  }, []);
+
+  if (loading) return <div className="p-8">Loading...</div>;
+  if (error)   return <div className="p-8">Error: {error}</div>;
 
   return (
     <div className="p-8 space-y-6 bg-slate-50/50 min-h-screen">
@@ -87,7 +149,7 @@ const AdminUsers = () => {
 
       {/* ── Stat Cards Layout ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {Object.entries(statsObject).map(([label, value]) => (
+        {Object.entries(userStats).map(([label, value]) => (
           <StatCard key={label} label={label} value={value} />
         ))}
       </div>
@@ -120,69 +182,107 @@ const AdminUsers = () => {
 
       {/* ── Main Data View Area Table ── */}
       <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs">
+      {loadingData ? (<p className="p-8 text-center text-slate-400 text-xs">Loading users...</p>) 
+      : errorData ? (<p className="p-8 text-center text-red-500 text-xs">Could not load users: {errorData}</p>) 
+      : (
         <table className="w-full text-left border-collapse">
-          <thead className="bg-slate-50 text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-slate-100">
-            <tr>
-              <th className="p-4 pl-6">User</th>
-              <th className="p-4">Role</th>
-              <th className="p-4">Phone</th>
-              <th className="p-4">Location</th>
-              <th className="p-4">Joined</th>
-              <th className="p-4">Status</th>
-              <th className="p-4 pr-6 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {filteredUsers.length > 0 ? (
-              filteredUsers.map((user) => (
-                <tr key={user.name} className="text-xs text-slate-600 hover:bg-slate-50/40 transition-colors">
-                  <td className="p-4 pl-6">
-                    <div className="flex items-center gap-3">
-                      <img src={user.avatar} className="w-9 h-9 rounded-xl object-cover bg-slate-100" alt="" />
-                      <div>
-                        <p className="font-bold text-slate-800">{user.name}</p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">{user.email}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="p-4 align-middle font-medium text-slate-700">{user.role}</td>
-                  <td className="p-4 align-middle tabular-nums text-slate-500">{user.phone}</td>
-                  <td className="p-4 align-middle text-slate-600">{user.city}</td>
-                  <td className="p-4 align-middle text-slate-500">{user.joined}</td>
-                  <td className="p-4 align-middle">
-                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${
-                      user.status === 'Active' ? 'bg-emerald-50 text-emerald-600' :
-                      user.status === 'Pending' ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600'
-                    }`}>
-                      {user.status}
-                    </span>
-                  </td>
-                  <td className="p-4 pr-6 align-middle">
-                    <div className="flex justify-end gap-0.5 text-slate-400">
-                      <button type="button" className="p-2 hover:text-teal-700 transition-colors">
-                        <Eye size={15} />
-                      </button>
-                      <button type="button" className="p-2 hover:text-red-600 transition-colors">
-                        {user.status === 'Suspended' ? <Check size={15} /> : <Ban size={15} />}
-                      </button>
-                      <button type="button" className="p-2 hover:text-slate-700 transition-colors">
-                        <MoreHorizontal size={15} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={7} className="p-8 text-center text-slate-400 text-xs">
-                  No accounts found matching current filtering rules.
+        <thead className="bg-slate-50 text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-slate-100">
+          <tr>
+            <th className="p-4 pl-6">User</th>
+            <th className="p-4">Role</th>
+            <th className="p-4">Phone</th>
+            <th className="p-4">Location</th>
+            <th className="p-4">Joined</th>
+            <th className="p-4">Status</th>
+            <th className="p-4 pr-6 text-right">Actions</th>
+          </tr>
+        </thead>
+
+      <tbody className="divide-y divide-slate-100">
+        {usersData.length > 0 ? (
+          usersData.map((user) => {
+            const status = user.banned ? 'Suspended' : 'Active';
+
+            return (
+              <tr
+                key={user.id}
+                className="text-xs text-slate-600 hover:bg-slate-50/40 transition-colors"
+              >
+                <td className="p-4 pl-6">
+                  <div>
+                    <p className="font-bold text-slate-800">
+                      {user.email ?? '—'}
+                    </p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">
+                      {user.email}
+                    </p>
+                  </div>
+                </td>
+
+                <td className="p-4 align-middle font-medium text-slate-700">
+                  {user.role}
+                </td>
+                <td className="p-4 align-middle tabular-nums text-slate-500">
+                  {user.phone ?? '—'}
+                </td>
+                <td className="p-4 align-middle text-slate-600">—</td>
+                <td className="p-4 align-middle text-slate-500">
+                  {user.createdAt
+                    ? new Date(user.createdAt).toLocaleDateString()
+                    : '—'}
+                </td>
+
+                <td className="p-4 align-middle">
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${
+                      user.banned
+                        ? 'bg-red-50 text-red-600'
+                        : 'bg-emerald-50 text-emerald-600'
+                    }`}
+                  >
+                    {status}
+                  </span>
+                </td>
+
+                <td className="p-4 pr-6 align-middle">
+                  <div className="flex justify-end gap-0.5 text-slate-400">
+                    <button
+                      type="button"
+                      className="p-2 hover:text-teal-700 transition-colors"
+                      aria-label={`View ${user.email}`}
+                    >
+                      <Eye size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="p-2 hover:text-red-600 transition-colors"
+                      aria-label={`${user.banned ? 'Unban' : 'Ban'} ${user.email}`}
+                    >
+                      {user.banned ? <Check size={15} /> : <Ban size={15} />}
+                    </button>
+                    <button
+                      type="button"
+                      className="p-2 hover:text-slate-700 transition-colors"
+                      aria-label={`More actions for ${user.email}`}
+                    >
+                      <MoreHorizontal size={15} />
+                    </button>
+                  </div>
                 </td>
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
+            );
+          })
+        ) : (
+          <tr>
+            <td colSpan={7} className="p-8 text-center text-slate-400 text-xs">
+              No users found.
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  )}
+</div>
     </div>
   );
 };
