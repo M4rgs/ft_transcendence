@@ -7,6 +7,7 @@ import {DashboardSection} from "./sections/Dashboard";
 import {SettingSection} from "./sections/Setting";
 import {ProfileSection} from "./sections/Profile";
 import {EarningSection} from "./sections/Earnings";
+import {meApi} from "./components/meApi";
 
 
 export default function workerDashboard (){
@@ -42,7 +43,7 @@ export default function workerDashboard (){
     const [profileOpen, setProfileOpen] = useState(false);
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard');
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    // const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -54,40 +55,7 @@ export default function workerDashboard (){
 
     const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4";
 
-    const [profile, setProfile] = useState({firstname: "", lastname: "", phone: "", primarySkills: "", location: "", experience: 0, completedJobs: 0, rating: 0, minimumRate: 0,  maximumRate: 0, emergencyPrice:0, verified:false});
-
-    useEffect(() => {
-        fetch("/api/worker/profile/me", {
-            method: "GET",
-            credentials: "include"
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Failed to fetch profile");
-                }
-                return response.json();
-            })
-            .then(data => {
-                setProfile({
-                    firstname: data.firstName,
-                    lastname: data.lastName,
-                    phone: data.phone,
-                    profession: data.profession,
-                    primarySkills: data.primarySkills,
-                    location: data.location,
-                    experience: data.experience,
-                    completedJobs: data.completedJobs,
-                    rating: data.rating,
-                    minimumRate: data.minimumRate,
-                    maximumRate: data.maximumRate,
-                    emergencyPrice: data.emergencyPrice,
-                    verified: data.verified,
-                });
-            })
-            .catch(error => {
-                console.error("Request failed:", error);
-            });
-    }, []);
+    const profile = meApi();
 
     return (
     <div className="h-screen flex bg-slate-50 overflow-hidden">  

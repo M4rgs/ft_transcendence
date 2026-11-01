@@ -13,6 +13,8 @@ import {
   Cell
 } from 'recharts';
 
+import {earningsApi} from "../components/earningsApi";
+
 export function calculatePercentage(lastRaw, thisRaw) {
     if (lastRaw === 0) 
         return thisRaw > 0 ? 100 : 0;
@@ -21,20 +23,22 @@ export function calculatePercentage(lastRaw, thisRaw) {
 
 export function  DashboardSection ({profile, updateProfile}) {
 
-    const dataEarning = [
-      { month: 'Jan', earnings: 4200 },
-      { month: 'Feb', earnings: 5100 },
-      { month: 'Mar', earnings: 4800 },
-      { month: 'Apr', earnings: 6200 },
-      { month: 'May', earnings: 7500 },
-      { month: 'Jun', earnings: 8100 },
-    ];
+    const dataEarning = earningsApi() || null;
 
+    const thisMonth = new Date().getMonth();
 
-    const earningThisMonth = 4.643;
-    const earningLastMonth = 3.600;
+    const lastMonth = (thisMonth + 11) % 12;
+
+    const thisMonthEarning = dataEarning?.monthlyEarnings?.[thisMonth]?.amount || 0;
+
+    const earningThisMonth = thisMonthEarning;
+
+    const earningLastMonth = dataEarning?.monthlyEarnings?.[lastMonth]?.amount || 0;
+
     const percntChange = calculatePercentage(earningLastMonth, earningThisMonth);
-    const avgEarn = 344;
+
+    const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
+    
     
     const rating = 4.9;
     const todayJobs = 2;
@@ -116,7 +120,7 @@ export function  DashboardSection ({profile, updateProfile}) {
                 <div className="w-full h-72 lg:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
                     <h3 className="text-lg font-semibold text-gray-800 mb-4">Earnings Over Time</h3>
                     <ResponsiveContainer width="100%" height="85%">
-                      <AreaChart data={dataEarning} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                      <AreaChart data={dataEarning?.monthlyEarnings || []} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                         <defs>
                           <linearGradient id="earningsColor" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="#FFBF00" stopOpacity={0.4} />
@@ -127,15 +131,7 @@ export function  DashboardSection ({profile, updateProfile}) {
                         <XAxis dataKey="month" stroke="#6B7280" fontSize={10} />
                         <YAxis stroke="#6B7280" fontSize={10} tickFormatter={(val) => `${val} DH`} />
                         <Tooltip  formatter={(value) => [`${value} DH`, 'Earnings']} />
-                        <Area
-                          type="monotone"
-                          dataKey="earnings"
-                          stroke="#FFBF00"
-                          strokeWidth={3}
-                          fillOpacity={1}
-                          activeDot={false}
-                          fill="url(#earningsColor)"
-                        />
+                        <Area type="monotone" dataKey="amount" stroke="#FFBF00" fill="#FFBF00"/>
                       </AreaChart>
                     </ResponsiveContainer>
                 </div>
