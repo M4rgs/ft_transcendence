@@ -9,6 +9,8 @@ services:
     networks:
       - my-back
     restart: always
+    env_file:
+      - .env
 
 
   auth-service:
