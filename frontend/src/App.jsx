@@ -8,6 +8,19 @@ import Welcome from "./AuthPage/Welcome";
 import AuthRoute from "./components/auth/AuthRoute"
 import Login from "./pages/Auth/Login/Login";
 import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDashboard";
+import AdminLayout from "./pages/Admin/AdminLayout";
+import AdminOverview from "./pages/Admin/AdminOverview";
+import AdminUsers from "./pages/Admin/AdminUsers";
+import AdminWorkers from "./pages/Admin/AdminWorkers";
+import AdminCustomers from "./pages/Admin/AdminCustomers";
+import AdminCompanies from "./pages/Admin/AdminCompanies";
+import AdminBookings from "./pages/Admin/AdminBookings";
+import AdminVerification from "./pages/Admin/AdminVerification";
+import AdminReviews from "./pages/Admin/AdminReviews";
+import AdminDisputes from "./pages/Admin/AdminDisputes";
+import AdminReports from "./pages/Admin/AdminReports";
+import AdminPlatform from "./pages/Admin/AdminPlatform";
+import AdminSettings from "./pages/Admin/AdminSettings";
 import WorkerDashboard from "./pages/Dashboards/workerDashboard/WorkerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
 import Resetpassword from  "./pages/Auth/Login/Resetpassword";
@@ -25,6 +38,22 @@ export default function App() {
       <Route path="/signup/worker/" element={<AuthRoute> <Workersignup /> </AuthRoute>} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
       <Route path="worker-dashboard" element={<AuthRoute triedRole={"worker"}> <WorkerDashboard/> </AuthRoute>} />
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminOverview />} />
+        <Route path="overview" element={<AdminOverview />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="workers" element={<AdminWorkers />} />
+        <Route path="customers" element={<AdminCustomers />} />
+        <Route path="companies" element={<AdminCompanies />} />
+        <Route path="bookings" element={<AdminBookings />} />
+        <Route path="verification" element={<AdminVerification />} />
+        <Route path="reviews" element={<AdminReviews />} />
+        <Route path="disputes" element={<AdminDisputes />} />
+        <Route path="reports" element={<AdminReports />} />
+        <Route path="platform" element={<AdminPlatform />} />
+        <Route path="settings" element={<AdminSettings />} />
+      </Route>
+      <Route path="worker-dashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
