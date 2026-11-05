@@ -29,7 +29,7 @@ public class JwtService {
                 .claim("email", email)
                 .claim("role", role)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 900000))
+                .expiration(new Date(System.currentTimeMillis() + 2592000000L))
                 .signWith(key)
                 .compact();
     }

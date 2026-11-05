@@ -151,6 +151,13 @@ svg { display: block; }
     transform:translateY(-2px); 
 }
 
+
+.recharts-wrapper,
+.recharts-surface,
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none !important;
+}
 .button--primary { 
 
     color:white; 
