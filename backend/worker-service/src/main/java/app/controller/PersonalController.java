@@ -51,6 +51,8 @@ public class PersonalController{
         if (workByPhone != null && !workByPhone.getId().equals(id))
             return ResponseEntity.status(409).body("Phone already in use!");
         
+        if (req.about() != null && !req.about().isBlank() && req.about().length() <= 30)
+            worker.setAbout(req.about());
 
         worker.setPhone(req.phone());
         workerRepository.save(worker);
