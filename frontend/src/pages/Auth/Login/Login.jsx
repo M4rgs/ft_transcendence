@@ -1,5 +1,5 @@
 import SignupSidebar from "../../../components/auth/SignupSidebar";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 import { useState } from "react";
 import AuthLogin from "./api/authLogin";
