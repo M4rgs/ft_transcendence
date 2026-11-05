@@ -261,7 +261,7 @@ export function ProfileSection({profile, updateProfile}) {
             </div>
 
             {/* Profile Bar */}
-            <div className="bg-amber-900 text-white rounded-2xl p-5 flex items-center gap-5">
+            <div className="bg-amber-700 text-white rounded-2xl p-5 flex items-center gap-5">
                 <img
                     src={avatar}
                     alt="Profile avatar"

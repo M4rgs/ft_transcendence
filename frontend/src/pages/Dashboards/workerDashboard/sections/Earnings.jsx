@@ -7,6 +7,8 @@ import {
   AreaChart,
   Area,
   Line,
+  Bar,
+  BarChart,
   LineChart,
   XAxis,
   YAxis,
@@ -73,7 +75,7 @@ export function  EarningSection ({profile, updateProfile}) {
                   <h3 className="font-bold text-sm mb-4">Earnings Overview</h3>
                   <div className="mt-4 h-[calc(100%-2rem)]">
                     <ResponsiveContainer width="100%" height="90%">
-                      <AreaChart data={dataEarning?.monthlyEarnings || []} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                      <BarChart data={dataEarning?.monthlyEarnings || []} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                         <defs>
                           <linearGradient id="earningsColor" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stopColor="#FFBF00" stopOpacity=".25" />
@@ -84,8 +86,8 @@ export function  EarningSection ({profile, updateProfile}) {
                         <XAxis dataKey="month" stroke="#6B7280" fontSize={10} />
                         <YAxis stroke="#6B7280" fontSize={10} tickFormatter={(val) => `${val} DH`} />
                         <Tooltip  formatter={(value) => [`${value} DH`, 'Earnings']} />
-                          <Area type="monotone" dataKey="amount" stroke="#FFBF00" fill="#FFBF00"/>
-                      </AreaChart>
+                          <Bar type="monotone" dataKey="amount" stroke="#FFBF00" fill="#FFBF00"/>
+                      </BarChart>
                     </ResponsiveContainer>
                   </div>
             </div>

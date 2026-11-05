@@ -1,12 +1,13 @@
 
 import { useState, useEffect } from "react";
 import { Logo } from "../../../Home/LandingPage";
-import {LayoutDashboard, Settings,Bell, Calendar, User, DollarSign, LogOut, ChevronDown, MenuIcon, Edit3, BookOpen, BarChart3, HelpCircle} from "lucide-react"
+import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, ChevronDown, MenuIcon, Edit3, BookOpen, BarChart3, HelpCircle} from "lucide-react"
 import {CalendarSection} from "./sections/Calendar";
 import {DashboardSection} from "./sections/Dashboard";
 import {SettingSection} from "./sections/Setting";
 import {ProfileSection} from "./sections/Profile";
 import {EarningSection} from "./sections/Earnings";
+import {JobsSection} from "./sections/Jobs";
 import {meApi} from "./components/meApi";
 
 
@@ -34,6 +35,7 @@ export default function workerDashboard (){
     
     const sections = {
       dashboard: DashboardSection,
+      jobs: JobsSection,
       calendar: CalendarSection,
       profile: ProfileSection,
       earnings: EarningSection,
@@ -47,6 +49,7 @@ export default function workerDashboard (){
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+        { id: 'jobs', icon: Briefcase, label: 'Jobs' },
         {id: 'calendar', icon: Calendar, label: 'Calendar'},
         {id: 'profile', icon: User, label: 'Profile'},
         { id: 'earnings', icon: DollarSign, label: 'Earnings'},
