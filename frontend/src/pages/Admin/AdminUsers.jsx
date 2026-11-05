@@ -33,8 +33,9 @@ const StatCard = ({ label, value }) => {
   );
 };
 
+
 // ─── 3. TAB NAVIGATION COMPONENT (Controlled by Parent Props) ───
-const TabNavigation = ({ activeTab, setActiveTab }) => {
+const TabNavigation = ({ activeTab, onTabChange }) => {
   const tabs = ['All', 'Customers', 'Workers', 'Companies', 'Suspended'];
 
   return (
@@ -45,7 +46,7 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
           <button
             key={tab}
             type="button"
-            onClick={() => setActiveTab(tab)}
+            onClick={() => onTabChange(tab)}
             className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 border ${
               isActive
                 ? 'bg-white !text-emerald-600 shadow-xs border-slate-200/50'
@@ -64,10 +65,12 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
 const AdminUsers = () => {
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [role, setRole] = useState('');
   const [status, setstatus] = useState('');
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
+  const [totalUsers, setTotalUsers] = useState(0);
 
   const [userStats, setStats] = useState({});
   const [loading, setLoading] = useState(true);
@@ -78,7 +81,27 @@ const AdminUsers = () => {
   const [loadingData, setLoadingData] = useState(true);
   const [errorData, setErrorData] = useState(null);
 
-  
+    const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setPage(0);
+
+    if (tab === 'Customers') {
+      setRole('customer');
+      setstatus('');
+    } else if (tab === 'Workers') {
+      setRole('worker');
+      setstatus('');
+    } else if (tab === 'Companies') {
+      setRole('company');
+      setstatus('');
+    } else if (tab === 'Suspended') {
+      setRole('');
+      setstatus('banned');
+    } else {
+      setRole('');
+      setstatus('');
+    }
+  };
   useEffect(() => {
     const loadStats = async () => {
       try 
@@ -106,12 +129,34 @@ const AdminUsers = () => {
     loadStats();
   }, []);
 
-
+  const totalPages = Math.ceil(totalUsers / size);
   useEffect(() => {
     const loadUsers = async () => {
+      const params = new URLSearchParams();
+
+      setLoadingData(true);
+      setErrorData(null);
+
+      params.set('page', page);
+      params.set('size', size);
+
+      if (debouncedSearch) {
+      params.set('search', debouncedSearch);
+      }
+
+      if (role) 
+      {
+        params.set('role', role);
+      }
+
+      if (status) 
+      {
+        params.set('status', status);
+      }
+
       try {
-        const res = await fetch('/api/admin/users?page=0&size=10', {
-          credentials: 'include',
+        const res = await fetch(`/api/admin/users?${params.toString()}`, {
+        credentials: 'include',
         });
 
         if (!res.ok) {
@@ -120,6 +165,7 @@ const AdminUsers = () => {
 
         const pageData = await res.json();
         setUsersData(pageData.data);
+        setTotalUsers(pageData.total);
       } 
       catch (e) 
       {
@@ -131,10 +177,19 @@ const AdminUsers = () => {
       }
     };
     loadUsers();
-  }, []);
+  }, [page, size, role, status, debouncedSearch]);
+  useEffect(() => {
+  const timer = setTimeout(() => {
+    setDebouncedSearch(searchQuery.trim());
+    setPage(0);
+  }, 400);
+
+  return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   if (loading) return <div className="p-8">Loading...</div>;
   if (error)   return <div className="p-8">Error: {error}</div>;
+  
 
   return (
     <div className="p-8 space-y-6 bg-slate-50/50 min-h-screen">
@@ -155,7 +210,7 @@ const AdminUsers = () => {
       </div>
 
       {/* ── Separated Tab Navigation row ── */}
-      <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
+      <TabNavigation activeTab={activeTab} onTabChange={handleTabChange}/>
 
       {/* ── Table Filter Strip ── */}
       <div className="inline-flex w-full items-center gap-2 p-2 bg-white rounded-xl border border-slate-200">
@@ -167,13 +222,23 @@ const AdminUsers = () => {
           className="px-4 py-2 text-xs bg-[#f4f5f8] border border-slate-200 rounded-xl w-120 focus:outline-none focus:border-teal-600 shadow-2xs"
         />
         <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
-          <option>All roles</option>
-        </select>
-        <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
           <option>All cities</option>
         </select>
-        <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
-          <option>All statuses</option>
+        <select
+          value={status}
+          onChange={(e) => {
+            setstatus(e.target.value);
+            setPage(0);
+          
+            if (activeTab === 'Suspended') {
+              setActiveTab('All');
+            }
+          }}
+          className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none"
+        >
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="banned">Suspended</option>
         </select>
         <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
           <option>Date joined</option>
@@ -282,8 +347,44 @@ const AdminUsers = () => {
       </tbody>
     </table>
   )}
-</div>
+      </div>
+
+    <div className="flex items-center justify-between">
+    <p className="text-xs text-slate-500">
+      Page {page + 1} of {totalPages || 1}
+    </p>
+    <select
+      value={size}
+      onChange={(e) => {setSize(Number(e.target.value));
+      setPage(0);}}
+    className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg"
+  >
+    <option value={2}>2 per page</option>
+    <option value={5}>5 per page</option>
+    <option value={10}>10 per page</option>
+  </select>
+    <div className="flex gap-2">
+      <button
+        type="button"
+        disabled={page === 0}
+        onClick={() => setPage(page - 1)}
+        className="px-4 py-2 text-xs border border-slate-200 rounded-lg disabled:opacity-40"
+      >
+        Previous
+      </button>
+
+      <button
+        type="button"
+        disabled={page + 1 >= totalPages}
+        onClick={() => setPage(page + 1)}
+        className="px-4 py-2 text-xs border border-slate-200 rounded-lg disabled:opacity-40"
+      >
+        Next
+      </button>
     </div>
+  </div>
+</div>
+
   );
 };
 
