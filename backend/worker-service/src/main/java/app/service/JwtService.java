@@ -24,12 +24,13 @@ public class JwtService {
     }
 
     public String generateToken(Long userId, String email, String role) {
+        long thirtyDaysInMs = 30L * 24 * 60 * 60 * 1000;
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("email", email)
                 .claim("role", role)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 900000))
+                .expiration(new Date(System.currentTimeMillis() + thirtyDaysInMs))
                 .signWith(key)
                 .compact();
     }

@@ -5,3 +5,5 @@ frontend/node_modules
 # macOS
 .DS_Store
 .vscode/
+.vite/
+frontend/dist/

@@ -2,6 +2,7 @@ package app.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 import app.repository.UserRepository;
+import app.service.RestClientConfig;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
@@ -12,6 +13,8 @@ import app.model.User;
 
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+
+import org.springframework.web.client.RestClient;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Cookie;
@@ -24,10 +27,13 @@ public class WorkerAuthController {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private final JwtService jwtService;
+    private final RestClient.Builder restClientBuilder;
 
-    public WorkerAuthController(UserRepository userRepository, JwtService jwtService) {
+    public WorkerAuthController(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.restClientBuilder = restClientBuilder;
+
     }
 
     @PostMapping("/api/auth/worker/register")
@@ -56,10 +62,51 @@ public class WorkerAuthController {
             "worker",
             encoder.encode(req.getPassword())
         );
-
         userRepository.save(user);
+
+        String firstName = req.getFirstname();
+        String lastName = req.getLastname();
+        String phone = req.getPhone();
+        String profession = req.getProfession();
+        String location = req.getLocation();
+        double latitude = req.getLatitude();
+        double longitude = req.getLongitude();
+        String primarySkills = req.getPrimarySkills();
+        double maximumRate = req.getMaximumRate();
+        double minimumRate = req.getMinimumRate();
+        int experience = req.getExperience();
+
+        try 
+        {
+            restClientBuilder.build()
+                .post()
+                .uri(
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}",
+                    user.getId(),
+                    firstName,
+                    lastName,
+                    phone,
+                    profession,
+                    location,
+                    latitude,
+                    longitude,
+                    primarySkills,
+                    maximumRate,
+                    minimumRate,
+                    experience
+                )
+                .retrieve()
+                .toBodilessEntity();
+        } 
+        // 
+        catch (Exception e) 
+        {
+            userRepository.delete(user);
+            return ResponseEntity.status(503).body("Worker initialization failed");
+        }
         
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
+        
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
                 .httpOnly(true)
                 .secure(false)
@@ -73,3 +120,4 @@ public class WorkerAuthController {
             .body("Registration completed!");
     }
 }
+

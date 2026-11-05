@@ -6,17 +6,60 @@ import jakarta.persistence.*;
 public class Worker {
     @Id
     private Long id;
+        
+    private String firstName;
+    private String lastName;
+    private String phone;
 
     private Boolean avaiable;
 
     private Boolean verified;
 
+    private String profession;
+
+    private String location;
+    private double latitude;
+    private double longitude;
+
+
+    private int experience;
+    private int completedJobs;
+    private double rating = 0;
+    private String primarySkills;
+
+    private double minimumRate;
+    private double maximumRate;
+    private double emergencyPrice = 0;
+
     public Worker() {}
 
-    public Worker(Long id, Boolean avaiable, Boolean verified){
-        this.avaiable = avaiable;
-        this.verified = verified;
+    public Worker(Long id, Boolean verified){
         this.id = id;
+        this.verified = verified;
+    }
+
+    public void setFirstName(String firstName){
+        this.firstName = firstName;
+    }
+
+    public String getFirstName(){
+        return firstName;
+    }
+
+    public void setLastName(String lastName){
+        this.lastName = lastName;
+    }
+
+    public String getLastName(){
+        return lastName;
+    }
+
+    public void setPhone(String phone){
+        this.phone = phone;
+    }
+
+    public String getPhone(){
+        return phone;
     }
 
     public Boolean getAvaiable(){
@@ -41,5 +84,92 @@ public class Worker {
 
     public void setId(Long id){
         this.id = id;
+    }
+
+    public String getProfession() {
+    return profession;
+    }
+
+    public void setProfession(String profession) {
+        this.profession = profession;
+    }
+
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
+    }
+
+    public String getPrimarySkills() {
+    return primarySkills;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public void setPrimarySkills(String primarySkills) {
+        this.primarySkills = primarySkills;
+    }
+    public int getExperience() {
+        return experience;
+    }
+
+    public void setExperience(int experience) {
+        this.experience = experience;
+    }
+
+    public int getCompletedJobs() {
+        return completedJobs;
+    }
+
+    public void setCompletedJobs(int completedJobs) {
+        this.completedJobs = completedJobs;
+    }
+
+    public double getRating() {
+        return rating;
+    }
+
+    public void setRating(double rating) {
+        this.rating = rating;
+    }
+
+    public double getMinimumRate() {
+        return minimumRate;
+    }
+
+    public void setMinimumRate(double minimumRate) {
+        this.minimumRate = minimumRate;
+    }
+
+    public double getMaximumRate() {
+        return maximumRate;
+    }
+
+    public void setMaximumRate(double maximumRate) {
+        this.maximumRate = maximumRate;
+    }
+
+    public double getEmergencyPrice() {
+        return emergencyPrice;
+    }
+
+    public void setEmergencyPrice(double emergencyPrice) {
+        this.emergencyPrice = emergencyPrice;
+    }
+
+    public void setLocation(String location){
+        this.location = location;
+    }
+
+    public String getLocation(){
+        return this.location;
     }
 }
