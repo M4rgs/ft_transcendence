@@ -1054,13 +1054,26 @@ export default function CustomerSections({page, navigate, onOpenWorker, editProf
 
     const [bookingDetail, setBookingDetail] = useState(null);
 
+    const  handleSpandingBooking = (bookingId) => {
+
+        const selectedBooking = demoBookings.find(
+          (booking) => String(booking.id) === String(bookingId)
+        );
+
+        if (selectedBooking) {
+          setBookingDetail(selectedBooking);
+        } else {
+          console.error("Booking not found:", bookingId); // change this to other logic
+        }
+    }
+
     const content = {
         dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} workers={worker} onOpenBooking={setBookingDetail} demoBookings={demoBookings} bookings={bookings} cityName={cityName} />,
         map: <MapPage onOpenWorker={onOpenWorker} workers={worker} userLocation={userLocation} cityName={cityName} />,
         bookings: <Customerbookings navigate={navigate} worker={worker} demoBookings={demoBookings}/>,
         favorites: <FavoritesWorkers onOpenWorker={onOpenWorker}  favoritesWorkers={favoritesWorkers} />,
         reviews : <ReviewsPage onOpenWorker={onOpenWorker} worker={worker} reviews={reviews} />,
-        spending: <SpendingPage onOpenBooking={setBookingDetail}  spendingData={spendingData} />
+        spending: <SpendingPage onOpenBooking={handleSpandingBooking}  spendingData={spendingData} />
       } 
 
     
