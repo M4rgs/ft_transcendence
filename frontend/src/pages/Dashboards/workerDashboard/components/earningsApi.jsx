@@ -2,7 +2,9 @@
 import { useState, useEffect } from "react";
 
 export function earningsApi() {
+
     const [dataEarning, setDataEarning] = useState(null);
+    
     useEffect(() => {
         fetch("/api/worker/profile/earnings?year=2026", {
             method: "GET",

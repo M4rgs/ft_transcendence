@@ -56,6 +56,7 @@ public class EarningsController {
             return ResponseEntity.status(404).body("Worker not found");
 
         earningsService.addEarning(id, amount);
+        
         return ResponseEntity.ok("added " + amount + " to the worker succefully !");
     }
 }

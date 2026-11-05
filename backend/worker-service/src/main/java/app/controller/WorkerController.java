@@ -17,6 +17,7 @@ import jakarta.servlet.http.Cookie;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -42,7 +43,7 @@ public class WorkerController{
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");
 
-        Worker worker = new Worker(id, true);
+        Worker worker = new Worker(id, "PENDING");
 
         worker.setFirstName(firstName);
 
@@ -86,4 +87,45 @@ public class WorkerController{
 
         return ResponseEntity.ok(infos);
     }
+
+    @PatchMapping("/verefication/verify/{id}")
+    public ResponseEntity<String> setVerifiedWorker(@PathVariable Long id){
+
+        Worker worker =  workerRepository.findById(id).orElse(null);;
+
+        if (worker == null)
+            return ResponseEntity.status(401).body("worker not found !");
+
+        worker.setVerified("APPROVED");
+
+        return ResponseEntity.ok("worker verified !");
+    }
+
+    @PatchMapping("/verefication/decline/{id}")
+    public ResponseEntity<String> setDeclinedWorker(@PathVariable Long id){
+
+        Worker worker =  workerRepository.findById(id).orElse(null);
+
+        if (worker == null)
+            return ResponseEntity.status(401).body("worker not found !");
+
+        worker.setVerified("DECLINED");
+
+        return ResponseEntity.ok("worker declined !");
+    }
+
+    @GetMapping({"/getWorkers/", "getWorker/{id}"})
+    public ResponseEntity<?> getWorkers(@PathVariable(required = false) Long id){
+
+        Long finalId = (id != null ) ? id : 0L;
+
+        Worker worker = workerRepository.findById(finalId).orElse(null);
+
+        if (worker == null) 
+            return ResponseEntity.status(401).body("Worker not found !");
+
+        return ResponseEntity.ok(worker);
+        
+    }
+
 }

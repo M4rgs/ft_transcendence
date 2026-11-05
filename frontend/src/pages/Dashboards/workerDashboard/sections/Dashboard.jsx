@@ -7,13 +7,17 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
+  Tooltip,BarChart,Bar,
+  Legend,
   PieChart,
+  LineChart,
+  Line,
   Pie,
   Cell
 } from 'recharts';
 
 import {earningsApi} from "../components/earningsApi";
+import {jobsApi} from "../components/jobsApi";
 
 export function calculatePercentage(lastRaw, thisRaw) {
     if (lastRaw === 0) 
@@ -24,6 +28,7 @@ export function calculatePercentage(lastRaw, thisRaw) {
 export function  DashboardSection ({profile, updateProfile}) {
 
     const dataEarning = earningsApi() || null;
+    const jobsData = jobsApi() || null;
 
     const thisMonth = new Date().getMonth();
 
@@ -41,15 +46,31 @@ export function  DashboardSection ({profile, updateProfile}) {
     
     
     const rating = 4.9;
-    const todayJobs = 2;
-    const completedJobs = 21;
 
-    const canceledJobs = 4;
-    const noShow = 2;
-    const pending = 1;
+    const todayJobs = 2;
+
+    const jobStats = (jobsData?.monthlyJobs || []).reduce(
+        (total, month) => ({
+            completed: total.completed + Number(month.completed || 0),
+            cancelled: total.cancelled + Number(month.cancelled || 0),
+            noShow: total.noShow + Number(month.noShow || 0),
+            pending: total.pending + Number(month.pending || 0)
+        }),
+        {
+            completed: 0,
+            cancelled: 0,
+            noShow: 0,
+            pending: 0
+        }
+    );
+
+    const completedJobs = jobStats.completed;
+    const canceledJobs = jobStats.cancelled;
+    const noShow = jobStats.noShow;
+    const pending = jobStats.pending;
 
     const completionData = [
-      { name: 'Completed', value: completedJobs, color: '#B45309' },
+      { name: 'Completed', value: completedJobs, color: '#bb4d00' },
       { name: 'Cancelled', value: canceledJobs, color: '#dc2626' },
       { name: 'No-show', value: noShow, color: '#0f766e' },
       { name: 'Pending', value: pending, color: '#94a3b8' },
@@ -62,7 +83,7 @@ export function  DashboardSection ({profile, updateProfile}) {
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
-                  { label: 'Upcoming', value: 2, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
+                  { label: 'Upcoming', value: pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
                   { label: 'Completed', value: completedJobs, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
                   { label: 'Rating', value: rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
                   { label: 'Reliability', value: '97%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
@@ -87,7 +108,8 @@ export function  DashboardSection ({profile, updateProfile}) {
             {/* Earnings card && Earning statics */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                   {/* Earning card */}
-                <div className="bg-amber-900 rounded-2xl h-[255px] p-6 text-white" >
+                  
+                <div className="bg-amber-700 rounded-2xl h-[255px] p-6 text-white" >
 
                   <div className="flex items-center justify-between mb-4">
                     <div>
@@ -117,23 +139,20 @@ export function  DashboardSection ({profile, updateProfile}) {
 
 
                 {/* Statistics Card */}
-                <div className="w-full h-72 lg:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Earnings Over Time</h3>
-                    <ResponsiveContainer width="100%" height="85%">
-                      <AreaChart data={dataEarning?.monthlyEarnings || []} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="earningsColor" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#FFBF00" stopOpacity={0.4} />
-                            <stop offset="95%" stopColor="#FFBF00" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                        <XAxis dataKey="month" stroke="#6B7280" fontSize={10} />
-                        <YAxis stroke="#6B7280" fontSize={10} tickFormatter={(val) => `${val} DH`} />
-                        <Tooltip  formatter={(value) => [`${value} DH`, 'Earnings']} />
-                        <Area type="monotone" dataKey="amount" stroke="#FFBF00" fill="#FFBF00"/>
-                      </AreaChart>
-                    </ResponsiveContainer>
+
+                <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-bold text-slate-900">Earnings over time</h3>
+                  </div>
+                  <ResponsiveContainer width="100%" height={160}>
+                    <BarChart data={dataEarning?.monthlyEarnings || []}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} tickFormatter={(val) => `${val/1000}k`} />
+                      <Tooltip formatter={(value) => [`${value} DH`, 'Earnings']} contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
+                      <Bar  type="monotone" dataKey="amount" fill="#FFBF00" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
             </div>
 
@@ -162,7 +181,7 @@ export function  DashboardSection ({profile, updateProfile}) {
                       <Cell key={i} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(v) => [`${v}%`]} contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
+                  <Tooltip formatter={(v) => [v, 'Jobs']} contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="space-y-2">
@@ -172,11 +191,27 @@ export function  DashboardSection ({profile, updateProfile}) {
                       <div className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
                       <span className="text-xs text-slate-600">{name}</span>
                     </div>
-                    <span className="text-xs font-bold text-slate-800">{value}%</span>
+                    <span className="text-xs font-bold text-slate-800">{value}</span>
                   </div>
                 ))}
               </div>
             </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-100 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-slate-900">Jobs this week</h3>
+              <span className="text-xs text-slate-400">May 19–25</span>
+            </div>
+            <ResponsiveContainer width="100%" height={160}>
+              <LineChart data={jobsData?.monthlyJobs || []}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
+                <Line type="monotone" dataKey="completed" stroke="#FFBF00" strokeWidth={2.5}  />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
 
         </div>
