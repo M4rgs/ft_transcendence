@@ -13,7 +13,7 @@ public class Worker {
 
     private Boolean avaiable;
 
-    private Boolean verified;
+    private String verified;
 
     private String profession;
 
@@ -33,7 +33,7 @@ public class Worker {
 
     public Worker() {}
 
-    public Worker(Long id, Boolean verified){
+    public Worker(Long id, String verified){
         this.id = id;
         this.verified = verified;
     }
@@ -70,11 +70,11 @@ public class Worker {
         this.avaiable = avaiable;
     }
 
-    public Boolean getVerified(){
+    public String getVerified(){
         return verified;
     }
 
-    public void setVerified(Boolean verified){
+    public void setVerified(String verified){
         this.verified = verified;
     }
 
