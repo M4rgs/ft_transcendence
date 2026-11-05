@@ -8,6 +8,7 @@ import Welcome from "./AuthPage/Welcome";
 import AuthRoute from "./components/auth/AuthRoute"
 import Login from "./pages/Auth/Login/Login";
 import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDashboard";
+import CompanyDashboard from "./pages/Dashboards/companyDashboard/CompanyDashboard";
 import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminOverview from "./pages/Admin/AdminOverview";
 import AdminUsers from "./pages/Admin/AdminUsers";
@@ -31,13 +32,13 @@ export default function App() {
       <Route path="/" element={<LandingPage/>} />
       <Route path="/AuthPage/Welcome" element={<Welcome/>} />
       <Route path="/AuthPage/login/CustomerDashboard" element={< CustomerDashboard />} />
+      <Route path="/AuthPage/login/CompanyDashboard" element={< CompanyDashboard />} />
       <Route path="/reset-password" element={< Resetpassword />} />
       <Route path="/AuthPage/forgotpassword" element={ < Forgotpassword />} />
       <Route path="/AuthPage/login" element={<Login/>} />
       <Route path="/signup/customer" element={<AuthRoute>    <CustomerSignup /></AuthRoute>}/>      
       <Route path="/signup/worker/" element={<AuthRoute> <Workersignup /> </AuthRoute>} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
-      <Route path="worker-dashboard" element={<AuthRoute triedRole={"worker"}> <WorkerDashboard/> </AuthRoute>} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminOverview />} />
         <Route path="overview" element={<AdminOverview />} />
