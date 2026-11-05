@@ -20,7 +20,7 @@ import {
 } from 'recharts';
 import {earningsApi} from "../components/earningsApi";
 
-export function  EarningSection ({profile, updateProfile}) {
+export function  EarningSection ({dataEarning}) {
     
 
 
@@ -31,7 +31,6 @@ export function  EarningSection ({profile, updateProfile}) {
     const noShow = 2;
     const pending = 1;
     
-    const dataEarning = earningsApi();
 
     const earningThisWeek = 1.298;
 

@@ -25,10 +25,8 @@ export function calculatePercentage(lastRaw, thisRaw) {
     return Math.trunc(((thisRaw - lastRaw) / lastRaw) * 100);
 }
 
-export function  DashboardSection ({profile, updateProfile}) {
+export function  DashboardSection ({profile, updateProfile, dataEarning, jobsData }) {
 
-    const dataEarning = earningsApi() || null;
-    const jobsData = jobsApi() || null;
 
     const thisMonth = new Date().getMonth();
 
@@ -49,31 +47,11 @@ export function  DashboardSection ({profile, updateProfile}) {
 
     const todayJobs = 2;
 
-    const jobStats = (jobsData?.monthlyJobs || []).reduce(
-        (total, month) => ({
-            completed: total.completed + Number(month.completed || 0),
-            cancelled: total.cancelled + Number(month.cancelled || 0),
-            noShow: total.noShow + Number(month.noShow || 0),
-            pending: total.pending + Number(month.pending || 0)
-        }),
-        {
-            completed: 0,
-            cancelled: 0,
-            noShow: 0,
-            pending: 0
-        }
-    );
-
-    const completedJobs = jobStats.completed;
-    const canceledJobs = jobStats.cancelled;
-    const noShow = jobStats.noShow;
-    const pending = jobStats.pending;
-
     const completionData = [
-      { name: 'Completed', value: completedJobs, color: '#bb4d00' },
-      { name: 'Cancelled', value: canceledJobs, color: '#dc2626' },
-      { name: 'No-show', value: noShow, color: '#0f766e' },
-      { name: 'Pending', value: pending, color: '#94a3b8' },
+      { name: 'Completed', value: jobsData.completed, color: '#bb4d00' },
+      { name: 'Cancelled', value: jobsData.cancelled, color: '#dc2626' },
+      { name: 'No-show', value: jobsData.noShow, color: '#0f766e' },
+      { name: 'Pending', value: jobsData.pending, color: '#94a3b8' },
     ];
 
     return (
@@ -83,8 +61,8 @@ export function  DashboardSection ({profile, updateProfile}) {
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
-                  { label: 'Upcoming', value: pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
-                  { label: 'Completed', value: completedJobs, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
+                  { label: 'Upcoming', value: jobsData.pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
+                  { label: 'Completed', value: jobsData.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
                   { label: 'Rating', value: rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
                   { label: 'Reliability', value: '97%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
                 ].map(({ label, value, icon: Icon, color, trend }) => (

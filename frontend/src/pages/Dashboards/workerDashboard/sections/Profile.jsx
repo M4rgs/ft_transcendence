@@ -20,7 +20,7 @@ const Button = ({children,primary,onClick,danger}) =>
 );
 
 
-function PublicPreview({ onClose, profile }) {
+function PublicPreview({ onClose, profile , jobsData}) {
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
             <div className="max-w-3xl mx-auto bg-slate-50 rounded-3xl overflow-hidden">
@@ -58,15 +58,12 @@ function PublicPreview({ onClose, profile }) {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
                         <Metric label="Customer Rating" value={`${profile.rating} ★`} />
                         <Metric label="Experience" value={`${profile.experience} years`} />
-                        <Metric label="Jobs Completed" value={profile.completedJobs} />
+                        <Metric label="Jobs Completed" value={jobsData.completed} />
                     </div>
 
                     <div className="bg-white rounded-2xl p-5 mt-5">
                         <h4 className="font-bold">About</h4>
-                        <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                            Professional {profile.profession.toLowerCase() || ""} offering {(profile.skills  || "").toLowerCase()}
-                            {" "}services in {profile.location}.
-                        </p>
+                        <p className="text-sm text-slate-600 mt-2 leading-relaxed">{profile.about}.</p>
                     </div>
                 </div>
             </div>
@@ -241,7 +238,7 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile}
 
 
 
-export function ProfileSection({profile, updateProfile}) {
+export function ProfileSection({profile, updateProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
 
@@ -281,7 +278,7 @@ export function ProfileSection({profile, updateProfile}) {
                     <div className="flex gap-5 mt-3 text-xs">
                         <span>★ {profile.rating} Rating</span>
                         <span>96% Reliability</span>
-                        <span>{profile.completedJobs} Jobs</span>
+                        <span>{jobsData.completed} Jobs</span>
                     </div>
 
                 </div>
@@ -295,7 +292,7 @@ export function ProfileSection({profile, updateProfile}) {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location', 'About']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location, (profile.about || '...')]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location', 'about']} updateProfile={updateProfile}/>
 
                     <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} updateProfile={updateProfile}/>
 
@@ -347,7 +344,7 @@ export function ProfileSection({profile, updateProfile}) {
                         
             </div>
 
-        {showPreview && (<PublicPreview onClose={() => setShowPreview(false)} profile={profile} />)}
+        {showPreview && (<PublicPreview onClose={() => setShowPreview(false)} profile={profile} jobsData={jobsData} />)}
 
         </div>
     );
