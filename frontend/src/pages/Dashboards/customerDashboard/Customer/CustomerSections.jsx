@@ -8,6 +8,7 @@ import FavoritesWorkers from "../FavoritesWorker/FavoritesWorkers";
 import { workers } from "./test";
 import ReviewsPage from "../Reviews/ReviewsPage";
 import SpendingPage from "../Spending/SpendingPage";
+import Workerfeedback from "../Feedback/Workerfeedback";
 
 
 export const worker = [
@@ -1050,6 +1051,37 @@ export const spendingData = {
   totalTransactions: 23,
 };
 
+
+
+const entries = [
+    {
+      worker: worker[0],
+      booking: "BK-2391",
+      service: "Electrical installation",
+      date: "12 May 2026",
+      rating: 5,
+      text: "Youssef provided clear instructions and was available when I arrived. The job went smoothly.",
+    },
+    {
+      worker: worker[1],
+      booking: "BK-2404",
+      service: "Bedroom repainting",
+      date: "9 May 2026",
+      rating: 5,
+      text: "Good communication. The customer was responsive and confirmed the service details in advance.",
+    },
+    {
+      worker: worker[2],
+      booking: "BK-2372",
+      service: "Pipe repair",
+      date: "22 Apr 2026",
+      rating: 4,
+      text: "Easy access to the service location and prompt confirmation after the repair.",
+    },
+  ];
+
+
+
 export default function CustomerSections({page, navigate, onOpenWorker, editProfileRequest, userLocation, cityName,  onEditingHandled, }){
 
     const [bookingDetail, setBookingDetail] = useState(null);
@@ -1068,12 +1100,14 @@ export default function CustomerSections({page, navigate, onOpenWorker, editProf
     }
 
     const content = {
+
         dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} workers={worker} onOpenBooking={setBookingDetail} demoBookings={demoBookings} bookings={bookings} cityName={cityName} />,
         map: <MapPage onOpenWorker={onOpenWorker} workers={worker} userLocation={userLocation} cityName={cityName} />,
         bookings: <Customerbookings navigate={navigate} worker={worker} demoBookings={demoBookings}/>,
         favorites: <FavoritesWorkers onOpenWorker={onOpenWorker}  favoritesWorkers={favoritesWorkers} />,
         reviews : <ReviewsPage onOpenWorker={onOpenWorker} worker={worker} reviews={reviews} />,
-        spending: <SpendingPage onOpenBooking={handleSpandingBooking}  spendingData={spendingData} />
+        spending: <SpendingPage onOpenBooking={handleSpandingBooking}  spendingData={spendingData} />,
+        feedback: <Workerfeedback navigate={navigate}  entries={entries} />
       } 
 
     
