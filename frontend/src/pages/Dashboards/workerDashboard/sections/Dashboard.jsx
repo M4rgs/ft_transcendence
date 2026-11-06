@@ -47,12 +47,29 @@ export function  DashboardSection ({profile, updateProfile, dataEarning, jobsDat
 
     const todayJobs = 2;
 
+    const jobStats = (jobsData?.monthlyJobs || []).reduce(
+        (total, month) => ({
+            completed: total.completed + Number(month.completed || 0),
+            cancelled: total.cancelled + Number(month.cancelled || 0),
+            noShow: total.noShow + Number(month.noShow || 0),
+            pending: total.pending + Number(month.pending || 0)
+        }),
+        {
+            completed: 0,
+            cancelled: 0,
+            noShow: 0,
+            pending: 0
+        }
+    );
+
     const completionData = [
-      { name: 'Completed', value: jobsData.completed, color: '#bb4d00' },
-      { name: 'Cancelled', value: jobsData.cancelled, color: '#dc2626' },
-      { name: 'No-show', value: jobsData.noShow, color: '#0f766e' },
-      { name: 'Pending', value: jobsData.pending, color: '#94a3b8' },
+      { name: 'Completed', value: jobStats.completed, color: '#bb4d00' },
+      { name: 'Cancelled', value: jobStats.cancelled, color: '#dc2626' },
+      { name: 'No-show', value: jobStats.noShow, color: '#0f766e' },
+      { name: 'Pending', value: jobStats.pending, color: '#94a3b8' },
     ];
+
+
 
     return (
         <div className="flex flex-col gap-5">
@@ -61,8 +78,8 @@ export function  DashboardSection ({profile, updateProfile, dataEarning, jobsDat
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
-                  { label: 'Upcoming', value: jobsData.pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
-                  { label: 'Completed', value: jobsData.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
+                  { label: 'Upcoming', value: jobStats.pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
+                  { label: 'Completed', value: jobStats.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
                   { label: 'Rating', value: rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
                   { label: 'Reliability', value: '97%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
                 ].map(({ label, value, icon: Icon, color, trend }) => (
@@ -178,7 +195,7 @@ export function  DashboardSection ({profile, updateProfile, dataEarning, jobsDat
 
           <div className="bg-white rounded-2xl border border-slate-100 p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-slate-900">Jobs this week</h3>
+              <h3 className="font-bold text-slate-900">Jobs over time</h3>
               <span className="text-xs text-slate-400">May 19–25</span>
             </div>
             <ResponsiveContainer width="100%" height={160}>

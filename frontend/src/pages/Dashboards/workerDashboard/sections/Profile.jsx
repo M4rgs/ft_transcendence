@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye, ArrowUp, ArrowDown} from "lucide-react";
 
 const email = "itstaha0000@gmail.com" //profile
-const avatar = "https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4"; //profile
 
 
 const emailVerified = true;
@@ -20,7 +19,8 @@ const Button = ({children,primary,onClick,danger}) =>
 );
 
 
-function PublicPreview({ onClose, profile , jobsData}) {
+function PublicPreview({ onClose, profile , jobStats}) {
+
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
             <div className="max-w-3xl mx-auto bg-slate-50 rounded-3xl overflow-hidden">
@@ -36,21 +36,21 @@ function PublicPreview({ onClose, profile , jobsData}) {
 
                 <div className="p-7">
                     <img
-                        src={avatar}
-                        alt={`${profile.firstname} ${profile.lastname}`}
+                        src={profile?.avatar}
+                        alt={`${profile?.firstname} ${profile?.lastname}`}
                         className="w-24 h-24 object-cover rounded-2xl border-4 border-white -mt-20 relative"
                     />
 
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mt-3">
                         <div>
                             <h3 className="text-2xl font-bold">
-                                {profile.firstname} {profile.lastname}
+                                {profile?.firstname} {profile?.lastname}
                             </h3>
                             <p className="text-sm text-amber-700 font-semibold">
-                                {profile.profession} · {profile.location}
+                                {profile?.profession} · {profile?.location}
                             </p>
                             <p className="text-sm text-slate-500 mt-1">
-                                {profile.location}
+                                {profile?.location}
                             </p>
                         </div>
                     </div>
@@ -58,7 +58,7 @@ function PublicPreview({ onClose, profile , jobsData}) {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
                         <Metric label="Customer Rating" value={`${profile.rating} ★`} />
                         <Metric label="Experience" value={`${profile.experience} years`} />
-                        <Metric label="Jobs Completed" value={jobsData.completed} />
+                        <Metric label="Jobs Completed" value={jobStats.completed} />
                     </div>
 
                     <div className="bg-white rounded-2xl p-5 mt-5">
@@ -242,6 +242,20 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
 
+    const jobStats = (jobsData?.monthlyJobs || []).reduce(
+        (total, month) => ({
+            completed: total.completed + Number(month.completed || 0),
+            cancelled: total.cancelled + Number(month.cancelled || 0),
+            noShow: total.noShow + Number(month.noShow || 0),
+            pending: total.pending + Number(month.pending || 0)
+        }),
+        {
+            completed: 0,
+            cancelled: 0,
+            noShow: 0,
+            pending: 0
+        }
+    );
     return (  
         <div className="space-y-6">
             <div className="flex items-start justify-between">
@@ -260,7 +274,7 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
             {/* Profile Bar */}
             <div className="bg-amber-700 text-white rounded-2xl p-5 flex items-center gap-5">
                 <img
-                    src={avatar}
+                    src={profile?.avatar}
                     alt="Profile avatar"
                     className="w-20 h-20 rounded-2xl object-cover"
                 />
@@ -270,7 +284,7 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                         <h3 className="text-xl font-bold">
                             {profile.firstname} {profile.lastname}
                         </h3>
-                        <ShieldCheck size={17} className="text-amber-400" />
+                        <ShieldCheck size={17} className="text-green-500" />
                     </div>
 
                     <p className="text-sm text-amber-400 mt-1">{profile.profession} · {profile.location}</p>
@@ -278,7 +292,7 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                     <div className="flex gap-5 mt-3 text-xs">
                         <span>★ {profile.rating} Rating</span>
                         <span>96% Reliability</span>
-                        <span>{jobsData.completed} Jobs</span>
+                        <span>{jobStats.completed} Jobs</span>
                     </div>
 
                 </div>
@@ -344,7 +358,7 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                         
             </div>
 
-        {showPreview && (<PublicPreview onClose={() => setShowPreview(false)} profile={profile} jobsData={jobsData} />)}
+        {showPreview && (<PublicPreview onClose={() => setShowPreview(false)} profile={profile} jobStats={jobStats} />)}
 
         </div>
     );
