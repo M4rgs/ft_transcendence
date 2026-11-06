@@ -33,6 +33,8 @@ public class Worker {
 
     private String about;
 
+    private String avatar;
+
     public Worker() {}
 
     public Worker(Long id, String verified){
@@ -50,6 +52,14 @@ public class Worker {
 
     public void setLastName(String lastName){
         this.lastName = lastName;
+    }
+
+    public String getAvatar(){
+        return avatar;
+    }
+
+    public void setAvatar(String avatar){
+        this.avatar = avatar;
     }
 
     public String getLastName(){

@@ -47,7 +47,9 @@ public class ProfessionController{
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
 
-        if (req.profession() != null && !req.profession().isBlank() && req.profession().length() <= 12)
+        Map<String> profs = Set.of("Electrician", "Plumber", "Painter", "Mason", "Carpenter", "Welder", "Other");
+
+        if (req.profession() != null && !req.profession().isBlank() && profs.contains(req.profession()))
             worker.setProfession(req.profession());
 
         if (req.primarySkills() != null && req.primarySkills().length() <= 12)

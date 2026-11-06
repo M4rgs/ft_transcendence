@@ -13,4 +13,5 @@ public record InfromationsRequest(String firstName,
                                 double maximumRate,
                                 double emergencyPrice,
                                 String verified,
-                                String about) {}
+                                String about,
+                                String avatar) {}
