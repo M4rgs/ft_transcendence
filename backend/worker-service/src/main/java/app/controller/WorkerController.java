@@ -64,6 +64,8 @@ public class WorkerController{
         worker.setMinimumRate(minimumRate);
         worker.setExperience(experience);
 
+        worker.setAvatar("https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4");
+
         workerRepository.save(worker);
 
         return ResponseEntity.ok("Initialized");
@@ -82,7 +84,7 @@ public class WorkerController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
 
-        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(),worker.getLastName(),worker.getPhone(), worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified());
+        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(),worker.getLastName(),worker.getPhone(), worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar());
         
 
         return ResponseEntity.ok(infos);

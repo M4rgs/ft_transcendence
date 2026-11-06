@@ -31,6 +31,8 @@ export function meApi () {
                     maximumRate: data.maximumRate,
                     emergencyPrice: data.emergencyPrice,
                     verified: data.verified,
+                    about: data.about,
+                    avatar: data.avatar
                 });
             })
             .catch(error => {
