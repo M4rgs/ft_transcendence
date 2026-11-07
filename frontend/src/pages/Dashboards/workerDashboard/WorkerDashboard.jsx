@@ -1,7 +1,8 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, ChevronDown} from "lucide-react"
 import { Logo } from "../../../Home/LandingPage";
-import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, ChevronDown, MenuIcon, Edit3, BookOpen, BarChart3, HelpCircle} from "lucide-react"
+
 import {CalendarSection} from "./sections/Calendar";
 import {DashboardSection} from "./sections/Dashboard";
 import {SettingSection} from "./sections/Setting";
@@ -9,12 +10,13 @@ import {ProfileSection} from "./sections/Profile";
 import {EarningSection} from "./sections/Earnings";
 import {JobsSection} from "./sections/Jobs";
 
-import {meApi} from "./components/meApi";
-import {earningsApi} from "./components/earningsApi";
-import {jobsApi} from "./components/jobsApi";
+import {meApi} from "./apis/meApi";
+import {earningsApi} from "./apis/earningsApi";
+import {jobsApi} from "./apis/jobsApi";
+
+import defaultAvatar from "../../../assets/images/default.jpg";
 
 export default function workerDashboard (){
-    // const [profile, setProfile] = useState(null);
     const handleLogout = async () => {
       try {
           await fetch("/api/auth/logout", {
@@ -29,7 +31,7 @@ export default function workerDashboard (){
   
     const updateProfile = (updatedValues) => {
       Object.assign(profile, updatedValues);
-  };
+    };
 
     
     const sections = {
@@ -58,6 +60,8 @@ export default function workerDashboard (){
     const profile = meApi();
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
+
+    const avatar =  profile?.avatar ?  `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
 
     return (
     <div className="h-screen flex bg-slate-50 overflow-hidden">  
@@ -107,7 +111,7 @@ export default function workerDashboard (){
         
         <div className="p-1 border-t border-slate-100">
           <div className="flex items-center gap-2.5 p-2">
-            <img src={profile?.avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+            <img src={avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
             <div className="flex-1 min-w-0">
               <div className="text-xs font-bold text-slate-800 truncate">Taha Mounir</div>
               <div className="text-[10px] text-slate-400">{profile.profession} · ⭐ {profile.rating} </div>
@@ -133,10 +137,10 @@ export default function workerDashboard (){
               <Bell size={18} />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" />
             </button>
-             <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><img src={profile?.avatar} alt="Customer profile" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" /><ChevronDown size={14} className="text-slate-400" /></button>
+             <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><img src={avatar} alt="Customer profile" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" /><ChevronDown size={14} className="text-slate-400" /></button>
               {profileOpen && (
                 <div className="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
-                  <div className="border-b border-slate-100 p-4"><div className="flex gap-3"><img src={profile?.avatar} className="h-12 w-12 rounded-full object-cover" /><div><div className="text-sm font-bold">Taha Mounir</div><p className="text-[10px] text-slate-400">itstaha0000@gmail.com</p><span className={profile.verified ? "mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700" : "mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-700"}>{profile.verified ? "Verified account" : "Not Verified"}</span></div></div></div>
+                  <div className="border-b border-slate-100 p-4"><div className="flex gap-3"><img src={avatar} className="h-12 w-12 rounded-full object-cover" /><div><div className="text-sm font-bold">Taha Mounir</div><p className="text-[10px] text-slate-400">itstaha0000@gmail.com</p><span className={profile.verified ? "mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700" : "mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-700"}>{profile.verified ? "Verified account" : "Not Verified"}</span></div></div></div>
                   <div className="p-2">{[["Dashboard", "dashboard", LayoutDashboard], ["Jobs", "jobs", Briefcase], ["Calendar ", "calendar", Calendar], ["Profile", "profile", User], ["Earnings ", "earnings", DollarSign], ["Settings", "settings", Settings] ,].map(([label, page, Icon]) => { const MenuIcon = Icon; return<button key={label} onClick={() => { setCurrenteNav(page);  setProfileOpen(false); }}className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><MenuIcon size={14} />{label}
             </button>; })}
           </div>

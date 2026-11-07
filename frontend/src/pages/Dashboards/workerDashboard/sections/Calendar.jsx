@@ -1,92 +1,30 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Trash2, Edit3, X, Check } from "lucide-react";
+
+import {timeToHour} from "../components/calendarComponents/calendarCalcul";
+import {dateToString} from "../components/calendarComponents/calendarCalcul";
+import {stringToDate} from "../components/calendarComponents/calendarCalcul";
+import {formatDay} from "../components/calendarComponents/calendarCalcul";
+import {formatWeekday} from "../components/calendarComponents/calendarCalcul";
+import {formatWeekRange} from "../components/calendarComponents/calendarCalcul";
+import {formatLongDay} from "../components/calendarComponents/calendarCalcul";
+import {toApiSlot} from "../components/calendarComponents/calendarCalcul";
+import {overlaps} from "../components/calendarComponents/calendarCalcul";
+import {isPast} from "../components/calendarComponents/calendarCalcul";
+import {getWeek} from "../components/calendarComponents/calendarCalcul";
+
 const START_HOUR = 8;
 const END_HOUR = 24;
 const ROW_HEIGHT = 30;
 const BLOCK_HOURS = 2;
 const HOURS = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
 const BLOCK_STARTS = HOURS.filter((hour) => (hour - START_HOUR) % BLOCK_HOURS === 0);
+
 const pad = (n) => String(n).padStart(2, "0");
 const hourToTime = (hour) => `${pad(hour)}:00`;
 
-function timeToHour(time) {
-  const [h, m] = time.split(":").map(Number);
-  return h + m / 60;
-}
-
-function dateToString(date) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-function stringToDate(dateString) {
-  return new Date(`${dateString}T12:00:00`);
-}
-
-function formatDay(dateString) {
-  return stringToDate(dateString).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "2-digit",
-    month: "2-digit",
-  });
-}
-
-function formatWeekday(dateString) {
-  return stringToDate(dateString).toLocaleDateString("en-GB", { weekday: "long" });
-}
-
-function formatWeekRange(days) {
-  const first = stringToDate(days[0]).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  const last = stringToDate(days[6]).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  return `${first} – ${last}`;
-}
-
-function formatLongDay(dateString) {
-  return stringToDate(dateString).toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-function toApiDateTime(date, time) {
-  if (time !== "24:00") return `${date}T${time}`;
-
-  const nextDay = stringToDate(date);
-  nextDay.setDate(nextDay.getDate() + 1);
-  return `${dateToString(nextDay)}T00:00`;
-}
-function toApiSlot(slot) {
-  return {
-    id: slot.id,
-    start: toApiDateTime(slot.date, slot.start),
-    end: toApiDateTime(slot.date, slot.end),
-  };
-}
-function overlaps(a, b) {
-  return a.date === b.date && a.start < b.end && b.start < a.end;
-}
-function isPast(date, hour) {
-  const now = new Date();
-  const today = dateToString(now);
-
-  if (date < today) return true;
-  return date === today && hour <= now.getHours();
-}
-function getWeek(dateString) {
-  const monday = stringToDate(dateString);
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(monday);
-    day.setDate(monday.getDate() + i);
-    return dateToString(day);
-  });
-}
 export function CalendarSection() {
+
   const [selectedDate, setSelectedDate] = useState(dateToString(new Date()));
   const [slots, setSlots] = useState([]);
   const [drag, setDrag] = useState(null);
@@ -95,6 +33,7 @@ export function CalendarSection() {
 
   const weekDays = getWeek(selectedDate);
   const today = dateToString(new Date());
+
   const todaySlots = slots
     .filter((slot) => slot.date === today)
     .sort((a, b) => a.start.localeCompare(b.start));
@@ -106,6 +45,7 @@ export function CalendarSection() {
       end: slot.end.split("T")[1].slice(0, 5),
     };
   }
+
   async function fetchSlots() {
       try {
         const response = await fetch("/api/worker/profile/getslots", {

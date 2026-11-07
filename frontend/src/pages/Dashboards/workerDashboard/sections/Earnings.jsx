@@ -1,37 +1,23 @@
 import { useState, useEffect } from "react";
 import {ArrowUp, DollarSign, ArrowDown, Icon, Briefcase, Calendar, Check, Star, Shield, XIcon} from "lucide-react";
-import {Metric} from "./Profile"
+import {Metric} from "../components/profileComponents/publicPreview"
 import {calculatePercentage} from "./Dashboard"
+
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
-  Line,
   Bar,
   BarChart,
-  LineChart,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  PieChart,
-  Pie,
-  Cell
 } from 'recharts';
-import {earningsApi} from "../components/earningsApi";
 
 export function  EarningSection ({dataEarning}) {
     
 
 
-    const rating = 4.9;
     const completedJobs = 21;
-
-    const canceledJobs = 4;
-    const noShow = 2;
-    const pending = 1;
-    
-
     const earningThisWeek = 1.298;
 
 
