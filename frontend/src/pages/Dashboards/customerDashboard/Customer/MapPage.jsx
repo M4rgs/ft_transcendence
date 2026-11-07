@@ -229,7 +229,6 @@ function hasMatchingSlot(worker, requestedStart, requestedEnd) {
 
 export default function MapPage({onOpenWorker, workers, userLocation , cityName}){
 
-    const [mapType, setMapType] = useState("satellite");
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [profession, setProfession] = useState("All professions");
     const [distance, setDistance] = useState(0);

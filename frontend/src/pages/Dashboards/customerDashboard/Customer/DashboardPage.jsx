@@ -75,7 +75,7 @@ export function Button({
                 primary 
                 ? "bg-teal-700 !text-white hover:bg-teal-800"
                 : danger
-                ? "border border-red-100 bg-red-50 text-red-600 hover:bg-red-100"
+                ? "border border-red-100 bg-red-50 !text-red-600 hover:bg-red-200"
                 : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             } ${className}`}
         >
@@ -170,50 +170,7 @@ export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBo
         ["New message", "Omar replied to your question", "3 days ago"],
     ];
 
-    // const bookings = [
-    //     {
-    //         id: 101,
-    //         workerId: 1,
-    //         worker: workers[0],
-    //         service: "Electrical repair",
-    //         status: "arriving",
-    //         date: "2026-10-10",
-    //         time: "10:00",
-    //         price: 300,
-    //         address: "Maarif, Casablanca",
-    //     },
-
-    //     {
-    //         id: 102,
-    //         workerId: 2,
-    //         worker: workers[1],
-    //         service: "Electrical repair",
-    //         status: "disputed",
-    //         date: "2026-10-10",
-    //         time: "10:00",
-    //         price: 300,
-    //         address: "Maarif, Casablanca",
-    //     },
-    // ]
-
-
-    // const demoBookings = [
-    //     ...bookings,
-    //     {
-    //         ...bookings[1],
-    //         id: "BK-2404",
-    //         date: "8 May 2026",
-    //         service: "Bedroom repainting",
-    //         price: 520,
-    //     },
-    //     {
-    //         ...bookings[0],
-    //         id: "BK-2391",
-    //         date: "2 May 2026",
-    //         service: "Lighting installation",
-    //         price: 350,
-    //     },
-    // ];
+    
 
 
     return (

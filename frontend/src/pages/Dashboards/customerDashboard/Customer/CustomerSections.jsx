@@ -5,10 +5,12 @@ import BookingDetail from "./BookingDetail"
 import MapPage from "./MapPage";
 import Customerbookings  from "../Bookings/CustomerBookings";
 import FavoritesWorkers from "../FavoritesWorker/FavoritesWorkers";
-import { workers } from "./test";
 import ReviewsPage from "../Reviews/ReviewsPage";
 import SpendingPage from "../Spending/SpendingPage";
 import Workerfeedback from "../Feedback/Workerfeedback";
+import NotificationsPage from "../Notifications/NotificationsPage";
+import ProfilePage from "../profile/ProfilePage";
+import SupportPage from "../Support/SupportPage";
 
 
 export const worker = [
@@ -1053,36 +1055,107 @@ export const spendingData = {
 
 
 
-const entries = [
+export const feedbackData = {
+
+  stats: {
+    averageFeedback: 4.8, // calculte in the backend. 
+    feedbackReceived: 18,
+    jobsCompleted: 23,
+    totalBookings: 24,
+    bookingCompletion: 96,
+  },
+
+  entries: [ 
+
     {
+      id: 1,
       worker: worker[0],
       booking: "BK-2391",
       service: "Electrical installation",
-      date: "12 May 2026",
+      date: "2026-05-12",
       rating: 5,
-      text: "Youssef provided clear instructions and was available when I arrived. The job went smoothly.",
+      text: "Youssef provided clear instructions and was available when I arrived.",
     },
     {
+      id: 2,
       worker: worker[1],
       booking: "BK-2404",
       service: "Bedroom repainting",
-      date: "9 May 2026",
+      date: "2026-05-09",
       rating: 5,
       text: "Good communication. The customer was responsive and confirmed the service details in advance.",
     },
     {
+      id: 3,
       worker: worker[2],
       booking: "BK-2372",
       service: "Pipe repair",
-      date: "22 Apr 2026",
+      date: "2026-04-22",
       rating: 4,
       text: "Easy access to the service location and prompt confirmation after the repair.",
     },
-  ];
+]
+}
 
 
 
-export default function CustomerSections({page, navigate, onOpenWorker, editProfileRequest, userLocation, cityName,  onEditingHandled, }){
+export const customerProfile = {
+  id: "customer-001",
+
+  personalInfo: {
+    firstName: "Youssef",
+    lastName: "Hajji",
+    email: "youssef@example.com",
+    phone: "+212 6 12 34 56 78",
+    photo: "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
+    preferredLanguage: "English",
+    verified: true,
+    memberSince: "2026-01-15",
+  },
+
+  addresses: [
+    {
+      id: "address-001",
+      label: "Home",
+      city: "Casablanca",
+      neighborhood: "Maarif",
+      street: "Rue Ibnou Nafis",
+      isDefault: true,
+    },
+    {
+      id: "address-002",
+      label: "Work",
+      city: "Casablanca",
+      neighborhood: "Casablanca Finance City",
+      street: "Boulevard des Almohades",
+      isDefault: false,
+    },
+  ],
+
+  preferences: {
+    emailNotifications: true,
+    bookingReminders: true,
+    messageNotifications: true,
+    promotionalNotifications: false,
+    preferredContactMethod: "WhatsApp & in-app messages",
+  },
+
+  stats: {
+    totalBookings: 28,
+    completedBookings: 23,
+    cancelledBookings: 3,
+    totalSpending: 8450,
+    favorites: 6,
+    reviews: 18,
+    currency: "DH",
+  },
+
+  profileCompletion: 92,
+};
+
+
+
+export default function CustomerSections({page, navigate, onOpenWorker, editProfileRequest, userLocation, cityName,  onEditingHandled, notifications, notificationsLoading , markAsRead, markAllAsRead }){
 
     const [bookingDetail, setBookingDetail] = useState(null);
 
@@ -1107,7 +1180,11 @@ export default function CustomerSections({page, navigate, onOpenWorker, editProf
         favorites: <FavoritesWorkers onOpenWorker={onOpenWorker}  favoritesWorkers={favoritesWorkers} />,
         reviews : <ReviewsPage onOpenWorker={onOpenWorker} worker={worker} reviews={reviews} />,
         spending: <SpendingPage onOpenBooking={handleSpandingBooking}  spendingData={spendingData} />,
-        feedback: <Workerfeedback navigate={navigate}  entries={entries} />
+        feedback: <Workerfeedback navigate={navigate}  feedbackData={feedbackData} />,
+        notifications: <NotificationsPage navigate={navigate} notifications={notifications} notificationsLoading={notificationsLoading} markAsRead={markAsRead} markAllAsRead={markAllAsRead} />,
+        profile : <ProfilePage startEditing={editProfileRequest} onEditingHandled={onEditingHandled} navigate={navigate} customerProfile={customerProfile} />,
+        support: <SupportPage  demoBookings={demoBookings} />
+
       } 
 
     

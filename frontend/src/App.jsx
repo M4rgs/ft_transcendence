@@ -36,7 +36,7 @@ export default function App() {
         path="/customer/workers/:workerId"
         element={<WorkerProfilePage />}
       />
-      <Route path="/AuthPage/login/CustomerDashboard" element={< CustomerDashboard />} />
+      <Route path="/CustomerDashboard" element={< CustomerDashboard />} />
       <Route path="/AuthPage/login/CompanyDashboard" element={< CompanyDashboard />} />
       <Route path="/reset-password" element={< Resetpassword />} />
       <Route path="/AuthPage/forgotpassword" element={ < Forgotpassword />} />
