@@ -2,7 +2,6 @@ import { X, Check, MessageSquare, MapPin, Star } from "lucide-react";
 import { Button } from "./DashboardPage";
 
 
-
 export default function BookingDetail({ booking, onClose, navigate }) {
 
     const steps = [
@@ -88,7 +87,11 @@ export default function BookingDetail({ booking, onClose, navigate }) {
                         reliability
                         </div>
                     </div>
-                    <Button onClick={() => navigate("messages")}>
+                    <Button 
+                        onClick={() => { 
+                            navigate("messages");
+                            onClose(null);
+                        }}>
                         <MessageSquare size={13} /> Message
                     </Button>
                 </div>

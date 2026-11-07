@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import { useRef, useState } from "react";
-import Icon from "../../../Home/Icon";
+import {useState } from "react";
 import { Logo } from "../../../Home/LandingPage"
 import LocationButton from "./Customer/LocationButton";
 import CustomerSections from "./Customer/CustomerSections";
 import Header from "./Customer/Header";
-import { BarChart3, Bell, BookOpen, ChevronDown, Edit3, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Search, Settings, Star, User, UsersRound, X, } from "lucide-react";
+import { useNotifications } from "./Notifications/hooks/useNotifications";
+import { BarChart3, Bell, BookOpen, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Search, Settings, Star, User, UsersRound, X, } from "lucide-react";
 
 const navIthem = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -49,6 +49,19 @@ export default function CustomerDashboard (){
 
     const navigate = useNavigate();
 
+    const {
+        notifications,
+        loading: notificationsLoading,
+        unreadCount,
+        markAsRead,
+        markAllAsRead,
+    } = useNotifications();
+
+    const unreadMessageCount = notifications.filter(
+        (notification) =>
+        notification.type === "MESSAGE" && !notification.isRead
+    ).length;
+
 
     const go = (page) => {
         setActive(page);
@@ -75,32 +88,36 @@ export default function CustomerDashboard (){
                 </div>
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700"> <LocationButton  onUserLocation={setUserLocation} onCityName={setCityName}  /></div>
                 <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1 text-[#62748E]" >
-                    {navIthem.map(({id, label, icon: Icon, badge}) => 
-                        <button
-                            key={id}
-                            onClick={() => go(id)}
-                            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm !font-medium transition-all ${
-                                active === id
-                                ? "bg-teal-50 text-teal-700"
-                                : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
-                            }`}
-                        >
-                            {active === id && (
-                                <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r bg-teal-600" />
-                            )}
+                    {navIthem.map(({id, label, icon: Icon}) => {
+                        const badge =
+                        id === "messages" ?  unreadMessageCount == 0 ? "" : unreadMessageCount : id === "notifications" ? unreadCount == 0 ? "" : unreadCount  : "";
+                        return (
+                            <button
+                                key={id}
+                                onClick={() => go(id)}
+                                className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm !font-medium transition-all ${
+                                    active === id
+                                    ? "bg-teal-50 text-teal-700"
+                                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
+                                }`}
+                            >
+                                {active === id && (
+                                    <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r bg-teal-600" />
+                                )}
 
-                            <Icon size={16} />
-                            <span> {label} </span>
-                            { badge && (
-                                <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-                                {badge}
-                                </span>
-                            )}
-                        </button>
-                    )}
+                                <Icon size={16} />
+                                <span> {label} </span>
+                                { badge && (
+                                    <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                                    {badge}
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
                 </nav>
                 <div className="border-t border-slate-100 p-3">
-                    <button onClick={() => navigate("/profile")} className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-50">
+                    <button onClick={() => go("profile")} className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-50">
                         <img src={avatar} alt="youssef hajji / fetch backend data" className="h-9 w-9 rounded-full object-cover" />
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-xs font-bold text-slate-800">
@@ -125,6 +142,11 @@ export default function CustomerDashboard (){
                         userLocation={userLocation}
                         cityName={cityName}
                         onEditingHandled={() => setEditProfileRequested(false)}
+
+                        notifications={notifications}
+                        notificationsLoading={notificationsLoading}
+                        markAsRead={markAsRead}
+                        markAllAsRead={markAllAsRead}
                     />
                 </div>
                 
@@ -146,7 +168,6 @@ export default function CustomerDashboard (){
                         </span>
                         </button>
                     ))}
-
                 </nav>
             </main>
 

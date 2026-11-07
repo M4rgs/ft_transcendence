@@ -1,19 +1,40 @@
-
-
 import { PageHeader, Button, Metric } from "../Customer/DashboardPage";
 import  DateRangeFilter  from "../Bookings/DateRangeFilter";
 import { CheckCircle2, Star, MessageSquare, X, Filter, ShieldCheck , Search } from "lucide-react";
 import { useState } from "react";
 
 
-export default function Workerfeedback({navigate, entries}){
+
+export default function Workerfeedback({navigate, feedbackData}){
 
     const [ detail, setDetail] = useState(null);
     const [dateRange, setDateRange] = useState({
-    startDate: null,
-    endDate: null,
-  });
+        startDate: null,
+        endDate: null,
+    });
+    const { stats, entries } = feedbackData;
+    const [search, setSearch] = useState("");
 
+    const filteredEntries = entries.filter((entry) => {
+
+        const matchesSearch = `${entry.worker.name} ${entry.worker.profession}`
+            .toLowerCase()
+            .includes(search.toLowerCase());
+
+        const feedbackDate = entry.date;
+
+        if (!feedbackDate) {
+            return !dateRange.startDate && !dateRange.endDate;
+        }
+
+        const matchesStart =
+            !dateRange.startDate || feedbackDate >= dateRange.startDate;
+
+        const matchesEnd =
+            !dateRange.endDate || feedbackDate <= dateRange.endDate;
+
+        return  matchesSearch && matchesStart && matchesEnd;
+    });
 
     return ( 
 
@@ -33,27 +54,27 @@ export default function Workerfeedback({navigate, entries}){
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                 <Metric
                     label="Average Feedback"
-                    value="4.8 / 5"
+                    value={stats.averageFeedback}
                     icon={Star}
                     note="Only submitted ratings"
                 />
                 <Metric
                     label="Feedback Received"
-                    value="18"
+                    value={stats.feedbackReceived}
                     icon={MessageSquare}
                     note="Across completed jobs"
                     tone="blue"
                 />
                 <Metric
                     label="Jobs Completed"
-                    value="23"
+                    value={stats.jobsCompleted}
                     icon={CheckCircle2}
                     note="82% of all bookings"
                     tone="amber"
                 />
                 <Metric
                     label="Booking Completion"
-                    value="96%"
+                    value={stats.bookingCompletion}
                     icon={ShieldCheck}
                     note="No overall customer score"
                     tone="purple"
@@ -67,8 +88,10 @@ export default function Workerfeedback({navigate, entries}){
                         className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                     />
                     <input
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search feedback, worker or booking"
-                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs outline-none"
+                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs outline-none focus:border-teal-400"
                     />
                 </div>
                 <Button>
@@ -77,7 +100,7 @@ export default function Workerfeedback({navigate, entries}){
             </div>
 
             <div className="space-y-3">
-                {entries.map((entry, index) => (
+                {filteredEntries.map((entry, index) => (
                 <div
                     key={entry.booking}
                     className="rounded-2xl border border-slate-100 bg-white p-5"
@@ -157,6 +180,4 @@ export default function Workerfeedback({navigate, entries}){
             )}
         </div>
     );
-
-
 }

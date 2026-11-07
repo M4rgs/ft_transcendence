@@ -7,7 +7,7 @@ import { Logo } from "../../../../Home/LandingPage";
 const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250"
 
 
-export default function Header (go){
+export default function Header ({ go }){
 
     const [ search, setSearch ] = useState("");
     const [ profileOpen, setProfileOpen ] = useState(null);
@@ -115,6 +115,7 @@ export default function Header (go){
                                             if (label === "Edit Profile"){
                                                 setEditProfileRequested(true);
                                             }
+                                            setProfileOpen(false);
                                             go(page);
                                         }}
                                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
