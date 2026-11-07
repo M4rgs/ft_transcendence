@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye, ArrowUp, ArrowDown} from "lucide-react";
+import { useState, useRef } from "react";
+import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye, ArrowUp, ArrowDown, Pencil} from "lucide-react";
+import { handleAvatarChange } from "../components/uploadApi";
 
 const email = "itstaha0000@gmail.com" //profile
 
@@ -18,9 +19,9 @@ const Button = ({children,primary,onClick,danger}) =>
   <button onClick={onClick} className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${primary?'bg-teal-700 text-white hover:bg-teal-800':danger?'bg-red-50 text-red-600':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{children}</button>
 );
 
-
 function PublicPreview({ onClose, profile , jobStats}) {
 
+    const avatar = `/api/worker/profile/avatar/${profile.avatar}`;
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
             <div className="max-w-3xl mx-auto bg-slate-50 rounded-3xl overflow-hidden">
@@ -36,7 +37,7 @@ function PublicPreview({ onClose, profile , jobStats}) {
 
                 <div className="p-7">
                     <img
-                        src={profile?.avatar}
+                        src={avatar}
                         alt={`${profile?.firstname} ${profile?.lastname}`}
                         className="w-24 h-24 object-cover rounded-2xl border-4 border-white -mt-20 relative"
                     />
@@ -78,7 +79,7 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile}
     const [editing, setEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-
+    
     async function handleSave()
     {
         setSaving(true);
@@ -241,6 +242,8 @@ function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile}
 export function ProfileSection({profile, updateProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
+    const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : "/default-avatar.png";
+    const fileInputRef = useRef(null);
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
         (total, month) => ({
@@ -273,11 +276,31 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
 
             {/* Profile Bar */}
             <div className="bg-amber-700 text-white rounded-2xl p-5 flex items-center gap-5">
-                <img
-                    src={profile?.avatar}
-                    alt="Profile avatar"
-                    className="w-20 h-20 rounded-2xl object-cover"
-                />
+                <div className="relative w-20 h-20 group">
+                    <img
+                        src={avatar}
+                        alt="Profile avatar"
+                        className="w-20 h-20 rounded-2xl object-cover"
+                    />
+
+                    <input
+                        type="file"
+                        accept="image/*"
+                        ref={fileInputRef}
+                        className="hidden"
+                        onChange={(e) => handleAvatarChange(e, updateProfile)}
+                    />
+
+                    <button
+                        type="button"
+                        onClick={() => fileInputRef.current.click()}
+                        className="absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4
+                        bg-blue-600 text-white p-1.5 rounded-full shadow-md
+                        opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                        <Pencil size={10} />
+                    </button>
+                </div>
 
                 <div className="flex-1">
                     <div className="flex items-center gap-2">
