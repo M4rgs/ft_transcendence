@@ -6,7 +6,8 @@ import app.dto.InfromationsRequest;
 import app.dto.ProfessionRequest;
 import app.repository.WorkerRepository;
 import app.service.JwtService;
-
+import java.util.Map;
+import java.util.Set;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 
@@ -47,7 +48,7 @@ public class ProfessionController{
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
 
-        Map<String> profs = Set.of("Electrician", "Plumber", "Painter", "Mason", "Carpenter", "Welder", "Other");
+        Set<String> profs = Set.of("Electrician", "Plumber", "Painter", "Mason", "Carpenter", "Welder", "Other");
 
         if (req.profession() != null && !req.profession().isBlank() && profs.contains(req.profession()))
             worker.setProfession(req.profession());

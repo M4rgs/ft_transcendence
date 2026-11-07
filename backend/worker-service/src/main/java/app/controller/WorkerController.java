@@ -11,8 +11,25 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
+
+import org.springframework.http.MediaType;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Cookie;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import java.util.UUID;
+import java.io.File; 
+
+import java.nio.file.Files;
+
+import org.springframework.web.multipart.MultipartFile;
+
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -89,6 +106,7 @@ public class WorkerController{
 
         return ResponseEntity.ok(infos);
     }
+
 
     @PatchMapping("/verefication/verify/{id}")
     public ResponseEntity<String> setVerifiedWorker(@PathVariable Long id){
