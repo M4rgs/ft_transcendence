@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import {LayoutDashboard, Settings,Bell, Calendar} from "lucide-react";
+import { useState } from "react";
 
 export function  JobsSection () {
     const [tab, setTab] = useState('All'); 

@@ -81,7 +81,7 @@ public class WorkerController{
         worker.setMinimumRate(minimumRate);
         worker.setExperience(experience);
 
-        worker.setAvatar("https://avatars.githubusercontent.com/u/186235835?s=400&u=f7d9e443d252224f1260ad50af9d437f581cb224&v=4");
+        worker.setAvatar(null);
 
         workerRepository.save(worker);
 

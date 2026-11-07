@@ -1,6 +1,12 @@
 import { useState, useRef } from "react";
-import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye, ArrowUp, ArrowDown, Pencil} from "lucide-react";
-import { handleAvatarChange } from "../components/uploadApi";
+import {ShieldCheck, Check, Upload, Pencil} from "lucide-react";
+import { handleAvatarChange } from "../apis/uploadApi";
+import {ProfileForm} from "../components/profileComponents/profileForm";
+import {Button} from "../components/profileComponents/profileForm";
+import {PublicPreview} from "../components/profileComponents/publicPreview"
+import defaultAvatar from "../../../../assets/images/default.jpg";
+import noUpload from "../../../../assets/images/no_upload.jpg";
+
 
 const email = "itstaha0000@gmail.com" //profile
 
@@ -9,240 +15,10 @@ const emailVerified = true;
 const identityVerified = true;
 const professionalVerified = true;
 
-export const Metric = ({label,value,note}) => 
-    <div className="bg-white border border-slate-100 rounded-2xl p-4"><p className="text-xs text-slate-400">{label}</p><p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>{note&&<div className="mt-3 flex items-center gap-1.5 text-xs text-amber-200">{note > 0 ? <ArrowUp size={12} className="text-green-300" /> : <ArrowDown size={12} className="text-red-300" /> }{note > 0 ? <span className="text-green-300 font-semibold">{note} %</span> : <span className="text-red-300 font-semibold">{note} %</span>}</div>}
-    </div>;
-
-
-const Button = ({children,primary,onClick,danger}) => 
-(
-  <button onClick={onClick} className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${primary?'bg-teal-700 text-white hover:bg-teal-800':danger?'bg-red-50 text-red-600':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{children}</button>
-);
-
-function PublicPreview({ onClose, profile , jobStats}) {
-
-    const avatar = `/api/worker/profile/avatar/${profile.avatar}`;
-    return (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
-            <div className="max-w-3xl mx-auto bg-slate-50 rounded-3xl overflow-hidden">
-                <div className="bg-amber-700 h-28 relative">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="absolute top-4 right-4 p-2 bg-white/10 text-white rounded-xl"
-                    >
-                        <X size={18} />
-                    </button>
-                </div>
-
-                <div className="p-7">
-                    <img
-                        src={avatar}
-                        alt={`${profile?.firstname} ${profile?.lastname}`}
-                        className="w-24 h-24 object-cover rounded-2xl border-4 border-white -mt-20 relative"
-                    />
-
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mt-3">
-                        <div>
-                            <h3 className="text-2xl font-bold">
-                                {profile?.firstname} {profile?.lastname}
-                            </h3>
-                            <p className="text-sm text-amber-700 font-semibold">
-                                {profile?.profession} · {profile?.location}
-                            </p>
-                            <p className="text-sm text-slate-500 mt-1">
-                                {profile?.location}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-                        <Metric label="Customer Rating" value={`${profile.rating} ★`} />
-                        <Metric label="Experience" value={`${profile.experience} years`} />
-                        <Metric label="Jobs Completed" value={jobStats.completed} />
-                    </div>
-
-                    <div className="bg-white rounded-2xl p-5 mt-5">
-                        <h4 className="font-bold">About</h4>
-                        <p className="text-sm text-slate-600 mt-2 leading-relaxed">{profile.about}.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile})
-{
-    const [formValues, setFormValues] = useState(values.map(String));
-    const [savedValues, setSavedValues] = useState(values.map(String));
-    const [editing, setEditing] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
-    
-    async function handleSave()
-    {
-        setSaving(true);
-        setError("");
-
-        const data = {};
-
-        fieldKeys.forEach((key, i) => {
-            data[key] = formValues[i];
-        });
-
-        try {
-            const response = await fetch(endpoint, {
-                method: "PUT",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(data)
-            });
-
-            if (!response.ok) {
-                throw new Error("Failed to save changes");
-            }
-
-            const updatedValues = {};
-
-            fieldKeys.forEach((key, i) => {
-              const value = formValues[i];
-            
-            
-                if (key === "yearsofExperience") 
-                    updatedValues.experienceTime = Number(value);
-
-                else if (key === "serviceArea")
-                    updatedValues.location = value;
-
-                else
-                    updatedValues[key] = value;
-            });
-
-            updateProfile(updatedValues);
-
-            setSavedValues([...formValues]);
-            setEditing(false);
-        } 
-        catch (err) {
-            setError(err.message);
-        } 
-        finally {
-            setSaving(false);
-        }
-    }
-
-    function handleCancel()
-    {
-        setFormValues([...savedValues]);
-        setEditing(false);
-        setError("");
-    }
-
-    function renderField(x, i) {
-      const isExperience = fieldKeys[i] === "yearsofExperience";
-      const isProfession = fieldKeys[i] === "profession";
-      const isFirstName = fieldKeys[i] === "firstname";
-      const isLastName = fieldKeys[i] === "lastname";
-        
-      const isReadOnly = !editing || isFirstName || isLastName;
-        
-      if (isProfession && editing) {
-        return (
-          <select
-            value={formValues[i]}
-            onChange={e =>
-              setFormValues(prev =>
-                prev.map((v, index) =>
-                  index === i ? e.target.value : v
-                )
-              )
-            }
-            className="block w-full rounded-xl px-3 py-2.5 mt-1 text-xs bg-white border border-amber-300"
-            required
-          >
-            <option value="">Select profession...</option>
-            <option value="Electrician">Electrician</option>
-            <option value="Plumber">Plumber</option>
-            <option value="Painter">Painter</option>
-            <option value="Mason">Mason</option>
-            <option value="Carpenter">Carpenter</option>
-            <option value="Welder">Welder</option>
-            <option value="Other">Other</option>
-          </select>
-        );
-      }
-    
-      return (
-        <input
-          type={isExperience && editing ? "number" : "text"}
-          min={isExperience && editing ? 0 : undefined}
-          value={isExperience && !editing ? (formValues[i] !== "" ? `${formValues[i]} years` : "") : formValues[i]}
-          readOnly={isReadOnly}
-          onChange={e =>
-            setFormValues(prev =>
-              prev.map((v, index) =>
-                index === i ? e.target.value : v
-              )
-            )
-          }
-          className={`block w-full rounded-xl px-3 py-2.5 mt-1 text-xs font-normal outline-none ${
-            isReadOnly ? "bg-slate-50 border border-transparent text-gray-500 cursor-not-allowed" : "bg-white border border-amber-300 focus:ring-2 focus:ring-amber-100"
-          }`}
-        />
-      );
-
-
-}   
-
-
-    return (
-        <div className="bg-white border border-slate-100 rounded-2xl p-5">
-            <div className="flex justify-between items-center">
-                <h3 className="font-bold text-sm">{title}</h3>
-
-                {editing ? (
-                    <div className="flex items-center gap-3">
-                        <button type="button" onClick={handleCancel} className="text-xs text-slate-500">
-                            Cancel
-                        </button>
-                        <button type="button" onClick={handleSave} disabled={saving} className="flex items-center gap-1 text-xs text-amber-700 font-semibold">
-                            <Save size={14}/>
-                            {saving ? "Saving..." : "Save"}
-                        </button>
-                    </div>
-                ) : (
-                    <button type="button" onClick={() => setEditing(true)} className="text-slate-400 hover:text-amber-700">
-                        <Edit3 size={14}/>
-                    </button>
-                )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mt-4">
-                {fields.map((x, i) => (
-                    <label
-                        key={x}
-                        className="text-[10px] font-bold text-slate-500"
-                    >
-                        {x}
-                        {renderField(x, i)}
-                    </label>
-                ))}
-            </div>
-
-            {error && (<p className="text-xs text-red-500 mt-3">{error}</p>)}
-        </div>
-    );
-}
-
-
-
 export function ProfileSection({profile, updateProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
-    const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : "/default-avatar.png";
+    const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
     const fileInputRef = useRef(null);
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
@@ -361,17 +137,17 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                     
 
                     {/* Portfolio */}
-                    <div className="bg-white border border-slate-100 rounded-2xl p-5">
+                    <div className="bg-white border border-slate-100 w-175 rounded-2xl p-5">
                         <h3 className="font-bold text-sm">Portfolio</h3>
                     
                         <div className="grid grid-cols-2 gap-2 mt-3">
                             {[1, 2, 3].map(x => (
-                                <div key={x} className="h-20 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
-                                    <img  className="h-20 w-80 rounded-xl bg-slate-100 flex items-center "/>  {/* mn b3d ghadi ndir map of igames from backend bach ndirhom hna */}
+                                <div key={x} className="h-31 border rounded-xl w-80 border-rounded border-slate-300 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
+                                    <img src={noUpload} className="h-30 w-80 rounded-xl bg-slate-100 flex items-center "/>  {/* mn b3d ghadi ndir map of igames from backend bach ndirhom hna */}
                                 </div>
                             ))}
 
-                            <button className="h-20 rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 text-[10px]">
+                            <button className="h-30 w-80 rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 text-[10px]">
                                 <Upload size={17} />
                                 Upload
                             </button>

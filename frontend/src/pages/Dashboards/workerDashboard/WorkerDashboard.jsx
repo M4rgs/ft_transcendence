@@ -1,7 +1,8 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, ChevronDown} from "lucide-react"
 import { Logo } from "../../../Home/LandingPage";
-import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, ChevronDown, MenuIcon, Edit3, BookOpen, BarChart3, HelpCircle} from "lucide-react"
+
 import {CalendarSection} from "./sections/Calendar";
 import {DashboardSection} from "./sections/Dashboard";
 import {SettingSection} from "./sections/Setting";
@@ -9,12 +10,13 @@ import {ProfileSection} from "./sections/Profile";
 import {EarningSection} from "./sections/Earnings";
 import {JobsSection} from "./sections/Jobs";
 
-import {meApi} from "./components/meApi";
-import {earningsApi} from "./components/earningsApi";
-import {jobsApi} from "./components/jobsApi";
+import {meApi} from "./apis/meApi";
+import {earningsApi} from "./apis/earningsApi";
+import {jobsApi} from "./apis/jobsApi";
+
+import defaultAvatar from "../../../assets/images/default.jpg";
 
 export default function workerDashboard (){
-    // const [profile, setProfile] = useState(null);
     const handleLogout = async () => {
       try {
           await fetch("/api/auth/logout", {
@@ -29,7 +31,7 @@ export default function workerDashboard (){
   
     const updateProfile = (updatedValues) => {
       Object.assign(profile, updatedValues);
-  };
+    };
 
     
     const sections = {
@@ -59,7 +61,7 @@ export default function workerDashboard (){
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
 
-    const avatar =  `/api/worker/profile/avatar/${profile.avatar}`;
+    const avatar =  profile?.avatar ?  `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
 
     return (
     <div className="h-screen flex bg-slate-50 overflow-hidden">  

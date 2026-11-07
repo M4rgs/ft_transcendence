@@ -1,23 +1,5 @@
-import { useState, useEffect } from "react";
-import {ArrowUp, DollarSign, ArrowDown, Icon, Briefcase, Calendar, Check, Star, Shield, XIcon} from "lucide-react";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,BarChart,Bar,
-  Legend,
-  PieChart,
-  LineChart,
-  Line,
-  Pie,
-  Cell
-} from 'recharts';
-
-import {earningsApi} from "../components/earningsApi";
-import {jobsApi} from "../components/jobsApi";
+import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, Shield} from "lucide-react";
+import {ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip,BarChart,Bar, PieChart, LineChart, Line, Pie, Cell} from 'recharts';
 
 export function calculatePercentage(lastRaw, thisRaw) {
     if (lastRaw === 0) 
