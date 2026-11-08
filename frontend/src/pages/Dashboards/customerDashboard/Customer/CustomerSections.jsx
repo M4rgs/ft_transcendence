@@ -1173,7 +1173,7 @@ export default function CustomerSections({page, navigate, onOpenWorker, editProf
     }
 
     const content = {
-
+      
         dashboard: <DashboardPage navigate={navigate} onOpenWorker={onOpenWorker} workers={worker} onOpenBooking={setBookingDetail} demoBookings={demoBookings} bookings={bookings} cityName={cityName} />,
         map: <MapPage onOpenWorker={onOpenWorker} workers={worker} userLocation={userLocation} cityName={cityName} />,
         bookings: <Customerbookings navigate={navigate} worker={worker} demoBookings={demoBookings}/>,
@@ -1186,7 +1186,7 @@ export default function CustomerSections({page, navigate, onOpenWorker, editProf
         support: <SupportPage  demoBookings={demoBookings} />
 
       } 
-
+      
     
     return (
       <>

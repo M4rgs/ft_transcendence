@@ -69,7 +69,7 @@ export default function CustomerDashboard (){
 
     const onOpenWorker = (worker) => {
         setSelectedWorker(worker);
-        navigate(`/customer/workers/${ worker.id}`);
+        navigate(`/customer/workers/${worker.id}`);
     };
 
 
@@ -153,19 +153,19 @@ export default function CustomerDashboard (){
                 <nav className="flex shrink-0 items-center justify-around border-t border-slate-100 bg-white px-2 py-1 md:hidden">
                     {mobileNavItems.map(({ id, label, icon: Icon }) => (
                         <button
-                        key={id}
-                        onClick={() => go(id)}
-                        className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
-                            active === id
-                            ? "!text-teal-700"
-                            : "text-slate-400 hover:text-teal-600"
-                        }`}
+                            key={id}
+                            onClick={() => go(id)}
+                            className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
+                                active === id
+                                ? "!text-teal-700"
+                                : "text-slate-400 hover:text-teal-600"
+                            }`}
                         >
-                        <Icon size={19} />
+                            <Icon size={19} />
 
-                        <span className="text-[10px] font-semibold">
-                            {label}
-                        </span>
+                            <span className="text-[10px] font-semibold">
+                                {label}
+                            </span>
                         </button>
                     ))}
                 </nav>

@@ -15,25 +15,25 @@ export default function Wunavailable(){
 
                 <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-teal-100 bg-white shadow-sm">
                     <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    className="h-12 w-12 text-teal-700"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        className="h-12 w-12 text-teal-700"
                     >
                     <circle cx="12" cy="8" r="3.5" />
                     <path d="M5 20v-2a7 7 0 0 1 14 0v2" />
                     <path d="M18 4.5l2 2m0-2l-2 2" />
                     </svg>
                     <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-amber-100 text-amber-600">
-                    !
+                        !
                     </span>
                 </div>
 
-                <span className="mt-5 rounded-full bg-teal-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-800">
-                    Worker unavailable
-                </span>
+                    <span className="mt-5 rounded-full bg-teal-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-800">
+                        Worker unavailable
+                    </span>
                 </div>
 
                 <div className="px-8 pb-8 pt-7 text-center">
