@@ -9,73 +9,60 @@ import java.time.LocalDateTime;
 public class Company {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false, unique = true)
-    private Long authUserId;
 
     @Column(nullable = false)
     private String name;
 
+    private String type;
+
     private String phone;
 
-    private String address;
+    private String location;
+
+    private String size;
 
     private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 
     public Company() {
     }
 
-    public Company(Long authUserId, String name, String phone, String address) {
-        this.authUserId = authUserId;
+    public Company(Long id, String name, String type,
+                   String phone, String location, String size) {
+        this.id = id;
         this.name = name;
+        this.type = type;
         this.phone = phone;
-        this.address = address;
+        this.location = location;
+        this.size = size;
     }
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
     }
 
-    public Long getId() {
-        return id;
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 
-    public Long getAuthUserId() {
-        return authUserId;
-    }
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public String getType() { return type; }
+    public String getPhone() { return phone; }
+    public String getLocation() { return location; }
+    public String getSize() { return size; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
 
-    public String getName() {
-        return name;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setAuthUserId(Long authUserId) {
-        this.authUserId = authUserId;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
+    public void setName(String name) { this.name = name; }
+    public void setType(String type) { this.type = type; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public void setLocation(String location) { this.location = location; }
+    public void setSize(String size) { this.size = size; }
 }

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public records CompanyRequest() {
+public class CompanyRequest {
 
     @NotNull
     private Long authUserId;

@@ -7,6 +7,6 @@ import java.util.Optional;
 
 public interface CompanyRepository extends JpaRepository<Company, Long> {
 
-    Optional<Company> findByAuthUserId(Long authUserId);
+    Optional<Company> findById(userId)
 
 }

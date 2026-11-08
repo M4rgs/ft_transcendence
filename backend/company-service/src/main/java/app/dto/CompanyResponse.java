@@ -4,7 +4,7 @@ package app.dto;
 import app.entity.Company;
 import java.time.LocalDateTime;
 
-public records CompanyResponse() {
+public class CompanyResponse {
 
     private Long id;
     private Long authUserId;
