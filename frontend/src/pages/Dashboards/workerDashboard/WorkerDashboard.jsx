@@ -11,6 +11,7 @@ import {EarningSection} from "./sections/Earnings";
 import {JobsSection} from "./sections/Jobs";
 
 import {meApi} from "./apis/meApi";
+import {getPortfolio} from "./apis/portfolioApi";
 import {earningsApi} from "./apis/earningsApi";
 import {jobsApi} from "./apis/jobsApi";
 
@@ -32,6 +33,7 @@ export default function workerDashboard (){
     const updateProfile = (updatedValues) => {
       Object.assign(profile, updatedValues);
     };
+
 
     
     const sections = {

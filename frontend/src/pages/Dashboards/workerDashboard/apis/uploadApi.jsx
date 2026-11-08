@@ -1,5 +1,3 @@
-import {useRef, useState} from 'react';
-
 export const handleAvatarChange = async (e, updateProfile) => {
     const file = e.target.files[0];
     if (!file) return;
