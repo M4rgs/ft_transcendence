@@ -9,12 +9,12 @@ import {SettingSection} from "./sections/Setting";
 import {ProfileSection} from "./sections/Profile";
 import {EarningSection} from "./sections/Earnings";
 import {JobsSection} from "./sections/Jobs";
+import {NotVerified} from "./sections/NotVerified";
 
 import {meApi} from "./apis/meApi";
 import {getPortfolio} from "./apis/portfolioApi";
 import {earningsApi} from "./apis/earningsApi";
 import {jobsApi} from "./apis/jobsApi";
-
 import defaultAvatar from "../../../assets/images/default.jpg";
 
 export default function workerDashboard (){
@@ -44,7 +44,8 @@ export default function workerDashboard (){
     const [profileOpen, setProfileOpen] = useState(false);
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard');
-    const [profile, setProfile] = meApi();
+    const [profile, setProfile, isLoading] = meApi();
+
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
         { id: 'jobs', icon: Briefcase, label: 'Jobs' },
@@ -59,7 +60,27 @@ export default function workerDashboard (){
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
 
-    const avatar =  profile?.avatar ?  `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
+    const avatar =  profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
+    
+    if (isLoading || !profile) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-slate-50">
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
+                    <span className="text-sm font-medium text-slate-600">Loading your profile...</span>
+                </div>
+            </div>
+        );
+    }
+
+
+    if (profile.verified === "PENDING") {
+        return <NotVerified />;
+    }
+
+    if (profile.verified === "REJECTED") {
+      return <NotVerified />;
+    }
 
     return (
     <div className="h-screen flex bg-slate-50 overflow-hidden">  
