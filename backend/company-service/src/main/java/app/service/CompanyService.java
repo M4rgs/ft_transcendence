@@ -1,6 +1,6 @@
-
 package app.service;
 
+import app.dto.CompanyRequest;
 import app.entity.Company;
 import app.repository.CompanyRepository;
 import org.springframework.stereotype.Service;
@@ -16,31 +16,32 @@ public class CompanyService {
         this.companyRepository = companyRepository;
     }
 
-    public Company createCompany(Long authUserId, String name, String phone, String address) {
-        Company company = new Company(authUserId, name, phone, address);
+    public Company createCompany(Long userId, CompanyRequest request) {
+        Company company = new Company(
+            userId,
+            request.getName(),
+            request.getType(),
+            request.getPhone(),
+            request.getLocation(),
+            request.getSize()
+        );
+ 
         return companyRepository.save(company);
     }
 
-    public Optional<Company> getCompanyByAuthUserId(Long authUserId) {
-        return companyRepository.findByAuthUserId(authUserId);
+    public Optional<Company> getCompanyById(Long userId) {
+        return companyRepository.findById(userId);
     }
 
-    public Optional<Company> updateCompany(
-        Long authUserId, String name, String phone, String address) {
+    public Optional<Company> updateCompany(Long userId, CompanyRequest request) {
+        return companyRepository.findById(userId).map(company -> {
+            company.setName(request.getName());
+            company.setType(request.getType());
+            company.setPhone(request.getPhone());
+            company.setLocation(request.getLocation());
+            company.setSize(request.getSize());
 
-        Optional<Company> optionalCompany =
-                companyRepository.findByAuthUserId(authUserId);
-
-        if (optionalCompany.isEmpty()) {
-            return Optional.empty();
-        }
-
-        Company company = optionalCompany.get();
-
-        company.setName(name);
-        company.setPhone(phone);
-        company.setAddress(address);
-
-        return Optional.of(companyRepository.save(company));
+            return companyRepository.save(company);
+        });
     }
 }
