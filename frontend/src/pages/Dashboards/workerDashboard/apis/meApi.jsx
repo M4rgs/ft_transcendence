@@ -40,6 +40,6 @@ export function meApi () {
             });
     }, []);
 
-    return profile;
+    return [profile, setProfile];
 
 }

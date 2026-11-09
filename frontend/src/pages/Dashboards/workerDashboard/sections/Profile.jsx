@@ -16,7 +16,7 @@ const identityVerified = true;
 const professionalVerified = true;
 
 
-export function ProfileSection({profile, updateProfile, jobsData}) {
+export function ProfileSection({profile, setProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
     const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
@@ -66,7 +66,7 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                         accept="image/*"
                         ref={fileInputRef}
                         className="hidden"
-                        onChange={(e) => handleAvatarChange(e, updateProfile)}
+                        onChange={(e) => handleAvatarChange(e, setProfile)}
                     />
 
                     <button
@@ -107,11 +107,11 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location', 'About']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location, (profile.about || '...')]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location', 'about']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location', 'About']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location, (profile.about || '...')]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location', 'about']} setProfile={setProfile}/>
 
-                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} setProfile={setProfile}/>
 
-                    <ProfileForm title="Pricing" fields={['Minimum Price', 'Maximum Price', 'Emergency Price']} values={[profile.minimumRate, profile.maximumRate, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['minimumRate', 'maximumRate', 'emergencyPrice']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Pricing" fields={['Minimum Price', 'Maximum Price', 'Emergency Price']} values={[profile.minimumRate, profile.maximumRate, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['minimumRate', 'maximumRate', 'emergencyPrice']} setProfile={setProfile}/>
                 </div>
 
                 {/* Right Column*/}

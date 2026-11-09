@@ -29,10 +29,6 @@ export default function workerDashboard (){
           window.location.href = "/";
       }
     };
-  
-    const updateProfile = (updatedValues) => {
-      Object.assign(profile, updatedValues);
-    };
 
 
     
@@ -48,7 +44,7 @@ export default function workerDashboard (){
     const [profileOpen, setProfileOpen] = useState(false);
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard');
-
+    const [profile, setProfile] = meApi();
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
         { id: 'jobs', icon: Briefcase, label: 'Jobs' },
@@ -59,7 +55,7 @@ export default function workerDashboard (){
     ];
 
 
-    const profile = meApi();
+    // const profile = meApi();
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
 
@@ -154,7 +150,7 @@ export default function workerDashboard (){
         <div className="p-6">
           {(() => {
             const Section = sections[currentNav];
-            return <Section profile={profile} updateProfile={updateProfile} jobsData={jobsData} dataEarning={dataEarning}/>;
+            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning}/>;
           })()}
          </div>
 
