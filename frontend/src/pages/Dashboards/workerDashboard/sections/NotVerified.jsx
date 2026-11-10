@@ -2,7 +2,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-export function NotVerified(){
+export function NotVerified({status}){
     const navigate = useNavigate();
 
     return (
@@ -26,23 +26,37 @@ export function NotVerified(){
                     <path d="M5 20v-2a7 7 0 0 1 14 0v2" />
                     <path d="M18 4.5l2 2m0-2l-2 2" />
                     </svg>
-                    <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-amber-100 text-amber-600">
-                    !
+                    <span
+                        className={`absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white text-sm font-black ${
+                            status === "PENDING"
+                                ? "bg-amber-100 text-amber-600"
+                                : "bg-red-100 text-red-600"
+                        }`}
+                    >
+                        {status === "PENDING" ? "!" : "x"}
                     </span>
                 </div>
 
-                <span className="mt-5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800">
-                    Pendig Verification
+                <span
+                    className={`mt-5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
+                        status === "PENDING"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-red-100 text-red-700"
+                    }`}
+                >
+                    {status === "PENDING" ? "Pending Verification" : "Verification Declined"}
                 </span>
                 </div>
 
                 <div className="px-8 pb-8 pt-7 text-center">
                 <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                    We still verify your account
+                    {status === "PENDING" ? "We still verify your account" : "Your verification has been declined"}
                 </h2>
 
                 <p className="mt-3 text-sm leading-6 text-slate-500">
-                    We're sorry, but your account is still under verification. Our team is working hard to review your information and ensure that everything is in order. We appreciate your patience during this process.
+                    {status === "PENDING"
+                        ? "We're sorry, but your account is still under verification. Our team is working hard to review your information and ensure that everything is in order. We appreciate your patience during this process."
+                        : "We're sorry, but your verification has been declined. Please contact support for more information."} 
                 </p>
 
                 <button
