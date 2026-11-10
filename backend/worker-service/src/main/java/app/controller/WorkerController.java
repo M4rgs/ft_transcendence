@@ -11,6 +11,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
 import java.io.IOException;
 
 import org.springframework.http.MediaType;
@@ -105,47 +110,6 @@ public class WorkerController{
         
 
         return ResponseEntity.ok(infos);
-    }
-
-
-    @PatchMapping("/verefication/verify/{id}")
-    public ResponseEntity<String> setVerifiedWorker(@PathVariable Long id){
-
-        Worker worker =  workerRepository.findById(id).orElse(null);;
-
-        if (worker == null)
-            return ResponseEntity.status(401).body("worker not found !");
-
-        worker.setVerified("APPROVED");
-
-        return ResponseEntity.ok("worker verified !");
-    }
-
-    @PatchMapping("/verefication/decline/{id}")
-    public ResponseEntity<String> setDeclinedWorker(@PathVariable Long id){
-
-        Worker worker =  workerRepository.findById(id).orElse(null);
-
-        if (worker == null)
-            return ResponseEntity.status(401).body("worker not found !");
-
-        worker.setVerified("DECLINED");
-
-        return ResponseEntity.ok("worker declined !");
-    }
-
-    @GetMapping({"/getWorkers/", "getWorker/{id}"})
-    public ResponseEntity<?> getWorkers(@PathVariable(required = false) Long id){
-
-        Long finalId = (id != null ) ? id : 0L;
-
-        Worker worker = workerRepository.findById(finalId).orElse(null);
-
-        if (worker == null) 
-            return ResponseEntity.status(401).body("Worker not found !");
-
-        return ResponseEntity.ok(worker);
-        
     }
 
 }

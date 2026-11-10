@@ -102,6 +102,9 @@ public class SlotsController {
         if (worker == null)
             return ResponseEntity.notFound().build();
 
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
+
         List<WorkerSlot> entities = parseSlots(req.availableSlots(), worker);
 
         workerSlotRepository.deleteByWorkerId(id);
@@ -124,6 +127,9 @@ public class SlotsController {
 
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
+        
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
 
         List<WorkerSlot> slots = workerSlotRepository.findByWorkerId(id);
 
