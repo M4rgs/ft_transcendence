@@ -36,6 +36,9 @@ public class JobsController{
 
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
+        
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
 
         Map<String, Object> response = jobsService.getYearlyJobs(id, year);
 

@@ -75,11 +75,11 @@ export default function workerDashboard (){
 
 
     if (profile.verified === "PENDING") {
-        return <NotVerified />;
+        return <NotVerified status="PENDING" />;
     }
 
-    if (profile.verified === "REJECTED") {
-      return <NotVerified />;
+    if (profile.verified === "DECLINED") {
+      return <NotVerified status="DECLINED" />;
     }
 
     return (

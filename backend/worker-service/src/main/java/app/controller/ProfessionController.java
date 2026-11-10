@@ -48,6 +48,9 @@ public class ProfessionController{
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
 
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
+
         Set<String> profs = Set.of("Electrician", "Plumber", "Painter", "Mason", "Carpenter", "Welder", "Other");
 
         if (req.profession() != null && !req.profession().isBlank() && profs.contains(req.profession()))
