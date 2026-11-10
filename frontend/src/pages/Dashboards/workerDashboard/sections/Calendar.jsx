@@ -11,6 +11,7 @@ import {formatLongDay} from "../components/calendarComponents/calendarCalcul";
 import {toApiSlot} from "../components/calendarComponents/calendarCalcul";
 import {overlaps} from "../components/calendarComponents/calendarCalcul";
 import {isPast} from "../components/calendarComponents/calendarCalcul";
+import {isSlotExpired} from "../components/calendarComponents/calendarCalcul";
 import {getWeek} from "../components/calendarComponents/calendarCalcul";
 
 const START_HOUR = 8;
@@ -57,7 +58,13 @@ export function CalendarSection() {
           throw new Error("Request failed");
       
         const data = await response.json();
-        setSlots(data.map(fromApiSlot));
+        const normalizedSlots = data.map(fromApiSlot);
+        const activeSlots = normalizedSlots.filter((slot) => !isSlotExpired(slot));
+        setSlots(activeSlots);
+
+        if (activeSlots.length !== normalizedSlots.length) {
+          updateSlots(activeSlots);
+        }
       } catch {
         setError("Could not load your availability. Please try again.");
       }
@@ -66,6 +73,20 @@ export function CalendarSection() {
     useEffect(() => {
       fetchSlots();
     }, []);
+
+    useEffect(() => {
+      if (!slots.length) return;
+
+      const interval = setInterval(() => {
+        const activeSlots = slots.filter((slot) => !isSlotExpired(slot));
+
+        if (activeSlots.length !== slots.length) {
+          updateSlots(activeSlots);
+        }
+      }, 60000);
+
+      return () => clearInterval(interval);
+    }, [slots]);
 
   async function updateSlots(newSlots) {
     setSlots(newSlots);
