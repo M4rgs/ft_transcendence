@@ -70,7 +70,15 @@ export function isPast(date, hour) {
   const today = dateToString(now);
 
   if (date < today) return true;
-  return date === today && hour <= now.getHours();
+  if (date !== today) return false;
+
+  const currentTime = now.getHours() + now.getMinutes() / 60;
+  return hour <= currentTime;
+}
+
+export function isSlotExpired(slot, now = new Date()) {
+  const end = new Date(`${slot.date}T${slot.end}:00`);
+  return end <= now;
 }
 
 export function getWeek(dateString) {
