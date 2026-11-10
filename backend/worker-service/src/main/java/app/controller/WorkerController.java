@@ -4,7 +4,10 @@ import app.entity.Worker;
 import app.dto.PricingRequest;
 import app.dto.InfromationsRequest;
 import app.dto.ProfessionRequest;
+import app.dto.FullInfosRequest;
+import app.dto.SlotDto;
 import app.repository.WorkerRepository;
+import app.repository.WorkerSlotRepository;
 import app.service.JwtService;
 
 import org.springframework.http.HttpHeaders;
@@ -17,6 +20,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
 import java.io.IOException;
+
+import java.util.List;
 
 import org.springframework.http.MediaType;
 import org.springframework.core.io.Resource;
@@ -53,10 +58,12 @@ public class WorkerController{
 
     private final JwtService jwtService;
     private final WorkerRepository workerRepository;
+    private final WorkerSlotRepository workerSlotRepository;
 
-    public WorkerController(WorkerRepository workerRepository, JwtService jwtService) {
+    public WorkerController(WorkerRepository workerRepository, JwtService jwtService, WorkerSlotRepository workerSlotRepository) {
         this.jwtService = jwtService;
         this.workerRepository = workerRepository;
+        this.workerSlotRepository = workerSlotRepository;
     }
 
     @PostMapping("/initialize/{id}")
@@ -110,6 +117,66 @@ public class WorkerController{
         
 
         return ResponseEntity.ok(infos);
+    }
+    @GetMapping("/profile/fullinfos/{id}")
+    public ResponseEntity<FullInfosRequest> getFullInfos(@PathVariable Long id) {
+        
+        Worker worker = workerRepository.findById(id).orElse(null);
+
+        if (worker == null)
+            return ResponseEntity.status(404).body(null);
+
+        List<SlotDto> slots = workerSlotRepository.findByWorkerId(id)
+            .stream()
+            .map(slot -> new SlotDto(
+                slot.getId(),
+                slot.getStart(),
+                slot.getEnd()
+            ))
+            .toList();
+
+        return ResponseEntity.ok(new FullInfosRequest(
+            worker.getId(),
+            worker.getFirstName(),
+            worker.getLastName(),
+            worker.getPhone(),
+            worker.getProfession(),
+            worker.getPrimarySkills(),
+            worker.getLocation(),
+            worker.getAvaiable(),
+            worker.getExperience(),
+            worker.getCompletedJobs(),
+            worker.getRating(),
+            worker.getMinimumRate(),
+            worker.getMaximumRate(),
+            worker.getEmergencyPrice(),
+            worker.getVerified(),
+            worker.getAbout(),
+            worker.getAvatar(),
+            worker.getLatitude(),
+            worker.getLongitude(),
+            slots
+        ));
+    }
+
+    @PutMapping("/profile/availablity")
+    public ResponseEntity<String> setAvailability(@CookieValue(value = "SESSION", required = false) String token, @RequestParam Boolean avaiable){  
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        Long id = Long.parseLong(jwtService.getUserId(token));
+
+        Worker worker = workerRepository.findById(id).orElse(null);
+
+        if (worker == null)
+            return ResponseEntity.status(404).body("worker not found");
+
+        worker.setAvaiable(avaiable);
+
+        workerRepository.save(worker);
+
+        return ResponseEntity.ok("Availability updated");
     }
 
 }
