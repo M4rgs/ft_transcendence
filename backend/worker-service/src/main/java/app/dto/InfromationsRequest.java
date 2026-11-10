@@ -14,4 +14,6 @@ public record InfromationsRequest(String firstName,
                                 double emergencyPrice,
                                 String verified,
                                 String about,
-                                String avatar) {}
+                                String avatar,
+                                LocalDateTime createdAt
+                                ) {}

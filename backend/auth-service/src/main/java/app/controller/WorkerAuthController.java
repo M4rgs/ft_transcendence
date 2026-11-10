@@ -85,13 +85,14 @@ public class WorkerAuthController {
         double maximumRate = req.getMaximumRate();
         double minimumRate = req.getMinimumRate();
         int experience = req.getExperience();
+        LocalDate createdAt = LocalDate.now();
 
         try 
         {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}",
                     user.getId(),
                     firstName,
                     lastName,
@@ -103,7 +104,9 @@ public class WorkerAuthController {
                     primarySkills,
                     maximumRate,
                     minimumRate,
-                    experience
+                    experience,
+                    createdAt
+
                 )
                 .retrieve()
                 .toBodilessEntity();
