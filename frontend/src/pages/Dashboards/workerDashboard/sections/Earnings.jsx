@@ -5,15 +5,15 @@ import {calculatePercentage} from "./Dashboard"
 
 import {
   ResponsiveContainer,
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
 } from 'recharts';
 
-export function  EarningSection ({dataEarning}) {
+export function  EarningSection ({dataEarning, profile}) {
     
 
 
@@ -35,6 +35,9 @@ export function  EarningSection ({dataEarning}) {
 
     const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
 
+    const tx=[['16 Sep','Youssef Benali','Electrical Repair','250 DH','Paid'],['15 Sep','Ahmed Amrani','Installation','450 DH','Paid'],['14 Sep','Sara Bennis','Panel Upgrade','750 DH','Pending'],['12 Sep','Omar Tazi','Lighting Repair','320 DH','Paid']];
+    const earningsOverYear = dataEarning?.monthlyEarnings ? dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) : 0;
+    
     return (
          <div className="space-y-6">
             <div className="flex items-start justify-between">
@@ -53,29 +56,74 @@ export function  EarningSection ({dataEarning}) {
               <Metric label="This Month" value={earningThisMonth + " DH"}  note={percntChange}/>
               <Metric label="This Week" value={earningThisWeek+ " DH"}/>
               <Metric label="Completed Jobs" value={completedJobs}/>
-              <Metric label="Average Job" value={avgEarn+ " DH"}/>
+              <Metric label="Average Earning" value={avgEarn+ " DH"}/>
             </div>
 
             <div className="w-full h-72 lg:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-gray-100 mt-2">
                   <h3 className="font-bold text-sm mb-4">Earnings Overview</h3>
                   <div className="mt-4 h-[calc(100%-2rem)]">
-                    <ResponsiveContainer width="100%" height="90%">
-                      <BarChart data={dataEarning?.monthlyEarnings || []} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="earningsColor" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stopColor="#FFBF00" stopOpacity=".25" />
-                            <stop offset="1" stopColor="#FFBF00" stopOpacity="0" />
-                          </linearGradient>
+                   <ResponsiveContainer width="100%" height={230}>
+                      <AreaChart data={dataEarning?.monthlyEarnings || []}><defs>
+                        <linearGradient id="earn" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stopColor="#FFBF00" stopOpacity=".25"/>
+                          <stop offset="1" stopColor="#FFBF00" stopOpacity="0"/>
+                        </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                        <XAxis dataKey="month" stroke="#6B7280" fontSize={10} />
-                        <YAxis stroke="#6B7280" fontSize={10} tickFormatter={(val) => `${val} DH`} />
-                        <Tooltip  formatter={(value) => [`${value} DH`, 'Earnings']} />
-                          <Bar type="monotone" dataKey="amount" stroke="#FFBF00" fill="#FFBF00"/>
-                      </BarChart>
+                        <CartesianGrid stroke="#f1f5f9" vertical={false}/>
+                          <XAxis dataKey="month" tick={{fontSize:10}} axisLine={false}/>
+                          <YAxis tick={{fontSize:10}} axisLine={false}/>
+                          <Tooltip/>
+                        <Area dataKey="amount" stroke="#FFBF00" fill="url(#earn)" strokeWidth={2}/>
+                      </AreaChart>
                     </ResponsiveContainer>
                   </div>
             </div>
+
+            
+
+
+
+            <div className="grid grid-cols-4 gap-5">
+              
+                <div className="col-span-3 bg-white border border-slate-100 rounded-2xl overflow-hidden">
+                  <div className="p-4 flex justify-between">
+                    <h3 className="font-bold text-sm">Payment History</h3>
+                    <button className="text-xs text-teal-700 font-bold">View all</button>
+                  </div>
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 text-slate-400">
+                      <tr>
+                        <th className="p-3">Date</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {tx.map(x => (
+                        <tr key={x[0] + x[1]}>
+                          {x.map((y, i) => (
+                            <td key={y} className={`p-3 ${i === 3 ? 'font-bold text-slate-800' : 'text-slate-600'}`}>
+                              {y}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+              </div>
+
+              <div className="space-y-4">         
+                <div className="bg-amber-700 text-white rounded-2xl p-5">
+                  <p className="text-xs text-amber-100">Total Earnings Over Year</p>
+                  <p className="text-2xl font-bold mt-2">{earningsOverYear.toLocaleString()} DH</p>
+                  <p className="text-[10px] text-amber-200 mt-2">Since January 2026</p>
+                </div>
+              </div>  
+
+            </div>
+
 
         </div>
     );
