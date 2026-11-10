@@ -18,6 +18,7 @@ import {jobsApi} from "./apis/jobsApi";
 import defaultAvatar from "../../../assets/images/default.jpg";
 
 export default function workerDashboard (){
+
     const handleLogout = async () => {
       try {
           await fetch("/api/auth/logout", {
@@ -55,8 +56,25 @@ export default function workerDashboard (){
         { id: 'settings', icon: Settings, label: 'Settings'}
     ];
 
+    const handleAvailabilityChange = async () => {
+      try {
+        const response = await fetch(`/api/worker/profile/availablity?avaiable=${!availability}`, {
+          method: "PUT",
+          credentials: "include",
+          headers: {
+              "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ available: !availability })
+        });
+        if (!response.ok) {
+          throw new Error("Failed to update availability");
+        }
+      } catch (error) {
+        console.error(error);
+      }
+      setAvailability(!availability);
+    };
 
-    // const profile = meApi();
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
 
@@ -73,13 +91,8 @@ export default function workerDashboard (){
         );
     }
 
-
-    if (profile.verified === "PENDING") {
-        return <NotVerified status="PENDING" />;
-    }
-
-    if (profile.verified === "DECLINED") {
-      return <NotVerified status="DECLINED" />;
+    if (profile.verified !== "APPROVED"){
+      return <NotVerified status={profile.verified} />;
     }
 
     return (
@@ -101,7 +114,7 @@ export default function workerDashboard (){
         <div className="mx-3 my-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-bold text-slate-700">Available now</span>
-            <div onClick={() => setAvailability(!availability)}
+            <div onClick={() => handleAvailabilityChange()}
               className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer ${availability ? 'bg-amber-600' : 'bg-slate-300'}`}>
               <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${availability ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </div>
