@@ -1,12 +1,32 @@
+import React, { useState, useEffect } from 'react';
 import {Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, XCircle, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Check, X as XIcon, Eye, ChevronRight} from "lucide-react";
 import {XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Area, AreaChart, BarChart, Bar} from "recharts";
 
-// ─── Stat Cards ────────────────────────────────────────────────────────────────
-const userStats = [
-  { label: "Total Users", value: "12,840", change: "+18%", trend: "up", icon: Users, color: "bg-blue-100 text-blue-600" },
-  { label: "Active Workers", value: "3,412", change: "+12%", trend: "up", icon: Wrench, color: "bg-orange-100 text-orange-600" },
-  { label: "Active Customers", value: "8,920", change: "+22%", trend: "up", icon: ShoppingBag, color: "bg-emerald-100 text-emerald-600" },
-  { label: "Companies", value: "508", change: "+8%", trend: "up", icon: Building, color: "bg-violet-100 text-violet-600" },
+const mapOverviewStats = (data) => [
+  {
+    label: 'Total Users',
+    value: data.totalUsers,
+    icon: Users,
+    color: 'bg-blue-100 text-blue-600',
+  },
+  {
+    label: 'Active Workers',
+    value: data.activeWorkers,
+    icon: Wrench,
+    color: 'bg-orange-100 text-orange-600',
+  },
+  {
+    label: 'Active Customers',
+    value: data.activeCustomers,
+    icon: ShoppingBag,
+    color: 'bg-emerald-100 text-emerald-600',
+  },
+  {
+    label: 'Companies',
+    value: data.activeCompanies,
+    icon: Building,
+    color: 'bg-violet-100 text-violet-600',
+  },
 ];
 
 const bookingStats = [
@@ -24,17 +44,6 @@ const StatCard = ({ stat }) => {
         <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${stat.color}`}>
           <Icon size={20} />
         </div>
-        <span className={`text-xs font-semibold flex items-center gap-0.5 px-2 py-1 rounded-full ${
-          stat.trend === "up"
-            ? "bg-teal-50 text-teal-600"
-            : "bg-red-50 text-red-500"
-        }`}>
-          {stat.trend === "up"
-            ? <ArrowUpRight size={12} />
-            : <ArrowDownRight size={12} />
-          }
-          {stat.change}
-        </span>
       </div>
       <p className="text-2xl font-bold text-slate-900 mb-0.5">{stat.value}</p>
       <p className="text-sm text-slate-400">{stat.label}</p>
@@ -156,6 +165,43 @@ const RecentDisputesCard = () => (
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 const AdminOverview = () => {
+
+  const [userStats, setUserStats] = useState([]);
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [statsError, setStatsError] = useState(null);
+
+  useEffect(() => {
+    const loadStats = async () => {
+    try
+    {
+      const res = await fetch('/api/admin/users/stats', {
+          credentials: 'include',
+        });
+      if (!res.ok)
+      {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      setUserStats(mapOverviewStats(data));
+    }
+    catch (e) 
+    {
+      setStatsError(e.message);
+    } 
+    finally 
+    {
+      setLoadingStats(false);
+    }
+    };
+    loadStats();
+  }, []);
+  if (loadingStats) {
+    return <div className="p-8">Loading overview...</div>;
+  }
+  
+  if (statsError) {
+    return <div className="p-8 text-red-600">Error: {statsError}</div>;
+  }
   return (
     <div className="p-6 space-y-6">
 

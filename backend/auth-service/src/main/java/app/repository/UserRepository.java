@@ -28,9 +28,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
                           @Param("search") String search,
                           Pageable pageable);
 
-    long countByisBannedTrue();
+    long countByIsBannedTrue();
+
+    long countByRoleAndIsBannedFalse(String role);
         
-    long countByisBannedFalse();
+    long countByIsBannedFalse();
         
     long countByCreatedAtAfter(LocalDateTime date);
 
