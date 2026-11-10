@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "mvn": "^3.5.0",
-    "recharts": "^3.10.1"
-  }
-}

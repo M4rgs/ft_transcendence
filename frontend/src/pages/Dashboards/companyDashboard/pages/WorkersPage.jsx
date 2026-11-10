@@ -188,15 +188,19 @@ function WorkerCard({ worker , onViewProfile, onAddToProject}) {
           onClick={() => onViewProfile(worker)}
           className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
         >
-          View Profile
+          <span>
+           View Profile
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => onAddToProject(worker)}
-          className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-violet-700"
+          className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-medium transition hover:bg-violet-700"
         >
-          + Add to Project
+          <span className="text-white">
+            + Add to Project
+          </span>
         </button>
       </div>
     </article>

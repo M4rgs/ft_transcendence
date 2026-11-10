@@ -42,9 +42,9 @@ public class CompanyController {
         Long userId = Long.parseLong(jwtService.getUserId(token));
 
         Company comp = companyRepository.findById(userId).orElse(null);
-
-        if (comp == null)
-            return ResponseEntity.status(401).body("company not found !");
+        if (comp == null) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(comp); 
 
         // return companyService.getCompanyById(userId)
