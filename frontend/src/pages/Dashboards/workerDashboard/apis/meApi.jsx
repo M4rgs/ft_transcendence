@@ -2,10 +2,12 @@
 import { useState, useEffect } from "react";
 
 export function meApi () {
-    const [profile, setProfile] = useState({firstname: "", lastname: "", phone: "", primarySkills: "", location: "", experience: 0, completedJobs: 0, rating: 0, minimumRate: 0,  maximumRate: 0, emergencyPrice:0, verified:false});
+    const [profile, setProfile] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
     
     useEffect(() => {
-    
+        let isMounted = true;
+
         fetch("/api/worker/profile/me", {
             method: "GET",
             credentials: "include"
@@ -17,6 +19,9 @@ export function meApi () {
                 return response.json();
             })
             .then(data => {
+                if (!isMounted) 
+                    return;
+
                 setProfile({
                     firstname: data.firstName,
                     lastname: data.lastName,
@@ -37,9 +42,18 @@ export function meApi () {
             })
             .catch(error => {
                 console.error("Request failed:", error);
+            })
+            .finally(() => {
+                if (isMounted) {
+                    setIsLoading(false);
+                }
             });
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
-    return profile;
+    return [profile, setProfile, isLoading];
 
 }

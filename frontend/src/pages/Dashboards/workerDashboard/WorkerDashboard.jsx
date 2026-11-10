@@ -9,14 +9,16 @@ import {SettingSection} from "./sections/Setting";
 import {ProfileSection} from "./sections/Profile";
 import {EarningSection} from "./sections/Earnings";
 import {JobsSection} from "./sections/Jobs";
+import {NotVerified} from "./sections/NotVerified";
 
 import {meApi} from "./apis/meApi";
+import {getPortfolio} from "./apis/portfolioApi";
 import {earningsApi} from "./apis/earningsApi";
 import {jobsApi} from "./apis/jobsApi";
-
 import defaultAvatar from "../../../assets/images/default.jpg";
 
 export default function workerDashboard (){
+
     const handleLogout = async () => {
       try {
           await fetch("/api/auth/logout", {
@@ -28,10 +30,7 @@ export default function workerDashboard (){
           window.location.href = "/";
       }
     };
-  
-    const updateProfile = (updatedValues) => {
-      Object.assign(profile, updatedValues);
-    };
+
 
     
     const sections = {
@@ -46,6 +45,7 @@ export default function workerDashboard (){
     const [profileOpen, setProfileOpen] = useState(false);
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard');
+    const [profile, setProfile, isLoading] = meApi();
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -56,12 +56,44 @@ export default function workerDashboard (){
         { id: 'settings', icon: Settings, label: 'Settings'}
     ];
 
+    const handleAvailabilityChange = async () => {
+      try {
+        const response = await fetch(`/api/worker/profile/availablity?avaiable=${!availability}`, {
+          method: "PUT",
+          credentials: "include",
+          headers: {
+              "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ available: !availability })
+        });
+        if (!response.ok) {
+          throw new Error("Failed to update availability");
+        }
+      } catch (error) {
+        console.error(error);
+      }
+      setAvailability(!availability);
+    };
 
-    const profile = meApi();
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
 
-    const avatar =  profile?.avatar ?  `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
+    const avatar =  profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
+    
+    if (isLoading || !profile) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-slate-50">
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
+                    <span className="text-sm font-medium text-slate-600">Loading your profile...</span>
+                </div>
+            </div>
+        );
+    }
+
+    if (profile.verified !== "APPROVED"){
+      return <NotVerified status={profile.verified} />;
+    }
 
     return (
     <div className="h-screen flex bg-slate-50 overflow-hidden">  
@@ -82,7 +114,7 @@ export default function workerDashboard (){
         <div className="mx-3 my-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs font-bold text-slate-700">Available now</span>
-            <div onClick={() => setAvailability(!availability)}
+            <div onClick={() => handleAvailabilityChange()}
               className={`relative w-9 h-5 rounded-full transition-colors cursor-pointer ${availability ? 'bg-amber-600' : 'bg-slate-300'}`}>
               <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${availability ? 'translate-x-4' : 'translate-x-0.5'}`} />
             </div>
@@ -152,7 +184,7 @@ export default function workerDashboard (){
         <div className="p-6">
           {(() => {
             const Section = sections[currentNav];
-            return <Section profile={profile} updateProfile={updateProfile} jobsData={jobsData} dataEarning={dataEarning}/>;
+            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning}/>;
           })()}
          </div>
 

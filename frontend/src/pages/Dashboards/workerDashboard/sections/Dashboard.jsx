@@ -88,7 +88,7 @@ export function  DashboardSection ({profile, updateProfile, dataEarning, jobsDat
                   
                 <div className="bg-amber-700 rounded-2xl h-[255px] p-6 text-white" >
 
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center justify-between mb-1">
                     <div>
                       <p className="text-amber-200 text-xs font-medium uppercase tracking-wide">Earnings this month</p>
                       <div className="text-4xl font-bold mt-1">{earningThisMonth} <span className="text-2xl font-normal text-amber-200">DH</span></div>
@@ -99,8 +99,8 @@ export function  DashboardSection ({profile, updateProfile, dataEarning, jobsDat
                   </div>
                   <div className="grid grid-cols-2 gap-3 border-t border-amber-600 pt-4">
                     <div>
-                      <div className="text-amber-200 text-xs">Profile views</div>
-                      <div className="font-bold text-lg">326</div>
+                      <div className="text-amber-200 text-xs">Completed Jobs</div>
+                      <div className="font-bold text-lg">{jobStats.completed}</div>
                     </div>
                     <div>
                       <div className="text-amber-200 text-xs">Avg per job</div>

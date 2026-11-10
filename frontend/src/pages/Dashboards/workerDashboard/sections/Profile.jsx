@@ -1,13 +1,13 @@
 import { useState, useRef } from "react";
-import {ShieldCheck, Check, Upload, Pencil} from "lucide-react";
+import {ShieldCheck, Check, Upload, Pencil,Trash2} from "lucide-react";
 import { handleAvatarChange } from "../apis/uploadApi";
 import {ProfileForm} from "../components/profileComponents/profileForm";
 import {Button} from "../components/profileComponents/profileForm";
 import {PublicPreview} from "../components/profileComponents/publicPreview"
 import defaultAvatar from "../../../../assets/images/default.jpg";
-import noUpload from "../../../../assets/images/no_upload.jpg";
-
-
+import {handlePortfolioUpload} from "../apis/portfolioApi"
+import {getPortfolio} from "../apis/portfolioApi";
+import {handlePortfolioDelete} from "../apis/portfolioApi";
 const email = "itstaha0000@gmail.com" //profile
 
 
@@ -15,11 +15,13 @@ const emailVerified = true;
 const identityVerified = true;
 const professionalVerified = true;
 
-export function ProfileSection({profile, updateProfile, jobsData}) {
+
+export function ProfileSection({profile, setProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
     const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
     const fileInputRef = useRef(null);
+    const [portfolio, setPortfolio] = getPortfolio();
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
         (total, month) => ({
@@ -64,7 +66,7 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                         accept="image/*"
                         ref={fileInputRef}
                         className="hidden"
-                        onChange={(e) => handleAvatarChange(e, updateProfile)}
+                        onChange={(e) => handleAvatarChange(e, setProfile)}
                     />
 
                     <button
@@ -105,11 +107,11 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location', 'About']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location, (profile.about || '...')]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location', 'about']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location', 'About']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location, (profile.about || '...')]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location', 'about']} setProfile={setProfile}/>
 
-                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} setProfile={setProfile}/>
 
-                    <ProfileForm title="Pricing" fields={['Minimum Price', 'Maximum Price', 'Emergency Price']} values={[profile.minimumRate, profile.maximumRate, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['minimumRate', 'maximumRate', 'emergencyPrice']} updateProfile={updateProfile}/>
+                    <ProfileForm title="Pricing" fields={['Minimum Price', 'Maximum Price', 'Emergency Price']} values={[profile.minimumRate, profile.maximumRate, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['minimumRate', 'maximumRate', 'emergencyPrice']} setProfile={setProfile}/>
                 </div>
 
                 {/* Right Column*/}
@@ -137,20 +139,38 @@ export function ProfileSection({profile, updateProfile, jobsData}) {
                     
 
                     {/* Portfolio */}
-                    <div className="bg-white border border-slate-100 w-175 rounded-2xl p-5">
+                    <div className="bg-white border border-slate-100 rounded-2xl p-5">
                         <h3 className="font-bold text-sm">Portfolio</h3>
-                    
+
                         <div className="grid grid-cols-2 gap-2 mt-3">
-                            {[1, 2, 3].map(x => (
-                                <div key={x} className="h-31 border rounded-xl w-80 border-rounded border-slate-300 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
-                                    <img src={noUpload} className="h-30 w-80 rounded-xl bg-slate-100 flex items-center "/>  {/* mn b3d ghadi ndir map of igames from backend bach ndirhom hna */}
+                            {portfolio?.map((image, index) => (
+                                <div key={image.id} className="relative w-full aspect-square overflow-hidden rounded-xl border border-slate-300 bg-slate-100 group">
+                                    <img
+                                        src={`/api/worker/profile/portfolio/${image.workerId}/${image.imagePath.split('/').pop()}`}
+                                        alt={`Portfolio ${index + 1}`}
+                                        className="w-full h-full object-cover"
+                                    />
+
+                                    <button
+                                        onClick={() => handlePortfolioDelete(image.id, setPortfolio)}
+                                        className="absolute top-2 right-2 p-2 bg-white/90 text-red-500 rounded-lg shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500 hover:text-white"
+                                        title="Delete photo"
+                                    >
+                                        <Trash2 size={15} />
+                                    </button>
                                 </div>
                             ))}
 
-                            <button className="h-30 w-80 rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 text-[10px]">
+                            <label className="w-full aspect-square rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 text-[10px] cursor-pointer hover:bg-slate-50">
                                 <Upload size={17} />
                                 Upload
-                            </button>
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    className="hidden"
+                                    onChange={(e) => handlePortfolioUpload(e, setPortfolio)}
+                                />
+                            </label>
                         </div>
                     </div>
                 </div>

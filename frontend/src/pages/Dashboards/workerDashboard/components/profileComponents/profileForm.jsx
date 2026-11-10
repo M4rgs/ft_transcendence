@@ -9,7 +9,7 @@ export const Button = ({children,primary,onClick,danger}) =>
 
 
 
-export function ProfileForm({title, fields, values, endpoint, fieldKeys, updateProfile})
+export function ProfileForm({title, fields, values, endpoint, fieldKeys, setProfile})
 {
     const [formValues, setFormValues] = useState(values.map(String));
     const [savedValues, setSavedValues] = useState(values.map(String));
@@ -58,7 +58,7 @@ export function ProfileForm({title, fields, values, endpoint, fieldKeys, updateP
                     updatedValues[key] = value;
             });
 
-            updateProfile(updatedValues);
+            setProfile(prev => ({...prev, ...updatedValues}));
 
             setSavedValues([...formValues]);
             setEditing(false);

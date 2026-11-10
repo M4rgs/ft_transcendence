@@ -57,6 +57,9 @@ public class UploadController{
 
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
+        
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
 
         if (file.isEmpty())
             return ResponseEntity.badRequest().body("Please select a photo!");
