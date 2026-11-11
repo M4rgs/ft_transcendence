@@ -287,12 +287,13 @@ export default function CustomerSections({
         return <SupportPage demoBookings={demoBookings} />;
       default:
         return (
-          <DashboardSection
-            navigate={navigate}
-            onOpenWorker={onOpenWorker}
-            onOpenBooking={setBookingDetail}
-            cityName={cityName}
-          />
+          // <DashboardSection
+          //   navigate={navigate}
+          //   onOpenWorker={onOpenWorker}
+          //   onOpenBooking={setBookingDetail}
+          //   cityName={cityName}
+          // />
+          <></>
         );
     }
   };

@@ -62,6 +62,12 @@ public class LoginController {
             error.put("message", "Invalid email or password");
             return ResponseEntity.status(401).body(error);
         }
+
+        if (user.isBanned){
+            Map<String, String> error = new HashMap<>();
+            error.put("message", "This account has been banned for violating our platform's Terms of Service. If you believe this was a mistake, please contact support");
+            return ResponseEntity.status(403).body(error); 
+        }
         
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
 

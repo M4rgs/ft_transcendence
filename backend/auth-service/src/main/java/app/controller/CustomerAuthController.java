@@ -4,6 +4,7 @@ import app.model.CustomerRequest;
 import app.model.User;
 import app.repository.UserRepository;
 import app.service.JwtService;
+import app.model.InitializeCustomerRequest
 
 import jakarta.validation.Valid;
 
@@ -22,16 +23,21 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Cookie;
 
+import org.springframework.web.client.RestClient;
+
 @RestController
 public class CustomerAuthController {
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+    private final RestClient.Builder restClientBuilder;
+    private final InitializeCustomerRequest initializeCustomerRequest;
 
-    public CustomerAuthController(UserRepository userRepository, JwtService jwtService) {
+    public CustomerAuthController(UserRepository userRepository, JwtService jwtService, InitializeCustomerRequest initializeCustomerRequest) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.initializeCustomerRequest = initializeCustomerRequest;
     }
 
 
@@ -64,17 +70,28 @@ public class CustomerAuthController {
                 encoder.encode(req.getPassword())
         );
 
+
+
+        InitializeCustomerRequest customerRequest = new InitializeCustomerRequest();
+
+        customerRequest.setId(user.getId());
+        customerRequest.setFirstName(firstName);
+        customerRequest.setLastName(lastName);
+        customerRequest.setPhonenumber(phonenumber);
+        customerRequest.setEmail(email);
+
+
         try{
             restClientBuilder.build()
             .post()
-            .uri(
-                "http://customer-service:8891/api/customer"
-            )
-
+            .uri("http://customer-service:8891/api/customer/initialize")
+            .body(customerRequest)
+            .retrieve()
+            .toBodilessEntity();
         }
         catch(Exception e){
-
-
+            userRepository.delete(user);
+            return ResponseEntity.status(503).body("Worker initialization failed");
         }
 
         userRepository.save(user);
