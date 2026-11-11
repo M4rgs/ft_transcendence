@@ -188,15 +188,19 @@ function WorkerCard({ worker , onViewProfile, onAddToProject}) {
           onClick={() => onViewProfile(worker)}
           className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
         >
-          View Profile
+          <span>
+           View Profile
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => onAddToProject(worker)}
-          className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-violet-700"
+          className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-medium transition hover:bg-violet-700"
         >
-          + Add to Project
+          <span className="text-white">
+            + Add to Project
+          </span>
         </button>
       </div>
     </article>
@@ -299,7 +303,9 @@ function WorkerProfileModal({ worker, onClose }) {
           onClick={onClose}
           className="mt-5 w-full rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
         >
-          Close Profile
+          <span className="text-white">
+            Close Profile
+          </span>
         </button>
       </section>
     </div>
@@ -444,7 +450,9 @@ function AddToProjectModal({
               type="submit"
               className="rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
             >
+            <span className="text-white">
               Confirm Assignment
+            </span>
             </button>
           </div>
         </form>

@@ -582,10 +582,10 @@ export default function ReportsPage() {
             <button
               type="button"
               onClick={handleExportSelectedPDF}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border text-white border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold  hover:bg-slate-50"
             >
               <Download size={12} />
-              Export PDF
+                Export PDF  
             </button>
 
             <button
@@ -845,9 +845,11 @@ export default function ReportsPage() {
                   exportReportPDF(viewReport);
                   setMessage("PDF downloaded.");
                 }}
-                className="flex-1 rounded-lg bg-violet-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-violet-700"
+                className="flex-1 rounded-lg bg-violet-600 px-3 py-2.5 text-xs font-semibold text-white  hover:bg-violet-700"
               >
-                Export PDF
+                <span className="text-white">
+                  Export PDF
+                </span>
               </button>
 
               <button

@@ -70,6 +70,24 @@ services:
     env_file:
       - .env
   
+  company-service:
+    build: ./backend/company-service
+    container_name: company-service
+    depends_on:
+      databas:
+        condition: service_healthy
+    restart: always
+    networks:
+      - my-back
+    ports:
+      - "8891:8891"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/company_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
+
   databas:
     build: ./backend/databas
     container_name: databas
