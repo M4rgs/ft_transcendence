@@ -8,8 +8,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import app.dto.WorkerVerificationStatsResponse;
 import app.service.AdminGuard;
-import app.service.AdminUserService;
+import app.service.AdminVerificationService;
 import app.service.JwtService;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -17,13 +18,13 @@ import jakarta.servlet.http.HttpServletRequest;
 public class AdminVerificationController {
     private final AdminGuard adminGuard;
     private final JwtService jwtService;
-    private final AdminUserService adminService;
+    private final AdminVerificationService verificationService;
 
-    public AdminVerificationController(AdminGuard adminGuard, JwtService jwtService, AdminUserService adminService)
+    public AdminVerificationController(AdminGuard adminGuard, JwtService jwtService, AdminVerificationService verificationService)
     {
         this.adminGuard = adminGuard;
         this.jwtService = jwtService;
-        this.adminService = adminService;
+        this.verificationService = verificationService;
     }
 
     
@@ -41,7 +42,7 @@ public class AdminVerificationController {
             }
         }
         adminGuard.check(token);
-        return ResponseEntity.ok(adminService.getPendingVerifications());
+        return ResponseEntity.ok(verificationService.getPendingVerifications());
     }
 
     @PatchMapping("/api/admin/verifications/{id}/approve")
@@ -59,7 +60,7 @@ public class AdminVerificationController {
         adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
-        return ResponseEntity.ok(adminService.approveVerification(adminId, id));
+        return ResponseEntity.ok(verificationService.approveVerification(adminId, id));
     }
 
     public static class RejectRequest 
@@ -84,6 +85,24 @@ public class AdminVerificationController {
         adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
-        return ResponseEntity.ok(adminService.rejectVerification(adminId, id, body.getReason()));
+        return ResponseEntity.ok(verificationService.rejectVerification(adminId, id, body.getReason()));
+    }
+    @GetMapping("/api/admin/verifications/stats")
+    public ResponseEntity<WorkerVerificationStatsResponse> getStats(
+            HttpServletRequest request)
+    {
+        Cookie[] cookies = request.getCookies();
+        String token = null;
+
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("SESSION".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
+        }
+        adminGuard.check(token);
+        return ResponseEntity.ok(verificationService.getVerificationStats());
     }
 }

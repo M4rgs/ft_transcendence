@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, XCircle, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Check, X as XIcon, Eye, ChevronRight} from "lucide-react";
 import {XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Area, AreaChart, BarChart, Bar} from "recharts";
 

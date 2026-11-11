@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Eye, Ban, Check, MoreHorizontal, Building } from 'lucide-react';
 
 const userStats = [

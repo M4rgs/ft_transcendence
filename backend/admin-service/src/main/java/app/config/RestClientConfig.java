@@ -12,4 +12,9 @@ public class RestClientConfig {
     {
         return RestClient.create(authBaseUrl);
     }
+    @Bean
+    public RestClient workerClient(@Value("${worker.service.base-url}") String workerBaseUrl)
+    {
+        return RestClient.create(workerBaseUrl);
+    }
 }
