@@ -2,12 +2,13 @@ import { useNavigate } from "react-router-dom";
 import {Search, Bell, ChevronDown, User, Edit3, BookOpen, BarChart3, LogOut,  Settings, HelpCircle, FastForward} from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Logo } from "../../../../Home/LandingPage";
+import { useNotifications } from "../Notifications/hooks/useNotifications";
 
 
 const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250"
 
 
-export default function Header ({ go }){
+export default function Header ({ go, unreadCount }){
 
     const [ search, setSearch ] = useState("");
     const [ profileOpen, setProfileOpen ] = useState(null);
@@ -15,6 +16,9 @@ export default function Header ({ go }){
     const [EditProfileRequested, setEditProfileRequested] = useState(false);
     const navigate = useNavigate();
     const menuRef = useRef(null);
+
+    
+    // const badge = id === "messages" ?  unreadMessageCount == 0 ? "" : unreadMessageCount : id === "notifications" ? unreadCount == 0 ? "" : unreadCount  : "";
 
     useEffect(()=> {
 
@@ -50,12 +54,17 @@ export default function Header ({ go }){
                 />
             </div>
             <div className="ml-auto flex items-center gap-2">
-                <button 
+                <button
                     onClick={() => go("notifications")}
                     className="relative flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50"
-                >   
+                >
                     <Bell size={18} />
-                    <span className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50" />
+
+                    {unreadCount > 0 && (
+                        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                            {unreadCount > 9 ? "9+" : unreadCount}
+                        </span>
+                    )}
                 </button>
 
                 <div className="relative" ref={menuRef}>

@@ -11,12 +11,12 @@ const navIthem = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "map", label: "Find Workers / Map", icon: Map },
     { id: "bookings", label: "My Bookings", icon: BookOpen },
-    { id: "messages", label: "Messages", icon: MessageSquare, badge: 2 }, // badge if notifiction tag
+    { id: "messages", label: "Messages", icon: MessageSquare }, // badge if notifiction tag
     { id: "favorites", label: "Favorite Workers", icon: Heart },
     { id: "reviews", label: "My Reviews", icon: Star },
     { id: "spending", label: "Spending & Activity", icon: BarChart3 },
     { id: "feedback", label: "Worker Feedback", icon: UsersRound },
-    { id: "notifications", label: "Notifications", icon: Bell, badge: 3 },
+    { id: "notifications", label: "Notifications", icon: Bell },
     { id: "profile", label: "My Profile", icon: User },
     { id: "settings", label: "Settings", icon: Settings },
     { id: "support", label: "Help & Support", icon: HelpCircle },
@@ -69,7 +69,7 @@ export default function CustomerDashboard (){
 
     const onOpenWorker = (worker) => {
         setSelectedWorker(worker);
-        navigate(`/customer/workers/${ worker.id}`);
+        navigate(`/customer/workers/${worker.id}`);
     };
 
 
@@ -131,7 +131,7 @@ export default function CustomerDashboard (){
                 </div>
             </aside>
             <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                <Header go={go} />
+                <Header go={go}  unreadCount={unreadCount} />
 
                 <div className="flex-1 overflow-y-auto p-4 md:p-6">
                     < CustomerSections 
@@ -153,19 +153,19 @@ export default function CustomerDashboard (){
                 <nav className="flex shrink-0 items-center justify-around border-t border-slate-100 bg-white px-2 py-1 md:hidden">
                     {mobileNavItems.map(({ id, label, icon: Icon }) => (
                         <button
-                        key={id}
-                        onClick={() => go(id)}
-                        className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
-                            active === id
-                            ? "!text-teal-700"
-                            : "text-slate-400 hover:text-teal-600"
-                        }`}
+                            key={id}
+                            onClick={() => go(id)}
+                            className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
+                                active === id
+                                ? "!text-teal-700"
+                                : "text-slate-400 hover:text-teal-600"
+                            }`}
                         >
-                        <Icon size={19} />
+                            <Icon size={19} />
 
-                        <span className="text-[10px] font-semibold">
-                            {label}
-                        </span>
+                            <span className="text-[10px] font-semibold">
+                                {label}
+                            </span>
                         </button>
                     ))}
                 </nav>

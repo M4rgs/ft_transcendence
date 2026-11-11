@@ -9,7 +9,6 @@ function NotificationsPage({navigate, notifications, loading, markAsRead, markAl
   
     const [active, setActive] = useState("All");
 
-    
 
     const categories = [
         "All",
@@ -65,7 +64,6 @@ function NotificationsPage({navigate, notifications, loading, markAsRead, markAl
         if (!notification.isRead) {
             await markAsRead(notification.id);
         }
-
         open(notification);
     };
 

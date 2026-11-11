@@ -34,31 +34,35 @@ export const notificationData = [
 ];
 
 
+
 let notifications = [...notificationData];
 
 export const notificationService = {
-    async getAll() {
-        return {
-        notifications: [...notifications],
-        };
-    },
+  
+  async getAll() {
+    return {
+      notifications: [...notifications],
+    };
+  },
 
-    async markAsRead(id) {
-        notifications = notifications.map((notification) =>
-        notification.id === id
-            ? { ...notification, isRead: true }
-            : notification
-        );
+  async markAsRead(id) {
+    notifications = notifications.map((notification) =>
+      notification.id === id
+        ? { ...notification, isRead: true }
+        : notification
+    );
 
-        return notifications;
-    },
+    return notifications.find(
+      (notification) => notification.id === id
+    );
+  },
 
-    async markAllAsRead() {
-        notifications = notifications.map((notification) => ({
-            ...notification,
-            isRead: true,
-        }));
+  async markAllAsRead() {
+    notifications = notifications.map((notification) => ({
+      ...notification,
+      isRead: true,
+    }));
 
-        return notifications;
-    },
+    return [...notifications];
+  },
 };
