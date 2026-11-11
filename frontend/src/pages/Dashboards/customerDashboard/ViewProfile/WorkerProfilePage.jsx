@@ -1,12 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
 
-import { worker as workers } from "../Customer/CustomerSections";
+import { worker as workers } from "../data/mockData";
 import Wunavailable from "./Wunavailable";
 import WorkerProfile from "./WorkerProfile";
 
 
 
-// request fetch for the profile page to get the info 
+// request fetch for the profile page to get the info  by id  
 
 
 export default function WorkerProfilePage() {

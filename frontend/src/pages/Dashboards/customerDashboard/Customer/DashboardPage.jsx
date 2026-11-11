@@ -3,6 +3,77 @@ import { CalendarDays, CheckCircle2, WalletCards, Heart, Trash2, MapPin, CircleD
 
 
 
+const customer = 
+{
+  "customer": {
+    "id": 1,
+    "fullName": "Youssef Hajji",
+    "email": "youssef@example.com",
+    "avatarUrl": "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
+    "verificationStatus": "VERIFIED",
+    "profileCompletion": 92,
+    "city": "Maarif"
+  },
+
+  "stats": {
+    "totalBookings": 28,
+    "averageRating": 4.0,
+    "completedJobs": 23,
+    "completionRate": 82,
+    "totalSpending": 8500,
+    "previousSpending": 12,
+    "favoriteWorkers": 6,
+    "availableFavoriteWorkers": 2,
+    "nearbyWorkers": 5
+  },
+
+  "upcomingBooking": {
+    "id": 25,
+    "date": "2026-11-10",
+    "time": "15:30",
+    "status": "CONFIRMED",
+    "task": "Kitchen electrical repair",
+    "price": 250,
+    "worker": {
+      "id": 15,
+      "fullName": "Ahmed",
+      "avatarUrl": "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250",
+      "skill": "Electrician",
+      "location": "Maarif, Casablanca"
+    }
+  },
+
+  "activity": [
+    {
+      "id": 1,
+      "type": "BOOKING_ACCEPTED",
+      "title": "Booking accepted",
+      "description": "Ahmed confirmed your electrical repair",
+      "createdAt": "2026-11-09T10:30:00"
+    },
+    {
+      "id": 2,
+      "type": "WORKER_ARRIVING",
+      "title": "Worker arriving",
+      "description": "Ahmed is 8 minutes away",
+      "createdAt": "2026-11-09T10:20:00"
+    },
+    {
+      "id": 3,
+      "type": "JOB_COMPLETED",
+      "title": "Job completed",
+      "description": "Living room painting was completed",
+      "createdAt": "2026-11-07T14:00:00"
+    },
+    {
+      "id": 4,
+      "type": "NEW_MESSAGE",
+      "title": "New message",
+      "description": "Omar replied to your question",
+      "createdAt": "2026-11-06T11:00:00"
+    }
+  ]
+}
 
 
 
@@ -142,7 +213,6 @@ export function WorkerMiniCard({ worker, onOpen, onRemove, navigate }) {
 
 export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBooking, demoBookings, bookings, cityName}){
 
-    
 
     const name = "youssef"; // fetch data backend
     const nameWorker = " l9ra3 wald l9awad" // fetch data beckend 
@@ -161,7 +231,7 @@ export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBo
     const workerlocation = "Maarif, Casablanca"; // fetch data backend
     const taskprix = 250; // fetch data backend
     const numberofworkerclosetocustomerAria = 5; 
-    const custonerCity = "Maarif"
+    const custonerCity = "Maarif" ;
     // fetch cutomer data 
     const activity = [
         ["Booking accepted", "Ahmed confirmed your electrical repair", "8 min ago"],
@@ -171,7 +241,6 @@ export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBo
     ];
 
     
-
 
     return (
 

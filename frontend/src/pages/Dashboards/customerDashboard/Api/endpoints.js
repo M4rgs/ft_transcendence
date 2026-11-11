@@ -1,32 +1,38 @@
-
-
 const API_ENDPOINTS = {
-
   CUSTOMER: {
-    PROFILE: "/api/customers/profile",
-    ADDRESSES: "/api/customers/addresses",
-    PREFERENCES: "/api/customers/preferences",
-    FAVORITES: "/api/customers/favorites",
+    DASHBOARD: "/api/customer/dashboard",
+    PROFILE: "/api/customer/profile",
+    ADDRESSES: "/api/customer/addresses",
+    ADDRESS_BY_ID: (id) => `/api/customer/addresses/${id}`,
+    PREFERENCES: "/api/customer/preferences",
+    FAVORITES: "/api/customer/favorites",
+    FAVORITE_BY_WORKER_ID: (workerId) => `/api/customer/favorites/${workerId}`,
+    BOOKINGS: "/api/customer/bookings",
+    REVIEWS: "/api/customer/reviews",
+    SPENDING: "/api/customer/spending",
+    FEEDBACK: "/api/customer/feedback",
   },
 
   WORKER: {
-    BASE: "/api/workers",
-    SEARCH: "/api/workers/search",
+    BASE: "/api/worker",
+    SEARCH: "/api/worker/search",
+    BY_ID: (id) => `/api/worker/${id}`,
   },
 
   BOOKING: {
-    BASE: "/api/bookings",
-    MY_BOOKINGS: "/api/bookings/my-bookings",
+    BASE: "/api/customer/bookings",
+    MY_BOOKINGS: "/api/customer/bookings/my-bookings",
+    BY_ID: (id) => `/api/customer/bookings/${id}`,
   },
 
   REVIEW: {
-    BASE: "/api/reviews",
-    MY_REVIEWS: "/api/reviews/my-reviews",
+    BASE: "/api/customer/reviews",
+    MY_REVIEWS: "/api/customer/reviews/my-reviews",
   },
 
   PAYMENT: {
-    BASE: "/api/spending",
-    HISTORY: "/api/spending/history",
+    BASE: "/api/customer/spending",
+    HISTORY: "/api/customer/spending/history",
   },
 };
 

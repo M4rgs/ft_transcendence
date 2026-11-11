@@ -64,6 +64,19 @@ public class CustomerAuthController {
                 encoder.encode(req.getPassword())
         );
 
+        try{
+            restClientBuilder.build()
+            .post()
+            .uri(
+                "http://customer-service:8891/api/customer"
+            )
+
+        }
+        catch(Exception e){
+
+
+        }
+
         userRepository.save(user);
         String token = jwtService.generateToken(user.getId() , user.getEmail(), user.getRole());
 
