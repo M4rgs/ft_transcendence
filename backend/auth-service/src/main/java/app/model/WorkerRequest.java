@@ -52,7 +52,7 @@ public class WorkerRequest {
     private double longitude;
 
     @NotBlank(message= "Skills must not be blank")
-    @Size(min = 3, max = 15, message = "Skills string is too long")
+    @Size(min = 3, max = 15, message = "Skills must be valid")
     private String primarySkills;
 
     @NotNull

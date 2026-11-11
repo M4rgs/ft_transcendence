@@ -10,7 +10,7 @@ import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
 import app.service.JwtService;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 
 import org.springframework.http.HttpHeaders;
@@ -70,7 +70,7 @@ public class WorkerController{
     }
 
     @PostMapping("/initialize/{id}")
-    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience, @RequestParam LocalDateTime createdAt) {
+    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience, @RequestParam LocalDate createdAt) {
 
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");

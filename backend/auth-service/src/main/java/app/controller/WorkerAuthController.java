@@ -13,6 +13,9 @@ import app.model.User;
 
 import java.util.Set;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
@@ -131,6 +134,12 @@ public class WorkerAuthController {
         return ResponseEntity.ok()
             .header("Set-Cookie", cookie.toString())
             .body("Registration completed!");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidation(MethodArgumentNotValidException e) {
+        return ResponseEntity.badRequest()
+            .body(e.getBindingResult().getFieldError().getDefaultMessage());
     }
 }
 

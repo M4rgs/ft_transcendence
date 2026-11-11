@@ -1,5 +1,5 @@
 package app.dto;
-
+import java.time.LocalDate;
 public record InfromationsRequest(String firstName,
                                 String lastName,
                                 String phone,
@@ -15,5 +15,5 @@ public record InfromationsRequest(String firstName,
                                 String verified,
                                 String about,
                                 String avatar,
-                                LocalDateTime createdAt
+                                LocalDate createdAt
                                 ) {}
