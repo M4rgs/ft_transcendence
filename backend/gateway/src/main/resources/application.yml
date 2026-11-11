@@ -19,14 +19,11 @@ spring:
               uri: http://admin-service:8890
               predicates:
                 - Path=/api/admin/**
-<<<<<<< HEAD
             - id: company-service
-              uri: http://company-service:8891
+              uri: http://company-service:8892
               predicates:
                 - Path=/api/company/**
-=======
             - id: customer-service
               uri: http://customer-service:8891
               predicates:
                 - Path=/api/customer/**
->>>>>>> 5c520e386ae8136b0d3739eaadceedc770f4de2d
