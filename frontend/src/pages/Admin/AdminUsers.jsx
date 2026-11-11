@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Eye, XIcon, Check, MoreHorizontal } from 'lucide-react';
 
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Search, SlidersHorizontal, Flag, ShieldCheck, Star } from 'lucide-react';
 
 const statsData = [

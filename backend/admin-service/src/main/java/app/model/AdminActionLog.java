@@ -24,6 +24,7 @@ public class AdminActionLog {
     @Column(nullable = false)
     private Long targetId;
 
+    @Column(length = 1000)
     private String reason;
 
     @CreationTimestamp

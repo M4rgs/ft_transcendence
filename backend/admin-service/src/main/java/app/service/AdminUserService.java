@@ -8,7 +8,6 @@ import app.dto.UserView;
 import app.model.AdminActionLog;
 import app.model.UserPageResponse;
 import app.repository.AdminActionLogRepository;
-import java.util.List;
 import app.model.UserStatsResponse;
 
 @Service 
@@ -22,10 +21,6 @@ public class AdminUserService {
         this.logRepo = logRepo;
     }
 
-    public List<UserView> getPendingVerifications() {
-        return authClient.getPendingVerifications();
-    }
-
     private void log(Long adminId, String action, Long targetId, String reason) 
     {
         AdminActionLog entry = new AdminActionLog();
@@ -35,17 +30,6 @@ public class AdminUserService {
         entry.setTargetId(targetId);
         entry.setReason(reason);
         logRepo.save(entry);
-    }
-    public String approveVerification(Long adminId, Long userId) {
-        String result = authClient.approveVerification(userId);
-        log(adminId, "APPROVE_VERIFICATION", userId, null);
-        return result;
-    }
-
-    public String rejectVerification(Long adminId, Long userId, String reason) {
-        String result = authClient.rejectVerification(userId, reason);
-        log(adminId, "REJECT_VERIFICATION", userId, reason);
-        return result;
     }
 
     public UserStatsResponse getUserStats() {

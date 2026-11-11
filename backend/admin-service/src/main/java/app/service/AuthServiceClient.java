@@ -1,15 +1,11 @@
 package app.service;
 
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import app.model.UserPageResponse;
 import app.model.UserStatsResponse;
 import app.dto.UserView;
-import app.dto.VerificationDecisionRequest;
-
-import java.util.List;
 
 @Service
 public class AuthServiceClient {
@@ -18,39 +14,6 @@ public class AuthServiceClient {
 
     public AuthServiceClient(RestClient authClient) {
         this.client = authClient;
-    }
-
-    // method 1: getPendingVerifications()
-    public List<UserView> getPendingVerifications() 
-    {
-        return client.get()
-            .uri("/api/auth/verifications/pending")
-            .retrieve()
-            .body(new ParameterizedTypeReference<List<UserView>>() {});
-    }
-    // method 2: approveVerification(Long id)
-
-    public String approveVerification(Long id)
-    {
-        VerificationDecisionRequest req = new VerificationDecisionRequest();
-        req.setStatus("approved");
-        return client.patch()
-            .uri("/api/auth/users/{id}/verification", id)
-            .body(req)
-            .retrieve()
-            .body(String.class);
-    }
-    // method 3: rejectVerification(Long id, String reason)
-    public String rejectVerification(Long id, String reason)
-    {
-        VerificationDecisionRequest req = new VerificationDecisionRequest();
-        req.setStatus("rejected");
-        req.setReason(reason);
-        return client.patch()
-            .uri("/api/auth/users/{id}/verification", id)
-            .body(req)
-            .retrieve()
-            .body(String.class);
     }
 
     public UserPageResponse getUsers(String role, String status, String search, int page, int size) 
