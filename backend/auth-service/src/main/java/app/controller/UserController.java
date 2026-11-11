@@ -70,9 +70,12 @@ public class UserController {
         LocalDateTime cutoff = LocalDateTime.now().minusDays(30);
         return new UserStatsResponse(
             userRepository.count(),
-            userRepository.countByisBannedFalse(),
-            userRepository.countByisBannedTrue(),
-            userRepository.countByCreatedAtAfter(cutoff)
+            userRepository.countByIsBannedFalse(),
+            userRepository.countByIsBannedTrue(),
+            userRepository.countByCreatedAtAfter(cutoff),
+            userRepository.countByRoleAndIsBannedFalse("worker"),
+            userRepository.countByRoleAndIsBannedFalse("customer"),
+            userRepository.countByRoleAndIsBannedFalse("company")
         );
     }
     @PatchMapping("/{id}/ban")

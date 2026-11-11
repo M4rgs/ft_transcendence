@@ -11,6 +11,8 @@ import app.model.WorkerRequest;
 import org.springframework.http.ResponseEntity;
 import app.model.User;
 
+import java.util.Set;
+
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
@@ -67,7 +69,15 @@ public class WorkerAuthController {
         String firstName = req.getFirstname();
         String lastName = req.getLastname();
         String phone = req.getPhone();
-        String profession = req.getProfession();
+        String profession;
+
+        Set<String> profs = Set.of("Electrician", "Plumber", "Painter", "Mason", "Carpenter", "Welder", "Other");
+
+        if (profs.contains(req.getProfession()))
+            profession = req.getProfession();
+        else
+            profession = "Other";
+    
         String location = req.getLocation();
         double latitude = req.getLatitude();
         double longitude = req.getLongitude();

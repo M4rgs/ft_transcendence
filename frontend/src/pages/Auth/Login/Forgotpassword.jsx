@@ -10,6 +10,7 @@ import { Forgotpass } from "./api/authLogin"
 export default function Forgotpassword (){
     const [Email, setEmail ] = useState("");
     const [Error, setError ] = useState("");
+    const [Succ, setSucc ] = useState("");
     const [showBox, setShowBox ] = useState(false);
     const navigate = useNavigate();
 
@@ -42,7 +43,7 @@ export default function Forgotpassword (){
 
             const data = await Forgotpass(Email);
             setShowBox(true); // mali radi trje3 response and the code get send to the email and white for the box code
-            setError(data.message);
+            setSucc(data.message);
             console.log("email send successful", data);
 
         } catch (error) {
@@ -73,6 +74,9 @@ export default function Forgotpassword (){
                             <Input lable="Email" type="email" placeholder="tiger@example.com" value={Email} onChange={setEmail} />
                             {Error && (
                                 <p className="text-sm text-red-600 mb-4">{Error}</p>
+                            )}
+                            {Succ && (
+                                <p className="text-sm text-green-600 mb-4">{Succ}</p>
                             )}
                             <button  onClick={handleSubmit} type="submit" className="mb-4 w-full button button--primary !font-semibold" > Send verification code </button>
                         </form>

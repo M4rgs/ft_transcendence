@@ -12,9 +12,9 @@ export function Logo ({light = false }){
 
     return (
         <a 
-         className={`logo ${light ? "logo--light" : ""}`}
-         href="/"
-         aria-label="MOQAF home"
+            className={`logo ${light ? "logo--light" : ""}`}
+            href="/"
+            aria-label="MOQAF home"
         >
             <span className="logo-mark">
                 <span className="logo-pin">

@@ -1,45 +1,82 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronRight, Check, Eye } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ChevronRight, Eye, Users, Clock3, CircleCheck, CircleX} from 'lucide-react';
 
-const verfication_stat = [
-  { "Pending Verification": "34", "Workers": "30", "Companies": "6" }
-];
-
-
-
-const mapUser = (apiUser) => ({
-  id: apiUser.id,
-  name: apiUser.email,
-  role: apiUser.role,
-  location: apiUser.phone,
-  timeAgo: `Submitted ${apiUser.createdAt}`,
-  avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${apiUser.email}`,
-  status: 'Pending',
-  verifications: [
-    { title: "Identity Document", status: "Validated", type: "success" },
-    { title: "Professional Certificate", status: "Validated", type: "success" },
-    { title: "Phone Verification", status: "Validated", type: "success" },
-    { title: "Portfolio", status: "Validated", type: "success" }
+const mapUser = (worker) => ({
+  id: worker.id,
+  name:
+    `${worker.firstName ?? ''} ${worker.lastName ?? ''}`.trim()
+    || `Worker #${worker.id}`,
+  role: worker.profession ?? 'Worker',
+  location: worker.location ?? '—',
+  timeAgo: 'Pending verification',
+  avatar:
+    worker.avatar
+    || `https://api.dicebear.com/7.x/avataaars/svg?seed=${worker.id}`,
+  status: worker.verified,
+  details: [
+    {
+      title: 'Phone',
+      value: worker.phone ?? 'Not provided'
+    },
+    {
+      title: 'Profession',
+      value: worker.profession ?? 'Not provided'
+    },
+    {
+      title: 'Experience',
+      value:
+        worker.experience != null
+          ? `${worker.experience} years`
+          : 'Not provided'
+    },
+    {
+      title: 'Primary skills',
+      value: worker.primarySkills ?? 'Not provided'
+    }
   ]
 });
 
-const StatCard = ({ label, value }) => {
-  return (
-    <div className="flex-1 min-w-fit bg-white rounded-2xl p-4 border border-slate-100 shadow-[0_2px_8px_-3px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow">      
-      <p className="text-xs font-medium text-slate-400 mb-2 whitespace-nowrap">{label}</p>
-      <p className="text-3xl font-bold text-slate-900 tracking-tight">{value}</p>
-    </div>
-  );
-};
 
+const StatCard = ({label, value, description, icon: Icon,iconStyle}) => (
+  <div className="w-full flex items-center justify-between bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+    <div className="flex items-center gap-3 min-w-0">
+      <div
+        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${iconStyle}`}
+      >
+        <Icon size={20} />
+      </div>
+
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-slate-500">
+          {label}
+        </p>
+
+        <p className="text-[11px] text-slate-400 mt-1">
+          {description}
+        </p>
+      </div>
+    </div>
+
+    <p className="text-3xl font-bold text-slate-900 ml-3">
+      {value}
+    </p>
+  </div>
+);
 const AdminVerification = () => {
-  const statsObject = verfication_stat[0];
   const [selectedUserId, setSelectedUserId] = useState(1);
   const [reviewerNote, setReviewerNote] = useState('');
+  const [actionError, setActionError] = useState(null);
+  const [actionWorkerId, setActionWorkerId] = useState(null);
 
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const [stats, setStats] = useState({
+  totalWorkers: 0,
+  pendingWorkers: 0,
+  rejectedWorkers: 0,
+  approvedWorkers: 0});
 
   useEffect(() => {
       const load = async () => {
@@ -52,7 +89,16 @@ const AdminVerification = () => {
             throw new Error('HTTP ' + res.status);
 
           const data = await res.json();
-          setUsers(data.map(mapUser));
+          setUsers(data.content.map(mapUser));
+
+          const statsResponse = await fetch('/api/admin/verifications/stats', {
+            credentials: 'include'});
+
+          if (!statsResponse.ok) 
+            throw new Error(`Failed to load statistics (${statsResponse.status})`);
+
+          const statsData = await statsResponse.json();
+          setStats(statsData);
         } 
         catch (e) 
         {
@@ -66,27 +112,96 @@ const AdminVerification = () => {
       load();
     }, []);
 
-  const handleApprove = async (id) => {
-    const res = await fetch(`/api/admin/verifications/${id}/approve`, {
-      method: 'PATCH',
-      credentials: 'include'
-    });
-    if (res.ok) {
-      setUsers(prev => prev.filter(u => u.id !== id));
-    }
-  };
+const handleApprove = async (id) => {
+  setActionWorkerId(id);
+  setActionError(null);
 
-  const handleReject = async (id) => {
-    const res = await fetch(`/api/admin/verifications/${id}/reject`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ reason: reviewerNote })
-    });
-    if (res.ok) {
-      setUsers(prev => prev.filter(u => u.id !== id));
+  try {
+    const response = await fetch(
+      `/api/admin/verifications/${id}/approve`,
+      {
+        method: 'PATCH',
+        credentials: 'include'
+      }
+    );
+
+    if (!response.ok) {
+      let message = `Request failed with status ${response.status}`;
+
+      try {
+        const body = await response.json();
+
+        if (body.message) {
+          message = body.message;
+        }
+      } catch {}
+
+      throw new Error(message);
     }
-  };
+
+    setUsers((current) => current.filter((worker) => worker.id !== id));
+    setStats((current) => ({...current, 
+                        pendingWorkers: Math.max(0, current.pendingWorkers - 1), 
+                        approvedWorkers: current.approvedWorkers + 1
+}));
+
+    setReviewerNote('');
+  } catch (error) {
+    setActionError(error.message);
+  } finally {
+    setActionWorkerId(null);
+  }
+};
+
+const handleReject = async (id) => {
+  const reason = reviewerNote.trim();
+  setActionError(null);
+
+  if (!reason) {
+    setActionError('A rejection reason is required');
+    return;
+  }
+
+  setActionWorkerId(id);
+
+  try {
+    const response = await fetch(
+      `/api/admin/verifications/${id}/reject`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ reason })
+      }
+    );
+
+    if (!response.ok) {
+      let message = `Request failed with status ${response.status}`;
+
+      try {
+        const body = await response.json();
+
+        if (body.message) {
+          message = body.message;
+        }
+      } catch {}
+
+      throw new Error(message);
+    }
+
+    setUsers((current) =>
+      current.filter((worker) => worker.id !== id)
+    );
+    setStats((current) => ({...current,
+        pendingWorkers: Math.max(0, current.pendingWorkers - 1),
+        rejectedWorkers: current.rejectedWorkers + 1}));
+    setReviewerNote('');
+  } catch (error) {
+    setActionError(error.message);
+  } finally {
+    setActionWorkerId(null);
+  }
+};
   
   const selectedUser = users.find(u => u.id === selectedUserId) || users[0];
   if (loading) return <div className="p-8">Loading...</div>;
@@ -99,16 +214,49 @@ const AdminVerification = () => {
       {/* Page Top Header Bar */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Bookings</h1>
-          <p className="text-sm text-slate-400 mt-0.5">Track marketplace work from request to settlement.</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Worker Verification
+          </h1>
+
+          <p className="text-sm text-slate-400 mt-0.5">
+            Review and manage pending worker verification requests.
+          </p>
         </div>
       </div>
 
       {/* ── Stat Cards Layout ── */}
-      <div className="flex flex-nowrap items-stretch gap-4 w-full overflow-x-auto pb-1">
-        {Object.entries(statsObject).map(([label, value]) => (
-          <StatCard key={label} label={label} value={value} />
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          label="Total Workers"
+          value={stats.totalWorkers}
+          description="All registered workers"
+          icon={Users}
+          iconStyle="bg-blue-50 text-blue-600"
+        />
+      
+        <StatCard
+          label="Pending"
+          value={stats.pendingWorkers}
+          description="Waiting for review"
+          icon={Clock3}
+          iconStyle="bg-amber-50 text-amber-600"
+        />
+      
+        <StatCard
+          label="Approved"
+          value={stats.approvedWorkers}
+          description="Verified workers"
+          icon={CircleCheck}
+          iconStyle="bg-emerald-50 text-emerald-600"
+        />
+      
+        <StatCard
+          label="Rejected"
+          value={stats.rejectedWorkers}
+          description="Rejected requests"
+          icon={CircleX}
+          iconStyle="bg-rose-50 text-rose-600"
+        />
       </div>
 
       {/* ── Main Content Area (Split Grid) ── */}
@@ -154,7 +302,7 @@ const AdminVerification = () => {
           {/* Detail Header */}
           <div className="flex items-start justify-between">
             <div>
-              <span className="text-xs font-medium text-slate-400 block mb-1">Detailed verification</span>
+              <span className="text-xs font-medium text-slate-400 block mb-1">Worker information</span>
               <h2 className="text-xl font-bold text-slate-900 tracking-tight">{selectedUser.name}</h2>
             </div>
             <span className="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-200/50 text-xs font-medium rounded-full">
@@ -162,27 +310,25 @@ const AdminVerification = () => {
             </span>
           </div>
 
-          {/* Verification Cards Grid */}
+          {/* Worker Information Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {selectedUser.verifications.map((item, idx) => (
+            {selectedUser.details.map((item) => (
               <div
-                key={idx}
+                key={item.title}
                 className="flex items-center gap-3 p-3.5 bg-slate-50/70 rounded-xl border border-slate-100"
               >
-                <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    item.type === 'success' ? 'bg-emerald-100/60 text-emerald-600' : 'bg-amber-100/60 text-amber-600'
-                  }`}
-                >
-                  {item.type === 'success' ? (
-                    <Check className="w-4 h-4 stroke-[2.5]" />
-                  ) : (
-                    <Eye className="w-4 h-4 stroke-[2.5]" />
-                  )}
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-teal-50 text-teal-600">
+                  <Eye className="w-4 h-4 stroke-[2.5]" />
                 </div>
+            
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800 leading-snug">{item.title}</h4>
-                  <p className="text-[11px] font-medium text-slate-400 mt-0.5">{item.status}</p>
+                  <h4 className="text-xs font-bold text-slate-800">
+                    {item.title}
+                  </h4>
+            
+                  <p className="text-[11px] font-medium text-slate-400 mt-0.5">
+                    {item.value}
+                  </p>
                 </div>
               </div>
             ))}
@@ -193,22 +339,48 @@ const AdminVerification = () => {
             <label className="text-xs font-bold text-slate-800 block">Reviewer note</label>
             <textarea
               rows={3}
+              maxLength={1000}
               value={reviewerNote}
-              onChange={(e) => setReviewerNote(e.target.value)}
+              onChange={(e) => {setReviewerNote(e.target.value); setActionError(null);}}
               placeholder="Add a private verification note..."
               className="w-full p-3.5 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all resize-none"
             />
           </div>
-
+          <div className="flex justify-end">
+            <span
+              className={`text-[11px] ${
+                reviewerNote.length >= 900
+                  ? 'text-amber-600'
+                  : 'text-slate-400'
+              }`}
+            >
+              {reviewerNote.length}/1000
+            </span>
+          </div>
+          {actionError && (
+            <p
+              role="alert"
+              className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"
+            >
+              {actionError}
+            </p>
+          )}
           {/* Action Buttons */}
           <div className="flex items-center gap-3 pt-1">
-            <button onClick={() => handleApprove(selectedUser.id)} className="px-5 py-2.5 bg-[#007a64] hover:bg-[#006855] !text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
+            <button
+              type="button"
+              onClick={() => handleApprove(selectedUser.id)}
+              disabled={actionWorkerId === selectedUser.id}
+              className="px-5 py-2.5 bg-[#007a64] hover:bg-[#006855] !text-white text-xs font-semibold rounded-lg transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Approve
             </button>
-            <button className="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition-colors">
-              Request information
-            </button>
-            <button onClick={() => handleReject(selectedUser.id)} className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100/80 !text-rose-600 text-xs font-semibold rounded-lg transition-colors">
+            <button
+              type="button"
+              onClick={() => handleReject(selectedUser.id)}
+              disabled={actionWorkerId === selectedUser.id}
+              className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100/80 !text-rose-600 text-xs font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Reject
             </button>
           </div>

@@ -48,6 +48,9 @@ public class PricingController{
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
 
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
+
         if (req.minimumRate() > 0 && req.minimumRate() < 1000)
             worker.setMinimumRate(req.minimumRate());
 

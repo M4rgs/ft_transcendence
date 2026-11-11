@@ -2,8 +2,18 @@ package app.repository;
 
 import app.entity.Worker;
 import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface WorkerRepository extends JpaRepository<Worker, Long> {
 
                 Worker findByPhone(String phone);
+                List<Worker> findByVerified(String verified);
+
+                @Query("SELECT w FROM Worker w WHERE (:verified IS NULL OR w.verified = :verified)")
+                Page<Worker> findByFilters(@Param("verified") String verified, Pageable pageable);
 }

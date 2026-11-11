@@ -46,11 +46,16 @@ public class PersonalController{
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
 
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
+
         Worker workByPhone = workerRepository.findByPhone(req.phone());
 
         if (workByPhone != null && !workByPhone.getId().equals(id))
             return ResponseEntity.status(409).body("Phone already in use!");
         
+        if (req.about() != null && !req.about().isBlank() && req.about().length() <= 30)
+            worker.setAbout(req.about());
 
         worker.setPhone(req.phone());
         workerRepository.save(worker);

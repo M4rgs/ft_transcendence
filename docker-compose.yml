@@ -49,6 +49,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
+    volumes:
+      - moqaf-uploads:/app/uploads/
 
   admin-service:
     build: ./backend/admin-service
@@ -119,3 +121,4 @@ networks:
 
 volumes:
   postgres_data:
+  moqaf-uploads:

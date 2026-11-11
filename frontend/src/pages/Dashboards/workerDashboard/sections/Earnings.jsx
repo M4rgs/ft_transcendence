@@ -1,36 +1,23 @@
 import { useState, useEffect } from "react";
 import {ArrowUp, DollarSign, ArrowDown, Icon, Briefcase, Calendar, Check, Star, Shield, XIcon} from "lucide-react";
-import {Metric} from "./Profile"
+import {Metric} from "../components/profileComponents/publicPreview"
 import {calculatePercentage} from "./Dashboard"
+
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
-  Line,
-  LineChart,
+  Bar,
+  BarChart,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  PieChart,
-  Pie,
-  Cell
 } from 'recharts';
-import {earningsApi} from "../components/earningsApi";
 
-export function  EarningSection ({profile, updateProfile}) {
+export function  EarningSection ({dataEarning}) {
     
 
 
-    const rating = 4.9;
     const completedJobs = 21;
-
-    const canceledJobs = 4;
-    const noShow = 2;
-    const pending = 1;
-    
-    const dataEarning = earningsApi();
-
     const earningThisWeek = 1.298;
 
 
@@ -73,7 +60,7 @@ export function  EarningSection ({profile, updateProfile}) {
                   <h3 className="font-bold text-sm mb-4">Earnings Overview</h3>
                   <div className="mt-4 h-[calc(100%-2rem)]">
                     <ResponsiveContainer width="100%" height="90%">
-                      <AreaChart data={dataEarning?.monthlyEarnings || []} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                      <BarChart data={dataEarning?.monthlyEarnings || []} tabIndex={-1} style={{ outline: "none" }} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                         <defs>
                           <linearGradient id="earningsColor" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stopColor="#FFBF00" stopOpacity=".25" />
@@ -84,8 +71,8 @@ export function  EarningSection ({profile, updateProfile}) {
                         <XAxis dataKey="month" stroke="#6B7280" fontSize={10} />
                         <YAxis stroke="#6B7280" fontSize={10} tickFormatter={(val) => `${val} DH`} />
                         <Tooltip  formatter={(value) => [`${value} DH`, 'Earnings']} />
-                          <Area type="monotone" dataKey="amount" stroke="#FFBF00" fill="#FFBF00"/>
-                      </AreaChart>
+                          <Bar type="monotone" dataKey="amount" stroke="#FFBF00" fill="#FFBF00"/>
+                      </BarChart>
                     </ResponsiveContainer>
                   </div>
             </div>

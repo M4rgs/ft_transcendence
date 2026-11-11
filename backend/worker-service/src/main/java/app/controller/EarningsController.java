@@ -37,6 +37,9 @@ public class EarningsController {
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
 
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
+
         Map<String, Object> response = earningsService.getYearlyEarnings(id, year);
 
         return ResponseEntity.ok(response);
@@ -54,8 +57,12 @@ public class EarningsController {
 
         if (worker == null)
             return ResponseEntity.status(404).body("Worker not found");
+        
+        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(403).body("Worker is not Verified");
 
         earningsService.addEarning(id, amount);
+        
         return ResponseEntity.ok("added " + amount + " to the worker succefully !");
     }
 }

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Eye, Ban, Check, MoreHorizontal } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Eye, XIcon, Check, MoreHorizontal } from 'lucide-react';
 
 
 
@@ -81,6 +81,10 @@ const AdminUsers = () => {
   const [loadingData, setLoadingData] = useState(true);
   const [errorData, setErrorData] = useState(null);
 
+  const [actionUserId, setActionUserId] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
     const handleTabChange = (tab) => {
     setActiveTab(tab);
     setPage(0);
@@ -127,7 +131,7 @@ const AdminUsers = () => {
       }
     };
     loadStats();
-  }, []);
+  }, [refreshKey]);
 
   const totalPages = Math.ceil(totalUsers / size);
   useEffect(() => {
@@ -177,7 +181,8 @@ const AdminUsers = () => {
       }
     };
     loadUsers();
-  }, [page, size, role, status, debouncedSearch]);
+  }, [page, size, role, status, debouncedSearch, refreshKey]);
+
   useEffect(() => {
   const timer = setTimeout(() => {
     setDebouncedSearch(searchQuery.trim());
@@ -187,6 +192,48 @@ const AdminUsers = () => {
   return () => clearTimeout(timer);
   }, [searchQuery]);
 
+
+  const handleBanToggle = async (user) => {
+    const action = user.banned ? 'unban' : 'ban';
+    const endpoint = `/api/admin/users/${user.id}/${action}`;
+    setActionUserId(user.id);
+    setActionError(null);
+    try
+    {
+      const response = await fetch(endpoint, {
+        method: 'PATCH',
+        credentials: 'include',
+        });
+
+        if (!response.ok) 
+        {
+          let message = `Request failed with status ${response.status}`;
+          try 
+          {
+            const body = await response.json();
+
+            if (body.message) 
+            {
+              message = body.message;
+            }
+          } 
+          catch {}
+          throw new Error(message);
+        }
+        await response.json();
+        setRefreshKey((current) => current + 1);
+
+    }
+    catch (error) 
+    {
+      setActionError(error.message);
+    } 
+    finally 
+    {
+      setActionUserId(null);
+    }
+
+  };
   if (loading) return <div className="p-8">Loading...</div>;
   if (error)   return <div className="p-8">Error: {error}</div>;
   
@@ -221,9 +268,6 @@ const AdminUsers = () => {
           onChange={(e) => setSearchQuery(e.target.value)}
           className="px-4 py-2 text-xs bg-[#f4f5f8] border border-slate-200 rounded-xl w-120 focus:outline-none focus:border-teal-600 shadow-2xs"
         />
-        <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
-          <option>All cities</option>
-        </select>
         <select
           value={status}
           onChange={(e) => {
@@ -240,11 +284,13 @@ const AdminUsers = () => {
           <option value="active">Active</option>
           <option value="banned">Suspended</option>
         </select>
-        <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
-          <option>Date joined</option>
-        </select>
       </div>
 
+        {actionError && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {actionError}
+        </div>
+        )}
       {/* ── Main Data View Area Table ── */}
       <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs">
       {loadingData ? (<p className="p-8 text-center text-slate-400 text-xs">Loading users...</p>) 
@@ -313,24 +359,23 @@ const AdminUsers = () => {
                   <div className="flex justify-end gap-0.5 text-slate-400">
                     <button
                       type="button"
-                      className="p-2 hover:text-teal-700 transition-colors"
+                      className="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors"
                       aria-label={`View ${user.email}`}
                     >
                       <Eye size={15} />
                     </button>
                     <button
                       type="button"
-                      className="p-2 hover:text-red-600 transition-colors"
+                      className={`p-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                      user.banned
+                        ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700'
+                        : 'bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700'
+                    }`}
+                      onClick={() => handleBanToggle(user)}
+                      disabled={actionUserId === user.id}
                       aria-label={`${user.banned ? 'Unban' : 'Ban'} ${user.email}`}
                     >
-                      {user.banned ? <Check size={15} /> : <Ban size={15} />}
-                    </button>
-                    <button
-                      type="button"
-                      className="p-2 hover:text-slate-700 transition-colors"
-                      aria-label={`More actions for ${user.email}`}
-                    >
-                      <MoreHorizontal size={15} />
+                      {user.banned ? <Check size={15} /> : <XIcon size={15} />}
                     </button>
                   </div>
                 </td>
