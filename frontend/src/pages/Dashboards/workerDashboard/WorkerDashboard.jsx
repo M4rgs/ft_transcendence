@@ -91,7 +91,7 @@ export default function workerDashboard (){
         );
     }
 
-    if (profile.verified !== "APPROVED"){
+    if (profile.verified !== "VERIFIED"){
       return <NotVerified status={profile.verified} />;
     }
 
