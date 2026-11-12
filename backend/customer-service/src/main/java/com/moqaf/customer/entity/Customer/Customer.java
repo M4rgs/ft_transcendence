@@ -1,7 +1,8 @@
-package com.moqaf.customer.entity;
+package com.moqaf.customer.entity.Customer;
 
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -17,7 +18,7 @@ import lombok.AllArgsConstructor;
 public class Customer {
 
     @Id
-    private Long id;
+    private Long CustomerId;
 
     private String firstName;
 
@@ -33,5 +34,9 @@ public class Customer {
 
     private Boolean verified;
 
+    private LocalDate memberSince;
 
+    private  Long profileCompletion;
+
+    private Boolean firstTime = true;
 }
