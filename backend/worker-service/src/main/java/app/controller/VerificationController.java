@@ -67,26 +67,26 @@ public class VerificationController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found !");
 
-        worker.setVerified("APPROVED");
+        worker.setVerified("VERIFIED");
 
         workerRepository.save(worker);
 
         return ResponseEntity.ok("worker verified !");
     }
 
-    @PatchMapping("/verification/decline/{id}")
-    public ResponseEntity<String> setDeclinedWorker(@PathVariable Long id){
+    @PatchMapping("/verification/declirejectne/{id}")
+    public ResponseEntity<String> setRejecteddWorker(@PathVariable Long id){
 
         Worker worker =  workerRepository.findById(id).orElse(null);
 
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found !");
 
-        worker.setVerified("DECLINED");
+        worker.setVerified("REJECTED");
 
         workerRepository.save(worker);
 
-        return ResponseEntity.ok("worker declined !");
+        return ResponseEntity.ok("worker rejected !");
     }
 
     @GetMapping("/getWorkers")
