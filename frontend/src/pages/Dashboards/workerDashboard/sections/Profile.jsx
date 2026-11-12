@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import {ShieldCheck, Check, Upload, Pencil,Trash2} from "lucide-react";
+import {ShieldCheck, Check, Upload, Pencil, Trash2, X, ChevronLeft, ChevronRight} from "lucide-react";
 import { handleAvatarChange } from "../apis/uploadApi";
 import {ProfileForm} from "../components/profileComponents/profileForm";
 import {Button} from "../components/profileComponents/profileForm";
@@ -8,6 +8,8 @@ import defaultAvatar from "../../../../assets/images/default.jpg";
 import {handlePortfolioUpload} from "../apis/portfolioApi"
 import {getPortfolio} from "../apis/portfolioApi";
 import {handlePortfolioDelete} from "../apis/portfolioApi";
+
+
 const email = "itstaha0000@gmail.com" //profile
 
 
@@ -19,9 +21,24 @@ const professionalVerified = true;
 export function ProfileSection({profile, setProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
+    const [selectedPortfolioImage, setSelectedPortfolioImage] = useState(null);
     const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
     const fileInputRef = useRef(null);
     const [portfolio, setPortfolio] = getPortfolio();
+
+    const portfolioIndex = portfolio?.findIndex((image) => {
+        const imageUrl = `/api/worker/profile/portfolio/${image.workerId}/${image.imagePath.split('/').pop()}`;
+        return imageUrl === selectedPortfolioImage;
+    }) ?? -1;
+
+    const goToPortfolioImage = (direction) => {
+        if (!portfolio || portfolio.length === 0) return;
+
+        const nextIndex = (portfolioIndex + direction + portfolio.length) % portfolio.length;
+        const nextImage = portfolio[nextIndex];
+        const nextImageUrl = `/api/worker/profile/portfolio/${nextImage.workerId}/${nextImage.imagePath.split('/').pop()}`;
+        setSelectedPortfolioImage(nextImageUrl);
+    };
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
         (total, month) => ({
@@ -143,23 +160,35 @@ export function ProfileSection({profile, setProfile, jobsData}) {
                         <h3 className="font-bold text-sm">Portfolio</h3>
 
                         <div className="grid grid-cols-2 gap-2 mt-3">
-                            {portfolio?.map((image, index) => (
-                                <div key={image.id} className="relative w-full aspect-square overflow-hidden rounded-xl border border-slate-300 bg-slate-100 group">
-                                    <img
-                                        src={`/api/worker/profile/portfolio/${image.workerId}/${image.imagePath.split('/').pop()}`}
-                                        alt={`Portfolio ${index + 1}`}
-                                        className="w-full h-full object-cover"
-                                    />
+                            {portfolio?.map((image, index) => {
+                                const imageUrl = `/api/worker/profile/portfolio/${image.workerId}/${image.imagePath.split('/').pop()}`;
 
-                                    <button
-                                        onClick={() => handlePortfolioDelete(image.id, setPortfolio)}
-                                        className="absolute top-2 right-2 p-2 bg-white/90 text-red-500 rounded-lg shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500 hover:text-white"
-                                        title="Delete photo"
-                                    >
-                                        <Trash2 size={15} />
-                                    </button>
-                                </div>
-                            ))}
+                                return (
+                                    <div key={image.id} className="relative w-full aspect-square overflow-hidden rounded-xl border border-slate-300 bg-slate-100 group">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedPortfolioImage(imageUrl)}
+                                            className="block h-full w-full"
+                                            aria-label={`Open portfolio image ${index + 1}`}
+                                        >
+                                            <img
+                                                src={imageUrl}
+                                                alt={`Portfolio ${index + 1}`}
+                                                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                                            />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handlePortfolioDelete(image.id, setPortfolio)}
+                                            className="absolute top-2 right-2 p-2 bg-white/90 text-red-500 rounded-lg shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500 hover:text-white"
+                                            title="Delete photo"
+                                        >
+                                            <Trash2 size={15} />
+                                        </button>
+                                    </div>
+                                );
+                            })}
 
                             <label className="w-full aspect-square rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 text-[10px] cursor-pointer hover:bg-slate-50">
                                 <Upload size={17} />
@@ -176,6 +205,64 @@ export function ProfileSection({profile, setProfile, jobsData}) {
                 </div>
                         
             </div>
+
+        {selectedPortfolioImage && (
+            <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+                onClick={() => setSelectedPortfolioImage(null)}
+            >
+                <div
+                    className="relative max-h-[90vh] max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedPortfolioImage(null);
+                        }}
+                        className="absolute right-3 top-3 z-10 rounded-full bg-slate-900/70 p-2 text-white hover:bg-slate-900"
+                        aria-label="Close image preview"
+                    >
+                        <X size={18} />
+                    </button>
+
+                    {portfolio && portfolio.length > 1 && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    goToPortfolioImage(-1);
+                                }}
+                                className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-slate-900/70 p-2 text-white hover:bg-slate-900"
+                                aria-label="Previous portfolio image"
+                            >
+                                <ChevronLeft size={20} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    goToPortfolioImage(1);
+                                }}
+                                className="absolute right-12 top-1/2 z-10 -translate-y-1/2 rounded-full bg-slate-900/70 p-2 text-white hover:bg-slate-900"
+                                aria-label="Next portfolio image"
+                            >
+                                <ChevronRight size={20} />
+                            </button>
+                        </>
+                    )}
+
+                    <img
+                        src={selectedPortfolioImage}
+                        alt="Portfolio preview"
+                        className="max-h-[90vh] max-w-full object-contain"
+                        onClick={(e) => e.stopPropagation()}
+                    />
+                </div>
+            </div>
+        )}
 
         {showPreview && (<PublicPreview onClose={() => setShowPreview(false)} profile={profile} jobStats={jobStats} />)}
 

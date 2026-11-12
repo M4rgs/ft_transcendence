@@ -1,5 +1,6 @@
 package app.entity;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name= "workers")
@@ -25,6 +26,7 @@ public class Worker {
     private int experience;
     private int completedJobs;
     private double rating = 0;
+    private LocalDate createdAt;
     private String primarySkills;
 
     private double minimumRate;
@@ -96,6 +98,14 @@ public class Worker {
 
     public void setId(Long id){
         this.id = id;
+    }
+
+    public LocalDate getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDate createdAt) {
+        this.createdAt = createdAt;
     }
 
     public String getProfession() {

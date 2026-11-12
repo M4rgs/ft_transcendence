@@ -44,19 +44,19 @@ export function NotVerified({status}){
                             : "bg-red-100 text-red-700"
                     }`}
                 >
-                    {status === "PENDING" ? "Pending Verification" : "Verification Declined"}
+                    {status === "PENDING" ? "Pending Verification" : "Verification Rejected"}
                 </span>
                 </div>
 
                 <div className="px-8 pb-8 pt-7 text-center">
                 <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                    {status === "PENDING" ? "We still verify your account" : "Your verification has been declined"}
+                    {status === "PENDING" ? "We still verify your account" : "Your verification has been rejected"}
                 </h2>
 
                 <p className="mt-3 text-sm leading-6 text-slate-500">
                     {status === "PENDING"
                         ? "We're sorry, but your account is still under verification. Our team is working hard to review your information and ensure that everything is in order. We appreciate your patience during this process."
-                        : "We're sorry, but your verification has been declined. Please contact support for more information."} 
+                        : "We're sorry, but your verification has been rejected. Please contact support for more information."} 
                 </p>
 
                 <button

@@ -10,6 +10,9 @@ import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
 import app.service.JwtService;
 
+import java.time.LocalDate;
+
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -67,7 +70,7 @@ public class WorkerController{
     }
 
     @PostMapping("/initialize/{id}")
-    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience) {
+    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience, @RequestParam LocalDate createdAt) {
 
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");
@@ -92,7 +95,7 @@ public class WorkerController{
         worker.setMaximumRate(maximumRate);
         worker.setMinimumRate(minimumRate);
         worker.setExperience(experience);
-
+        worker.setCreatedAt(createdAt);
         worker.setAvatar(null);
 
         workerRepository.save(worker);
@@ -113,7 +116,7 @@ public class WorkerController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
 
-        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(),worker.getLastName(),worker.getPhone(), worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar());
+        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(),worker.getLastName(),worker.getPhone(), worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar(), worker.getCreatedAt());
         
 
         return ResponseEntity.ok(infos);

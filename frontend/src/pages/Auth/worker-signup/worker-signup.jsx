@@ -22,7 +22,7 @@ export default function Workersignup() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState({});
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [onboardingData, setOnboardingData] = useState({});
@@ -58,7 +58,7 @@ export default function Workersignup() {
   function onSubmit(event) {
     event.preventDefault();
     setErrors({});
-    setResult("");
+    setResult({});
 
     if (
       !firstname.trim() ||
@@ -150,7 +150,7 @@ export default function Workersignup() {
     }
 
     setLoading(true);
-    setResult("");
+    setResult({});
     setOnboardingError("");
 
     const workFlow = {
@@ -171,28 +171,33 @@ export default function Workersignup() {
 
     try {
       const response = await fetch("/api/auth/worker/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify(workFlow)
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json"
+          },
+          credentials: "include",
+          body: JSON.stringify(workFlow)
       });
-
+    
       const text = await response.text();
-      setResult(text);
-
-      if (response.ok) {
-        setTimeout(() => {navigate("/worker-dashboard");}, 2000);
-      } else {
-        setOnboardingError(text || "Registration failed.");
+      let message = text;
+    
+      try {
+          const data = JSON.parse(text);
+          message = data && typeof data === "object"? Object.values(data).flat().join("\n"): String(data);
+          } catch {}
+        
+          if (response.ok) {
+              window.location.href = "/worker-dashboard";
+          } else {
+              setOnboardingError(message || "Registration failed.");
+          }
+      } catch (error) {
+          console.error(error);
+          setOnboardingError("Failed to connect to the server.");
+      } finally {
+          setLoading(false);
       }
-    } catch (error) {
-      console.error(error);
-      setOnboardingError("Failed to connect to the server.");
-    } finally {
-      setLoading(false);
-    }
   }
 
   return (
@@ -507,11 +512,7 @@ export default function Workersignup() {
                   </Link>
                 </p>
 
-                {result && (
-                  <pre className="mt-6 whitespace-pre-wrap rounded-xl bg-slate-800 p-4 text-left text-green-400">
-                    {result}
-                  </pre>
-                )}
+                
               </>
             )}
           </div>

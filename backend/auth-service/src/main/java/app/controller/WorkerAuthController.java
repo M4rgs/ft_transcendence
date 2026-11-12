@@ -13,6 +13,9 @@ import app.model.User;
 
 import java.util.Set;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
@@ -85,13 +88,14 @@ public class WorkerAuthController {
         double maximumRate = req.getMaximumRate();
         double minimumRate = req.getMinimumRate();
         int experience = req.getExperience();
+        LocalDate createdAt = LocalDate.now();
 
         try 
         {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}",
                     user.getId(),
                     firstName,
                     lastName,
@@ -103,7 +107,9 @@ public class WorkerAuthController {
                     primarySkills,
                     maximumRate,
                     minimumRate,
-                    experience
+                    experience,
+                    createdAt
+
                 )
                 .retrieve()
                 .toBodilessEntity();
@@ -128,6 +134,12 @@ public class WorkerAuthController {
         return ResponseEntity.ok()
             .header("Set-Cookie", cookie.toString())
             .body("Registration completed!");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidation(MethodArgumentNotValidException e) {
+        return ResponseEntity.badRequest()
+            .body(e.getBindingResult().getFieldError().getDefaultMessage());
     }
 }
 
