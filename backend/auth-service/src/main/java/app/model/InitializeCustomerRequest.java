@@ -1,4 +1,4 @@
-
+package app.model;
 
 
 
@@ -10,43 +10,43 @@ public class InitializeCustomerRequest {
     private String phonenumber;
     private String email;
 
-    Long getId(){
+    public Long getId(){
         return id;
     }
 
-    String getFirstName(){
+    public String getFirstName(){
         return firstName;
     }
 
-    String getLastname(){
+    public String getLastname(){
         return lastName;
     }
 
-    String getPhonenumber(){
+    public String getPhonenumber(){
         return phonenumber;
     }
 
-    String getEmail(){
+    public String getEmail(){
         return email;
     }
 
-    void setId(Long id){
+    public void setId(Long id){
         this.id = id;
     }
 
-    void setFirstName(String firstName){
+    public void setFirstname(String firstName){
         this.firstName = firstName;
     }
 
-    void setLastname(String lastName){
+    public void setLastname(String lastName){
         this.lastName = lastName;
     }
 
-    void setPhonenumber(String phonenumber){
+    public void setPhonenumber(String phonenumber){
         this.phonenumber = phonenumber;
     }
 
-    void setEmail(String email){
+    public void setEmail(String email){
         this.email = email;
     }
 }

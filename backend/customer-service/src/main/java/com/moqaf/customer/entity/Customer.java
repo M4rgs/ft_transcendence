@@ -1,7 +1,12 @@
-package app.entity
+package com.moqaf.customer.entity;
 
 
 import jakarta.persistence.*;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 @Entity
 @Table(name = "customer")
@@ -26,7 +31,7 @@ public class Customer {
 
     private String preferredLanguage;
 
-    private Booledn verified;
+    private Boolean verified;
 
 
 }

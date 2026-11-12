@@ -4,7 +4,7 @@ import app.model.CustomerRequest;
 import app.model.User;
 import app.repository.UserRepository;
 import app.service.JwtService;
-import app.model.InitializeCustomerRequest
+import app.model.InitializeCustomerRequest;
 
 import jakarta.validation.Valid;
 
@@ -32,12 +32,11 @@ public class CustomerAuthController {
     private final JwtService jwtService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private final RestClient.Builder restClientBuilder;
-    private final InitializeCustomerRequest initializeCustomerRequest;
 
-    public CustomerAuthController(UserRepository userRepository, JwtService jwtService, InitializeCustomerRequest initializeCustomerRequest) {
+    public CustomerAuthController(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
-        this.initializeCustomerRequest = initializeCustomerRequest;
+        this.restClientBuilder = restClientBuilder;
     }
 
 
@@ -69,16 +68,16 @@ public class CustomerAuthController {
                 "customer",
                 encoder.encode(req.getPassword())
         );
-
+        userRepository.save(user);
 
 
         InitializeCustomerRequest customerRequest = new InitializeCustomerRequest();
 
         customerRequest.setId(user.getId());
-        customerRequest.setFirstName(firstName);
-        customerRequest.setLastName(lastName);
-        customerRequest.setPhonenumber(phonenumber);
-        customerRequest.setEmail(email);
+        customerRequest.setFirstname(req.getFirstname());
+        customerRequest.setLastname(req.getLastname());
+        customerRequest.setPhonenumber(req.getPhonenumber());
+        customerRequest.setEmail(req.getEmail());
 
 
         try{
@@ -94,7 +93,6 @@ public class CustomerAuthController {
             return ResponseEntity.status(503).body("Worker initialization failed");
         }
 
-        userRepository.save(user);
         String token = jwtService.generateToken(user.getId() , user.getEmail(), user.getRole());
 
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
@@ -115,5 +113,4 @@ public class CustomerAuthController {
         return ResponseEntity.badRequest()
             .body(e.getBindingResult().getFieldError().getDefaultMessage());
     }
-
 }

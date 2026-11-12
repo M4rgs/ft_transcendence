@@ -31,6 +31,8 @@ public class LoginController {
         this.userRepository = userRepository;
         this.jwtService = jwyService;
     }
+
+    
     // handle the logout 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request, HttpServletRequest req, HttpServletResponse response){
@@ -63,7 +65,7 @@ public class LoginController {
             return ResponseEntity.status(401).body(error);
         }
 
-        if (user.isBanned){
+        if (user.isBanned()){
             Map<String, String> error = new HashMap<>();
             error.put("message", "This account has been banned for violating our platform's Terms of Service. If you believe this was a mistake, please contact support");
             return ResponseEntity.status(403).body(error); 
