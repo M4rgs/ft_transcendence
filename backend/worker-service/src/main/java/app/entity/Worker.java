@@ -11,6 +11,7 @@ public class Worker {
     private String firstName;
     private String lastName;
     private String phone;
+    private String email;
 
     private Boolean avaiable;
 
@@ -68,6 +69,14 @@ public class Worker {
         return lastName;
     }
 
+    public void setEmail(String email){
+        this.email = email;
+    }
+
+    public String getEmail(){
+        return email;
+    }
+
     public void setPhone(String phone){
         this.phone = phone;
     }
@@ -75,7 +84,6 @@ public class Worker {
     public String getPhone(){
         return phone;
     }
-
     public Boolean getAvaiable(){
         return avaiable;
     }
