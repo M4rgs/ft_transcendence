@@ -53,7 +53,7 @@ public class JwtService {
     public String getRole(String token) {
         return getClaims(token).get("role", String.class);
     }
-
+    
     public boolean isValidateJwt(String token) {
         try {
             getClaims(token);

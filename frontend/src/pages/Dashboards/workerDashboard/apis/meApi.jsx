@@ -26,6 +26,7 @@ export function meApi () {
                     firstname: data.firstName,
                     lastname: data.lastName,
                     phone: data.phone,
+                    email: data.email,
                     profession: data.profession,
                     primarySkills: data.primarySkills,
                     location: data.location,

@@ -4,11 +4,15 @@ import app.model.User;
 import app.repository.UserRepository;
 import app.service.JwtService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.ResponseCookie;
+
+import java.io.IOException;
+import java.util.Map;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
@@ -57,12 +61,12 @@ public class SecurityConfig {
             request.getSession().removeAttribute("ROLE");
 
             if (registrationId.equals("google")) {
-                handleGoogle(user, response, role);
+                handleGoogle(user, request, response, role);
                 return;
             }
 
             if (registrationId.equals("intra")) {
-                handleIntra(user, response, role);
+                handleIntra(user, request, response, role);
                 return;
             }
 
@@ -70,64 +74,64 @@ public class SecurityConfig {
         };
     }
 
-    private void handleGoogle( OAuth2User googleUser, HttpServletResponse response, String role) {
+    private void handleGoogle(OAuth2User googleUser, HttpServletRequest request, HttpServletResponse response, String role) throws IOException {
 
         String googleId = googleUser.getAttribute("sub");
         String email = googleUser.getAttribute("email");
         String firstname = googleUser.getAttribute("given_name");
         String lastname = googleUser.getAttribute("family_name");
 
-        User user =
-            userRepository.findByEmail(email);
+        User user = userRepository.findByEmail(email);
 
-        if (user == null) {
-
-            user = new User();
-
-            user.setGoogleId(googleId);
-            user.setEmail(email);
-            // user.setFirstName(firstname);
-            // user.setLastName(lastname);
-            user.setRole(role);
-
-            userRepository.save(user);
-        }
-        else if (user.getGoogleId() == null) {
-
-            user.setGoogleId(googleId);
-
-            userRepository.save(user);
+        if (user != null) {
+            if (user.getGoogleId() == null) {
+                user.setGoogleId(googleId);
+                userRepository.save(user);
+            }
+            createSession(user, response);
+            return;
         }
 
-        createSession(user, response);
+        if (role == null) {
+            response.sendRedirect("http://localhost:5173/AuthPage/login");
+            return;
+        }
+
+        request.getSession().setAttribute("OAUTH_SIGNUP", Map.of(
+            "email", email,
+            "firstname", firstname == null ? "" : firstname,
+            "lastname", lastname == null ? "" : lastname,
+            "googleId", googleId
+        ));
+
+        response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=google");
     }
 
-    private void handleIntra( OAuth2User intraUser, HttpServletResponse response, String role)  {
-
-        String intraId = String.valueOf((Object) intraUser.getAttribute("id"));
+    private void handleIntra(OAuth2User intraUser, HttpServletRequest request, HttpServletResponse response, String role) throws IOException {
 
         String email = intraUser.getAttribute("email");
-
         String firstname = intraUser.getAttribute("first_name");
-
         String lastname = intraUser.getAttribute("last_name");
-
 
         User user = userRepository.findByEmail(email);
 
-        if (user == null) {
-
-            user = new User();
-
-            user.setEmail(email);
-            // user.setFirstName(firstname);
-            // user.setLastName(lastname);
-            user.setRole(role);
-
-            userRepository.save(user);
+        if (user != null) {
+            createSession(user, response);
+            return;
         }
 
-        createSession(user, response);
+        if (role == null) {
+            response.sendRedirect("http://localhost:5173/AuthPage/login");
+            return;
+        }
+
+        request.getSession().setAttribute("OAUTH_SIGNUP", Map.of(
+            "email", email,
+            "firstname", firstname == null ? "" : firstname,
+            "lastname", lastname == null ? "" : lastname
+        ));
+
+        response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=intra");
     }
 
     private void createSession( User user, HttpServletResponse response) {
