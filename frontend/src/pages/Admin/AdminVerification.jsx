@@ -63,7 +63,7 @@ const StatCard = ({label, value, description, icon: Icon,iconStyle}) => (
   </div>
 );
 const AdminVerification = () => {
-  const [selectedUserId, setSelectedUserId] = useState(1);
+  const [selectedUserId, setSelectedUserId] = useState(null);
   const [reviewerNote, setReviewerNote] = useState('');
   const [actionError, setActionError] = useState(null);
   const [actionWorkerId, setActionWorkerId] = useState(null);
@@ -72,86 +72,124 @@ const AdminVerification = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const pageSize = 10;
+
   const [stats, setStats] = useState({
-  totalWorkers: 0,
-  pendingWorkers: 0,
-  rejectedWorkers: 0,
-  approvedWorkers: 0});
+    totalWorkers: 0,
+    pendingWorkers: 0,
+    rejectedWorkers: 0,
+    verifiedWorkers: 0
+  });
+  const [statsError, setStatsError] = useState(null);
 
   useEffect(() => {
-      const load = async () => {
-        try 
-        {
-          const res = await fetch('/api/admin/verifications', {
-            credentials: 'include'});
-
-          if (!res.ok) 
-            throw new Error('HTTP ' + res.status);
-
-          const data = await res.json();
-          setUsers(data.content.map(mapUser));
-
-          const statsResponse = await fetch('/api/admin/verifications/stats', {
-            credentials: 'include'});
-
-          if (!statsResponse.ok) 
-            throw new Error(`Failed to load statistics (${statsResponse.status})`);
-
-          const statsData = await statsResponse.json();
-          setStats(statsData);
-        } 
-        catch (e) 
-        {
-          setError(e.message);
-        } 
-        finally 
-        {
-          setLoading(false);
-        }
-      };
-      load();
-    }, []);
-
-const handleApprove = async (id) => {
-  setActionWorkerId(id);
-  setActionError(null);
-
-  try {
-    const response = await fetch(
-      `/api/admin/verifications/${id}/approve`,
-      {
-        method: 'PATCH',
-        credentials: 'include'
-      }
-    );
-
-    if (!response.ok) {
-      let message = `Request failed with status ${response.status}`;
+    const loadWorkers = async () => {
+      setLoading(true);
+      setError(null);
 
       try {
-        const body = await response.json();
+        const response = await fetch(
+          `/api/admin/verifications?page=${page}&size=${pageSize}`,
+          {
+            credentials: 'include'
+          }
+        );
 
-        if (body.message) {
-          message = body.message;
+        if (!response.ok) {
+          throw new Error(`Failed to load workers (${response.status})`);
         }
-      } catch {}
 
-      throw new Error(message);
+        const data = await response.json();
+        const mappedUsers = data.content.map(mapUser);
+
+        setUsers(mappedUsers);
+        setTotalPages(data.totalPages);
+        setSelectedUserId(mappedUsers[0]?.id ?? null);
+        setReviewerNote('');
+        setActionError(null);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadWorkers();
+  }, [page]);
+
+  useEffect(() => {
+    const loadStats = async () => {
+      setStatsError(null);
+
+      try {
+        const response = await fetch('/api/admin/verifications/stats',
+          {
+            credentials: 'include'
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load statistics (${response.status})`
+          );
+        }
+
+        const data = await response.json();
+        setStats(data);
+      } catch (error) {
+        setStatsError(error.message);
+      }
+    };
+
+    loadStats();
+  }, []);
+
+  const handleApprove = async (id) => {
+    setActionWorkerId(id);
+    setActionError(null);
+
+    try {
+      const response = await fetch(
+        `/api/admin/verifications/${id}/approve`,
+        {
+          method: 'PATCH',
+          credentials: 'include'
+        }
+      );
+
+      if (!response.ok) {
+        let message = `Request failed with status ${response.status}`;
+
+        try {
+          const body = await response.json();
+
+          if (body.message) {
+            message = body.message;
+          }
+        } catch {
+          // The error response was not JSON.
+        }
+
+        throw new Error(message);
+      }
+
+      setUsers((current) =>
+        current.filter((worker) => worker.id !== id)
+      );
+      setStats((current) => ({
+        ...current,
+        pendingWorkers: Math.max(0, current.pendingWorkers - 1),
+        verifiedWorkers: current.verifiedWorkers + 1
+      }));
+      setReviewerNote('');
+    } catch (error) {
+      setActionError(error.message);
+    } finally {
+      setActionWorkerId(null);
     }
-
-    setUsers((current) => current.filter((worker) => worker.id !== id));
-    setStats((current) => ({...current, 
-                        pendingWorkers: Math.max(0, current.pendingWorkers - 1), 
-                        approvedWorkers: current.approvedWorkers + 1
-}));
-
-    setReviewerNote('');
-  } catch (error) {
-    setActionError(error.message);
-  } finally {
-    setActionWorkerId(null);
-  }
-};
+  };
 
 const handleReject = async (id) => {
   const reason = reviewerNote.trim();
@@ -161,9 +199,7 @@ const handleReject = async (id) => {
     setActionError('A rejection reason is required');
     return;
   }
-
   setActionWorkerId(id);
-
   try {
     const response = await fetch(
       `/api/admin/verifications/${id}/reject`,
@@ -184,7 +220,9 @@ const handleReject = async (id) => {
         if (body.message) {
           message = body.message;
         }
-      } catch {}
+      } catch {
+        // The error response was not JSON.
+      }
 
       throw new Error(message);
     }
@@ -192,9 +230,11 @@ const handleReject = async (id) => {
     setUsers((current) =>
       current.filter((worker) => worker.id !== id)
     );
-    setStats((current) => ({...current,
-        pendingWorkers: Math.max(0, current.pendingWorkers - 1),
-        rejectedWorkers: current.rejectedWorkers + 1}));
+    setStats((current) => ({
+      ...current,
+      pendingWorkers: Math.max(0, current.pendingWorkers - 1),
+      rejectedWorkers: current.rejectedWorkers + 1
+    }));
     setReviewerNote('');
   } catch (error) {
     setActionError(error.message);
@@ -228,7 +268,7 @@ const handleReject = async (id) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           label="Total Workers"
-          value={stats.totalWorkers}
+          value={statsError ? '—' : stats.totalWorkers}
           description="All registered workers"
           icon={Users}
           iconStyle="bg-blue-50 text-blue-600"
@@ -236,15 +276,15 @@ const handleReject = async (id) => {
       
         <StatCard
           label="Pending"
-          value={stats.pendingWorkers}
+          value={statsError ? '—' : stats.pendingWorkers}
           description="Waiting for review"
           icon={Clock3}
           iconStyle="bg-amber-50 text-amber-600"
         />
       
         <StatCard
-          label="Approved"
-          value={stats.approvedWorkers}
+          label="Verified"
+          value={statsError ? '—' : stats.verifiedWorkers}
           description="Verified workers"
           icon={CircleCheck}
           iconStyle="bg-emerald-50 text-emerald-600"
@@ -252,12 +292,21 @@ const handleReject = async (id) => {
       
         <StatCard
           label="Rejected"
-          value={stats.rejectedWorkers}
+          value={statsError ? '—' : stats.rejectedWorkers}
           description="Rejected requests"
           icon={CircleX}
           iconStyle="bg-rose-50 text-rose-600"
         />
       </div>
+
+      {statsError && (
+        <p
+          role="alert"
+          className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"
+        >
+          Verification statistics are temporarily unavailable.
+        </p>
+      )}
 
       {/* ── Main Content Area (Split Grid) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -294,6 +343,31 @@ const handleReject = async (id) => {
               </div>
             );
           })}
+            {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-3">
+              <button
+                type="button"
+                disabled={page === 0}
+                onClick={() => setPage((current) => current - 1)}
+                className="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+
+              <span className="text-xs text-slate-500">
+                Page {page + 1} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={page >= totalPages - 1}
+                onClick={() => setPage((current) => current + 1)}
+                className="px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
+            )}
         </div>
 
         {/* Right Detail Card Section */}

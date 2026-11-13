@@ -2,7 +2,7 @@ package app.dto;
 
 public record WorkerVerificationStatsResponse(
     long totalWorkers,
+    long verifiedWorkers,
     long pendingWorkers,
-    long rejectedWorkers,
-    long approvedWorkers
+    long rejectedWorkers
 ) {}

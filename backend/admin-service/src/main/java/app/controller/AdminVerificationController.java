@@ -6,9 +6,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import app.dto.WorkerVerificationStatsResponse;
+import app.model.WorkerVerificationPageResponse;
 import app.service.AdminGuard;
 import app.service.AdminVerificationService;
 import app.service.JwtService;
@@ -27,22 +29,30 @@ public class AdminVerificationController {
         this.verificationService = verificationService;
     }
 
-    
+
     @GetMapping("/api/admin/verifications")
-    public ResponseEntity<?> getPending(HttpServletRequest request) 
+    public ResponseEntity<WorkerVerificationPageResponse> getPending(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpServletRequest request)
     {
         Cookie[] cookies = request.getCookies();
         String token = null;
+
         if (cookies != null) {
-            for (Cookie c : cookies) {
-                if ("SESSION".equals(c.getName())) {
-                    token = c.getValue();
+            for (Cookie cookie : cookies) {
+                if ("SESSION".equals(cookie.getName())) {
+                    token = cookie.getValue();
                     break;
                 }
             }
         }
+
         adminGuard.check(token);
-        return ResponseEntity.ok(verificationService.getPendingVerifications());
+
+        return ResponseEntity.ok(
+            verificationService.getPendingVerifications(page, size)
+        );
     }
 
     @PatchMapping("/api/admin/verifications/{id}/approve")
