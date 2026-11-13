@@ -23,7 +23,7 @@ import java.util.List;
 public class Customer {
 
     @Id
-    private Long CustomerId;
+    private Long customerId;
 
     private String firstName;
 
