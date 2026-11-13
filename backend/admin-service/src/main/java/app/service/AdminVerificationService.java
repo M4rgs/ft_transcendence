@@ -20,8 +20,23 @@ public class AdminVerificationService {
         this.logRepo = logRepo;
     }
 
-    public WorkerVerificationPageResponse getPendingVerifications() {
-        return (workerClient.getPendingVerifications());
+    public WorkerVerificationPageResponse getPendingVerifications(int page, int size)
+    {
+        if (page < 0) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "page must not be negative"
+            );
+        }
+
+        if (size <= 0 || size > 100) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "size must be between 1 and 100"
+            );
+        }
+
+        return workerClient.getPendingVerifications(page, size);
     }
 
     public WorkerVerificationStatsResponse getVerificationStats()
