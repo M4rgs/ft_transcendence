@@ -7,10 +7,12 @@ export function calculatePercentage(lastRaw, thisRaw) {
     return Math.trunc(((thisRaw - lastRaw) / lastRaw) * 100);
 }
 
-export function  DashboardSection ({profile, updateProfile, dataEarning, jobsData }) {
+export function  DashboardSection ({profile, dataEarning, jobsData }) {
 
 
     const thisMonth = new Date().getMonth();
+
+    const reliability = 46; //from profile
 
     const lastMonth = (thisMonth + 11) % 12;
 
@@ -24,9 +26,6 @@ export function  DashboardSection ({profile, updateProfile, dataEarning, jobsDat
 
     const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
     
-    
-    const rating = 4.9;
-
     const todayJobs = 2;
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
@@ -62,8 +61,8 @@ export function  DashboardSection ({profile, updateProfile, dataEarning, jobsDat
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
                   { label: 'Upcoming', value: jobStats.pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
                   { label: 'Completed', value: jobStats.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
-                  { label: 'Rating', value: rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
-                  { label: 'Reliability', value: '97%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
+                  { label: 'Rating', value: profile?.rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
+                  { label: 'Reliability', value: reliability + '%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
                 ].map(({ label, value, icon: Icon, color, trend }) => (
                   <div key={label} className="bg-white rounded-2xl border border-slate-100 p-4">
                     <div className={`w-9 h-9 rounded-xl ${color} flex items-center justify-center mb-3`}>
