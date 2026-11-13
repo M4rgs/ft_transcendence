@@ -4,7 +4,6 @@ import app.dto.CompanyRequest;
 import app.dto.CompanyResponse;
 import app.entity.Company;
 import app.service.CompanyService;
-import app.repository.CompanyRepository;
 import app.service.JwtService;
 
 import org.springframework.http.HttpStatus;
@@ -18,15 +17,12 @@ public class CompanyController {
 
     private final CompanyService companyService;
     private final JwtService jwtService;
-    private final CompanyRepository companyRepository;
 
     public CompanyController(
             CompanyService companyService,
-            JwtService jwtService,
-            CompanyRepository companyRepository) {
+            JwtService jwtService) {
         this.companyService = companyService;
         this.jwtService = jwtService;
-        this.companyRepository = companyRepository;
     }
 
     @GetMapping("/profile/me")
@@ -41,15 +37,9 @@ public class CompanyController {
         }
         Long userId = Long.parseLong(jwtService.getUserId(token));
 
-        Company comp = companyRepository.findById(userId).orElse(null);
-        if (comp == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(comp); 
-
-        // return companyService.getCompanyById(userId)
-        //         .map(company -> ResponseEntity.ok(new CompanyResponse(company)))
-        //         .orElseGet(() -> ResponseEntity.notFound().build());
+        return companyService.getCompanyById(userId)
+                .map(company -> ResponseEntity.ok(new CompanyResponse(company)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping("/profile/me")
