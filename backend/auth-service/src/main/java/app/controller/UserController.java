@@ -1,5 +1,14 @@
 package app.controller;
 
+
+import app.model.UserGrowthResponse;
+
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -96,5 +105,60 @@ public class UserController {
         user.setBanned(false);
         userRepository.save(user);
         return ResponseEntity.ok(UserView.from(user));
+    }
+    @GetMapping("/growth")
+    public List<UserGrowthResponse> getGrowth(@RequestParam(defaultValue = "6") int months)
+    {
+        if (months < 1 || months > 12) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "months must be between 1 and 12"
+            );
+        }
+
+        YearMonth firstMonth = YearMonth.now().minusMonths(months - 1L);
+
+        LocalDateTime start = firstMonth.atDay(1).atStartOfDay();
+
+        long totalUsers = userRepository.countByCreatedAtBefore(start);
+
+        long totalWorkers = userRepository.countByRoleIgnoreCaseAndCreatedAtBefore("worker", start);
+
+        Map<YearMonth, long[]> monthlyRegistrations = new HashMap<>();
+
+        for (Object[] row : userRepository.countRegistrationsByMonthAndRole(start)) {
+
+            int year = ((Number) row[0]).intValue();
+            int month = ((Number) row[1]).intValue();
+            String role = (String) row[2];
+            long count = ((Number) row[3]).longValue();
+
+            YearMonth registrationMonth = YearMonth.of(year, month);
+
+            long[] monthCounts = monthlyRegistrations.computeIfAbsent( registrationMonth, ignored -> new long[2]);
+
+            monthCounts[0] += count;
+
+            if ("worker".equalsIgnoreCase(role)) 
+            {
+                monthCounts[1] += count;
+            }
+        }
+
+        List<UserGrowthResponse> growth = new ArrayList<>();
+
+        for (int index = 0; index < months; index++) 
+        {
+            YearMonth month = firstMonth.plusMonths(index);
+
+            long[] monthCounts = monthlyRegistrations.getOrDefault(month,new long[2]);
+
+            totalUsers += monthCounts[0];
+            totalWorkers += monthCounts[1];
+
+            growth.add(new UserGrowthResponse(month.toString(), totalUsers, totalWorkers));
+        }
+
+        return growth;
     }
 }
