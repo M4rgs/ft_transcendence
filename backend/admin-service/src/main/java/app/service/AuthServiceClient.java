@@ -1,10 +1,14 @@
 package app.service;
 
+import java.util.List;
+
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import app.model.UserPageResponse;
 import app.model.UserStatsResponse;
+import app.dto.UserGrowthResponse;
 import app.dto.UserView;
 
 @Service
@@ -61,5 +65,18 @@ public class AuthServiceClient {
             .uri("/api/auth/users/{id}/unban", id)
             .retrieve()
             .body(UserView.class);
+    }
+
+    public List<UserGrowthResponse> getUserGrowth(int months)
+    {
+        return client.get()
+            .uri(uriBuilder ->
+                uriBuilder
+                    .path("/api/auth/users/growth")
+                    .queryParam("months", months)
+                    .build()
+            )
+            .retrieve()
+            .body(new ParameterizedTypeReference<List<UserGrowthResponse>>() {});
     }
 }

@@ -1,9 +1,12 @@
 package app.service;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import app.dto.UserGrowthResponse;
 import app.dto.UserView;
 import app.model.AdminActionLog;
 import app.model.UserPageResponse;
@@ -80,4 +83,8 @@ public class AdminUserService {
         return result;
     }
 
+    public List<UserGrowthResponse> getUserGrowth(int months)
+    {
+        return authClient.getUserGrowth(months);
+    }
 }

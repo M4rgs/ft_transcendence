@@ -4,9 +4,11 @@ import jakarta.servlet.http.Cookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.List;
-import app.dto.AdminActionLogResponse;
+
+
+import app.dto.AdminActionLogPageResponse;
 
 import app.service.AdminPlatformService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,20 +28,25 @@ public class AdminPlatformController
     }
 
     @GetMapping("/audit-logs")
-    public ResponseEntity<List<AdminActionLogResponse>> getAuditlogs(HttpServletRequest request)
+    public ResponseEntity<AdminActionLogPageResponse> getAuditLogs(
+            @RequestParam(required = false) String action,
+            @RequestParam(required = false) String targetType,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpServletRequest request)
     {
         Cookie[] cookies = request.getCookies();
         String token = null;
         if (cookies != null) {
-            for (Cookie c : cookies) {
-                if ("SESSION".equals(c.getName())) {
-                    token = c.getValue();
+            for (Cookie cookie : cookies) {
+                if ("SESSION".equals(cookie.getName())) {
+                    token = cookie.getValue();
                     break;
                 }
             }
         }
         adminGuard.check(token);
-        return ResponseEntity.ok(platformService.getRecentAuditLogs());
+        return ResponseEntity.ok(platformService.getAuditLogs(action, targetType, page, size));
     }
     
 

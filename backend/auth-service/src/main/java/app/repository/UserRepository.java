@@ -35,5 +35,29 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countByIsBannedFalse();
         
     long countByCreatedAtAfter(LocalDateTime date);
+    long countByCreatedAtBefore(LocalDateTime date);
+
+    long countByRoleIgnoreCaseAndCreatedAtBefore(
+        String role,
+        LocalDateTime date
+    );
+
+    @Query("""
+        SELECT
+            YEAR(u.createdAt),
+            MONTH(u.createdAt),
+            LOWER(u.role),
+            COUNT(u)
+        FROM User u
+        WHERE u.createdAt >= :start
+        GROUP BY
+            YEAR(u.createdAt),
+            MONTH(u.createdAt),
+            LOWER(u.role)
+        ORDER BY
+            YEAR(u.createdAt),
+            MONTH(u.createdAt)
+        """)
+    List<Object[]> countRegistrationsByMonthAndRole(@Param("start") LocalDateTime start);
 
 }
