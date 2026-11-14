@@ -4,6 +4,7 @@ import app.entity.Worker;
 import app.dto.PricingRequest;
 import app.dto.InfromationsRequest;
 import app.dto.ProfessionRequest;
+import app.dto.VerificationStats;
 import app.repository.WorkerRepository;
 import app.service.JwtService;
 
@@ -74,7 +75,7 @@ public class VerificationController{
         return ResponseEntity.ok("worker verified !");
     }
 
-    @PatchMapping("/verification/declirejectne/{id}")
+    @PatchMapping("/verification/reject/{id}")
     public ResponseEntity<String> setRejecteddWorker(@PathVariable Long id){
 
         Worker worker =  workerRepository.findById(id).orElse(null);
@@ -107,6 +108,18 @@ public class VerificationController{
         Page<Worker> result = workerRepository.findByFilters(status, pageable);
 
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/verification/stats")
+    public ResponseEntity<?> getVerificationStats() {
+        
+        return ResponseEntity.ok(new VerificationStats(
+            workerRepository.count(),
+            workerRepository.countByVerified("APPROVED"),
+            workerRepository.countByVerified("PENDING"),
+            workerRepository.countByVerified("REJECTED")
+        ));
+
     }
 
 }

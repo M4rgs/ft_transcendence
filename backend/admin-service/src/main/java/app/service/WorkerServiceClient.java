@@ -3,6 +3,7 @@ package app.service;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import app.dto.AdminWorkerPageResponse;
 import app.dto.WorkerVerificationStatsResponse;
 import app.model.WorkerVerificationPageResponse;
 
@@ -15,10 +16,15 @@ public class WorkerServiceClient
         this.client = workerClient;
     }
 
-    public WorkerVerificationPageResponse getPendingVerifications() 
+    public WorkerVerificationPageResponse getPendingVerifications(int page, int size)
     {
         return client.get()
-            .uri("/api/worker/getWorkers?status=PENDING&size=10&page=0")
+            .uri(uriBuilder -> uriBuilder
+                .path("/api/worker/getWorkers")
+                .queryParam("status", "PENDING")
+                .queryParam("page", page)
+                .queryParam("size", size)
+                .build())
             .retrieve()
             .body(WorkerVerificationPageResponse.class);
     }
@@ -34,7 +40,7 @@ public class WorkerServiceClient
     public String rejectVerification(Long id)
     {
         return client.patch()
-            .uri("/api/worker/verification/decline/{id}", id)
+            .uri("/api/worker/verification/reject/{id}", id)
             .retrieve()
             .body(String.class);
     }
@@ -45,5 +51,23 @@ public class WorkerServiceClient
             .uri("/api/worker/verification/stats")
             .retrieve()
             .body(WorkerVerificationStatsResponse.class);
+    }
+    public AdminWorkerPageResponse getWorkers(String status, int page, int size)
+    {
+        return client.get()
+            .uri(uriBuilder -> {
+                uriBuilder.path("/api/worker/getWorkers");
+
+                if (status != null && !status.isBlank()) {
+                    uriBuilder.queryParam("status", status);
+                }
+
+                uriBuilder.queryParam("page", page);
+                uriBuilder.queryParam("size", size);
+
+                return uriBuilder.build();
+            })
+            .retrieve()
+            .body(AdminWorkerPageResponse.class);
     }
 }

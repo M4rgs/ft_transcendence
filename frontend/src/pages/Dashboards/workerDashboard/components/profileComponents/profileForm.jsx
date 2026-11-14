@@ -82,9 +82,10 @@ export function ProfileForm({title, fields, values, endpoint, fieldKeys, setProf
       const isExperience = fieldKeys[i] === "yearsofExperience";
       const isProfession = fieldKeys[i] === "profession";
       const isFirstName = fieldKeys[i] === "firstname";
+      const isEmail = fieldKeys[i] === "email";
       const isLastName = fieldKeys[i] === "lastname";
         
-      const isReadOnly = !editing || isFirstName || isLastName;
+      const isReadOnly = !editing || isFirstName || isLastName || isEmail;
         
       if (isProfession && editing) {
         return (

@@ -11,6 +11,7 @@ import app.model.WorkerRequest;
 import org.springframework.http.ResponseEntity;
 import app.model.User;
 
+import java.util.Map;
 import java.util.Set;
 
 import java.time.LocalDate;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.client.RestClient;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Cookie;
 import org.springframework.http.ResponseCookie;
 import app.service.JwtService;
@@ -41,8 +43,9 @@ public class WorkerAuthController {
 
     }
 
+    @SuppressWarnings("unchecked")
     @PostMapping("/api/auth/worker/register")
-    public ResponseEntity <String> register(@Valid @RequestBody WorkerRequest req, HttpServletRequest request) {
+    public ResponseEntity <String> register(@Valid @RequestBody WorkerRequest req, HttpServletRequest request, HttpSession session) {
 
         Cookie[] cookies = request.getCookies();
 
@@ -54,26 +57,43 @@ public class WorkerAuthController {
                 }
             }
         }
-        if (!req.getPassword().equals(req.getConfirmPassword()))
-            return ResponseEntity.status(400).body("Password do not match.");
+
+        Map<String, String> oauth = (Map<String, String>) session.getAttribute("OAUTH_SIGNUP");
+
+        boolean isOauth = oauth != null && (req.getPassword() == null || req.getPassword().isBlank());
+
+        String email = isOauth ? oauth.get("email") : req.getEmail();
+
+        if (!isOauth) {
+            if (req.getPassword() == null || !req.getPassword().equals(req.getConfirmPassword()))
+                return ResponseEntity.status(400).body("Passwords do not match.");
+        }
+
         if (userRepository.findByPhone(req.getPhone()) != null)
             return ResponseEntity.status(409).body("Phone already exists.");
-        if (userRepository.findByEmail(req.getEmail()) != null)
+        if (userRepository.findByEmail(email) != null)
             return ResponseEntity.status(409).body("Email already exists.");
-            
-        User user = new User (
+
+        User user = new User(
             req.getPhone(),
-            req.getEmail(),
+            email,
             "worker",
-            encoder.encode(req.getPassword())
+            isOauth ? null : encoder.encode(req.getPassword())
         );
+
+        if (isOauth && oauth.get("googleId") != null)
+            user.setGoogleId(oauth.get("googleId"));
+
         userRepository.save(user);
+
+        if (isOauth)
+            session.removeAttribute("OAUTH_SIGNUP");
 
         String firstName = req.getFirstname();
         String lastName = req.getLastname();
         String phone = req.getPhone();
         String profession;
-
+        
         Set<String> profs = Set.of("Electrician", "Plumber", "Painter", "Mason", "Carpenter", "Welder", "Other");
 
         if (profs.contains(req.getProfession()))
@@ -95,11 +115,12 @@ public class WorkerAuthController {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&email={email}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}",
                     user.getId(),
                     firstName,
                     lastName,
                     phone,
+                    email,
                     profession,
                     location,
                     latitude,
@@ -114,7 +135,6 @@ public class WorkerAuthController {
                 .retrieve()
                 .toBodilessEntity();
         } 
-        // 
         catch (Exception e) 
         {
             userRepository.delete(user);
@@ -142,4 +162,3 @@ public class WorkerAuthController {
             .body(e.getBindingResult().getFieldError().getDefaultMessage());
     }
 }
-

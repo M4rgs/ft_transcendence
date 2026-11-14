@@ -27,19 +27,21 @@ public class WorkerRequest {
     @Email(message = "Wrong email format")
     private String email;
 
-    @NotBlank(message = "Password is missing")
     @Pattern(regexp = ".*[!@#$%^&*()_+\\-=].*", message = "Wrong password format")
     @Size(min = 8, max = 15, message = "Password must be 8-15 chars")
     private String password;
 
-    @NotBlank(message = "Confirm Password is missing")
     private String confirmPassword;
+
+    private String googleId;
 
     @NotBlank(message = "Profession is missing")
     private String profession;
 
     @NotBlank(message = "Location is missing")
     private String location;
+
+    private String sig;
 
     @NotNull
     @DecimalMin("-90.0")
@@ -77,6 +79,7 @@ public class WorkerRequest {
     public void setEmail(String email) {this.email = email;}
     public void setPassword(String password) {this.password = password;}
     public void setConfirmPassword(String confirmPassword) {this.confirmPassword = confirmPassword;}
+    public void setSig(String sig) {this.sig = sig;}
     public void setProfession(String profession) {this.profession = profession;}
     public void setLocation(String location) {this.location = location;}
     public void setPrimarySkills(String primarySkills) {this.primarySkills = primarySkills;}
@@ -86,12 +89,16 @@ public class WorkerRequest {
     public void setMinimumRate(double minimumRate) {this.minimumRate = minimumRate;}
     public void setExperience(int experience) {this.experience = experience;}
 
+    public String getGoogleId() {return googleId;}
+    public void setGoogleId(String googleId) {this.googleId = googleId;}
+    
     public String getFirstname() {return firstname;}
     public String getLastname() {return lastname;}
     public String getPhone() {return phone;}
     public String getEmail() {return email;}
     public String getPassword() {return password;}
     public String getConfirmPassword() {return confirmPassword;}
+    public String getSig() {return sig;}
     public String getProfession() {return profession;}
     public String getLocation() {return location;}
     public String getPrimarySkills() {return primarySkills;}

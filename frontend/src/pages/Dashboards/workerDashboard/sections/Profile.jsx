@@ -11,6 +11,7 @@ import {handlePortfolioDelete} from "../apis/portfolioApi";
 
 
 const email = "itstaha0000@gmail.com" //profile
+const Reliability = 46;
 
 
 const emailVerified = true;
@@ -109,7 +110,7 @@ export function ProfileSection({profile, setProfile, jobsData}) {
 
                     <div className="flex gap-5 mt-3 text-xs">
                         <span>★ {profile.rating} Rating</span>
-                        <span>96% Reliability</span>
+                        <span>{Reliability}% Reliability</span>
                         <span>{jobStats.completed} Jobs</span>
                     </div>
 
@@ -124,7 +125,7 @@ export function ProfileSection({profile, setProfile, jobsData}) {
                 {/* Left Column */}
                 <div className="lg:col-span-2 space-y-6">
 
-                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location', 'About']} values={[profile.firstname, profile.lastname, profile.phone, email, profile.location, (profile.about || '...')]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location', 'about']} setProfile={setProfile}/>
+                    <ProfileForm title="Personal Information" fields={['First Name', 'Last Name', 'Phone', 'Email', 'Location', 'About']} values={[profile.firstname, profile.lastname, profile.phone, profile.email, profile.location, (profile.about || '...')]} endpoint="/api/worker/profile/personal" fieldKeys={['firstname', 'lastname', 'phone', 'email', 'location', 'about']} setProfile={setProfile}/>
 
                     <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} setProfile={setProfile}/>
 

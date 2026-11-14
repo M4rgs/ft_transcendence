@@ -16,4 +16,10 @@ public interface WorkerRepository extends JpaRepository<Worker, Long> {
 
                 @Query("SELECT w FROM Worker w WHERE (:verified IS NULL OR w.verified = :verified)")
                 Page<Worker> findByFilters(@Param("verified") String verified, Pageable pageable);
+
+                @Query("SELECT COUNT(w) FROM Worker w WHERE (:verified IS NULL OR w.verified = :verified)")
+                long countByVerified(@Param("verified") String verified);
+
+                @Query("SELECT COUNT(w) FROM Worker w")
+                long count();
 }
