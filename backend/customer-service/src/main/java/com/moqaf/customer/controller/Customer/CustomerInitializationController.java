@@ -3,8 +3,12 @@ package com.moqaf.customer.controller.Customer;
 import com.moqaf.customer.dto.Request.InitializeCustomerRequest;
 import com.moqaf.customer.dto.Request.InitializeAddressesRequest;
 import com.moqaf.customer.entity.Customer.Customer;
+import com.moqaf.customer.entity.Customer.CustomerAddresses;
 import com.moqaf.customer.repository.CustomerRepository;
 import com.moqaf.customer.service.JwtService;
+import com.moqaf.customer.exception.CustomerAlreadyExistsException;
+import com.moqaf.customer.exception.CustomerNotFoundException;
+import com.moqaf.customer.repository.CustomerAddressesRepository;
 
 import jakarta.validation.Valid;
 
@@ -22,6 +26,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.RequiredArgsConstructor;
 import java.time.LocalDate;
+import java.util.List;
 
 
 
@@ -33,13 +38,14 @@ public class CustomerInitializationController {
 
     private  final CustomerRepository customerRepository;
     private  final JwtService jwtService;
+    private  final CustomerAddressesRepository customerAddressesRepository;
 
     
     @PostMapping("/initialize")
-    public  ResponseEntity<String> initialize(@RequestBody InitializeCustomerRequest request, HttpServletRequest req){
+    public  ResponseEntity<String> initialize(@Valid  @RequestBody InitializeCustomerRequest request, HttpServletRequest req){
 
         if (customerRepository.existsById(request.id()))
-            return ResponseEntity.ok("Already initialized");
+            throw new  CustomerAlreadyExistsException("Customer is already initialized");
         
         Customer customer = new Customer();
 
@@ -66,16 +72,25 @@ public class CustomerInitializationController {
 
         Long id = Long.parseLong(jwtService.getUserId(token));
 
-        Customer customer = customerRepository.findById(id).orElse(null);
-
-        if (customer == null){
-            return  ResponseEntity.status(401).body( "Customer not found");
-        }
-
+        Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException("Customer was not found"));
         
+        List<CustomerAddresses> addresses = request.addresses()
+            .stream()
+            .map(addressRequest -> {
+                CustomerAddresses address = new CustomerAddresses();
 
-        // Customer customer = new Customer();
+                address.setCustomer(customer);
+                address.setLabel(addressRequest.label());
+                address.setCity(addressRequest.city());
+                address.setNeighborhood(addressRequest.neighborhood());
+                address.setStreet(addressRequest.street());
+                address.setDefault(address.isDefault());
 
-        return  ResponseEntity.ok("");
+                return address;
+            }).toList();
+
+            customerAddressesRepository.saveAll(addresses);
+            
+        return  ResponseEntity.ok("Addresses initialized successfully");
     }
 }

@@ -44,7 +44,5 @@ public class CustomerAddresses {
 
     private boolean isDefault;
 
-   
-
 
 }

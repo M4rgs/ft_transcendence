@@ -97,7 +97,7 @@ services:
     networks:
       - my-back
     ports:
-      - "8891:8891"
+      - "8892:8892"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/company_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}

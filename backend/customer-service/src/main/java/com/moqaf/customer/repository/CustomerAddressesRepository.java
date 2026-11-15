@@ -6,5 +6,5 @@ import com.moqaf.customer.entity.Customer.CustomerAddresses;
 
 public interface CustomerAddressesRepository extends JpaRepository<CustomerAddresses, Long> {
     
-    CustomerAddresses findByCustomerId(Long customerId);
+    CustomerAddresses findByCustomer_CustomerId(Long customerId);
 }
