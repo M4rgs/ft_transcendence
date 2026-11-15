@@ -20,8 +20,7 @@ public class CustomerDashboardController {
 
         Map<String , String> res = new HashMap<>();
 
-        // logic of the dashpord;
-
+        
 
         return  ResponseEntity.ok(res);
     }
