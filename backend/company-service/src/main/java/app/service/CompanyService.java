@@ -29,6 +29,14 @@ public class CompanyService {
         return companyRepository.save(company);
     }
 
+    public Optional<Company> initializeCompany(Long userId, CompanyRequest request) {
+        if (companyRepository.existsById(userId)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(createCompany(userId, request));
+    }
+
     public Optional<Company> getCompanyById(Long userId) {
         return companyRepository.findById(userId);
     }
