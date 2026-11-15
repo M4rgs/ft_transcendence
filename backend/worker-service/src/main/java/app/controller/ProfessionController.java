@@ -1,28 +1,17 @@
 package app.controller;
 
 import app.entity.Worker;
-import app.dto.PricingRequest;
-import app.dto.InfromationsRequest;
 import app.dto.ProfessionRequest;
 import app.repository.WorkerRepository;
 import app.service.JwtService;
-import java.util.Map;
 import java.util.Set;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.Cookie;
-
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PathVariable;
 @RestController
 @RequestMapping("/api/worker/profile/")
 public class ProfessionController{

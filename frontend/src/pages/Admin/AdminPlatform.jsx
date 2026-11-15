@@ -21,8 +21,15 @@ const healthRows = [
 
 const AdminPlatform = () => {
   const [auditLogs, setAuditLogs] = useState([]);
-  const [loadingAudit, setLoadingAudit] = useState(true);
+  const [auditSize, setAuditSize] = useState(10);
+  const [auditPage, setAuditPage] = useState(0);
+  const [auditTargetType, setAuditTargetType] = useState('');
+  const [auditAction, setAuditAction] = useState('');
+
+  const [auditTotalElements, setAuditTotalElements] = useState(0);
+  const [auditTotalPages, setAuditTotalPages] = useState(0);
   const [auditError, setAuditError] = useState(null);
+  const [loadingAudit, setLoadingAudit] = useState(true);
 
   const [platformStats, setPlatformStats] = useState([]);
   const [loadingStats, setLoadingStats] = useState(true);
@@ -58,29 +65,50 @@ const AdminPlatform = () => {
 
   useEffect(() => {
     const loadAuditLogs = async () => {
-    try
-    {
-      const res = await fetch('/api/admin/platform/audit-logs', {
-          credentials: 'include',
-        });
-      if (!res.ok)
-      {
-        throw new Error(`HTTP ${res.status}`);
+      setLoadingAudit(true);
+      setAuditError(null);
+
+      const params = new URLSearchParams({
+        page: String(auditPage),
+        size: String(auditSize)
+      });
+
+      if (auditAction) {
+        params.set('action', auditAction);
       }
-      const data = await res.json();
-      setAuditLogs(data);
-    }
-    catch (e) 
-    {
-      setAuditError(e.message);
-    } 
-    finally 
-    {
-      setLoadingAudit(false);
-    }
+
+      if (auditTargetType) {
+        params.set('targetType', auditTargetType);
+      }
+
+      try {
+        const response = await fetch(
+          `/api/admin/platform/audit-logs?${params.toString()}`,
+          {
+            credentials: 'include'
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load audit logs (${response.status})`
+          );
+        }
+
+        const data = await response.json();
+
+        setAuditLogs(data.content);
+        setAuditTotalElements(data.totalElements);
+        setAuditTotalPages(data.totalPages);
+      } catch (error) {
+        setAuditError(error.message);
+      } finally {
+        setLoadingAudit(false);
+      }
     };
     loadAuditLogs();
-  }, []);
+  }, [auditPage, auditSize, auditAction, auditTargetType]
+);
 
 
   return (
@@ -151,8 +179,65 @@ const AdminPlatform = () => {
 
       {/* Audit Log */}
       <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden">
-        <div className="p-6 pb-4">
-          <h2 className="text-base font-bold text-slate-900">Audit Log</h2>
+        <div className="p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Audit Log
+              </h2>
+
+              <p className="mt-1 text-xs text-slate-400">
+                {auditTotalElements} recorded actions
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <select
+              value={auditAction}
+              onChange={(event) => {
+                setAuditAction(event.target.value);
+                setAuditPage(0);
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:w-auto"
+            >
+              <option value="">All actions</option>
+              <option value="BAN_USER">Ban user</option>
+              <option value="UNBAN_USER">Unban user</option>
+              <option value="APPROVE_VERIFICATION">
+                Approve verification
+              </option>
+              <option value="REJECT_VERIFICATION">
+                Reject verification
+              </option>
+            </select>
+
+            <select
+              value={auditTargetType}
+              onChange={(event) => {
+                setAuditTargetType(event.target.value);
+                setAuditPage(0);
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:w-auto"
+            >
+              <option value="">All target types</option>
+              <option value="user">Users</option>
+              <option value="worker">Workers</option>
+            </select>
+
+            <select
+              value={auditSize}
+              onChange={(event) => {
+                setAuditSize(Number(event.target.value));
+                setAuditPage(0);
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:ml-auto sm:w-auto"
+            >
+              <option value={5}>5 per page</option>
+              <option value={10}>10 per page</option>
+              <option value={20}>20 per page</option>
+            </select>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -229,6 +314,40 @@ const AdminPlatform = () => {
               )}
             </tbody>
           </table>
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-slate-500">
+            Page {auditPage + 1} of {auditTotalPages || 1}
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={auditPage === 0 || loadingAudit}
+              onClick={() =>
+                setAuditPage((currentPage) => currentPage - 1)
+              }
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            <button
+              type="button"
+              disabled={
+                loadingAudit ||
+                auditTotalPages === 0 ||
+                auditPage + 1 >= auditTotalPages
+              }
+              onClick={() =>
+                setAuditPage((currentPage) => currentPage + 1)
+              }
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </div>

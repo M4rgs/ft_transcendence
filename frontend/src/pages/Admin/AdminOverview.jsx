@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import {Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, XCircle, TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Check, X as XIcon, Eye, ChevronRight} from "lucide-react";
+import { useNavigate } from 'react-router-dom';
+import {Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, XCircle, TrendingUp, Eye, ChevronRight} from "lucide-react";
 import {XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Area, AreaChart, BarChart, Bar} from "recharts";
 
 const mapOverviewStats = (data) => [
@@ -51,15 +52,6 @@ const StatCard = ({ stat }) => {
   );
 };
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-const growthData = [
-  { month: "May", users: 8200, bookings: 15200, workers: 2100 },
-  { month: "Jun", users: 9400, bookings: 18100, workers: 2600 },
-  { month: "Jul", users: 10200, bookings: 20100, workers: 2900 },
-  { month: "Aug", users: 11400, bookings: 22500, workers: 3200 },
-  { month: "Sep", users: 12840, bookings: 24650, workers: 3412 },
-];
-
 const revenueData = [
   { month: "May", revenue: 182 },
   { month: "Jun", revenue: 215 },
@@ -68,11 +60,17 @@ const revenueData = [
   { month: "Sep", revenue: 284 },
 ];
 
-const pendingVerification = [
-  { id: 1, name: "Ahmed Benali",    photo: "https://api.dicebear.com/7.x/avataaars/svg?seed=ahmed",   profession: "Plumber",      submitted: "2 hours ago" },
-  { id: 2, name: "Fatima Zahra",    photo: "https://api.dicebear.com/7.x/avataaars/svg?seed=fatima",   profession: "Electrician",  submitted: "5 hours ago" },
-  { id: 3, name: "Youssef Alaoui", photo: "https://api.dicebear.com/7.x/avataaars/svg?seed=youssef", profession: "Carpenter",    submitted: "1 day ago" },
-];
+const mapPendingVerification = (worker) => ({
+  id: worker.id,
+  name:
+    `${worker.firstName ?? ''} ${worker.lastName ?? ''}`.trim() ||
+    `Worker #${worker.id}`,
+  photo:
+    worker.avatar ||
+    `https://api.dicebear.com/7.x/avataaars/svg?seed=${worker.id}`,
+  profession: worker.profession ?? 'Worker',
+  location: worker.location ?? 'Location not provided',
+});
 
 const recentDisputes = [
   { id: "#DSP-001", customer: "Sara Amrani",  worker: "Karim Tazi",   reason: "Worker no-show",    status: "open",          priority: "high",   date: "1 day ago" },
@@ -80,41 +78,75 @@ const recentDisputes = [
 ];
 
 
-// ─── Pending Verification Card ────────────────────────────────────────────────
-const PendingVerificationCard = () => (
+const PendingVerificationCard = ({
+  workers,
+  total,
+  loading,
+  error,
+  onReview,
+}) => (
   <div className="bg-white rounded-2xl border border-slate-100 p-5">
     <div className="flex items-center justify-between mb-4">
-      <h3 className="font-bold text-slate-900">Pending Verification</h3>
+      <h3 className="font-bold text-slate-900">
+        Pending Verification
+      </h3>
+
       <span className="bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-full">
-        {pendingVerification.length} pending
+        {total} pending
       </span>
     </div>
-    <div className="space-y-3">
-      {pendingVerification.map((v) => (
-        <div
-          key={v.id}
-          className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-amber-50 transition-colors"
-        >
-          <img src={v.photo} alt={v.name} className="w-10 h-10 rounded-xl object-cover" />
-          <div className="flex-1">
-            <div className="font-semibold text-slate-800 text-sm">{v.name}</div>
-            <div className="text-xs text-teal-700 font-medium">{v.profession}</div>
-            <div className="text-xs text-slate-400">Submitted {v.submitted}</div>
-          </div>
-          <div className="flex gap-2 shrink-0">
-            <button className="w-8 h-8 rounded-lg bg-green-100 text-green-700 flex items-center justify-center hover:bg-green-200 transition-colors">
-              <Check size={14} />
-            </button>
-            <button className="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition-colors">
-              <XIcon size={14} />
-            </button>
-            <button className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition-colors">
+
+    {loading ? (
+      <p className="py-8 text-center text-sm text-slate-400">
+        Loading pending workers...
+      </p>
+    ) : error ? (
+      <p className="py-8 text-center text-sm text-red-600">
+        Error: {error}
+      </p>
+    ) : workers.length === 0 ? (
+      <p className="py-8 text-center text-sm text-slate-400">
+        No pending verifications.
+      </p>
+    ) : (
+      <div className="space-y-3">
+        {workers.map((worker) => (
+          <div
+            key={worker.id}
+            className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 transition-colors hover:bg-amber-50"
+          >
+            <img
+              src={worker.photo}
+              alt={worker.name}
+              className="h-10 w-10 rounded-xl object-cover"
+            />
+
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-slate-800">
+                {worker.name}
+              </div>
+
+              <div className="text-xs font-medium text-teal-700">
+                {worker.profession}
+              </div>
+
+              <div className="truncate text-xs text-slate-400">
+                {worker.location}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onReview}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200"
+            >
               <Eye size={14} />
+              Review
             </button>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    )}
   </div>
 );
 
@@ -170,6 +202,17 @@ const AdminOverview = () => {
   const [loadingStats, setLoadingStats] = useState(true);
   const [statsError, setStatsError] = useState(null);
 
+  const [growthData, setGrowthData] = useState([]);
+  const [loadingGrowth, setLoadingGrowth] = useState(true);
+  const [growthError, setGrowthError] = useState(null);
+
+  const [pendingWorkers, setPendingWorkers] = useState([]);
+  const [loadingPending, setLoadingPending] = useState(true);
+  const [pendingError, setPendingError] = useState(null);
+  const [pendingTotal, setPendingTotal] = useState(0);
+
+  const navigate = useNavigate();
+
   useEffect(() => {
     const loadStats = async () => {
     try
@@ -194,6 +237,84 @@ const AdminOverview = () => {
     }
     };
     loadStats();
+  }, []);
+
+
+  useEffect(() => {
+    const loadPendingWorkers = async () => {
+      setLoadingPending(true);
+      setPendingError(null);
+
+      try {
+        const response = await fetch(
+          '/api/admin/verifications?page=0&size=3',
+          {
+            credentials: 'include',
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load pending workers (${response.status})`
+          );
+        }
+
+        const data = await response.json();
+
+        setPendingWorkers(
+          data.content.map(mapPendingVerification)
+        );
+        setPendingTotal(data.totalElements);
+      } catch (error) {
+        setPendingError(error.message);
+      } finally {
+        setLoadingPending(false);
+      }
+    };
+
+    loadPendingWorkers();
+  }, []);
+
+  useEffect(() => {
+    const loadGrowth = async () => {
+      setLoadingGrowth(true);
+      setGrowthError(null);
+    
+      try {
+        const response = await fetch(
+          '/api/admin/users/growth?months=6',
+          {
+            credentials: 'include',
+          }
+        );
+      
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load platform growth (${response.status})`
+          );
+        }
+      
+        const data = await response.json();
+      
+        const mappedGrowth = data.map((point) => ({
+          month: new Date(
+            `${point.month}-01T00:00:00`
+          ).toLocaleDateString('en', {
+            month: 'short',
+          }),
+          users: point.totalUsers,
+          workers: point.totalWorkers,
+        }));
+      
+        setGrowthData(mappedGrowth);
+      } catch (error) {
+        setGrowthError(error.message);
+      } finally {
+        setLoadingGrowth(false);
+      }
+    };
+  
+    loadGrowth();
   }, []);
   if (loadingStats) {
     return <div className="p-8">Loading overview...</div>;
@@ -230,7 +351,7 @@ const AdminOverview = () => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-semibold text-slate-800">Platform Growth</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Users, Bookings & Workers over time</p>
+              <p className="text-xs text-slate-400 mt-0.5">Users and workers over time</p>
             </div>
             <div className="flex items-center gap-4 text-xs">
               <span className="flex items-center gap-1.5">
@@ -238,42 +359,120 @@ const AdminOverview = () => {
                 <span className="text-slate-500">Users</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-0.5 bg-teal-500 rounded inline-block" />
-                <span className="text-slate-500">Bookings</span>
-              </span>
-              <span className="flex items-center gap-1.5">
                 <span className="w-3 h-0.5 bg-orange-400 rounded inline-block" />
                 <span className="text-slate-500">Workers</span>
               </span>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={growthData}>
-              <defs>
-                <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="colorBookings" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#14b8a6" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="colorWorkers" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f97316" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-              <Tooltip
-                contentStyle={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, fontSize: 12 }}
-              />
-              <Area type="monotone" dataKey="users"    stroke="#3b82f6" strokeWidth={2} fill="url(#colorUsers)"    dot={false} />
-              <Area type="monotone" dataKey="bookings" stroke="#14b8a6" strokeWidth={2} fill="url(#colorBookings)" dot={false} />
-              <Area type="monotone" dataKey="workers"  stroke="#f97316" strokeWidth={2} fill="url(#colorWorkers)"  dot={false} />
-            </AreaChart>
-          </ResponsiveContainer>
+            {loadingGrowth ? (
+              <div className="flex h-[200px] items-center justify-center">
+                <p className="text-sm text-slate-400">
+                  Loading platform growth...
+                </p>
+              </div>
+            ) : growthError ? (
+              <div className="flex h-[200px] items-center justify-center">
+                <p className="text-sm text-red-600">
+                  Error: {growthError}
+                </p>
+              </div>
+            ) : growthData.length === 0 ? (
+              <div className="flex h-[200px] items-center justify-center">
+                <p className="text-sm text-slate-400">
+                  No growth data available.
+                </p>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={growthData}>
+                  <defs>
+                    <linearGradient
+                      id="colorUsers"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="5%"
+                        stopColor="#3b82f6"
+                        stopOpacity={0.25}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="#3b82f6"
+                        stopOpacity={0}
+                      />
+                    </linearGradient>
+            
+                    <linearGradient
+                      id="colorWorkers"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="5%"
+                        stopColor="#f97316"
+                        stopOpacity={0.25}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="#f97316"
+                        stopOpacity={0}
+                      />
+                    </linearGradient>
+                  </defs>
+            
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="#e2e8f0"
+                  />
+            
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+            
+                  <YAxis
+                    tick={{ fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+            
+                  <Tooltip
+                    contentStyle={{
+                      background: '#fff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: 10,
+                      fontSize: 12,
+                    }}
+                  />
+            
+                  <Area
+                    type="monotone"
+                    dataKey="users"
+                    stroke="#3b82f6"
+                    strokeWidth={2}
+                    fill="url(#colorUsers)"
+                    dot={false}
+                  />
+            
+                  <Area
+                    type="monotone"
+                    dataKey="workers"
+                    stroke="#f97316"
+                    strokeWidth={2}
+                    fill="url(#colorWorkers)"
+                    dot={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
         </div>
 
         {/* Monthly Revenue */}
@@ -310,7 +509,13 @@ const AdminOverview = () => {
 
       {/* ── 2-col row: Pending Verification + Recent Disputes ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <PendingVerificationCard />
+        <PendingVerificationCard
+          workers={pendingWorkers}
+          total={pendingTotal}
+          loading={loadingPending}
+          error={pendingError}
+          onReview={() => navigate('/admin/verification')}
+        />
         <RecentDisputesCard />
       </div>
     </div>
