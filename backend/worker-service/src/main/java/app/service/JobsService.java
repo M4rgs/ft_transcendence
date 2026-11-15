@@ -33,6 +33,9 @@ public class JobsService {
 
             month.put("month", months[i - 1]);
             month.put("pending", 0L);
+            month.put("accepted", 0L);
+            month.put("inProgress", 0L);
+            month.put("newRequest", 0L);
             month.put("cancelled", 0L);
             month.put("noShow", 0L);
             month.put("completed", 0L);
@@ -49,6 +52,18 @@ public class JobsService {
                     switch (status) {
                         case "PENDING":
                             month.put("pending", count);
+                            break;
+                            
+                        case "ACCEPTED":
+                            month.put("accepted", count);
+                            break;
+
+                        case "IN-PROGRESS":
+                            month.put("inProgress", count);
+                            break;
+
+                        case "NEW-REQUEST":
+                            month.put("newRequest", count);
                             break;
 
                         case "CANCELLED":
