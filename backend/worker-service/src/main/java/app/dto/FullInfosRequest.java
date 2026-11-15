@@ -1,7 +1,6 @@
 package app.dto;
 
 import java.util.List;
-import app.dto.SlotDto;
 
 public record FullInfosRequest(Long id,
                                 String firstName,
