@@ -7,6 +7,7 @@ import LandingPage from "./Home/LandingPage";
 import Welcome from "./AuthPage/Welcome";
 import AuthRoute from "./components/auth/AuthRoute"
 import Login from "./pages/Auth/Login/Login";
+import Booking from "./pages/Booking/Booking";
 import CustomerDashboard from "./pages/Dashboards/customerDashboard/CustomerDashboard";
 import CompanyDashboard from "./pages/Dashboards/companyDashboard/CompanyDashboard";
 import AdminLayout from "./pages/Admin/AdminLayout";
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="platform" element={<AdminPlatform />} />
         <Route path="settings" element={<AdminSettings />} />
       </Route>
+      <Route path="booking" element={<Booking/>} />
       <Route path="worker-dashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
