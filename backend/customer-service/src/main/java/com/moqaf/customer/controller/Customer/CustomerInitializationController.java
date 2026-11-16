@@ -8,6 +8,7 @@ import com.moqaf.customer.repository.CustomerRepository;
 import com.moqaf.customer.service.JwtService;
 import com.moqaf.customer.exception.CustomerAlreadyExistsException;
 import com.moqaf.customer.exception.CustomerNotFoundException;
+import com.moqaf.customer.exception.AddressLimitExceededException;
 import com.moqaf.customer.repository.CustomerAddressesRepository;
 
 import jakarta.validation.Valid;
@@ -21,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.Cookie;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,8 @@ public class CustomerInitializationController {
     private  final CustomerRepository customerRepository;
     private  final JwtService jwtService;
     private  final CustomerAddressesRepository customerAddressesRepository;
+
+    private static final int MAX_ADDRESSES = 3; 
 
     
     @PostMapping("/initialize")
@@ -74,6 +77,12 @@ public class CustomerInitializationController {
 
         Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException("Customer was not found"));
         
+        long addressCount = customerAddressesRepository.countByCustomer_CustomerId(id);
+
+        if (addressCount > MAX_ADDRESSES)
+            throw new AddressLimitExceededException("A customer cannot have more than 3 addresses");
+
+
         List<CustomerAddresses> addresses = request.addresses()
             .stream()
             .map(addressRequest -> {

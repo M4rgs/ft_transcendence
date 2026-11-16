@@ -67,20 +67,17 @@ export default function Login(){
             console.log("Login successful:", data);
 
             if (data.role === "customer")
-                navigate("/AuthPage/login/CustomerDashboard");
+                window.location.href = '/CustomerDashboard';
             else if (data.role === "company"){
-                navigate("/");
+                window.location.href = '/CompanyDashboard';
             }else if (data.role === "worker"){
-                navigate("/");
+                window.location.href = '/worker-dashboard';
+            }else{
+                window.location.href = '/admin';
             }
 
         } catch (error) {
-            // set the Error alirte
             setError(error.message);  
-
-        }finally{
-            // set the loading animation
-            // console.log("login failed");
         }
         
     }

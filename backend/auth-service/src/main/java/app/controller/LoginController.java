@@ -3,6 +3,7 @@ package app.controller;
 import app.model.LoginRequest;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseCookie;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
@@ -13,6 +14,7 @@ import jakarta.validation.Valid;
 import app.model.User;
 import app.repository.UserRepository;
 import java.util.Map;
+import java.security.cert.TrustAnchor;
 import java.util.HashMap;
 
 import app.service.JwtService;
@@ -88,6 +90,21 @@ public class LoginController {
         result.put("role", user.getRole());
         
         return (ResponseEntity.ok(result));
-    }    
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(){
+
+        ResponseCookie cookie = ResponseCookie.from("SESSION", "")
+            .httpOnly(true)
+            .secure(false)
+            .path("/")
+            .sameSite("Strict")
+            .maxAge(0)
+            .build();
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString())
+            .body(Map.of("message", "Logout successful"));
+    }
 
 }

@@ -13,12 +13,41 @@ export default function Header ({ go, unreadCount }){
     const [ search, setSearch ] = useState("");
     const [ profileOpen, setProfileOpen ] = useState(null);
     const [ LogoutOpen ,setLogoutOpen ] = useState(false);
+    const [ Result, setResult ] = useState("");
+    const [ Error , setError ] = useState("");
     const [EditProfileRequested, setEditProfileRequested] = useState(false);
     const navigate = useNavigate();
     const menuRef = useRef(null);
 
     
     // const badge = id === "messages" ?  unreadMessageCount == 0 ? "" : unreadMessageCount : id === "notifications" ? unreadCount == 0 ? "" : unreadCount  : "";
+
+    const handleLogout = async () => {
+
+        try {
+
+            const res = await fetch("/api/auth/logout",{
+                method: "POST",
+                headers:{
+                    "Content-Type": "application/json",
+                },
+                credentials: "include",
+            })
+
+            const data = await res.json();
+
+            if (res.ok) {
+                navigate("/AuthPage/Welcome");
+            } else {
+                setError(data.message || "Logout failed");
+            }
+
+        } catch (error) {
+            console.error(error);
+            setError("Failed to connect to the server.");
+        }
+    }
+
 
     useEffect(()=> {
 
@@ -49,7 +78,7 @@ export default function Header ({ go, unreadCount }){
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                     placeholder="Search workers, bookings or messages"
-                    onChange={setSearch}
+                    onChange={(e) => setSearch(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-teal-400 focus:bg-white"
                 />
             </div>
@@ -138,7 +167,8 @@ export default function Header ({ go, unreadCount }){
                                 <button
                                     onClick={() => {
                                         setProfileOpen(false);
-                                        LogoutOpen(true);
+                                        setLogoutOpen(true);
+                                        handleLogout();
                                     }}
                                     className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold !text-red-600 hover:bg-red-50"
                                 >

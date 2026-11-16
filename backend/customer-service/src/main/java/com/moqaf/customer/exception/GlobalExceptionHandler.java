@@ -44,6 +44,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI(), null);
     }
 
+    @ExceptionHandler(AddressLimitExceededException.class)
+    public ResponseEntity<ApiError> handleAddressLimit(AddressLimitExceededException ex, HttpServletRequest req){
+        
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), req.getRequestURI(), null);
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidationError(MethodArgumentNotValidException ex, HttpServletRequest req){
