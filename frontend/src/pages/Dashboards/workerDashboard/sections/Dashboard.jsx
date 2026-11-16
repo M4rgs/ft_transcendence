@@ -33,7 +33,8 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
             completed: total.completed + Number(month.completed || 0),
             cancelled: total.cancelled + Number(month.cancelled || 0),
             noShow: total.noShow + Number(month.noShow || 0),
-            pending: total.pending + Number(month.pending || 0)
+            pending: total.pending + Number(month.pending || 0) + Number(month.accepted || 0) + Number(month.inProgress || 0) + Number(month.newRequest || 0)
+
         }),
         {
             completed: 0,

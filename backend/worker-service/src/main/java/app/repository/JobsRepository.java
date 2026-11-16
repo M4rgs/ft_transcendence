@@ -19,4 +19,7 @@ public interface JobsRepository extends JpaRepository<Jobs, Long> {
     """)
 
     List<Object[]> getMonthlyJobs(@Param("workerId") Long workerId, @Param("year") int year);
+
+    @Query("SELECT j FROM Jobs j WHERE j.workerId = :workerId")
+    List<Jobs> getAllJobs(@Param("workerId") Long workerId);
 }
