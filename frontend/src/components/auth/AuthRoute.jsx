@@ -27,17 +27,26 @@ const AuthRoute = ({ children, triedRole }) => {
         return null;
 
     if (!triedRole) {
-        if (role)
-            return <Navigate to="/" replace />;
+
+        if (role){
+            if (role === "customer")
+                return <Navigate to="/CustomerDashboard" replace />;
+    
+            if (role === "worker")
+                return <Navigate to="/worker-dashboard" replace />;
+    
+            if (role === "company")
+                return <Navigate to="/CompanyDashboard" replace />;
+        }
 
         return children;
     }
 
     if (!role)
-        return <Navigate to="/" replace />;
+        return <Navigate to="/AuthPage/Welcome" replace />;
 
-    if (role !== triedRole)
-        return <Navigate to="/" replace />;
+    if (role !== triedRole.toLowerCase())
+        return <Navigate to="/AuthPage/Welcome" replace />;
 
     return children;
 };
