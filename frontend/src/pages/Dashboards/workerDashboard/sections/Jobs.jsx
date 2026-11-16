@@ -95,7 +95,7 @@ export const Pill = ({ children }) => {
 
 export const getFormattedJobs = async () => {
     try {
-        const response = await fetch("/api/worker/profile/getAllJobs", {
+        const response = await fetch("/api/booking/get/worker", {
             method: "GET",
             credentials: "include"
         });
@@ -123,18 +123,18 @@ export const getFormattedJobs = async () => {
 
             return {
                 id: job.id,
-                clientId: job.clientId,
-                customer: `Client #${job.clientId}`,
-                service: job.serviceName,
+                clientId: job.customerId,
+                customer: `Client #${job.customerId}`,
+                service: job.service,
                 date: formattedDate,
                 time: date.toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit"
                 }),
-                location: job.locationAddress,
+                location: job.location,
                 distance: null,
-                price: `${job.price} ${job.currency}`,
-                status: job.jobStatus.replaceAll("_", " ")
+                price: `${job.price} ${job?.currency}`,
+                status: job.status.replaceAll("-", " ")
             };
         });
     } catch (error) {
