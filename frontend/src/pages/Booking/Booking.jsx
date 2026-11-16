@@ -6,6 +6,8 @@ import { StepNavigation } from "./components/StepNavigation";
 import { BookingSummary } from "./components/BookingSummary";
 import { stepComponents } from "./steps";
 import { buildSchedule } from "./utils/slots";
+import { createBooking } from "./apis/bookApi";
+
 import {
   ArrowLeft,
   ShieldCheck,
@@ -33,9 +35,12 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+
   const update = (patch) => setForm((current) => ({ ...current, ...patch }));
 
-  const [profile, setProfile, isLoading] = useWorkerInfos({ id: 17 });
+  const [profile, setProfile, isLoading] = useWorkerInfos({ id: 34 });
 
   const service = form.customService.trim() || form.selectedService;
 
@@ -60,7 +65,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
     return form.termsAccepted;
   }, [step, service, selectedSlot, form]);
 
-  const next = () => {
+  const next = async () => {
     if (!canContinue) {
       setError(
         step === 1
@@ -75,17 +80,31 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
     setError("");
 
     if (step === 3) {
-      const payload = {
-        workerId: profile.id,
-        service,
-        scheduledAt: selectedSlot.iso, // e.g. "2026-11-17T10:00:00"
-        ...form,
-      };
+        const payload = {
+            workerId: profile.id,
+            service,
+            scheduledAt: selectedSlot.iso,
+            location: form.location,
+            description: form.description,
+            urgency: form.urgency,
+            addressType: form.addressType,
+            price: form.urgency === "Urgent" && profile.emergencyPrice > 0 ? profile.emergencyPrice : profile.minimumRate,            // add photos
+        };
 
-      console.log("Booking request:", payload);
-      onConfirm?.(payload);
-      return;
+        console.log("Booking request:", payload);
+
+        try {
+            setIsSubmitting(true);
+            const booking = await createBooking(payload);
+            onConfirm?.(booking);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setIsSubmitting(false);
+        }
+        return;
     }
+
 
     setStep((current) => current + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
