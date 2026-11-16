@@ -62,7 +62,7 @@ export default function costumerSignup() {
       const text = await response.text();
       setResult(text);
       if (response.ok)
-          navigate("/");
+        window.location.href = '/CustomerDashboard';
     } catch (err) {
       console.error(err);
       setResult("Failed to connect to the server.");

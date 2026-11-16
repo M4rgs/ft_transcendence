@@ -37,7 +37,7 @@ export default function Header ({ go, unreadCount }){
             const data = await res.json();
 
             if (res.ok) {
-                navigate("/AuthPage/Welcome");
+                window.location.href = '/AuthPage/Welcome';
             } else {
                 setError(data.message || "Logout failed");
             }
