@@ -4,7 +4,7 @@ import app.entity.Booking;
 import app.dto.BookingRequest;
 import app.repository.BookingRepository;
 import app.service.JwtService;
-
+import app.client.WorkerClient;
 import java.time.LocalDateTime;
 
 import java.time.LocalDate;
@@ -28,10 +28,12 @@ public class BookingController{
 
     private final JwtService jwtService;
     private final BookingRepository bookingRepository;
+    private final WorkerClient workerClient;
 
-    public BookingController(BookingRepository bookingRepository, JwtService jwtService) {
+    public BookingController(BookingRepository bookingRepository, JwtService jwtService, WorkerClient workerClient) {
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
+        this.workerClient = workerClient;
     }
     
     @PostMapping("/create")
@@ -42,7 +44,15 @@ public class BookingController{
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
 
-        // Check if worker exists and is valid
+        Boolean workerExists = workerClient.checkWorkerExists(req.workerId());
+
+        if (!Boolean.TRUE.equals(workerExists))
+            return ResponseEntity.status(404).body("Worker not found");
+
+        Boolean isSlotAvailable = workerClient.checkSlotAvailability(req.workerId(), req.scheduledAt().toLocalDate().toString(), req.scheduledAt().toLocalTime().toString());
+
+        if (!Boolean.TRUE.equals(isSlotAvailable))
+            return ResponseEntity.badRequest().body("Selected slot is not available");
 
         Booking book = new Booking();
 
@@ -88,6 +98,11 @@ public class BookingController{
             return ResponseEntity.status(401).body("Not authenticated");
 
         Long workerId = Long.parseLong(jwtService.getUserId(token));
+
+        Boolean workerExists = workerClient.checkWorkerExists(workerId);
+
+        if (!Boolean.TRUE.equals(workerExists))
+            return ResponseEntity.status(404).body("Worker not found");
 
         List<Booking> bookings = bookingRepository.findByWorkerId(workerId);
 
