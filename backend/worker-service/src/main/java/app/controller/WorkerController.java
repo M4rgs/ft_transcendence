@@ -153,4 +153,42 @@ public class WorkerController{
         return ResponseEntity.ok("Availability updated");
     }
 
+
+    @GetMapping("/check/exists")
+    public ResponseEntity<?> checkWorkerExists(@RequestParam Long workerId) {
+    
+        Worker worker = workerRepository.findById(workerId).orElse(null);
+    
+        if (worker == null)
+            return ResponseEntity.status(404).body("Worker not found");
+
+        if (!worker.getVerified().equals("VERIFIED"))
+            return ResponseEntity.status(403).body("Worker is not verified");
+    
+        return ResponseEntity.ok(true);
+    }
+
+    @GetMapping("check/slot")
+    public ResponseEntity<?> checkSlotAvailability(@RequestParam Long workerId, @RequestParam String date, @RequestParam String time) {
+
+        Worker worker = workerRepository.findById(workerId).orElse(null);
+
+        if (worker == null)
+            return ResponseEntity.status(404).body("worker not found");
+
+        List<SlotDto> slots = workerSlotRepository.findByWorkerId(workerId)
+            .stream()
+            .map(slot -> new SlotDto(
+                slot.getId(),
+                slot.getStart(),
+                slot.getEnd()
+            ))
+            .toList();
+
+        boolean isAvailable = slots.stream().anyMatch(slot -> slot.start().equals(date + " " + time));
+
+        return ResponseEntity.ok(isAvailable); 
+
+        // MOCHKILA M9AWDAAAA
+    }
 }
