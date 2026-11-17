@@ -1,5 +1,6 @@
 package app.controller;
 
+import jakarta.mail.Session;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -16,8 +17,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class OAuth2Controller {
 
     @GetMapping("/start/{provider}")
-    public void startOAuth( @PathVariable String provider, @RequestParam String role, HttpServletRequest request, HttpServletResponse response )
+    public void startOAuth( @PathVariable String provider, @RequestParam(required = false) String role, HttpServletRequest request, HttpServletResponse response )
          throws Exception {
+             
+        if (!provider.equals("google") && !provider.equals("intra")) {
+
+            response.sendError(400, "Invalid provider");
+            return;
+        }
 
         if (!role.equals("customer") &&
             !role.equals("worker") &&
@@ -27,13 +34,22 @@ public class OAuth2Controller {
             return;
         }
 
-        if (!provider.equals("google") && !provider.equals("intra")) {
 
-            response.sendError(400, "Invalid provider");
-            return;
+        HttpSession session  = request.getSession();
+
+        session.removeAttribute("ROLE");
+        session.removeAttribute("OAUTH_FLOW");
+        session.removeAttribute("OAUTH_SIGNUP");
+
+        if (role == null || role.isBlank()){
+
+            session.setAttribute("OAUTH_FLOW", "LOGIN");
+        }else {
+
+            session.setAttribute("OAUTH_FLOW", "SIGNUP");
+            session.setAttribute("ROLE", role);
         }
 
-        request.getSession().setAttribute("ROLE", role);
 
         response.sendRedirect("http://localhost:8888/oauth2/authorization/" + provider);
     }
