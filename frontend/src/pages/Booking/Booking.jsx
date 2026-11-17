@@ -24,7 +24,7 @@ const initialForm = {
   addressType: "Home",
   location: "23 Rue Abdelkrim El Khattabi, Maarif",
   description:
-    "The kitchen circuit trips when the oven is switched on. Please inspect the outlet, wiring and breaker.",
+    "",
   urgency: "Normal",
   photoCount: 0,
   termsAccepted: true,
@@ -40,7 +40,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
 
   const update = (patch) => setForm((current) => ({ ...current, ...patch }));
 
-  const [profile, setProfile, isLoading] = useWorkerInfos({ id: 34 });
+  const [profile, setProfile, isLoading] = useWorkerInfos({ id: 2 });
 
   const service = form.customService.trim() || form.selectedService;
 
