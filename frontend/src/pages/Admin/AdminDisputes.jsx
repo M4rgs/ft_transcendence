@@ -153,23 +153,13 @@ const AdminDisputes = () => {
   const selected = disputes.find((d) => d.id === selectedId) || disputes[0];
 
   return (
-    <div className="p-8 space-y-6 bg-slate-50/50 min-h-screen">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Disputes
-          </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            Investigate booking issues with complete context and evidence.
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen space-y-4 bg-slate-50/50 p-4 sm:space-y-6 sm:p-8">
 
       <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
         {/* Left: dispute list */}
-        <div className="col-span-4 space-y-3">
+        <div className="space-y-3 lg:col-span-4">
           {disputes.map((d) => {
             const isActive = d.id === selectedId;
             return (
@@ -201,11 +191,11 @@ const AdminDisputes = () => {
         </div>
 
         {/* Right: detail */}
-        <div className="col-span-8 space-y-6">
+        <div className="space-y-4 sm:space-y-6 lg:col-span-8">
           {/* Dispute summary */}
-          <div className="bg-white border border-slate-100 rounded-2xl p-6">
-            <div className="flex items-start justify-between mb-4">
-              <div>
+          <div className="rounded-2xl border border-slate-100 bg-white p-4 sm:p-6">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="min-w-0">
                 <span className="text-xs font-mono text-slate-400">
                   {selected.id}
                 </span>
@@ -219,7 +209,7 @@ const AdminDisputes = () => {
               <StatusBadge status={selected.status} />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mt-6">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <div className="bg-slate-50 rounded-xl p-4">
                 <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 mb-1">
                   Customer
@@ -254,7 +244,7 @@ const AdminDisputes = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 mt-6">
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
@@ -301,7 +291,7 @@ const AdminDisputes = () => {
             </div>
 
             {/* Photo evidence placeholders */}
-            <div className="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100">
+            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}

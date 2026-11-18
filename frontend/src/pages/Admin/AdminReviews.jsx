@@ -71,17 +71,10 @@ const AdminReviews = () => {
   };
 
   return (
-    <div className="p-8 space-y-6 bg-[#f8fafc] min-h-screen font-sans">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Review Moderation</h1>
-        <p className="text-sm text-slate-400 mt-0.5">
-          Protect authentic feedback while investigating abuse and fraud.
-        </p>
-      </div>
+    <div className="min-h-screen space-y-4 bg-[#f8fafc] p-4 font-sans sm:space-y-6 sm:p-8">
 
       {/* Top Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {statsData.map((stat) => (
           <StatCard key={stat.label} label={stat.label} value={stat.value} />
         ))}
@@ -90,7 +83,7 @@ const AdminReviews = () => {
       {/* Search and Filters Bar */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex flex-wrap lg:flex-nowrap items-center gap-3">
         {/* Search Input */}
-        <div className="relative flex-1 min-w-[240px]">
+        <div className="relative w-full min-w-0 flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -102,7 +95,7 @@ const AdminReviews = () => {
         </div>
 
         {/* Filters */}
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-nowrap sm:items-center">
           <select
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
@@ -152,13 +145,13 @@ const AdminReviews = () => {
             className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col sm:flex-row items-start justify-between gap-4"
           >
             {/* Left Info Section */}
-            <div className="flex items-start gap-4">
+            <div className="flex min-w-0 items-start gap-3 sm:gap-4">
               <img
                 src={review.avatar}
                 alt={review.author}
                 className="w-12 h-12 rounded-2xl object-cover shrink-0"
               />
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex items-center flex-wrap gap-2">
                   <span className="font-bold text-slate-900 text-sm">{review.author}</span>
                   <span className="text-xs text-slate-400 font-normal">reviewed</span>

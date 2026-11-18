@@ -244,28 +244,15 @@ const handleReject = async (id) => {
 };
   
   const selectedUser = users.find(u => u.id === selectedUserId) || users[0];
-  if (loading) return <div className="p-8">Loading...</div>;
-  if (error)   return <div className="p-8">Error: {error}</div>;
-  if (!selectedUser) return <div className="p-8">No pending verifications</div>;
+  if (loading) return <div className="p-4 sm:p-8">Loading...</div>;
+  if (error)   return <div className="p-4 sm:p-8">Error: {error}</div>;
+  if (!selectedUser) return <div className="p-4 sm:p-8">No pending verifications</div>;
 
   return (
-    <div className="p-8 space-y-6 bg-[#f8fafc] min-h-screen font-sans">
-      
-      {/* Page Top Header Bar */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Worker Verification
-          </h1>
-
-          <p className="text-sm text-slate-400 mt-0.5">
-            Review and manage pending worker verification requests.
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen space-y-4 bg-[#f8fafc] p-4 font-sans sm:space-y-6 sm:p-8">
 
       {/* ── Stat Cards Layout ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
         <StatCard
           label="Total Workers"
           value={statsError ? '—' : stats.totalWorkers}
@@ -309,7 +296,7 @@ const handleReject = async (id) => {
       )}
 
       {/* ── Main Content Area (Split Grid) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
         
         {/* Left List Section */}
         <div className="lg:col-span-5 space-y-3">
@@ -371,7 +358,7 @@ const handleReject = async (id) => {
         </div>
 
         {/* Right Detail Card Section */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-6">
+        <div className="space-y-6 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6 lg:col-span-7">
           
           {/* Detail Header */}
           <div className="flex items-start justify-between">
@@ -440,7 +427,7 @@ const handleReject = async (id) => {
             </p>
           )}
           {/* Action Buttons */}
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => handleApprove(selectedUser.id)}

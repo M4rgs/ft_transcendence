@@ -112,19 +112,10 @@ const AdminPlatform = () => {
 
 
   return (
-    <div className="p-8 space-y-6 bg-slate-50/50 min-h-screen">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          Platform
-        </h1>
-        <p className="text-sm text-slate-400 mt-0.5">
-          Monitor marketplace health and administrative activity.
-        </p>
-      </div>
+    <div className="min-h-screen space-y-4 bg-slate-50/50 p-4 sm:space-y-6 sm:p-8">
 
       {/* Top stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-4">
           {loadingStats ? (
             <p className="sm:col-span-2 lg:col-span-5 py-8 text-center text-sm text-slate-400">
               Loading platform statistics...
@@ -149,7 +140,7 @@ const AdminPlatform = () => {
       {/* Main grid */}
       <div className="grid grid-cols-12 gap-6">
         {/* Marketplace health */}
-        <div className="col-span-12 bg-slate-900 text-white rounded-2xl p-6">
+        <div className="col-span-12 rounded-2xl bg-slate-900 p-4 text-white sm:p-6">
           <p className="text-xs text-slate-400 mb-1">Marketplace health</p>
           <p className="text-5xl font-bold tracking-tight mt-1">99.97%</p>
           <p className="text-xs text-emerald-400 mt-2 inline-flex items-center gap-1.5">
@@ -179,7 +170,7 @@ const AdminPlatform = () => {
 
       {/* Audit Log */}
       <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden">
-        <div className="p-6 space-y-4">
+        <div className="space-y-4 p-4 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-slate-900">
@@ -240,7 +231,7 @@ const AdminPlatform = () => {
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="min-w-[760px] w-full">
             <thead>
               <tr className="border-y border-slate-100 bg-slate-50/50">
                 <th className="text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-6 py-3">
@@ -316,7 +307,7 @@ const AdminPlatform = () => {
           </table>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-sm text-slate-500">
             Page {auditPage + 1} of {auditTotalPages || 1}
           </p>
