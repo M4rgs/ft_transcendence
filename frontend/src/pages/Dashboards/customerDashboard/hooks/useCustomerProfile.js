@@ -1,41 +1,37 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import customerService from "../services/customerService";
 
-export function useCustomerProfile(initialProfile = {}) {
-  const [customerProfile, setCustomerProfile] = useState(initialProfile);
+export function useCustomerProfile() {
+  const [customerProfile, setCustomerProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    customerService
-      .getProfile()
-      .then((data) => {
-        if (!isMounted || !data) 
-          return;
+  const fetchProfile = useCallback(async () => {
+    setLoading(true);
+    try {
+        const data = await customerService.getProfile();
         setCustomerProfile(data);
         setError(null);
-      })
-      .catch((err) => {
-        if (!isMounted) 
-          return;
-        console.warn("Backend customer profile API not available, using fallback data:", err.message );
+      return data;
+    } catch (err) {
+        console.error("Failed to load customer profile from backend:", err);
         setError(err);
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
+        return null;
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
 
   return {
     customerProfile,
     loading,
     error,
+    refetch: fetchProfile,
+    setCustomerProfile,
   };
 }
 

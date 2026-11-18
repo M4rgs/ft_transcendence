@@ -5,6 +5,7 @@ import LocationButton from "./Customer/LocationButton";
 import CustomerSections from "./Customer/CustomerSections";
 import Header from "./Customer/Header";
 import { useNotifications } from "./Notifications/hooks/useNotifications";
+import useCustomerProfile from "./hooks/useCustomerProfile";
 import { BarChart3, Bell, BookOpen, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Search, Settings, Star, User, UsersRound, X, } from "lucide-react";
 
 const navIthem = [
@@ -48,6 +49,12 @@ export default function CustomerDashboard (){
     const [userLocation, setUserLocation] = useState(null);
 
     const navigate = useNavigate();
+
+    const {
+        customerProfile,
+        loading: profileLoading,
+        refetch: refetchProfile,
+    } = useCustomerProfile();
 
     const {
         notifications,
@@ -117,24 +124,30 @@ export default function CustomerDashboard (){
                     })}
                 </nav>
                 <div className="border-t border-slate-100 p-3">
-                    <button onClick={() => go("profile")} className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-50">
-                        <img src={avatar} alt="youssef hajji / fetch backend data" className="h-9 w-9 rounded-full object-cover" />
+                    <button onClick={() => go("profile")} className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-50 transition">
+                        <img
+                            src={customerProfile?.personalInfo?.photo || avatar}
+                            alt="Customer profile"
+                            className="h-9 w-9 rounded-full object-cover border border-slate-100"
+                        />
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-xs font-bold text-slate-800">
-                                youssef hajji {/* fetch data from backend */}
+                                {customerProfile?.personalInfo?.firstName
+                                    ? `${customerProfile.personalInfo.firstName} ${customerProfile.personalInfo.lastName || ""}`
+                                    : "Customer"}
                             </div>
-                            <div className="text-[10px] text-emerald-600">
-                                Verified customer {/*fetch data from backend */}
+                            <div className="text-[10px] text-emerald-600 font-medium">
+                                {customerProfile?.personalInfo?.verified ? "Verified customer" : "Customer account"}
                             </div>
                         </div>  
                     </button>
                 </div>
             </aside>
             <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                <Header go={go}  unreadCount={unreadCount} />
+                <Header go={go} unreadCount={unreadCount} customerProfile={customerProfile} />
 
                 <div className="flex-1 overflow-y-auto p-4 md:p-6">
-                    < CustomerSections 
+                    <CustomerSections 
                         page={active}
                         navigate={go}
                         onOpenWorker={onOpenWorker}
@@ -142,6 +155,8 @@ export default function CustomerDashboard (){
                         userLocation={userLocation}
                         cityName={cityName}
                         onEditingHandled={() => setEditProfileRequested(false)}
+                        onProfileUpdated={refetchProfile}
+                        customerProfile={customerProfile}
 
                         notifications={notifications}
                         notificationsLoading={notificationsLoading}

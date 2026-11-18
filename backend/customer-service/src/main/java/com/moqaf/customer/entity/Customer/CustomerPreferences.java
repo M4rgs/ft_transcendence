@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity 
-@Table(name = "preferences")
+@Table(name = "customer_preferences")
 @Getter
 @Setter 
 @AllArgsConstructor 
@@ -15,9 +15,11 @@ import lombok.Setter;
 public class CustomerPreferences {
     
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String CustomerId;
+    @Column(name = "customer_id", unique = true, nullable = false)
+    private Long customerId;
 
     private boolean emailNotifications;
     private boolean bookingReminders;
