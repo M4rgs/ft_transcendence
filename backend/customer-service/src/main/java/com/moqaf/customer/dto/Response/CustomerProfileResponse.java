@@ -47,5 +47,7 @@ public record CustomerProfileResponse(
         Long favorites,
         Long reviews,
         String currency
-    ) {}
+    ) {
+        
+    }
 }
