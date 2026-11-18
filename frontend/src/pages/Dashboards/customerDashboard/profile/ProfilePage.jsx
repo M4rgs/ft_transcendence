@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Check, Edit3, Settings, ShieldCheck, X,  Home, Plus, MapPin, AlertCircle } from "lucide-react";
-import { PageHeader, Button} from "../Customer/DashboardPage";
+import { Check, Edit3, Settings, ShieldCheck, X, Home, Plus, MapPin, AlertCircle } from "lucide-react";
+import { PageHeader, Button } from "../Customer/DashboardPage";
+import customerService from "../services/customerService";
 
-
-
-
+const defaultAvatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250";
 
 export function Field({
   label,
@@ -19,7 +18,7 @@ export function Field({
       {label} {required && <span className="text-red-500">*</span>}
       <input
         type={type}
-        value={value}
+        value={value ?? ""}
         readOnly={!onChange}
         onChange={(event) => onChange?.(event.target.value)}
         className={`mt-1.5 w-full rounded-xl border bg-slate-50 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none transition focus:bg-white focus:ring-2 focus:ring-teal-500/20 ${
@@ -34,20 +33,23 @@ export function Field({
 }
 
 // Create an independent copy so editing the draft
-// does not directly modify the original mock data.
-const cloneProfile = (profile) => ({
-  ...profile,
-  personalInfo: { ...profile.personalInfo },
-  addresses: profile.addresses.map((address) => ({ ...address })),
-  preferences: { ...profile.preferences },
-  stats: { ...profile.stats },
-});
-
+// does not directly modify the original data.
+const cloneProfile = (profile) => {
+  if (!profile) return null;
+  return {
+    ...profile,
+    personalInfo: { ...(profile.personalInfo || {}) },
+    addresses: (profile.addresses || []).map((address) => ({ ...address })),
+    preferences: { ...(profile.preferences || {}) },
+    stats: { ...(profile.stats || {}) },
+  };
+};
 
 export const calculateProfileCompletion = (profile) => {
+  if (!profile || !profile.personalInfo) return 0;
   const info = profile.personalInfo;
 
-  const defaultAddress = profile.addresses.find(
+  const defaultAddress = profile.addresses?.find(
     (address) => address.isDefault
   );
 
@@ -76,7 +78,7 @@ const formatMemberSince = (date) => {
   });
 };
 
-function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile, }) {
+function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile, onProfileUpdated }) {
   const [saved, setSaved] = useState(() =>
     cloneProfile(customerProfile)
   );
@@ -85,29 +87,41 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
     cloneProfile(customerProfile)
   );
 
-    const [editing, setEditing] = useState(startEditing);
-    const [success, setSuccess] = useState(false);
-    const [confirmDiscard, setConfirmDiscard] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
+  const [editing, setEditing] = useState(startEditing);
+  const [saving, setSaving] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-    const [photoFile, setPhotoFile] = useState(null);
-    const [photoPreview, setPhotoPreview] = useState(null);
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(null);
 
-    const MAX_ADDRESSES = 3;
-    const MAX_PHOTO_SIZE = 2 * 1024 * 1024; // 2 MB
+  const MAX_ADDRESSES = 3;
+  const MAX_PHOTO_SIZE = 2 * 1024 * 1024; // 2 MB
 
-    const defaultAddress = draft.addresses.find(
-        (address) => address.isDefault
-    );
+  const defaultAddress = draft?.addresses?.find(
+    (address) => address.isDefault
+  );
 
-    const [selectedAddressId, setSelectedAddressId] = useState(
-        defaultAddress?.id || draft.addresses[0]?.id || null
-    );
+  const [selectedAddressId, setSelectedAddressId] = useState(
+    defaultAddress?.id || draft?.addresses?.[0]?.id || null
+  );
 
-    const selectedAddress =
-        draft.addresses.find(
-        (address) => address.id === selectedAddressId
-        ) || defaultAddress || draft.addresses[0];
+  const selectedAddress =
+    draft?.addresses?.find(
+      (address) => address.id === selectedAddressId
+    ) || defaultAddress || draft?.addresses?.[0];
+
+  // Sync state whenever customerProfile prop updates from backend
+  useEffect(() => {
+    if (customerProfile) {
+      const cloned = cloneProfile(customerProfile);
+      setSaved(cloned);
+      setDraft(cloned);
+      const defaultAddr = customerProfile.addresses?.find((a) => a.isDefault);
+      setSelectedAddressId(defaultAddr?.id || customerProfile.addresses?.[0]?.id || null);
+    }
+  }, [customerProfile]);
 
     // Handle a request to open the page directly in edit mode.
     useEffect(() => {
@@ -186,19 +200,60 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         : "",
     };
 
-    // Save changes.
-    const save = () => {
+    // Save changes to backend
+    const save = async () => {
         if (errors.firstName || errors.email) return;
 
-        const updatedProfile = cloneProfile(draft);
+        setSaving(true);
+        setErrorMessage("");
 
-        setSaved(updatedProfile);
-        setDraft(cloneProfile(updatedProfile));
+        try {
+            const payload = {
+                personalInfo: {
+                    firstName: draft.personalInfo.firstName,
+                    lastName: draft.personalInfo.lastName,
+                    phone: draft.personalInfo.phone,
+                    preferredLanguage: draft.personalInfo.preferredLanguage,
+                },
 
-        setEditing(false);
-        setSuccess(true);
+                addresses: draft.addresses.map((address) => ({
+                    id: typeof address.id === "number" ? address.id : null,
 
-        window.setTimeout(() => setSuccess(false), 2600);
+                    label: address.label,
+                    city: address.city,
+                    neighborhood: address.neighborhood,
+                    street: address.street,
+                    isDefault: address.isDefault,
+                })),
+
+                preferences: {
+                    emailNotifications: draft.preferences.emailNotifications,
+                    bookingReminders: draft.preferences.bookingReminders,
+                    messageNotifications: draft.preferences.messageNotifications,
+                    promotionalNotifications: draft.preferences.promotionalNotifications,
+                    preferredContactMethod: draft.preferences.preferredContactMethod,
+                },
+            };
+
+            const updated = await customerService.updateProfile(payload);
+            const resolved = updated || cloneProfile(draft);
+
+            setSaved(cloneProfile(resolved));
+            setDraft(cloneProfile(resolved));
+            setEditing(false);
+            setSuccess(true);
+
+            if (onProfileUpdated) {
+                onProfileUpdated(resolved);
+            }
+
+            window.setTimeout(() => setSuccess(false), 2600);
+        } catch (err) {
+            console.error("Failed to save profile changes:", err);
+            setErrorMessage("Failed to save changes to the server. Please try again.");
+        } finally {
+            setSaving(false);
+        }
     };
 
     // Discard changes.
@@ -301,6 +356,10 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         }
     };
 
+  if (!saved || !draft) {
+    return null;
+  }
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -314,8 +373,17 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                   Cancel
                 </Button>
 
-                <Button primary onClick={save}>
-                  <Check size={13} /> Save Changes
+                <Button primary onClick={save} disabled={saving}>
+                  {saving ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                      Saving...
+                    </span>
+                  ) : (
+                    <>
+                      <Check size={13} /> Save Changes
+                    </>
+                  )}
                 </Button>
               </>
             ) : (
@@ -333,6 +401,13 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         }
       />
 
+      {/* Error message */}
+      {errorMessage && (
+        <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+          {errorMessage}
+        </div>
+      )}
+
       {/* Success message */}
       {success && (
         <div className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700">
@@ -344,7 +419,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
       <div className="flex flex-col gap-5 rounded-2xl bg-slate-900 p-6 text-white sm:flex-row sm:items-center">
         <div className="relative">
             <img
-                src={photoPreview || saved.personalInfo.photo}
+                src={photoPreview || saved.personalInfo.photo || defaultAvatar}
                 alt="Customer profile"
                 className="h-24 w-24 rounded-full border-4 border-slate-700 object-cover"
             />
@@ -641,12 +716,6 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                 No saved addresses. Add an address to get started.
               </p>
             )}
-
-            <div className="mt-4 flex h-36 items-center justify-center rounded-xl bg-[#dce8d4]">
-              <div className="rounded-xl bg-white p-3 shadow">
-                <MapPin size={18} className="text-teal-700" />
-              </div>
-            </div>
           </div>
         </div>
 

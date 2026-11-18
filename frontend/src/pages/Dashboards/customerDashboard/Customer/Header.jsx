@@ -8,7 +8,7 @@ import { useNotifications } from "../Notifications/hooks/useNotifications";
 const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250"
 
 
-export default function Header ({ go, unreadCount }){
+export default function Header ({ go, unreadCount, customerProfile }){
 
     const [ search, setSearch ] = useState("");
     const [ profileOpen, setProfileOpen ] = useState(null);
@@ -99,12 +99,12 @@ export default function Header ({ go, unreadCount }){
                 <div className="relative" ref={menuRef}>
                     <button
                         onClick={() => setProfileOpen(!profileOpen)}
-                        className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"
+                        className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50 transition"
                     >
                         <img
-                            src={avatar}
+                            src={customerProfile?.personalInfo?.photo || avatar}
                             alt="Customer profile"
-                            className="h-8 w-8 rounded-full object-cover"
+                            className="h-8 w-8 rounded-full object-cover border border-slate-100"
                         />
                         <ChevronDown size={14} className="text-slate-400" />
                     </button>
@@ -115,25 +115,34 @@ export default function Header ({ go, unreadCount }){
                             <div className="border-b border-slate-100 p-4">
                                 <div className="flex gap-3">
                                     <img
-                                        src={avatar}
+                                        src={customerProfile?.personalInfo?.photo || avatar}
                                         alt="Profile"
-                                        className="h-12 w-12 rounded-full object-cover"
+                                        className="h-12 w-12 rounded-full object-cover border border-slate-100"
                                     />
                                     <div> 
-                                        <div className="text-sm font-bold">Youssef hajji </div> {/*fetch backend data */}
-                                        <p className="text-[10px] text-slate-400"> youssef@example.com </p> {/*fetch backend data */}
+                                        <div className="text-sm font-bold text-slate-900">
+                                            {customerProfile?.personalInfo?.firstName
+                                                ? `${customerProfile.personalInfo.firstName} ${customerProfile.personalInfo.lastName || ""}`
+                                                : "Customer"}
+                                        </div>
+                                        <p className="text-[10px] text-slate-400">
+                                            {customerProfile?.personalInfo?.email || "customer@example.com"}
+                                        </p>
                                         <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700">
-                                            Verified account {/* fetch data from backend */}
+                                            {customerProfile?.personalInfo?.verified ? "Verified account" : "Customer account"}
                                         </span>
                                     </div>
                                 </div>
 
                                 <div className="mt-3 flex items-center gap-2">
                                     <div className="h-1.5 flex-1 rounded-full bg-slate-100">
-                                        <div className="h-full w-[92%] rounded-full bg-teal-600"/>
+                                        <div
+                                            className="h-full rounded-full bg-teal-600 transition-all"
+                                            style={{ width: `${customerProfile?.profileCompletion || 0}%` }}
+                                        />
                                     </div>
                                     <span className="text-[10px] font-bold text-slate-600">
-                                        92%
+                                        {customerProfile?.profileCompletion || 0}%
                                     </span>
                                 </div>
                             </div>

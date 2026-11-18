@@ -211,10 +211,10 @@ export function WorkerMiniCard({ worker, onOpen, onRemove, navigate }) {
 }
 
 
-export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBooking, demoBookings, bookings, cityName}){
+export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBooking, demoBookings, bookings, cityName, customerProfile}){
 
 
-    const name = "youssef"; // fetch data backend
+    const name = customerProfile?.personalInfo?.firstName || "there";
     const nameWorker = " l9ra3 wald l9awad" // fetch data beckend 
     const BookingsVlaue = 28; // fetch data backend
     const notevlalue  = 4 ; // fetch data backend
