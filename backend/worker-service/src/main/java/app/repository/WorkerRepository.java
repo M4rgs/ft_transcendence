@@ -22,4 +22,7 @@ public interface WorkerRepository extends JpaRepository<Worker, Long> {
 
                 @Query("SELECT COUNT(w) FROM Worker w")
                 long count();
+
+                @Query("SELECT w FROM Worker w WHERE (w.id IN :id)")
+                List<Worker> findByIdIn(@Param("id") List<Long> id);
 }

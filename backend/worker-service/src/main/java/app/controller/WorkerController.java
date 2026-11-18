@@ -4,6 +4,7 @@ import app.entity.Worker;
 import app.dto.InfromationsRequest;
 import app.dto.FullInfosRequest;
 import app.dto.SlotDto;
+import app.dto.GetWorkersByIdsRequest;
 import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
 import app.service.JwtService;
@@ -18,6 +19,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -190,5 +192,11 @@ public class WorkerController{
         return ResponseEntity.ok(isAvailable); 
 
         // MOCHKILA M9AWDAAAA
+    }
+
+    @PostMapping("/getWorkersByIds")
+    public ResponseEntity<List<Worker>> getWorkersByIds(@RequestBody GetWorkersByIdsRequest request) {
+        
+        return ResponseEntity.ok(workerRepository.findByIdIn(request.userIds()));
     }
 }
