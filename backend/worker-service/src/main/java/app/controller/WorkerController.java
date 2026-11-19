@@ -4,6 +4,7 @@ import app.entity.Worker;
 import app.dto.InfromationsRequest;
 import app.dto.FullInfosRequest;
 import app.dto.SlotDto;
+import app.dto.GetWorkersByIdsRequest;
 import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
 import app.service.JwtService;
@@ -18,6 +19,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -153,4 +155,48 @@ public class WorkerController{
         return ResponseEntity.ok("Availability updated");
     }
 
+
+    @GetMapping("/check/exists")
+    public ResponseEntity<?> checkWorkerExists(@RequestParam Long workerId) {
+    
+        Worker worker = workerRepository.findById(workerId).orElse(null);
+    
+        if (worker == null)
+            return ResponseEntity.status(404).body("Worker not found");
+
+        if (!worker.getVerified().equals("VERIFIED"))
+            return ResponseEntity.status(403).body("Worker is not verified");
+    
+        return ResponseEntity.ok(true);
+    }
+
+    @GetMapping("check/slot")
+    public ResponseEntity<?> checkSlotAvailability(@RequestParam Long workerId, @RequestParam String date, @RequestParam String time) {
+
+        Worker worker = workerRepository.findById(workerId).orElse(null);
+
+        if (worker == null)
+            return ResponseEntity.status(404).body("worker not found");
+
+        List<SlotDto> slots = workerSlotRepository.findByWorkerId(workerId)
+            .stream()
+            .map(slot -> new SlotDto(
+                slot.getId(),
+                slot.getStart(),
+                slot.getEnd()
+            ))
+            .toList();
+
+        boolean isAvailable = slots.stream().anyMatch(slot -> slot.start().equals(date + " " + time));
+
+        return ResponseEntity.ok(isAvailable); 
+
+        // MOCHKILA M9AWDAAAA
+    }
+
+    @PostMapping("/getWorkersByIds")
+    public ResponseEntity<List<Worker>> getWorkersByIds(@RequestBody GetWorkersByIdsRequest request) {
+        
+        return ResponseEntity.ok(workerRepository.findByIdIn(request.userIds()));
+    }
 }

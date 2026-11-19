@@ -3,3 +3,4 @@ CREATE DATABASE worker_db;
 CREATE DATABASE company_db;
 CREATE DATABASE admin_db;
 CREATE DATABASE customer_db;
+CREATE DATABASE booking_db;

@@ -22,7 +22,7 @@ export function WorkerCard({ profile, onMessage }) {
                             className="h-14 w-14 rounded-2xl bg-slate-100 object-cover"
                         />
                         <span className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white ${
-                            profile.available ? "bg-emerald-500" : "bg-slate-400"
+                            profile.avaiable ? "bg-emerald-500" : "bg-slate-400"
                         }`} />
                     </div>
 

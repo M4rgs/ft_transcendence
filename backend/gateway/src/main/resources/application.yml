@@ -27,3 +27,7 @@ spring:
               uri: http://customer-service:8891
               predicates:
                 - Path=/api/customer/**
+            - id: booking-service
+              uri: http://booking-service:8893
+              predicates:
+                - Path=/api/booking/**
