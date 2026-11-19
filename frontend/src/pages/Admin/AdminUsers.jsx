@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Eye, XIcon, Check, MoreHorizontal } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 
 
 
@@ -63,10 +64,18 @@ const TabNavigation = ({ activeTab, onTabChange }) => {
 
 // ─── 4. MAIN ADMIN LAYOUT COMPONENT ───
 const AdminUsers = () => {
-  const [activeTab, setActiveTab] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [role, setRole] = useState('');
+  const [searchParams] = useSearchParams();
+  const showCustomers = searchParams.get('role') === 'customer';
+  const requestedSearch = searchParams.get('search') ?? '';
+
+  const [activeTab, setActiveTab] = useState(
+    showCustomers ? 'Customers' : 'All'
+  );
+  const [searchQuery, setSearchQuery] = useState(requestedSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(requestedSearch);
+  const [role, setRole] = useState(
+    showCustomers ? 'customer' : ''
+  );
   const [status, setstatus] = useState('');
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);

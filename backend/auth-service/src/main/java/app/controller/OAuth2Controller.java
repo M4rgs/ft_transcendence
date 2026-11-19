@@ -1,6 +1,5 @@
 package app.controller;
 
-import jakarta.mail.Session;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -26,10 +25,12 @@ public class OAuth2Controller {
             return;
         }
 
-        if (!role.equals("customer") &&
+        if (role != null &&
+            !role.isBlank() &&
+            !role.equals("customer") &&
             !role.equals("worker") &&
             !role.equals("company")) {
-
+            
             response.sendError(400, "Invalid role");
             return;
         }

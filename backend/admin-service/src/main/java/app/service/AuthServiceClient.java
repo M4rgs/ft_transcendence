@@ -10,6 +10,7 @@ import app.model.UserPageResponse;
 import app.model.UserStatsResponse;
 import app.dto.UserGrowthResponse;
 import app.dto.UserView;
+import app.dto.CustomerStatsResponse;
 
 @Service
 public class AuthServiceClient {
@@ -78,5 +79,12 @@ public class AuthServiceClient {
             )
             .retrieve()
             .body(new ParameterizedTypeReference<List<UserGrowthResponse>>() {});
+    }
+    public CustomerStatsResponse getCustomerStats()
+    {
+        return client.get()
+            .uri("/api/auth/users/customer-stats")
+            .retrieve()
+            .body(CustomerStatsResponse.class);
     }
 }
