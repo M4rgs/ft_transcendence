@@ -21,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import app.model.UserPageResponse;
 import app.model.UserStatsResponse;
 import app.model.UserView;
+import app.model.CustomerStatsResponse;
 import app.model.User;
 import app.repository.UserRepository;
 
@@ -160,5 +161,67 @@ public class UserController {
         }
 
         return growth;
+    }
+    @GetMapping("/customer-stats")
+    public CustomerStatsResponse getCustomerStats() {
+        String customerRole = "customer";
+
+        YearMonth currentMonth = YearMonth.now();
+        YearMonth previousMonth = currentMonth.minusMonths(1);
+
+        LocalDateTime previousMonthStart =
+            previousMonth.atDay(1).atStartOfDay();
+
+        LocalDateTime currentMonthStart =
+            currentMonth.atDay(1).atStartOfDay();
+
+        LocalDateTime nextMonthStart =
+            currentMonth.plusMonths(1).atDay(1).atStartOfDay();
+
+        long totalCustomers =
+            userRepository.countByRole(customerRole);
+
+        long activeCustomers =
+            userRepository.countByRoleAndIsBannedFalse(customerRole);
+
+        long suspendedCustomers =
+            userRepository.countByRoleAndIsBannedTrue(customerRole);
+
+        long newThisMonth =
+            userRepository
+                .countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                    customerRole,
+                    currentMonthStart,
+                    nextMonthStart
+                );
+
+        long newLastMonth =
+            userRepository
+                .countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                    customerRole,
+                    previousMonthStart,
+                    currentMonthStart
+                );
+
+        double monthlyGrowthPercentage;
+
+        if (newLastMonth == 0) {
+            monthlyGrowthPercentage = newThisMonth == 0 ? 0.0 : 100.0;
+        } 
+        else {
+            monthlyGrowthPercentage =
+                ((newThisMonth - newLastMonth) * 100.0) / newLastMonth;
+        }
+
+        monthlyGrowthPercentage =
+            Math.round(monthlyGrowthPercentage * 10.0) / 10.0;
+
+        return new CustomerStatsResponse(
+            totalCustomers,
+            activeCustomers,
+            newThisMonth,
+            suspendedCustomers,
+            monthlyGrowthPercentage
+        );
     }
 }

@@ -17,4 +17,9 @@ public class RestClientConfig {
     {
         return RestClient.create(workerBaseUrl);
     }
+    @Bean
+    public RestClient customerClient(@Value("${customer.service.base-url}") String customerBaseUrl)
+    {
+        return RestClient.create(customerBaseUrl);
+    }
 }
