@@ -51,24 +51,43 @@ function DashboardSection({ navigate, onOpenWorker, onOpenBooking, cityName, cus
 
 function MapSection({ onOpenWorker, userLocation, cityName }) {
   const [workersList, setWorkersList] = useState(worker);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const fetchWorkers = async (pageToLoad, append = false) => {
+    setLoading(true);
+    try {
+      const res = await workerService.getWorkersPage({
+        page: pageToLoad,
+        size: 50,
+        status: "VERIFIED"
+      });
+
+      if (res && res.workers) {
+        setWorkersList((prev) => (append ? [...prev, ...res.workers] : res.workers));
+        setHasMore(res.hasMore);
+        setPage(res.page);
+      }
+    } catch (err) {
+      console.warn("Backend workers API not available, using fallback:", err.message);
+      if (!append) {
+        setWorkersList(worker);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    let isMounted = true;
-    async function fetchWorkers() {
-      try {
-        const res = await workerService.getAllWorkers();
-        if (isMounted && res) {
-          setWorkersList(Array.isArray(res) ? res : res.workers || worker);
-        }
-      } catch (err) {
-        console.warn("Backend workers API not available, using fallback:", err.message);
-      }
-    }
-    fetchWorkers();
-    return () => {
-      isMounted = false;
-    };
+    fetchWorkers(0, false);
   }, []);
+
+  const handleLoadMore = () => {
+    if (!loading && hasMore) {
+      fetchWorkers(page + 1, true);
+    }
+  };
 
   return (
     <MapPage
@@ -76,6 +95,9 @@ function MapSection({ onOpenWorker, userLocation, cityName }) {
       workers={workersList}
       userLocation={userLocation}
       cityName={cityName}
+      onLoadMore={handleLoadMore}
+      hasMore={hasMore}
+      loadingMore={loading}
     />
   );
 }

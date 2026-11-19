@@ -14,9 +14,10 @@ const API_ENDPOINTS = {
   },
 
   WORKER: {
-    BASE: "/api/worker",
+    BASE: "/api/worker/getWorkers",
+    GET_WORKERS: "/api/worker/getWorkers",
     SEARCH: "/api/worker/search",
-    BY_ID: (id) => `/api/worker/${id}`,
+    BY_ID: (id) => `/api/worker/profile/fullinfos/${id}`,
   },
 
   BOOKING: {

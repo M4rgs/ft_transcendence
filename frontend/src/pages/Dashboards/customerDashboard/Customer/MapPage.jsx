@@ -227,7 +227,15 @@ function hasMatchingSlot(worker, requestedStart, requestedEnd) {
 
 
 
-export default function MapPage({onOpenWorker, workers, userLocation , cityName}){
+export default function MapPage({
+    onOpenWorker,
+    workers,
+    userLocation,
+    cityName,
+    onLoadMore,
+    hasMore,
+    loadingMore
+}){
 
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [profession, setProfession] = useState("All professions");
@@ -659,7 +667,7 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
             <div className="flex h-full min-h-0 flex-col overflow-hidden border-l border-slate-100">
                 <div className="shrink-0 border-b border-slate-100 bg-white p-3">
                     <div className="px-1 text-sm font-bold">
-                        Workers near {cityName.city}
+                        Workers near {cityName?.city || "your area"}
                     </div>
                 </div>
                 
@@ -673,6 +681,19 @@ export default function MapPage({onOpenWorker, workers, userLocation , cityName}
                             />
                         ))}
                     </div>
+
+                    {hasMore && (
+                        <div className="pt-4 pb-2 text-center">
+                            <button
+                                type="button"
+                                onClick={onLoadMore}
+                                disabled={loadingMore}
+                                className="w-full rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-700 transition hover:bg-teal-100 disabled:opacity-50"
+                            >
+                                {loadingMore ? "Loading more workers..." : "Load more workers"}
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {!filtered.length && (
