@@ -20,15 +20,22 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
+import app.model.InitializeCustomerRequest;
+import org.springframework.web.client.RestClient;
+
+
 @Configuration
 public class SecurityConfig {
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final RestClient.Builder restClientBuilder;
 
-    public SecurityConfig(UserRepository userRepository, JwtService jwtService) {
+
+    public SecurityConfig(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.restClientBuilder = restClientBuilder;
     }
 
     @Bean
@@ -97,12 +104,36 @@ public class SecurityConfig {
             return;
         }
 
-        if ("customer".equals(role) || "company".equals(role)) {
+        if ("customer".equals(role) ) {
+
             user = new User();
             user.setGoogleId(googleId);
             user.setEmail(email);
             user.setRole(role);
             userRepository.save(user);
+
+            InitializeCustomerRequest customerRequest = new InitializeCustomerRequest();
+
+            customerRequest.setId(user.getId());
+            customerRequest.setFirstname(firstname);
+            customerRequest.setLastname(lastname);
+            customerRequest.setPhonenumber(null);
+            customerRequest.setEmail(email);
+
+            try{
+                restClientBuilder.build()
+                .post()
+                .uri("http://customer-service:8891/api/customer/initialize")
+                .body(customerRequest)
+                .retrieve()
+                .toBodilessEntity();
+            }
+            catch(Exception e){
+                userRepository.delete(user);
+                return ;
+            }
+
+
             createSession(user, response);
             return;
         }
