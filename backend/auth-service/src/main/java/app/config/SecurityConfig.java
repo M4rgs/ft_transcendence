@@ -116,7 +116,7 @@ public class SecurityConfig {
 
             customerRequest.setId(user.getId());
             customerRequest.setFirstname(firstname);
-            customerRequest.setLastname(lastname);
+            customerRequest.setLastName(lastname);
             customerRequest.setPhonenumber(null);
             customerRequest.setEmail(email);
 

@@ -18,7 +18,7 @@ public class InitializeCustomerRequest {
         return firstName;
     }
 
-    public String getLastname(){
+    public String getLastName(){
         return lastName;
     }
 
@@ -38,7 +38,7 @@ public class InitializeCustomerRequest {
         this.firstName = firstName;
     }
 
-    public void setLastname(String lastName){
+    public void setLastName(String lastName){
         this.lastName = lastName;
     }
 
