@@ -10,7 +10,7 @@ import app.repository.WorkerSlotRepository;
 import app.service.JwtService;
 
 import java.time.LocalDate;
-
+import java.time.LocalDateTime;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -170,28 +170,25 @@ public class WorkerController{
         return ResponseEntity.ok(true);
     }
 
-    @GetMapping("check/slot")
+    @GetMapping("/check/slot")
     public ResponseEntity<?> checkSlotAvailability(@RequestParam Long workerId, @RequestParam String date, @RequestParam String time) {
-
         Worker worker = workerRepository.findById(workerId).orElse(null);
 
         if (worker == null)
-            return ResponseEntity.status(404).body("worker not found");
+            return ResponseEntity.status(404).body("Worker not found");
 
-        List<SlotDto> slots = workerSlotRepository.findByWorkerId(workerId)
+        LocalDateTime requestedTime = LocalDateTime.parse(date + "T" + time);
+
+        boolean isAvailable = workerSlotRepository.findByWorkerId(workerId)
             .stream()
-            .map(slot -> new SlotDto(
-                slot.getId(),
-                slot.getStart(),
-                slot.getEnd()
-            ))
-            .toList();
+            .anyMatch(slot -> {
+                LocalDateTime start = slot.getStart();
+                LocalDateTime end = slot.getEnd();
 
-        boolean isAvailable = slots.stream().anyMatch(slot -> slot.start().equals(date + " " + time));
+                return !requestedTime.isBefore(start) && requestedTime.isBefore(end);
+            });
 
-        return ResponseEntity.ok(isAvailable); 
-
-        // MOCHKILA M9AWDAAAA
+        return ResponseEntity.ok(isAvailable);
     }
 
     @PostMapping("/getWorkersByIds")
