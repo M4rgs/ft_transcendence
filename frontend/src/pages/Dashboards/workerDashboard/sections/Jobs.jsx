@@ -95,7 +95,7 @@ export const Pill = ({ children }) => {
 
 export const getFormattedJobs = async () => {
     try {
-        const response = await fetch("/api/booking/get/worker", {
+        const response = await fetch("/api/worker/profile/getAllJobs", {
             method: "GET",
             credentials: "include"
         });

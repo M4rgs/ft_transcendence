@@ -4,7 +4,7 @@ import app.entity.Booking;
 import app.dto.BookingRequest;
 import app.repository.BookingRepository;
 import app.service.JwtService;
-import app.client.WorkerClient;
+import app.client.BookingClient;
 import java.time.LocalDateTime;
 
 import java.time.LocalDate;
@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,12 +29,12 @@ public class BookingController{
 
     private final JwtService jwtService;
     private final BookingRepository bookingRepository;
-    private final WorkerClient workerClient;
+    private final BookingClient bookingClient;
 
-    public BookingController(BookingRepository bookingRepository, JwtService jwtService, WorkerClient workerClient) {
+    public BookingController(BookingRepository bookingRepository, JwtService jwtService, BookingClient bookingClient) {
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
-        this.workerClient = workerClient;
+        this.bookingClient = bookingClient;
     }
     
     @PostMapping("/create")
@@ -44,12 +45,12 @@ public class BookingController{
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
 
-        Boolean workerExists = workerClient.checkWorkerExists(req.workerId());
+        Boolean workerExists = bookingClient.checkWorkerExists(req.workerId());
 
         if (!Boolean.TRUE.equals(workerExists))
             return ResponseEntity.status(404).body("Worker not found");
 
-        Boolean isSlotAvailable = workerClient.checkSlotAvailability(req.workerId(), req.scheduledAt().toLocalDate().toString(), req.scheduledAt().toLocalTime().toString());
+        Boolean isSlotAvailable = bookingClient.checkSlotAvailability(req.workerId(), req.scheduledAt().toLocalDate().toString(), req.scheduledAt().toLocalTime().toString());
 
         if (!Boolean.TRUE.equals(isSlotAvailable))
             return ResponseEntity.badRequest().body("Selected slot is not available");
@@ -86,6 +87,8 @@ public class BookingController{
 
         book.setStatus("NEW-REQUEST");
 
+        book.setCurrency("MAD");
+
         bookingRepository.save(book);
 
         return ResponseEntity.ok().body("Booking created successfully");
@@ -99,7 +102,7 @@ public class BookingController{
 
         Long workerId = Long.parseLong(jwtService.getUserId(token));
 
-        Boolean workerExists = workerClient.checkWorkerExists(workerId);
+        Boolean workerExists = bookingClient.checkWorkerExists(workerId);
 
         if (!Boolean.TRUE.equals(workerExists))
             return ResponseEntity.status(404).body("Worker not found");
@@ -107,6 +110,51 @@ public class BookingController{
         List<Booking> bookings = bookingRepository.findByWorkerId(workerId);
 
         return ResponseEntity.ok(bookings);
+    }
+
+    private boolean isValidTransition(String current, String next) {
+        return switch (current) {
+            case "NEW-REQUEST" -> List.of("ACCEPTED", "CANCELLED").contains(next);
+            case "ACCEPTED" -> List.of("IN-PROGRESS", "CANCELLED", "NO-SHOW").contains(next);
+            case "IN-PROGRESS" -> "COMPLETION-PENDING".equals(next); // w7da b7alha khas tkon end customer fiha completed
+            default -> false;
+        };
+    }
+
+    @PatchMapping("/setStatus/{id}")
+    public ResponseEntity<?> setBookingStatus( @PathVariable Long id, @RequestParam String status, @CookieValue(value = "SESSION", required = false) String token) {
+        
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+
+        Booking book = bookingRepository.findById(id).orElse(null);
+
+        if (book == null)
+            return ResponseEntity.status(404).body("Booking not found");
+
+        if (!book.getWorkerId().equals(workerId))
+            return ResponseEntity.status(403).body("You are not authorized to modify this booking");
+
+        List<String> allowedStatuses = List.of("ACCEPTED","IN-PROGRESS","COMPLETED","CANCELLED","NO-SHOW");
+
+        if (!allowedStatuses.contains(status))
+            return ResponseEntity.badRequest().body("Invalid booking status");
+
+        if (!isValidTransition(book.getStatus(), status))
+            return ResponseEntity.badRequest().body("Invalid status transition");
+
+        book.setStatus(status);
+        book.setUpdatedAt(LocalDateTime.now());
+
+        if ("COMPLETED".equals(status)) {
+            bookingClient.addWorkerEarnings(book.getWorkerId(), book.getPrice());
+        }
+
+        bookingRepository.save(book);
+
+        return ResponseEntity.ok("Booking status changed successfully");
     }
 
 }
