@@ -30,7 +30,7 @@ import {worker, bookings , demoBookings , favoritesWorkers, reviews, spendingDat
 
 function DashboardSection({ navigate, onOpenWorker, onOpenBooking, cityName, customerProfile }) {
   const { workers, bookings: bList, demoBookings: dBList } = useCustomerDashboard(
-    worker,
+    [],
     bookings,
     demoBookings
   );
@@ -50,7 +50,7 @@ function DashboardSection({ navigate, onOpenWorker, onOpenBooking, cityName, cus
 }
 
 function MapSection({ onOpenWorker, userLocation, cityName }) {
-  const [workersList, setWorkersList] = useState(worker);
+  const [workersList, setWorkersList] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -61,18 +61,22 @@ function MapSection({ onOpenWorker, userLocation, cityName }) {
       const res = await workerService.getWorkersPage({
         page: pageToLoad,
         size: 50,
-        status: "VERIFIED"
+        status: "VERIFIED",
       });
 
-      if (res && res.workers) {
+      if (res && res.workers && res.workers.length > 0) {
         setWorkersList((prev) => (append ? [...prev, ...res.workers] : res.workers));
         setHasMore(res.hasMore);
         setPage(res.page);
+      } else if (!append) {
+        setWorkersList([]);
+        setHasMore(false);
+        setPage(0);
       }
     } catch (err) {
-      console.warn("Backend workers API not available, using fallback:", err.message);
+      console.warn("Backend workers API not available:", err.message);
       if (!append) {
-        setWorkersList(worker);
+        setWorkersList([]);
       }
     } finally {
       setLoading(false);
