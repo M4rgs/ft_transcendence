@@ -33,7 +33,7 @@ const AuthRoute = ({ children, triedRole }) => {
                 return <Navigate to="/CustomerDashboard" replace />;
     
             if (role === "worker")
-                return <Navigate to="/worker-dashboard" replace />;
+                return <Navigate to="/workerdashboard" replace />;
     
             if (role === "company")
                 return <Navigate to="/CompanyDashboard" replace />;

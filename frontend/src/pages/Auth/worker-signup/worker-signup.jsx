@@ -205,7 +205,7 @@ export default function Workersignup() {
           } catch {}
         
           if (response.ok) {
-              window.location.href = "/worker-dashboard";
+              window.location.href = "/workerdashboard";
           } else {
               setOnboardingError(message || "Registration failed.");
           }
