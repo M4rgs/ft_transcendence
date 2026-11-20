@@ -1,115 +1,15 @@
 
-import { useState } from "react";
-import { Bell, Check, MapPin, Search, SlidersHorizontal, Star } from "lucide-react";
-
-const workersData = [
-  {
-    id: 1,
-    name: "Ahmed El Armani",
-    profession: "Electrician",
-    experience: 8,
-    rating: 4.9,
-    completionRate: 97,
-    distance: 1.2,
-    minPrice: 150,
-    maxPrice: 300,
-    completedJobs: 237,
-    available: true,
-    verified: true,
-  },
-  {
-    id: 2,
-    name: "Omar Benchrif",
-    profession: "Painter",
-    experience: 6,
-    rating: 4.8,
-    completionRate: 94,
-    distance: 2.1,
-    minPrice: 200,
-    maxPrice: 500,
-    completedJobs: 184,
-    available: true,
-    verified: true,
-  },
-  {
-    id: 3,
-    name: "Youssef Rahimi",
-    profession: "Plumber",
-    experience: 5,
-    rating: 4.7,
-    completionRate: 91,
-    distance: 0.8,
-    minPrice: 120,
-    maxPrice: 250,
-    completedJobs: 156,
-    available: false,
-    verified: true,
-  },
-  {
-    id: 4,
-    name: "Khalid Tazi",
-    profession: "Mason",
-    experience: 12,
-    rating: 4.6,
-    completionRate: 89,
-    distance: 3.4,
-    minPrice: 300,
-    maxPrice: 800,
-    completedJobs: 98,
-    available: true,
-    verified: false,
-  },
-  {
-    id: 5,
-    name: "Hassan Mouhib",
-    profession: "Carpenter",
-    experience: 15,
-    rating: 4.9,
-    completionRate: 98,
-    distance: 1.8,
-    minPrice: 250,
-    maxPrice: 600,
-    completedJobs: 312,
-    available: true,
-    verified: true,
-  },
-  {
-    id: 6,
-    name: "Rachid Alaoui",
-    profession: "AC Technician",
-    experience: 7,
-    rating: 4.7,
-    completionRate: 93,
-    distance: 2.6,
-    minPrice: 180,
-    maxPrice: 400,
-    completedJobs: 142,
-    available: true,
-    verified: true,
-  },
-  {
-    id: 7,
-    name: "Mehdi Fassi",
-    profession: "Welder",
-    experience: 9,
-    rating: 4.8,
-    completionRate: 95,
-    distance: 4.1,
-    minPrice: 200,
-    maxPrice: 500,
-    completedJobs: 89,
-    available: false,
-    verified: true,
-  },
-];
-
-
-const availableProjects = [
-  { id: 1, name: "Residential Building", location: "Casablanca" },
-  { id: 2, name: "Stasist Building", location: "Maarif" },
-  { id: 3, name: "Office Renovation", location: "Rabat" },
-  { id: 4, name: "Commercial Complex", location: "Marrakech" },
-];
+import { useEffect, useState } from "react";
+import { getWorkerFullProfile , getWorkers } from "../services/workerService";
+import {
+  Bell,
+  Check,
+  MapPin,
+  Search,
+  SlidersHorizontal,
+  Star,
+  ExternalLink,
+} from "lucide-react";
 
 const professions = [
   "All",
@@ -121,23 +21,55 @@ const professions = [
   "Available now",
 ];
 
-function WorkerCard({ worker , onViewProfile, onAddToProject}) {
+function getWorkerMapUrl(worker) {
+  if (
+    worker.latitude == null ||
+    worker.longitude == null ||
+    !Number.isFinite(Number(worker.latitude)) ||
+    !Number.isFinite(Number(worker.longitude))
+  ) {
+    return null;
+  }
+
+  return `https://www.google.com/maps/search/?api=1&query=${worker.latitude},${worker.longitude}`;
+}
+
+function getWorkerInitials(name) {
+  return (
+    name
+      ?.split(" ")
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "W"
+  );
+}
+
+function WorkerCard({ worker, onViewProfile }) {
+  const mapUrl = getWorkerMapUrl(worker);
+
   return (
     <article className="rounded-xl border border-slate-100 bg-white p-3 shadow-sm transition hover:border-violet-200">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-sm font-semibold text-violet-700">
-          {worker.name
-            .split(" ")
-            .map((part) => part[0])
-            .join("")
-            .slice(0, 2)}
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-violet-100 text-sm font-semibold text-violet-700">
+          {worker.avatar ? (
+            <img
+              src={worker.avatar}
+              alt={`${worker.name} avatar`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            getWorkerInitials(worker.name)
+          )}
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="text-sm font-semibold text-slate-900">
-              {worker.name}
+              {worker.name || "Unnamed worker"}
             </h2>
+
             {worker.verified && (
               <Check
                 size={13}
@@ -148,37 +80,54 @@ function WorkerCard({ worker , onViewProfile, onAddToProject}) {
           </div>
 
           <p className="mt-0.5 text-xs font-medium text-teal-600">
-            {worker.profession} · {worker.experience} yrs
+            {worker.profession || "Profession not specified"}
+            {worker.experience != null && ` · ${worker.experience} yrs`}
           </p>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
             <span className="inline-flex items-center gap-1">
               <Star size={12} className="fill-amber-400 text-amber-400" />
-              {worker.rating}
+              {worker.rating ?? "—"}
             </span>
 
             <span className="text-teal-600">
-              {worker.completionRate}%
+              {worker.completionRate != null
+                ? `${worker.completionRate}%`
+                : "— completion"}
             </span>
 
             <span className="inline-flex items-center gap-1">
               <MapPin size={11} />
-              {worker.distance} km
+              {worker.distance != null
+                ? `${worker.distance} km`
+                : "Distance unavailable"}
             </span>
 
             <span>
-              {worker.minPrice}–{worker.maxPrice} DH
+              {worker.minPrice != null || worker.maxPrice != null
+                ? `${worker.minPrice ?? "—"}–${worker.maxPrice ?? "—"} DH`
+                : "Price unavailable"}
             </span>
           </div>
 
-          <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
             <span
               className={`h-2 w-2 rounded-full ${
                 worker.available ? "bg-green-500" : "bg-slate-300"
               }`}
             />
-            {worker.completedJobs} jobs completed
+
+            {worker.available ? "Available" : "Unavailable"}
+
+            <span>· {worker.completedJobs ?? 0} jobs completed</span>
           </div>
+
+          {worker.location && (
+            <p className="mt-2 truncate text-[11px] text-slate-500">
+              <MapPin size={11} className="mr-1 inline" />
+              {worker.location}
+            </p>
+          )}
         </div>
       </div>
 
@@ -188,19 +137,16 @@ function WorkerCard({ worker , onViewProfile, onAddToProject}) {
           onClick={() => onViewProfile(worker)}
           className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
         >
-          <span>
-           View Profile
-          </span>
+          View Profile
         </button>
 
         <button
           type="button"
-          onClick={() => onAddToProject(worker)}
-          className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-medium transition hover:bg-violet-700"
+          disabled
+          title="Worker assignment is not yet supported by the backend"
+          className="cursor-not-allowed rounded-lg bg-violet-300 px-3 py-2 text-xs font-medium text-white"
         >
-          <span className="text-white">
-            + Add to Project
-          </span>
+          + Add to Project
         </button>
       </div>
     </article>
@@ -209,7 +155,53 @@ function WorkerCard({ worker , onViewProfile, onAddToProject}) {
 
 
 function WorkerProfileModal({ worker, onClose }) {
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!worker) return;
+
+    let isMounted = true;
+
+    async function fetchProfile() {
+      try {
+        setLoading(true);
+        setError("");
+        setProfile(null);
+
+        const data = await getWorkerFullProfile(worker.id);
+
+        if (isMounted) {
+          setProfile(data);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || "Unable to load worker profile.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [worker]);
+
   if (!worker) return null;
+
+  const currentProfile = profile || worker;
+
+  const mapUrl =
+    currentProfile.latitude != null &&
+    currentProfile.longitude != null
+      ? `https://www.google.com/maps/search/?api=1&query=${currentProfile.latitude},${currentProfile.longitude}`
+      : null;
 
   return (
     <div
@@ -220,92 +212,183 @@ function WorkerProfileModal({ worker, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="worker-profile-title"
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-violet-100 text-lg font-semibold text-violet-700">
-              {worker.name
-                .split(" ")
-                .map((part) => part[0])
-                .join("")
-                .slice(0, 2)}
-            </div>
-
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h2
-                  id="worker-profile-title"
-                  className="text-lg font-bold text-slate-900"
-                >
-                  {worker.name}
-                </h2>
-                {worker.verified && (
-                  <span className="text-teal-600" title="Verified worker">
-                    ✓
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 text-sm text-teal-600">
-                {worker.profession}
-              </p>
-            </div>
+          <div>
+            <h2
+              id="worker-profile-title"
+              className="text-lg font-bold text-slate-900"
+            >
+              {worker.name}
+            </h2>
+            <p className="mt-1 text-sm text-teal-600">
+              {worker.profession}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close worker profile"
-            className="rounded-lg px-3 py-1 text-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg px-3 py-1 text-xl text-slate-400 hover:bg-slate-100"
           >
             ×
           </button>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {[
-            { label: "Experience", value: `${worker.experience} years` },
-            { label: "Rating", value: `★ ${worker.rating} / 5` },
-            { label: "Completion rate", value: `${worker.completionRate}%` },
-            { label: "Jobs completed", value: worker.completedJobs },
-            { label: "Distance", value: `${worker.distance} km` },
-            {
-              label: "Price range",
-              value: `${worker.minPrice}–${worker.maxPrice} DH`,
-            },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="rounded-xl bg-slate-50 p-3"
-            >
-              <p className="text-xs text-slate-500">{item.label}</p>
-              <p className="mt-1 text-sm font-semibold text-slate-900">
-                {item.value}
-              </p>
-            </div>
-          ))}
-        </div>
+        {loading && (
+          <p className="py-10 text-center text-sm text-slate-500">
+            Loading full profile...
+          </p>
+        )}
 
-        <div className="mt-5 flex items-center gap-2 rounded-lg border border-slate-100 p-3">
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${
-              worker.available ? "bg-green-500" : "bg-slate-300"
-            }`}
-          />
-          <span className="text-sm text-slate-700">
-            {worker.available ? "Available for work" : "Currently unavailable"}
-          </span>
-        </div>
+        {error && (
+          <div
+            role="alert"
+            className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-600"
+          >
+            {error}
+          </div>
+        )}
+
+        {!loading && profile && (
+          <>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {[
+                {
+                  label: "Experience",
+                  value: `${profile.experience} years`,
+                },
+                {
+                  label: "Rating",
+                  value: `★ ${profile.rating}`,
+                },
+                {
+                  label: "Jobs completed",
+                  value: profile.completedJobs,
+                },
+                {
+                  label: "Minimum rate",
+                  value: `${profile.minimumRate} DH`,
+                },
+                {
+                  label: "Maximum rate",
+                  value: `${profile.maximumRate} DH`,
+                },
+                {
+                  label: "Emergency price",
+                  value: `${profile.emergencyPrice} DH`,
+                },
+              ].map((item) => (
+                <div key={item.label} className="rounded-xl bg-slate-50 p-3">
+                  <p className="text-xs text-slate-500">{item.label}</p>
+                  <p className="mt-1 text-sm font-semibold text-slate-900">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {profile.phone && (
+              <div className="mt-4">
+                <p className="text-xs text-slate-500">Phone</p>
+                <p className="mt-1 text-sm font-medium text-slate-800">
+                  {profile.phone}
+                </p>
+              </div>
+            )}
+
+            {profile.primarySkills && (
+              <div className="mt-4">
+                <p className="text-xs text-slate-500">Primary skills</p>
+                <p className="mt-1 text-sm text-slate-800">
+                  {profile.primarySkills}
+                </p>
+              </div>
+            )}
+
+            {profile.about && (
+              <div className="mt-4">
+                <p className="text-xs text-slate-500">About</p>
+                <p className="mt-1 text-sm text-slate-800">
+                  {profile.about}
+                </p>
+              </div>
+            )}
+
+            {profile.location && (
+              <div className="mt-4">
+                <p className="text-xs text-slate-500">Location</p>
+                <p className="mt-1 text-sm text-slate-800">
+                  {profile.location}
+                </p>
+              </div>
+            )}
+
+            {mapUrl && (
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-medium text-violet-700 hover:bg-violet-100"
+              >
+                <MapPin size={16} />
+                View Worker Location
+              </a>
+            )}
+
+            <div className="mt-5">
+              <p className="mb-2 text-sm font-semibold text-slate-800">
+                Available Slots
+              </p>
+
+              {profile.availableSlots?.length > 0 ? (
+                <div className="space-y-2">
+                  {profile.availableSlots.map((slot, index) => (
+                    <div
+                      key={slot.id ?? index}
+                      className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700"
+                    >
+                      {slot.startTime} – {slot.endTime}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  No available slots provided.
+                </p>
+              )}
+            </div>
+
+            <div className="mt-5 flex items-center gap-2 rounded-lg border border-slate-100 p-3">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  profile.avaiable ? "bg-green-500" : "bg-slate-300"
+                }`}
+              />
+              <span className="text-sm text-slate-700">
+                {profile.avaiable
+                  ? "Available for work"
+                  : "Currently unavailable"}
+              </span>
+            </div>
+          </>
+        )}
+
+        {!loading && !profile && !error && (
+          <p className="py-8 text-center text-sm text-slate-500">
+            No profile information available.
+          </p>
+        )}
 
         <button
           type="button"
           onClick={onClose}
           className="mt-5 w-full rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
         >
-          <span className="text-white">
-            Close Profile
-          </span>
+          Close Profile
         </button>
       </section>
     </div>
@@ -313,184 +396,82 @@ function WorkerProfileModal({ worker, onClose }) {
 }
 
 
-function AddToProjectModal({
-  worker,
-  projects,
-  assignedProjectIds,
-  onClose,
-  onConfirm,
-}) {
-  const [selectedProjectId, setSelectedProjectId] = useState("");
-  const [error, setError] = useState("");
-
-  if (!worker) return null;
-
-  const selectedProject = projects.find(
-    (project) => String(project.id) === selectedProjectId
-  );
-
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    if (!selectedProject) {
-      setError("Please select a project.");
-      return;
-    }
-
-    if (assignedProjectIds.includes(selectedProject.id)) {
-      setError("This worker is already assigned to that project.");
-      return;
-    }
-
-    onConfirm(worker, selectedProject);
-    onClose();
-  }
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-      onClick={onClose}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="assign-worker-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2
-              id="assign-worker-title"
-              className="text-lg font-bold text-slate-900"
-            >
-              Add Worker to Project
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Select a project for {worker.name}.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close assignment modal"
-            className="rounded-lg px-3 py-1 text-xl text-slate-400 hover:bg-slate-100"
-          >
-            ×
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-6">
-          <label
-            htmlFor="project-select"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Choose Project
-          </label>
-
-          <select
-            id="project-select"
-            value={selectedProjectId}
-            onChange={(event) => {
-              setSelectedProjectId(event.target.value);
-              setError("");
-            }}
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
-          >
-            <option value="">Select a project...</option>
-
-            {projects.map((project) => {
-              const alreadyAssigned = assignedProjectIds.includes(project.id);
-
-              return (
-                <option
-                  key={project.id}
-                  value={project.id}
-                  disabled={alreadyAssigned}
-                >
-                  {project.name} — {project.location}
-                  {alreadyAssigned ? " (Already assigned)" : ""}
-                </option>
-              );
-            })}
-          </select>
-
-          {error && (
-            <p role="alert" className="mt-2 text-sm text-red-600">
-              {error}
-            </p>
-          )}
-
-          {selectedProject && (
-            <div className="mt-4 rounded-lg bg-violet-50 p-3">
-              <p className="text-xs text-violet-600">Selected worker</p>
-              <p className="mt-1 text-sm font-semibold text-slate-900">
-                {worker.name}
-              </p>
-              <p className="mt-2 text-xs text-violet-600">
-                Selected project
-              </p>
-              <p className="mt-1 text-sm font-semibold text-slate-900">
-                {selectedProject.name}
-              </p>
-            </div>
-          )}
-
-          <div className="mt-6 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className="rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
-            >
-            <span className="text-white">
-              Confirm Assignment
-            </span>
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-  );
-}
-
 export default function WorkersPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
   const [showFilters, setShowFilters] = useState(false);
   const [selectedWorker, setSelectedWorker] = useState(null);
-  const [workerToAssign, setWorkerToAssign] = useState(null);
-  const [assignments, setAssignments] = useState([]);
-  const [assignmentMessage, setAssignmentMessage] = useState("");
 
-  function handleAssignWorker(worker, project) {
-    setAssignments((previous) => [
-      ...previous,
-      {
-        workerId: worker.id,
-        projectId: project.id,
-        workerName: worker.name,
-        projectName: project.name,
-      },
-    ]);
-  
-    setAssignmentMessage(
-      `${worker.name} was added to ${project.name}.`
-    );
-  }
-  const filteredWorkers = workersData.filter((worker) => {
+  const [workers, setWorkers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchWorkers() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getWorkers();
+
+        if (!Array.isArray(response.content)) {
+          throw new Error("Unexpected response format from Worker Service.");
+        }
+
+        const formattedWorkers = response.content.map((worker) => ({
+          id: worker.id,
+          name: `${worker.firstName ?? ""} ${worker.lastName ?? ""}`.trim(),
+          profession: worker.profession,
+          experience: worker.experience,
+          rating: worker.rating,
+          completionRate: null,
+          distance: null,
+          minPrice: worker.minimumRate,
+          maxPrice: worker.maximumRate,
+          completedJobs: worker.completedJobs,
+          available: worker.avaiable === true,
+          verified:
+            typeof worker.verified === "string"
+              ? worker.verified.toUpperCase() === "VERIFIED"
+              : worker.verified === true,
+          latitude: worker.latitude,
+          longitude: worker.longitude,
+          location: worker.location,
+          primarySkills: worker.primarySkills,
+          avatar: worker.avatar,
+        }));
+
+        if (isMounted) {
+          setWorkers(formattedWorkers);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || "Unable to load workers.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchWorkers();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const filteredWorkers = workers.filter((worker) => {
     const search = searchTerm.trim().toLowerCase();
 
     const matchesSearch =
       worker.name.toLowerCase().includes(search) ||
-      worker.profession.toLowerCase().includes(search);
+      (worker.profession || "").toLowerCase().includes(search) ||
+      (worker.location || "").toLowerCase().includes(search) ||
+      (worker.primarySkills || "").toLowerCase().includes(search);
 
     const matchesFilter =
       activeFilter === "All" ||
@@ -525,6 +506,7 @@ export default function WorkersPage() {
         <div className="flex gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3">
             <Search size={15} className="shrink-0 text-slate-400" />
+
             <input
               type="search"
               value={searchTerm}
@@ -567,6 +549,7 @@ export default function WorkersPage() {
               Choose a profession above or select Available now to show
               workers who are currently available.
             </p>
+
             <button
               type="button"
               onClick={() => {
@@ -580,72 +563,83 @@ export default function WorkersPage() {
           </div>
         )}
       </section>
-        {assignmentMessage && (
-          <div
-            role="status"
-            className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
-          >
-            {assignmentMessage}
-            <button
-              type="button"
-              onClick={() => setAssignmentMessage("")}
-              className="ml-3 font-semibold"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
+
       <p className="mb-3 text-xs text-slate-500">
-        Showing {filteredWorkers.length} of {workersData.length} workers
+        {loading
+          ? "Loading workers..."
+          : `Showing ${filteredWorkers.length} of ${workers.length} workers`}
       </p>
 
-      {filteredWorkers.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-            {filteredWorkers.map((worker) => (
-              <WorkerCard
-                key={worker.id}
-                worker={worker}
-                onViewProfile={setSelectedWorker}
-                onAddToProject={(selectedWorker) => {
-                  setAssignmentMessage("");
-                  setWorkerToAssign(selectedWorker);
-                }}
-              />
-            ))}
+      {loading && (
+        <div className="rounded-xl border border-slate-100 bg-white px-6 py-12 text-center">
+          <p className="text-sm text-slate-500">Loading workers...</p>
         </div>
-      ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-          <h2 className="font-semibold text-slate-700">
-            No workers found
+      )}
+
+      {!loading && error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-6 py-8 text-center"
+        >
+          <h2 className="font-semibold text-red-700">
+            Unable to load workers
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Try another name or profession.
-          </p>
+
+          <p className="mt-2 text-sm text-red-600">{error}</p>
+
           <button
             type="button"
-            onClick={() => {
-              setSearchTerm("");
-              setActiveFilter("All");
-            }}
-            className="mt-4 text-xs font-medium text-violet-600 hover:text-violet-700"
+            onClick={() => window.location.reload()}
+            className="mt-4 text-xs font-semibold text-red-700 underline"
           >
-            Clear search
+            Retry
           </button>
         </div>
       )}
-        <WorkerProfileModal
-      worker={selectedWorker}
-      onClose={() => setSelectedWorker(null)}
-    />
-        <AddToProjectModal
-      worker={workerToAssign}
-      projects={availableProjects}
-      assignedProjectIds={assignments
-        .filter((assignment) => assignment.workerId === workerToAssign?.id)
-        .map((assignment) => assignment.projectId)}
-      onClose={() => setWorkerToAssign(null)}
-      onConfirm={handleAssignWorker}
-    />
+
+      {!loading && !error && filteredWorkers.length > 0 && (
+        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+          {filteredWorkers.map((worker) => (
+            <WorkerCard
+              key={worker.id}
+              worker={worker}
+              onViewProfile={setSelectedWorker}
+            />
+          ))}
+        </div>
+      )}
+
+      {!loading && !error && filteredWorkers.length === 0 && (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+          <h2 className="font-semibold text-slate-700">
+            {workers.length === 0 ? "No workers available yet" : "No workers found"}
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-500">
+            {workers.length === 0
+              ? "Workers will appear here when they register and complete their profiles."
+              : "Try another name or profession."}
+          </p>
+
+          {workers.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm("");
+                setActiveFilter("All");
+              }}
+              className="mt-4 text-xs font-medium text-violet-600 hover:text-violet-700"
+            >
+              Clear search
+            </button>
+          )}
+        </div>
+      )}
+
+      <WorkerProfileModal
+        worker={selectedWorker}
+        onClose={() => setSelectedWorker(null)}
+      />
     </div>
   );
 }

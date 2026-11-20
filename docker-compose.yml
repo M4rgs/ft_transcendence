@@ -105,23 +105,23 @@ services:
     env_file:
       - .env
 
-  booking-service:
-    build: ./backend/booking-service
-    container_name: booking-service
-    depends_on:
-      databas:
-        condition: service_healthy
-    restart: always
-    networks:
-      - my-back
-    ports:
-      - "8893:8893"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/booking_db
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-    env_file:
-      - .env
+  # booking-service:
+  #   build: ./backend/booking-service
+  #   container_name: booking-service
+  #   depends_on:
+  #     databas:
+  #       condition: service_healthy
+  #   restart: always
+  #   networks:
+  #     - my-back
+  #   ports:
+  #     - "8893:8893"
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/booking_db
+  #     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+  #     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+  #   env_file:
+  #     - .env
 
   databas:
     build: ./backend/databas
