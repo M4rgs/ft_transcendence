@@ -75,7 +75,7 @@ public class CustomerAuthController {
 
         customerRequest.setId(user.getId());
         customerRequest.setFirstname(req.getFirstname());
-        customerRequest.setLastname(req.getLastname());
+        customerRequest.setLastName(req.getLastname());
         customerRequest.setPhonenumber(req.getPhonenumber());
         customerRequest.setEmail(req.getEmail());
 

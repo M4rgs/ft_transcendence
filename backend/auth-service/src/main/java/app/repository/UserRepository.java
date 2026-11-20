@@ -16,6 +16,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     User findByEmail(String email);
 
+    boolean existsByEmail(String email);
+
     List<User> findByRoleAndIsVerifiedFalse(String role);
 
     @Query("SELECT u FROM User u WHERE " +

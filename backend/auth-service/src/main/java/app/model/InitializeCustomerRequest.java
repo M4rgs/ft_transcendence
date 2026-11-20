@@ -38,8 +38,8 @@ public class InitializeCustomerRequest {
         this.firstName = firstName;
     }
 
-    public void setLastname(String lastName){
-        this.lastname = lastName;
+    public void setLastName(String lastName){
+        this.lastName = lastName;
     }
 
     public void setPhonenumber(String phonenumber){
