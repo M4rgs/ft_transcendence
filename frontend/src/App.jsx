@@ -22,7 +22,6 @@ import AdminReviews from "./pages/Admin/AdminReviews";
 import AdminDisputes from "./pages/Admin/AdminDisputes";
 import AdminReports from "./pages/Admin/AdminReports";
 import AdminPlatform from "./pages/Admin/AdminPlatform";
-import AdminSettings from "./pages/Admin/AdminSettings";
 import WorkerDashboard from "./pages/Dashboards/workerDashboard/WorkerDashboard";
 import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
 import Resetpassword from  "./pages/Auth/Login/Resetpassword";
@@ -58,10 +57,9 @@ export default function App() {
         <Route path="disputes" element={<AdminDisputes />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="platform" element={<AdminPlatform />} />
-        <Route path="settings" element={<AdminSettings />} />
       </Route>
       <Route path="booking" element={<Booking/>} />
-      <Route path="worker-dashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
+      <Route path="workerdashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

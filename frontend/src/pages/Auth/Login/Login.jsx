@@ -71,7 +71,7 @@ export default function Login(){
             else if (data.role === "company"){
                 window.location.href = '/CompanyDashboard';
             }else if (data.role === "worker"){
-                window.location.href = '/worker-dashboard';
+                window.location.href = '/workerdashboard';
             }else{
                 window.location.href = '/admin';
             }

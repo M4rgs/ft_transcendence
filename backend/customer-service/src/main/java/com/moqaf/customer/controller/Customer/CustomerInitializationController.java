@@ -10,16 +10,21 @@ import com.moqaf.customer.exception.CustomerAlreadyExistsException;
 import com.moqaf.customer.exception.CustomerNotFoundException;
 import com.moqaf.customer.exception.AddressLimitExceededException;
 import com.moqaf.customer.repository.CustomerAddressesRepository;
+import com.moqaf.customer.service.SecurityUtils;
+import com.moqaf.customer.entity.Customer.CustomerPreferences;
+import com.moqaf.customer.repository.CustomerPreferencesRepository;
+import com.moqaf.customer.entity.Customer.CustomerStatus;
+import com.moqaf.customer.repository.CustomerStatusRepository;
 
 import jakarta.validation.Valid;
 
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -31,27 +36,28 @@ import java.util.List;
 
 
 
-
 @RestController
 @RequestMapping("/api/customer")
 @RequiredArgsConstructor
 public class CustomerInitializationController {
 
     private  final CustomerRepository customerRepository;
-    private  final JwtService jwtService;
     private  final CustomerAddressesRepository customerAddressesRepository;
-
+    private final SecurityUtils securityUtils;
+    private final CustomerPreferencesRepository customerPreferencesRepository;
+    private final CustomerStatusRepository customerStatusRepository;
     private static final int MAX_ADDRESSES = 3; 
 
-    
+    @Transactional
     @PostMapping("/initialize")
     public  ResponseEntity<String> initialize(@Valid  @RequestBody InitializeCustomerRequest request, HttpServletRequest req){
 
         if (customerRepository.existsById(request.id()))
             throw new  CustomerAlreadyExistsException("Customer is already initialized");
-        
-        Customer customer = new Customer();
 
+        Customer customer = new Customer();
+        CustomerPreferences customerPreferences = new CustomerPreferences();
+        CustomerStatus customerStatus = new CustomerStatus();
         customer.setCustomerId(request.id());
         customer.setFirstName(request.firstName());
         customer.setLastName(request.lastName());
@@ -60,26 +66,46 @@ public class CustomerInitializationController {
         customer.setMemberSince(LocalDate.now());
         customer.setPreferredLanguage("English");
         customer.setVerified(true);
+        customer.setProfileCompletion(85);
 
+        customerPreferences.setCustomerId(request.id());
+        customerPreferences.setEmailNotifications(true);
+        customerPreferences.setBookingReminders(true);
+        customerPreferences.setMessageNotifications(true);
+        customerPreferences.setPromotionalNotifications(false);
+        customerPreferences.setPreferredContactMethod("WhatsApp & in-app messages");
+
+        customerStatus.setId(request.id());
+        customerStatus.setTotalBookings(0L);
+        customerStatus.setCompletedBookings(0L);
+        customerStatus.setCancelledBookings(0L);
+        customerStatus.setTotalSpending(0L);
+        customerStatus.setFavorites(0L);
+        customerStatus.setReviews(0L);
+        customerStatus.setStatus("DH");
+            
         customerRepository.save(customer);
-
-        return ResponseEntity.ok("Customer initialized suss");
+        customerPreferencesRepository.save(customerPreferences);
+        customerStatusRepository.save(customerStatus);
+    
+        return ResponseEntity.ok("Customer initialized successfully");
     }
 
     @PostMapping("/initialize/addresses")
-    public ResponseEntity<String> initializeAddresses(@Valid @RequestBody  InitializeAddressesRequest request, HttpServletRequest req, HttpServletResponse response, @CookieValue(value = "SESSION", required = false) String token ) {
+    public ResponseEntity<String> initializeAddresses(@Valid @RequestBody  InitializeAddressesRequest request, HttpServletRequest req, HttpServletResponse response) {
 
-        if (token == null  || !jwtService.isValidateJwt(token)){
+
+        Long id = securityUtils.extractCustomerId(req);
+
+        if (id == null) {
             return ResponseEntity.status(401).body("Not authenticated");
         }
-
-        Long id = Long.parseLong(jwtService.getUserId(token));
 
         Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException("Customer was not found"));
         
         long addressCount = customerAddressesRepository.countByCustomer_CustomerId(id);
 
-        if (addressCount > MAX_ADDRESSES)
+        if (addressCount >= MAX_ADDRESSES)
             throw new AddressLimitExceededException("A customer cannot have more than 3 addresses");
 
 
@@ -93,7 +119,7 @@ public class CustomerInitializationController {
                 address.setCity(addressRequest.city());
                 address.setNeighborhood(addressRequest.neighborhood());
                 address.setStreet(addressRequest.street());
-                address.setDefault(address.isDefault());
+                address.setDefault(addressRequest.isDefault());
 
                 return address;
             }).toList();

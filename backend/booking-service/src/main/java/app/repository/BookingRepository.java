@@ -11,5 +11,6 @@ import org.springframework.data.repository.query.Param;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
-                Booking findById(Long id);
+    @Query("SELECT b FROM Booking b WHERE b.workerId = :workerId")
+    List<Booking> findByWorkerId(Long workerId);
 }

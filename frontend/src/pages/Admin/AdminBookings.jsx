@@ -38,15 +38,7 @@ const AdminBookings = () => {
   });
 
   return (
-    <div className="p-8 space-y-6 bg-slate-50/50 min-h-screen">
-      
-      {/* Page Top Header Bar */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Bookings</h1>
-          <p className="text-sm text-slate-400 mt-0.5">Track marketplace work from request to settlement.</p>
-        </div>
-      </div>
+    <div className="min-h-screen space-y-4 bg-slate-50/50 p-4 sm:space-y-6 sm:p-8">
 
       {/* ── Stat Cards Layout ── */}
       <div className="flex flex-nowrap items-stretch gap-4 w-full overflow-x-auto pb-3">
@@ -56,13 +48,13 @@ const AdminBookings = () => {
       </div>
 
       {/* ── Table Filter Strip ── */}
-      <div className="inline-flex w-full items-center gap-2 p-2 bg-white rounded-xl border border-slate-200">
+      <div className="flex w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:flex-row sm:flex-wrap sm:items-center">
         <input
           type="text"
           placeholder="Search users..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="px-4 py-2 text-xs bg-[#f4f5f8] border border-slate-200 rounded-xl w-120 focus:outline-none focus:border-teal-600 shadow-2xs"
+          className="w-full rounded-xl border border-slate-200 bg-[#f4f5f8] px-4 py-2 text-xs shadow-2xs focus:border-teal-600 focus:outline-none sm:flex-1"
         />
         <select className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none">
           <option>All roles</option>
@@ -79,8 +71,8 @@ const AdminBookings = () => {
       </div>
 
       {/* ── Main Data View Area Table ── */}
-      <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs">
-  <table className="w-full text-left border-collapse">
+      <div className="overflow-x-auto rounded-2xl border border-slate-100 bg-white shadow-xs">
+  <table className="min-w-[900px] w-full border-collapse text-left">
     <thead className="bg-slate-50 text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-slate-100">
       <tr>
         <th className="p-4 pl-6">Booking ID</th>

@@ -6,7 +6,7 @@ public class InitializeCustomerRequest {
 
     private Long id;
     private String firstName;
-    private String lastName;
+    private String lastname;
     private String phonenumber;
     private String email;
 
@@ -19,7 +19,7 @@ public class InitializeCustomerRequest {
     }
 
     public String getLastname(){
-        return lastName;
+        return lastname;
     }
 
     public String getPhonenumber(){
@@ -38,7 +38,7 @@ public class InitializeCustomerRequest {
         this.firstName = firstName;
     }
 
-    public void setLastname(String lastName){
+    public void setLastName(String lastName){
         this.lastName = lastName;
     }
 

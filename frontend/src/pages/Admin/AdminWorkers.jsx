@@ -237,18 +237,10 @@ const AdminWorkers = () => {
   };
 
   return (
-    <div className="p-8 space-y-6 bg-slate-50/50 min-h-screen">
-
-      {/* Page Top Header Bar */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Workers</h1>
-          <p className="text-sm text-slate-400 mt-0.5">Monitor professional quality, verification and marketplace availability.</p>
-        </div>
-      </div>
+    <div className="min-h-screen space-y-4 bg-slate-50/50 p-4 sm:space-y-6 sm:p-8">
 
       {/* ── Stat Cards Layout ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <StatCard
           label="Total Workers"
           value={statValue(stats.totalWorkers)}
@@ -311,7 +303,7 @@ const AdminWorkers = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-5 sm:border-l sm:border-slate-100 sm:pl-5">
+        <div className="flex w-full items-center justify-between gap-5 sm:w-auto sm:border-l sm:border-slate-100 sm:pl-5">
           <div className="text-right">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Results
@@ -366,7 +358,7 @@ const AdminWorkers = () => {
     </p>
   ) : (
     <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse">
+      <table className="min-w-[1180px] w-full border-collapse text-left">
         <thead className="bg-slate-50 text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-slate-100">
           <tr>
             <th className="p-4 pl-6">Worker</th>
@@ -504,12 +496,12 @@ const AdminWorkers = () => {
 </div>
 
 {/* Pagination */}
-<div className="flex items-center justify-between">
+<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
   <p className="text-xs text-slate-500">
     Page {page + 1} of {totalPages || 1}
   </p>
 
-  <div className="flex gap-2">
+  <div className="flex justify-between gap-2 sm:justify-start">
     <button
       type="button"
       disabled={page === 0 || loading}
@@ -573,7 +565,7 @@ const AdminWorkers = () => {
         </button>
       </div>
 
-      <div className="p-6 space-y-6">
+      <div className="space-y-6 p-4 sm:p-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {[
             ['Phone', selectedWorker.phone],
@@ -666,7 +658,7 @@ const AdminWorkers = () => {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3 p-6 pt-0">
+      <div className="flex flex-wrap items-center justify-end gap-3 p-4 pt-0 sm:p-6 sm:pt-0">
         <button
           type="button"
           onClick={closeProfile}

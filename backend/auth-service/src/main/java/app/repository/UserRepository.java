@@ -16,6 +16,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     User findByEmail(String email);
 
+    boolean existsByEmail(String email);
+
     List<User> findByRoleAndIsVerifiedFalse(String role);
 
     @Query("SELECT u FROM User u WHERE " +
@@ -30,12 +32,21 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByIsBannedTrue();
 
+    long countByRole(String role);
     long countByRoleAndIsBannedFalse(String role);
+    long countByRoleAndIsBannedTrue(String role);
+    
         
     long countByIsBannedFalse();
         
     long countByCreatedAtAfter(LocalDateTime date);
     long countByCreatedAtBefore(LocalDateTime date);
+
+
+    long countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+    String role,
+    LocalDateTime start,
+    LocalDateTime end);
 
     long countByRoleIgnoreCaseAndCreatedAtBefore(
         String role,

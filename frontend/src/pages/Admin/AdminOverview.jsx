@@ -40,14 +40,14 @@ const bookingStats = [
 const StatCard = ({ stat }) => {
   const Icon = stat.icon;
   return (
-    <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between mb-4">
-        <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${stat.color}`}>
+    <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition-shadow hover:shadow-md sm:p-4">
+      <div className="mb-3 flex items-start justify-between sm:mb-4">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${stat.color}`}>
           <Icon size={20} />
         </div>
       </div>
-      <p className="text-2xl font-bold text-slate-900 mb-0.5">{stat.value}</p>
-      <p className="text-sm text-slate-400">{stat.label}</p>
+      <p className="mb-0.5 text-xl font-bold text-slate-900 sm:text-2xl">{stat.value}</p>
+      <p className="text-xs text-slate-400 sm:text-sm">{stat.label}</p>
     </div>
   );
 };
@@ -85,8 +85,8 @@ const PendingVerificationCard = ({
   error,
   onReview,
 }) => (
-  <div className="bg-white rounded-2xl border border-slate-100 p-5">
-    <div className="flex items-center justify-between mb-4">
+  <div className="rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
+    <div className="mb-4 flex items-center justify-between gap-3">
       <h3 className="font-bold text-slate-900">
         Pending Verification
       </h3>
@@ -118,7 +118,7 @@ const PendingVerificationCard = ({
             <img
               src={worker.photo}
               alt={worker.name}
-              className="h-10 w-10 rounded-xl object-cover"
+              className="h-10 w-10 shrink-0 rounded-xl object-cover"
             />
 
             <div className="min-w-0 flex-1">
@@ -138,10 +138,11 @@ const PendingVerificationCard = ({
             <button
               type="button"
               onClick={onReview}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200"
+              aria-label={`Review ${worker.name}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-100 p-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200 sm:px-3"
             >
               <Eye size={14} />
-              Review
+              <span className="hidden sm:inline">Review</span>
             </button>
           </div>
         ))}
@@ -152,8 +153,8 @@ const PendingVerificationCard = ({
 
 // ─── Recent Disputes Card ─────────────────────────────────────────────────────
 const RecentDisputesCard = () => (
-  <div className="bg-white rounded-2xl border border-slate-100 p-5">
-    <div className="flex items-center justify-between mb-4">
+  <div className="rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
+    <div className="mb-4 flex items-center justify-between gap-3">
       <h3 className="font-bold text-slate-900">Recent Disputes</h3>
       <span className="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded-full">
         {recentDisputes.filter((d) => d.status === "open").length} open
@@ -172,18 +173,18 @@ const RecentDisputesCard = () => (
         return (
           <div
             key={d.id}
-            className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 hover:bg-red-50/30 transition-colors cursor-pointer"
+            className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 transition-colors hover:bg-red-50/30"
           >
             <div className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${priorityColor}`} />
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs text-slate-400">{d.id}</span>
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusColor}`}>
                   {d.status}
                 </span>
               </div>
               <div className="font-semibold text-slate-800 text-sm mt-1">{d.reason}</div>
-              <div className="text-xs text-slate-400 mt-0.5">
+              <div className="mt-0.5 break-words text-xs leading-relaxed text-slate-400">
                 Worker: {d.worker} · Customer: {d.customer} · {d.date}
               </div>
             </div>
@@ -317,43 +318,37 @@ const AdminOverview = () => {
     loadGrowth();
   }, []);
   if (loadingStats) {
-    return <div className="p-8">Loading overview...</div>;
+    return <div className="p-4 sm:p-8">Loading overview...</div>;
   }
   
   if (statsError) {
-    return <div className="p-8 text-red-600">Error: {statsError}</div>;
+    return <div className="p-4 text-red-600 sm:p-8">Error: {statsError}</div>;
   }
   return (
-    <div className="p-6 space-y-6">
-
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Platform Overview</h1>
-        <p className="text-sm text-slate-400 mt-0.5">MOQAF Admin Control Center · September 2026</p>
-      </div>
+    <div className="space-y-4 p-4 sm:space-y-6 sm:p-6">
 
       {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {userStats.map((stat) => (
           <StatCard key={stat.label} stat={stat} />
         ))}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {bookingStats.map((stat) => (
           <StatCard key={stat.label} stat={stat} />
         ))}
       </div>
 
       {/* ── 2-col row: Growth Chart + Revenue Chart ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Platform Growth */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-4">
+        <div className="min-w-0 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-semibold text-slate-800">Platform Growth</h3>
               <p className="text-xs text-slate-400 mt-0.5">Users and workers over time</p>
             </div>
-            <div className="flex items-center gap-4 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-xs sm:gap-4">
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-0.5 bg-blue-500 rounded inline-block" />
                 <span className="text-slate-500">Users</span>
@@ -384,7 +379,7 @@ const AdminOverview = () => {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height={200}>
-                <AreaChart data={growthData}>
+                <AreaChart data={growthData} margin={{ left: -16, right: 4 }}>
                   <defs>
                     <linearGradient
                       id="colorUsers"
@@ -439,6 +434,7 @@ const AdminOverview = () => {
                   />
             
                   <YAxis
+                    width={36}
                     tick={{ fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
@@ -476,18 +472,18 @@ const AdminOverview = () => {
         </div>
 
         {/* Monthly Revenue */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-4">
+        <div className="min-w-0 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-semibold text-slate-800">Monthly Revenue</h3>
               <p className="text-xs text-slate-400 mt-0.5">Platform commission in thousands (DH)</p>
             </div>
-            <span className="text-sm font-bold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg">
+            <span className="shrink-0 rounded-lg bg-teal-50 px-3 py-1.5 text-sm font-bold text-teal-700">
               +35% YoY
             </span>
           </div>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={revenueData} barCategoryGap="35%">
+            <BarChart data={revenueData} barCategoryGap="35%" margin={{ left: -16, right: 4 }}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%"   stopColor="#00786F" stopOpacity={1} />
@@ -496,7 +492,7 @@ const AdminOverview = () => {
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
               <XAxis dataKey="month"  tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}k`} />
+              <YAxis width={36} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}k`} />
               <Tooltip
                 contentStyle={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, fontSize: 12 }}
                 formatter={(value) => [`${value}k DH`, "Revenue"]}
@@ -508,7 +504,7 @@ const AdminOverview = () => {
       </div>
 
       {/* ── 2-col row: Pending Verification + Recent Disputes ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <PendingVerificationCard
           workers={pendingWorkers}
           total={pendingTotal}

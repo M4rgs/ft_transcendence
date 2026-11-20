@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/workers")
-public class AdminWorkerController {
-
+public class AdminWorkerController 
+{
     private final AdminWorkerService workerService;
     private final AdminGuard adminGuard;
 

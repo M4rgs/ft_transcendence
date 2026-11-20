@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Eye, XIcon, Check, MoreHorizontal } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 
 
 
@@ -39,7 +40,7 @@ const TabNavigation = ({ activeTab, onTabChange }) => {
   const tabs = ['All', 'Customers', 'Workers', 'Companies', 'Suspended'];
 
   return (
-    <div className="inline-flex items-center gap-1 p-1 bg-[#f4f5f8] rounded-xl border border-slate-100">
+    <div className="grid w-full grid-cols-5 items-center gap-1 rounded-xl border border-slate-100 bg-[#f4f5f8] p-1 sm:inline-flex sm:w-auto">
       {tabs.map((tab) => {
         const isActive = activeTab === tab;
         return (
@@ -47,7 +48,7 @@ const TabNavigation = ({ activeTab, onTabChange }) => {
             key={tab}
             type="button"
             onClick={() => onTabChange(tab)}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 border ${
+            className={`min-w-0 w-full rounded-lg border px-1.5 py-1.5 text-[10px] font-semibold transition-all duration-200 sm:w-auto sm:px-4 sm:text-xs ${
               isActive
                 ? 'bg-white !text-emerald-600 shadow-xs border-slate-200/50'
                 : 'bg-transparent text-slate-500 hover:text-slate-800 border-transparent'
@@ -63,10 +64,18 @@ const TabNavigation = ({ activeTab, onTabChange }) => {
 
 // ─── 4. MAIN ADMIN LAYOUT COMPONENT ───
 const AdminUsers = () => {
-  const [activeTab, setActiveTab] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [role, setRole] = useState('');
+  const [searchParams] = useSearchParams();
+  const showCustomers = searchParams.get('role') === 'customer';
+  const requestedSearch = searchParams.get('search') ?? '';
+
+  const [activeTab, setActiveTab] = useState(
+    showCustomers ? 'Customers' : 'All'
+  );
+  const [searchQuery, setSearchQuery] = useState(requestedSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(requestedSearch);
+  const [role, setRole] = useState(
+    showCustomers ? 'customer' : ''
+  );
   const [status, setstatus] = useState('');
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
@@ -234,23 +243,15 @@ const AdminUsers = () => {
     }
 
   };
-  if (loading) return <div className="p-8">Loading...</div>;
-  if (error)   return <div className="p-8">Error: {error}</div>;
+  if (loading) return <div className="p-4 sm:p-8">Loading...</div>;
+  if (error)   return <div className="p-4 sm:p-8">Error: {error}</div>;
   
 
   return (
-    <div className="p-8 space-y-6 bg-slate-50/50 min-h-screen">
-      
-      {/* Page Top Header Bar */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Users</h1>
-          <p className="text-sm text-slate-400 mt-0.5">Manage every account across the MOQAF marketplace.</p>
-        </div>
-      </div>
+    <div className="min-h-screen space-y-4 bg-slate-50/50 p-4 sm:space-y-6 sm:p-8">
 
       {/* ── Stat Cards Layout ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {Object.entries(userStats).map(([label, value]) => (
           <StatCard key={label} label={label} value={value} />
         ))}
@@ -260,13 +261,13 @@ const AdminUsers = () => {
       <TabNavigation activeTab={activeTab} onTabChange={handleTabChange}/>
 
       {/* ── Table Filter Strip ── */}
-      <div className="inline-flex w-full items-center gap-2 p-2 bg-white rounded-xl border border-slate-200">
+      <div className="flex w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:flex-row sm:items-center">
         <input
           type="text"
           placeholder="Search users..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="px-4 py-2 text-xs bg-[#f4f5f8] border border-slate-200 rounded-xl w-120 focus:outline-none focus:border-teal-600 shadow-2xs"
+          className="w-full rounded-xl border border-slate-200 bg-[#f4f5f8] px-4 py-2 text-xs shadow-2xs focus:border-teal-600 focus:outline-none sm:flex-1"
         />
         <select
           value={status}
@@ -278,7 +279,7 @@ const AdminUsers = () => {
               setActiveTab('All');
             }
           }}
-          className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 focus:outline-none sm:w-auto"
         >
           <option value="">All statuses</option>
           <option value="active">Active</option>
@@ -292,11 +293,11 @@ const AdminUsers = () => {
         </div>
         )}
       {/* ── Main Data View Area Table ── */}
-      <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs">
+      <div className="overflow-x-auto rounded-2xl border border-slate-100 bg-white shadow-xs">
       {loadingData ? (<p className="p-8 text-center text-slate-400 text-xs">Loading users...</p>) 
       : errorData ? (<p className="p-8 text-center text-red-500 text-xs">Could not load users: {errorData}</p>) 
       : (
-        <table className="w-full text-left border-collapse">
+        <table className="min-w-[760px] w-full border-collapse text-left">
         <thead className="bg-slate-50 text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-slate-100">
           <tr>
             <th className="p-4 pl-6">User</th>
@@ -394,7 +395,7 @@ const AdminUsers = () => {
   )}
       </div>
 
-    <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <p className="text-xs text-slate-500">
       Page {page + 1} of {totalPages || 1}
     </p>
@@ -408,7 +409,7 @@ const AdminUsers = () => {
     <option value={5}>5 per page</option>
     <option value={10}>10 per page</option>
   </select>
-    <div className="flex gap-2">
+    <div className="flex justify-between gap-2 sm:justify-start">
       <button
         type="button"
         disabled={page === 0}

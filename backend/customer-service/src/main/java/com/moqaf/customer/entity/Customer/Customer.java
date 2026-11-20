@@ -14,6 +14,7 @@ import lombok.AllArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+
 @Entity
 @Table(name = "customer")
 @Getter
@@ -41,9 +42,10 @@ public class Customer {
 
     private LocalDate memberSince;
 
-    private  Long profileCompletion;
+    private  int profileCompletion;
 
     private Boolean firstTime = true;
+
 
     @OneToMany(
         mappedBy = "customer",

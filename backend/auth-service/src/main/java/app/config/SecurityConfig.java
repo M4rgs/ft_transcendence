@@ -1,4 +1,3 @@
-
 package app.config;
 
 import app.model.User;
@@ -7,11 +6,13 @@ import app.service.JwtService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.ResponseCookie;
+
+import java.io.IOException;
+import java.util.Map;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
@@ -19,45 +20,32 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
-import java.io.IOException;
-import java.util.Map;
+import app.model.InitializeCustomerRequest;
+import org.springframework.web.client.RestClient;
+
 
 @Configuration
 public class SecurityConfig {
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final RestClient.Builder restClientBuilder;
 
-    public SecurityConfig(
-            UserRepository userRepository,
-            JwtService jwtService
-    ) {
+
+    public SecurityConfig(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.restClientBuilder = restClientBuilder;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
-    ) throws Exception {
-
-        http
-            .csrf(csrf -> csrf.disable())
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.csrf(csrf -> csrf.disable())
             .oauth2Login(oauth -> oauth
                 .successHandler(oAuth2SuccessHandler())
                 .failureHandler((request, response, exception) -> {
-
-                    HttpSession session = request.getSession(false);
-
-                    if (session != null) {
-                        session.removeAttribute("ROLE");
-                        session.removeAttribute("OAUTH_FLOW");
-                        session.removeAttribute("OAUTH_SIGNUP");
-                    }
-
-                    response.sendRedirect(
-                        "http://localhost:5173/AuthPage/login?error=oauth"
-                    );
+                    exception.printStackTrace();
+                    response.sendRedirect("http://localhost:5173/");
                 })
             );
 
@@ -69,199 +57,97 @@ public class SecurityConfig {
 
         return (request, response, authentication) -> {
 
-            OAuth2User oauthUser =
-                (OAuth2User) authentication.getPrincipal();
+            OAuth2User user = (OAuth2User) authentication.getPrincipal();
 
-            OAuth2AuthenticationToken oauthToken =
-                (OAuth2AuthenticationToken) authentication;
+            OAuth2AuthenticationToken oauthToken = (OAuth2AuthenticationToken) authentication;
 
-            String provider =
-                oauthToken.getAuthorizedClientRegistrationId();
+            String registrationId = oauthToken.getAuthorizedClientRegistrationId();
 
-            HttpSession session = request.getSession(false);
+            String role = (String) request.getSession().getAttribute("ROLE");
 
-            String role = null;
-            String flow = null;
+            request.getSession().removeAttribute("ROLE");
 
-            if (session != null) {
-                role = (String) session.getAttribute("ROLE");
-                flow = (String) session.getAttribute("OAUTH_FLOW");
-            }
-
-            // Check provider
-            if (provider.equals("google")) {
-
-                handleGoogle(
-                    oauthUser,
-                    request,
-                    response,
-                    role,
-                    flow
-                );
-
+            if (registrationId.equals("google")) {
+                handleGoogle(user, request, response, role);
                 return;
             }
 
-            if (provider.equals("intra")) {
-
-                handleIntra(
-                    oauthUser,
-                    request,
-                    response,
-                    role,
-                    flow
-                );
-
+            if (registrationId.equals("intra")) {
+                handleIntra(user, request, response, role);
                 return;
             }
 
-            clearOAuthSession(session);
-
-            response.sendRedirect("http://localhost:5173/");
         };
     }
 
-    // =========================
-    // GOOGLE
-    // =========================
-
-    private void handleGoogle(
-            OAuth2User googleUser,
-            HttpServletRequest request,
-            HttpServletResponse response,
-            String role,
-            String flow
-    ) throws IOException {
+    private void handleGoogle(OAuth2User googleUser, HttpServletRequest request, HttpServletResponse response, String role) throws IOException {
 
         String googleId = googleUser.getAttribute("sub");
         String email = googleUser.getAttribute("email");
-
         String firstname = googleUser.getAttribute("given_name");
         String lastname = googleUser.getAttribute("family_name");
 
-        if (email == null || googleId == null) {
-            response.sendError(400, "Google account information is missing");
-            return;
-        }
-
-        // Find existing account
         User user = userRepository.findByEmail(email);
 
-        if (user != null) {
-
-            // Existing account: authenticate using its database role.
-            // Do not change its role based on the signup URL.
-
+        if (user != null || (role == null && user != null)) {
             if (user.getGoogleId() == null) {
                 user.setGoogleId(googleId);
                 userRepository.save(user);
             }
-
-            clearOAuthSession(request.getSession(false));
-
-            createSession(user, response);
-
+            createSession(user, response, user.getRole());
+            return;
+        }
+        if (role == null) {
+            response.sendRedirect("http://localhost:5173/AuthPage/Welcome");
             return;
         }
 
-        // No existing account
-        if (!"SIGNUP".equals(flow) || role == null) {
-
-            clearOAuthSession(request.getSession(false));
-
-            response.sendRedirect(
-                "http://localhost:5173/AuthPage/login?error=account_not_found"
-            );
-
+        if ("customer".equals(role) ) {
+            customerHandler(request, response, email, firstname, lastname, googleId, role);
             return;
         }
-
-        // Preserve information for the signup page
+        
         request.getSession().setAttribute("OAUTH_SIGNUP", Map.of(
             "email", email,
             "firstname", firstname == null ? "" : firstname,
             "lastname", lastname == null ? "" : lastname,
             "googleId", googleId
-        ));
-
-        request.getSession().removeAttribute("ROLE");
-        request.getSession().removeAttribute("OAUTH_FLOW");
-
-        response.sendRedirect(
-            "http://localhost:5173/signup/" + role + "?oauth=google"
-        );
+        ));        
+        response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=google");
     }
 
-    // =========================
-    // 42 INTRA
-    // =========================
-
-    private void handleIntra(
-            OAuth2User intraUser,
-            HttpServletRequest request,
-            HttpServletResponse response,
-            String role,
-            String flow
-    ) throws IOException {
+    private void handleIntra(OAuth2User intraUser, HttpServletRequest request, HttpServletResponse response, String role) throws IOException {
 
         String email = intraUser.getAttribute("email");
-
         String firstname = intraUser.getAttribute("first_name");
         String lastname = intraUser.getAttribute("last_name");
 
-        if (email == null) {
-            response.sendError(400, "42 account email is missing");
-            return;
-        }
-
-        // Find existing account
         User user = userRepository.findByEmail(email);
-
-        if (user != null) {
-
-            // Existing account: use its actual database role.
-            clearOAuthSession(request.getSession(false));
-
-            createSession(user, response);
-
+        if (user != null || (role == null && user != null)) {
+            createSession(user, response, user.getRole());
             return;
         }
 
-        // No existing account
-        if (!"SIGNUP".equals(flow) || role == null) {
-
-            clearOAuthSession(request.getSession(false));
-
-            response.sendRedirect(
-                "http://localhost:5173/AuthPage/login?error=account_not_found"
-            );
-
+        if (role == null) {
+            response.sendRedirect("http://localhost:5173/AuthPage/Welcome");
             return;
         }
 
-        // Preserve information for the signup page
+        if ("customer".equals(role) ) {
+            customerHandler(request, response, email, firstname, lastname, null, role);
+            return;
+        }
+
         request.getSession().setAttribute("OAUTH_SIGNUP", Map.of(
             "email", email,
             "firstname", firstname == null ? "" : firstname,
             "lastname", lastname == null ? "" : lastname
         ));
 
-        request.getSession().removeAttribute("ROLE");
-        request.getSession().removeAttribute("OAUTH_FLOW");
-
-        response.sendRedirect(
-            "http://localhost:5173/signup/" + role + "?oauth=intra"
-        );
+        response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=intra");
     }
 
-    // =========================
-    // CREATE JWT SESSION
-    // =========================
-
-    private void createSession(
-            User user,
-            HttpServletResponse response
-    ) throws IOException {
+    private void createSession( User user, HttpServletResponse response, String role) throws IOException{
 
         String token = jwtService.generateToken(
             user.getId(),
@@ -278,51 +164,43 @@ public class SecurityConfig {
                 .maxAge(60 * 60 * 24)
                 .build();
 
-        response.addHeader("Set-Cookie", cookie.toString());
+        response.addHeader("Set-Cookie",cookie.toString());
 
-        // Redirect based on the role stored in the database
-        String role = user.getRole().toString().toLowerCase();
+        response.sendRedirect("http://localhost:5173/" + role + "dashboard");
 
-        switch (role) {
-
-            case "customer" ->
-                response.sendRedirect(
-                    "http://localhost:5173/CustomerDashboard"
-                );
-
-            case "worker" ->
-                response.sendRedirect(
-                    "http://localhost:5173/worker-dashboard"
-                );
-
-            case "company" ->
-                response.sendRedirect(
-                    "http://localhost:5173/CompanyDashboard"
-                );
-
-            case "admin" ->
-                response.sendRedirect(
-                    "http://localhost:5173/admin"
-                );
-
-            default ->
-                response.sendRedirect(
-                    "http://localhost:5173/"
-                );
-        }
     }
 
-    // =========================
-    // CLEAR TEMPORARY OAUTH DATA
-    // =========================
+    private void customerHandler(HttpServletRequest request, HttpServletResponse response, String email, String firstname, String lastname, String googleId, String role) throws IOException {
 
-    private void clearOAuthSession(HttpSession session) {
+        User user = new User();
+        user.setEmail(email);
+        if (googleId != null)
+            user.setGoogleId(googleId);
+        user.setRole("customer");
+        userRepository.save(user);
 
-        if (session == null) {
-            return;
+        InitializeCustomerRequest customerRequest = new InitializeCustomerRequest();
+
+        customerRequest.setId(user.getId());
+        customerRequest.setFirstname(firstname);
+        customerRequest.setLastName(lastname);
+        customerRequest.setPhonenumber(null);
+        customerRequest.setEmail(email);
+
+        try{
+            restClientBuilder.build()
+            .post()
+            .uri("http://customer-service:8891/api/customer/initialize")
+            .body(customerRequest)
+            .retrieve()
+            .toBodilessEntity();
+        }
+        catch(Exception e){
+            userRepository.delete(user);
+            return ;
         }
 
-        session.removeAttribute("ROLE");
-        session.removeAttribute("OAUTH_FLOW");
+        createSession(user, response, role);
     }
+
 }

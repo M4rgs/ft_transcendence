@@ -65,4 +65,16 @@ public class EarningsController {
         
         return ResponseEntity.ok("added " + amount + " to the worker succefully !");
     }
+
+    @PostMapping("/internal/addEarnings")
+    public ResponseEntity<?> addEarnings(@RequestParam Long workerId, @RequestParam double amount) {
+        Worker worker = workerRepository.findById(workerId).orElse(null);
+    
+        if (worker == null)
+            return ResponseEntity.status(404).body("Worker not found");
+    
+        earningsService.addEarning(workerId, amount);
+    
+        return ResponseEntity.ok("Earnings added successfully");
+    }
 }
