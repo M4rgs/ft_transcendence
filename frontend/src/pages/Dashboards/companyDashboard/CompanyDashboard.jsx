@@ -1,5 +1,6 @@
+import { useState, useEffect } from "react";
 
-import { useState } from "react";
+import { getMyCompany } from "../companyDashboard/services/companyService";
 
 import Sidebar from "../companyDashboard/componentsDashboard/Sidebar";
 import DashboardHeader from "../companyDashboard/componentsDashboard/DashboardHeader";
@@ -18,6 +19,33 @@ import SettingsPage from "./pages/SettingsPage";
 export default function CompanyDashboard() {
   const [activePage, setActivePage] = useState("Dashboard");
 
+  const [company, setCompany] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchCompany = async () => {
+      try {
+        const data = await getMyCompany();
+        setCompany(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCompany();
+  }, []);
+
+  if (loading) {
+    return <div className="p-6">Loading company profile...</div>;
+  }
+
+  if (error) {
+    return <div className="p-6 text-red-600">{error}</div>;
+  }
+
   return (
     <div className="flex h-screen bg-slate-50">
       <Sidebar
@@ -29,7 +57,7 @@ export default function CompanyDashboard() {
         {/* Dashboard page */}
         {activePage === "Dashboard" && (
           <>
-            <DashboardHeader />
+            <DashboardHeader company={company}/>
 
             <StatsSection />
 
@@ -48,7 +76,12 @@ export default function CompanyDashboard() {
         {activePage === "Bookings" && <BookingsPage />}
         {activePage === "Reports" && <ReportsPage />}
         {activePage === "Analytics" && <AnalyticsPage />}
-        {activePage === "Settings" && <SettingsPage />}
+        {activePage === "Settings" && (
+          <SettingsPage
+            company={company}
+            setCompany={setCompany}
+          />
+        )}
 
         {/* Other sidebar pages */}
         {!["Dashboard", "Projects", "Workers", "Bookings", "Reports", "Analytics", "Settings"].includes(activePage) && (
