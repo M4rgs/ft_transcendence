@@ -215,6 +215,7 @@ export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBo
 
 
     const name = customerProfile?.personalInfo?.firstName || "there";
+    
     const nameWorker = " l9ra3 wald l9awad" // fetch data beckend 
     const BookingsVlaue = 28; // fetch data backend
     const notevlalue  = 4 ; // fetch data backend
@@ -230,7 +231,7 @@ export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBo
     const task = " · Kitchen electrical repair"; // fetch data backend
     const workerlocation = "Maarif, Casablanca"; // fetch data backend
     const taskprix = 250; // fetch data backend
-    const numberofworkerclosetocustomerAria = 5; 
+    const numberofworkerclosetocustomerAria = Array.isArray(workers) ? workers.length : 0;
     const custonerCity = "Maarif" ;
     // fetch cutomer data 
     const activity = [
@@ -426,14 +427,25 @@ export default function DashboardPage({navigate, onOpenWorker, workers, onOpenBo
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {workers.slice(0, 3).map((worker) => (
-                        <WorkerMiniCard
-                            key={worker.id}
-                            worker={worker}
-                            onOpen={() => onOpenWorker(worker)}
-                            navigate={navigate}
-                        />
-                    ))}
+                    {Array.isArray(workers) && workers.length > 0 ? (
+                        workers.slice(0, 3).map((worker) => (
+                            <WorkerMiniCard
+                                key={worker.id}
+                                worker={worker}
+                                onOpen={() => onOpenWorker(worker)}
+                                navigate={navigate}
+                            />
+                        ))
+                    ) : (
+                        <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 py-8 text-center">
+                            <p className="text-sm font-semibold text-slate-700">
+                                No workers available right now
+                            </p>
+                            <p className="mt-1 text-xs text-slate-400">
+                                Please try again later.
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

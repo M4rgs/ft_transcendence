@@ -29,25 +29,30 @@ export function useCustomerDashboard(
           setDashboardData(data);
           if (data.workers) {
             const raw = Array.isArray(data.workers)
-              ? data.workers
-              : (data.workers.content || []);
+              ? data.workers : (data.workers.content || []);
             setWorkers(raw.map(normalizeWorker).filter(Boolean));
           }
-          if (data.bookings) setBookings(data.bookings);
-          if (data.demoBookings) setDemoBookings(data.demoBookings);
+          if (data.bookings) 
+            setBookings(data.bookings);
+          if (data.demoBookings) 
+            setDemoBookings(data.demoBookings);
         }
 
-        if (
-          workersResult.status === "fulfilled" &&
-          workersResult.value?.workers?.length > 0
-        ) {
-          setWorkers(workersResult.value.workers);
+        if (workersResult.status === "fulfilled") {
+          if (workersResult.value?.workers?.length > 0) {
+            setWorkers(workersResult.value.workers);
+          } else {
+            setWorkers([]);
+          }
+        } else {
+          setWorkers([]);
         }
       })
       .catch((err) => {
         if (isMounted) {
-          console.warn("Dashboard data error, fallback active:", err.message);
+          console.warn("Dashboard data error:", err.message);
           setError(err);
+          setWorkers([]);
         }
       })
       .finally(() => {

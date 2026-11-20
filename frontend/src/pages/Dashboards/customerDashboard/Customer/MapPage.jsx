@@ -258,18 +258,19 @@ export default function MapPage({
 
             const query = searchQuery.trim().toLowerCase();
 
-            const  matchesSearch = 
+            const matchesSearch =
+                !query ||
                 worker.name?.toLowerCase().includes(query) ||
                 worker.profession?.toLowerCase().includes(query);
-            
-            if (!matchesSearch){
-                return false ;
+
+            if (!matchesSearch) {
+                return false;
             }
 
-            if (profession == "All professions" && distance == 0 && rating == 0 && reliability == 0
-                && minPrice == "" && maxPrice == ""){
-                    return true;
-                }
+            // if (profession == "All professions" && distance == 0 && rating == 0 && reliability == 0
+            //     && minPrice == "" && maxPrice == ""){
+            //         return true;
+            //     }
             
 
             if (profession != "All professions" && worker.profession?.toLowerCase() != profession?.toLowerCase())
@@ -301,7 +302,7 @@ export default function MapPage({
                 )
 
     
-                if (workerDistance > distance){
+                if (distance > 0 && workerDistance > distance) {
                     return false;
                 }
 
@@ -380,9 +381,7 @@ export default function MapPage({
         } :
         defaultCenter ;
     
-        // console.log("2. mapCenter:", mapCenter);
-
-    // console.log( "testetst", cityName);
+        
 
         // get the worker position 
     const getPosition = (worker) => ({
@@ -672,15 +671,31 @@ export default function MapPage({
                 </div>
                 
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
-                    <div className="space-y-3">
-                        {filtered.map((worker) => (
-                            <WorkerMiniCard
-                                key={worker.id}
-                                worker={worker}
-                                onOpen={() => onOpenWorker(worker)}
-                            />
-                        ))}
-                    </div>
+                    {filtered.length > 0 ? (
+                        <div className="space-y-3">
+                            {filtered.map((worker) => (
+                                <WorkerMiniCard
+                                    key={worker.id}
+                                    worker={worker}
+                                    onOpen={() => onOpenWorker(worker)}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+                            <div className="mb-2 text-2xl">👷</div>
+                            <div className="text-sm font-semibold text-slate-700">
+                                {(!workers || workers.length === 0)
+                                    ? "No workers available right now"
+                                    : "No workers match these filters"}
+                            </div>
+                            <div className="mt-1 text-xs text-slate-400">
+                                {(!workers || workers.length === 0)
+                                    ? "Please try again later."
+                                    : "Try adjusting your filters or search criteria."}
+                            </div>
+                        </div>
+                    )}
 
                     {hasMore && (
                         <div className="pt-4 pb-2 text-center">
@@ -695,12 +710,6 @@ export default function MapPage({
                         </div>
                     )}
                 </div>
-
-                {!filtered.length && (
-                    <div className="py-20 text-center text-sm text-slate-400">
-                        No workers match these filters.
-                    </div>
-                )}
             </div>
         </div>
     </div>
