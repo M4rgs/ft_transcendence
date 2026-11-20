@@ -17,7 +17,7 @@ services:
     build: ./backend/auth-service
     container_name: auth-service
     depends_on:
-      databas:
+      auth-db:
         condition: service_healthy
     restart: always
     networks:
@@ -25,8 +25,8 @@ services:
     ports:
     - "8888:8888"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/auth_db
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_AUTH_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
@@ -36,7 +36,7 @@ services:
     build: ./backend/worker-service
     container_name: worker-service
     depends_on:
-      databas:
+      worker-db:
         condition: service_healthy
     restart: always
     networks:
@@ -44,8 +44,8 @@ services:
     ports:
       - "8889:8889"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/worker_db
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://worker-db:5432/worker_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_WORKER_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
@@ -56,7 +56,7 @@ services:
     build: ./backend/admin-service
     container_name: admin-service
     depends_on:
-      databas:
+      admin-db:
         condition: service_healthy
     restart: always
     networks:
@@ -64,16 +64,17 @@ services:
     ports:
       - "8890:8890"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/admin_db
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://admin-db:5432/admin_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_ADMIN_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
+
   customer-service:
     build: ./backend/customer-service
     container_name: customer-service
     depends_on:
-      databas:
+      customer-db:
         condition: service_healthy
     restart: always
     networks:
@@ -81,8 +82,8 @@ services:
     ports:
       - "8891:8891"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/customer_db
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://customer-db:5432/customer_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_CUSTOMER_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
@@ -91,7 +92,7 @@ services:
     build: ./backend/company-service
     container_name: company-service
     depends_on:
-      databas:
+      company-db:
         condition: service_healthy
     restart: always
     networks:
@@ -99,43 +100,143 @@ services:
     ports:
       - "8892:8892"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/company_db
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://company-db:5432/company_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_COMPANY_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
 
-  # booking-service:
-  #   build: ./backend/booking-service
-  #   container_name: booking-service
-  #   depends_on:
-  #     databas:
-  #       condition: service_healthy
-  #   restart: always
-  #   networks:
-  #     - my-back
-  #   ports:
-  #     - "8893:8893"
-  #   environment:
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://databas:5432/booking_db
-  #     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-  #     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-  #   env_file:
-  #     - .env
-
-  databas:
-    build: ./backend/databas
-    container_name: databas
+  booking-service:
+    build: ./backend/booking-service
+    container_name: booking-service
+    depends_on:
+      booking-db:
+        condition: service_healthy
     restart: always
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    env_file:
-      - .env
     networks:
       - my-back
     ports:
-      - "5432:5432"
+      - "8893:8893"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://booking-db:5432/booking_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_BOOKING_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
 
+  auth-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: ${POSTGRES_AUTH_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5433:5432"
+    networks:
+      - my-back
+    volumes:
+      - auth_pgdata:/var/lib/postgresql/data
+    
+  worker-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: worker_db
+      POSTGRES_USER: ${POSTGRES_WORKER_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5434:5432"
+    networks:
+      - my-back
+    volumes:
+      - worker_pgdata:/var/lib/postgresql/data
+    
+  customer-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: customer_db
+      POSTGRES_USER: ${POSTGRES_CUSTOMER_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5435:5432"
+    networks:
+      - my-back
+    volumes:
+      - customer_pgdata:/var/lib/postgresql/data
+    
+  admin-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: admin_db
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5436:5432"
+    networks:
+      - my-back
+    volumes:
+      - admin_pgdata:/var/lib/postgresql/data
+    
+  company-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: company_db
+      POSTGRES_USER: ${POSTGRES_COMPANY_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5437:5432"
+    networks:
+      - my-back
+    volumes:
+      - company_pgdata:/var/lib/postgresql/data
+
+  booking-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: booking_db
+      POSTGRES_USER: ${POSTGRES_BOOKING_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5438:5432"
+    networks:
+      - my-back
+    volumes:
+      - booking_pgdata:/var/lib/postgresql/data
 
   frontend:
       build: ./frontend/
@@ -155,5 +256,10 @@ networks:
     driver: bridge
 
 volumes:
-  postgres_data:
+  auth_pgdata:
+  worker_pgdata:
+  customer_pgdata:
+  company_pgdata:
+  admin_pgdata:
+  booking_pgdata:
   moqaf-uploads:
