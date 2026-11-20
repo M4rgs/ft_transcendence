@@ -77,7 +77,9 @@ export const workerService = {
       totalElements: data?.totalElements ?? rawList.length,
       totalPages: data?.totalPages ?? 1,
       page: data?.number ?? page,
-      hasMore: data?.totalPages ? (data.number + 1 < data.totalPages) : false
+      hasMore: data?.totalPages
+        ? (data.number + 1 < data.totalPages)
+        : rawList.length >= size // Fallback: if we got a full page, there's likely more
     };
   },
 

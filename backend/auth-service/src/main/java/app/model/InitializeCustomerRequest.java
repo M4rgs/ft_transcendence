@@ -6,7 +6,7 @@ public class InitializeCustomerRequest {
 
     private Long id;
     private String firstName;
-    private String lastname;
+    private String lastName;
     private String phonenumber;
     private String email;
 
@@ -18,8 +18,8 @@ public class InitializeCustomerRequest {
         return firstName;
     }
 
-    public String getLastname(){
-        return lastname;
+    public String getLastName(){
+        return lastName;
     }
 
     public String getPhonenumber(){
