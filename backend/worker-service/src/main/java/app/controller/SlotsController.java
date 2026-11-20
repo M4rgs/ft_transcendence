@@ -128,8 +128,16 @@ public class SlotsController {
         
         if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
             return ResponseEntity.status(403).body("Worker is not Verified");
-
-        List<WorkerSlot> slots = workerSlotRepository.findByWorkerId(id);
+        
+        List<SlotDto> slots = workerSlotRepository.findByWorkerId(id)
+                            .stream()
+                            .map(slot -> new SlotDto(
+                                slot.getId(),
+                                slot.getStart(),
+                                slot.getEnd()
+                            ))
+                            .toList();
+                        
 
         return ResponseEntity.ok(slots);
     }

@@ -84,7 +84,7 @@ public class VerificationController{
         
         return ResponseEntity.ok(new VerificationStats(
             workerRepository.count(),
-            workerRepository.countByVerified("APPROVED"),
+            workerRepository.countByVerified("VERIFIED"),
             workerRepository.countByVerified("PENDING"),
             workerRepository.countByVerified("REJECTED")
         ));

@@ -1,23 +1,22 @@
-
 package app.service;
 
-import app.repository.JobsRepository;
-import app.entity.Jobs;
+import app.client.BookingClient;
+import app.dto.BookingResponse;
 import org.springframework.stereotype.Service;
 import java.util.*;
 
 @Service
 public class JobsService {
 
-    private final JobsRepository jobsRepository;
+    private final BookingClient bookingClient;
 
-    public JobsService(JobsRepository jobsRepository) {
-        this.jobsRepository = jobsRepository;
+    public JobsService(BookingClient bookingClient) {
+        this.bookingClient = bookingClient;
     }
 
-    public Map<String, Object> getYearlyJobs(Long workerId, int year) {
+    public Map<String, Object> getYearlyJobs(Long workerId, String token, int year) {
 
-        List<Object[]> results = jobsRepository.getMonthlyJobs(workerId, year);
+        List<BookingResponse> bookings = bookingClient.getBookingsByWorker(token);
 
         String[] months = {
             "January", "February", "March", "April",
@@ -26,9 +25,7 @@ public class JobsService {
         };
 
         List<Map<String, Object>> monthlyJobs = new ArrayList<>();
-
         for (int i = 1; i <= 12; i++) {
-
             Map<String, Object> month = new HashMap<>();
 
             month.put("month", months[i - 1]);
@@ -40,44 +37,21 @@ public class JobsService {
             month.put("noShow", 0L);
             month.put("completed", 0L);
 
-            for (Object[] row : results) {
+            for (BookingResponse booking : bookings) {
+                if (booking.scheduledAt().getYear() != year ||
+                    booking.scheduledAt().getMonthValue() != i)
+                    continue;
 
-                int monthNumber = ((Number) row[0]).intValue();
+                String status = booking.status();
 
-                if (monthNumber == i) {
-
-                    String status = (String) row[1];
-                    Long count = (Long) row[2];
-
-                    switch (status) {
-                        case "PENDING":
-                            month.put("pending", count);
-                            break;
-                            
-                        case "ACCEPTED":
-                            month.put("accepted", count);
-                            break;
-
-                        case "IN-PROGRESS":
-                            month.put("inProgress", count);
-                            break;
-
-                        case "NEW-REQUEST":
-                            month.put("newRequest", count);
-                            break;
-
-                        case "CANCELLED":
-                            month.put("cancelled", count);
-                            break;
-
-                        case "NO-SHOW":
-                            month.put("noShow", count);
-                            break;
-
-                        case "COMPLETED":
-                            month.put("completed", count);
-                            break;
-                    }
+                switch (status) {
+                    case "PENDING" -> month.put("pending", (Long) month.get("pending") + 1);
+                    case "ACCEPTED" -> month.put("accepted", (Long) month.get("accepted") + 1);
+                    case "IN-PROGRESS" -> month.put("inProgress", (Long) month.get("inProgress") + 1);
+                    case "NEW-REQUEST" -> month.put("newRequest", (Long) month.get("newRequest") + 1);
+                    case "CANCELLED" -> month.put("cancelled", (Long) month.get("cancelled") + 1);
+                    case "NO-SHOW" -> month.put("noShow", (Long) month.get("noShow") + 1);
+                    case "COMPLETED" -> month.put("completed", (Long) month.get("completed") + 1);
                 }
             }
 
@@ -89,21 +63,5 @@ public class JobsService {
         response.put("monthlyJobs", monthlyJobs);
 
         return response;
-    }
-
-    public Jobs addJobs(Long workerId, Long clientId, String jobStatus) {
-
-        Jobs job = new Jobs();
-
-        job.setWorkerId(workerId);
-        job.setClientId(clientId);
-        job.setJobStatus(jobStatus);
-        job.setCreatedAt(java.time.LocalDateTime.now());
-
-        if ("COMPLETED".equals(jobStatus)) {
-            job.setDoneAt(java.time.LocalDateTime.now());
-        }
-
-        return jobsRepository.save(job);
     }
 }

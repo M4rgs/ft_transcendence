@@ -19,5 +19,5 @@ export async function createBooking(payload) {
     }
 
     const text = await res.text();
-    return text ? JSON.parse(text) : null;
+    return text;
 }

@@ -40,7 +40,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
 
   const update = (patch) => setForm((current) => ({ ...current, ...patch }));
 
-  const [profile, setProfile, isLoading] = useWorkerInfos({ id: 2 });
+  const [profile, setProfile, isLoading] = useWorkerInfos({ id: 10 });
 
   const service = form.customService.trim() || form.selectedService;
 
@@ -90,8 +90,6 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
             addressType: form.addressType,
             price: form.urgency === "Urgent" && profile.emergencyPrice > 0 ? profile.emergencyPrice : profile.minimumRate,            // add photos
         };
-
-        console.log("Booking request:", payload);
 
         try {
             setIsSubmitting(true);
