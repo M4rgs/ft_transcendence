@@ -77,7 +77,6 @@ public class SecurityConfig {
                 return;
             }
 
-            response.sendRedirect("http://localhost:5173/");
         };
     }
 
@@ -90,61 +89,30 @@ public class SecurityConfig {
 
         User user = userRepository.findByEmail(email);
 
-        if (user != null) {
+        if (user != null || (role == null && user != null)) {
             if (user.getGoogleId() == null) {
                 user.setGoogleId(googleId);
                 userRepository.save(user);
             }
-            createSession(user, response);
+            createSession(user, response, user.getRole());
             return;
         }
-
         if (role == null) {
-            response.sendRedirect("http://localhost:5173/AuthPage/login");
+            response.sendRedirect("http://localhost:5173/AuthPage/Welcome");
             return;
         }
 
         if ("customer".equals(role) ) {
-
-            user = new User();
-            user.setGoogleId(googleId);
-            user.setEmail(email);
-            user.setRole(role);
-            userRepository.save(user);
-
-            InitializeCustomerRequest customerRequest = new InitializeCustomerRequest();
-
-            customerRequest.setId(user.getId());
-            customerRequest.setFirstname(firstname);
-            customerRequest.setLastname(lastname);
-            customerRequest.setPhonenumber(null);
-            customerRequest.setEmail(email);
-
-            try{
-                restClientBuilder.build()
-                .post()
-                .uri("http://customer-service:8891/api/customer/initialize")
-                .body(customerRequest)
-                .retrieve()
-                .toBodilessEntity();
-            }
-            catch(Exception e){
-                userRepository.delete(user);
-                return ;
-            }
-
-
-            createSession(user, response);
+            customerHandler(request, response, email, firstname, lastname, googleId, role);
             return;
         }
-
+        
         request.getSession().setAttribute("OAUTH_SIGNUP", Map.of(
             "email", email,
             "firstname", firstname == null ? "" : firstname,
             "lastname", lastname == null ? "" : lastname,
             "googleId", googleId
-        ));
-
+        ));        
         response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=google");
     }
 
@@ -155,23 +123,18 @@ public class SecurityConfig {
         String lastname = intraUser.getAttribute("last_name");
 
         User user = userRepository.findByEmail(email);
-
-        if (user != null) {
-            createSession(user, response);
+        if (user != null || (role == null && user != null)) {
+            createSession(user, response, user.getRole());
             return;
         }
 
         if (role == null) {
-            response.sendRedirect("http://localhost:5173/AuthPage/login");
+            response.sendRedirect("http://localhost:5173/AuthPage/Welcome");
             return;
         }
 
-        if ("customer".equals(role) || "company".equals(role)) {
-            user = new User();
-            user.setEmail(email);
-            user.setRole(role);
-            userRepository.save(user);
-            createSession(user, response);
+        if ("customer".equals(role) ) {
+            customerHandler(request, response, email, firstname, lastname, null, role);
             return;
         }
 
@@ -184,7 +147,7 @@ public class SecurityConfig {
         response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=intra");
     }
 
-    private void createSession( User user, HttpServletResponse response) {
+    private void createSession( User user, HttpServletResponse response, String role) throws IOException{
 
         String token = jwtService.generateToken(
             user.getId(),
@@ -201,14 +164,43 @@ public class SecurityConfig {
                 .maxAge(60 * 60 * 24)
                 .build();
 
-        response.addHeader(
-            "Set-Cookie",
-            cookie.toString()
-        );
-        try{
-        response.sendRedirect("http://localhost:5173/");
+        response.addHeader("Set-Cookie",cookie.toString());
 
-        }
-        catch(Exception e){}
+        response.sendRedirect("http://localhost:5173/" + role + "dashboard");
+
     }
+
+    private void customerHandler(HttpServletRequest request, HttpServletResponse response, String email, String firstname, String lastname, String googleId, String role) throws IOException {
+
+        User user = new User();
+        user.setEmail(email);
+        if (googleId != null)
+            user.setGoogleId(googleId);
+        user.setRole("customer");
+        userRepository.save(user);
+
+        InitializeCustomerRequest customerRequest = new InitializeCustomerRequest();
+
+        customerRequest.setId(user.getId());
+        customerRequest.setFirstname(firstname);
+        customerRequest.setLastName(lastname);
+        customerRequest.setPhonenumber(null);
+        customerRequest.setEmail(email);
+
+        try{
+            restClientBuilder.build()
+            .post()
+            .uri("http://customer-service:8891/api/customer/initialize")
+            .body(customerRequest)
+            .retrieve()
+            .toBodilessEntity();
+        }
+        catch(Exception e){
+            userRepository.delete(user);
+            return ;
+        }
+
+        createSession(user, response, role);
+    }
+
 }
