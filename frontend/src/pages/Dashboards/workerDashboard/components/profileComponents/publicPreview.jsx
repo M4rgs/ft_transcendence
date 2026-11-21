@@ -4,9 +4,29 @@ import {ArrowUp, ArrowDown, X} from "lucide-react";
 
 import defaultAvatar from "../../../../../assets/images/default.jpg";
 
-export const Metric = ({label,value,note}) => 
-    <div className="bg-white border border-slate-100 rounded-2xl p-4"><p className="text-xs text-slate-400">{label}</p><p className="text-2xl font-bold text-slate-900 mt-1">{value}</p>{note&&<div className="mt-3 flex items-center gap-1.5 text-xs text-amber-200">{note > 0 ? <ArrowUp size={12} className="text-green-300" /> : <ArrowDown size={12} className="text-red-300" /> }{note > 0 ? <span className="text-green-300 font-semibold">{note} %</span> : <span className="text-red-300 font-semibold">{note} %</span>}</div>}
-    </div>;
+export const Metric = ({ label, value, note }) => (
+    <div className="bg-white border border-slate-100 rounded-2xl p-3 sm:p-4 min-w-0">
+        <p className="text-xs text-slate-400 truncate">{label}</p>
+
+        <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 break-words">
+            {value}
+        </p>
+
+        {note != null && (
+            <div className="mt-2 sm:mt-3 flex items-center gap-1.5 text-xs">
+                {note > 0 ? (
+                    <ArrowUp size={12} className="text-green-500 shrink-0" />
+                ) : (
+                    <ArrowDown size={12} className="text-red-500 shrink-0" />
+                )}
+
+                <span className={`font-semibold ${note > 0 ? "text-green-500" : "text-red-500"}`}>
+                    {note} %
+                </span>
+            </div>
+        )}
+    </div>
+);
 
 export function PublicPreview({ onClose, profile , jobStats}) {
 

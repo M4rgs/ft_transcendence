@@ -37,8 +37,13 @@ export const getFormattedJobs = async () => {
                 }),
                 location: job.location,
                 distance: null,
-                price: `${job.price} ${job?.currency}`,
-                status: job.status.replaceAll("-", " ")
+                price: `${job.price} ${job.currency}`,
+                status: job.status,
+                reviewRating: job.reviewRating,
+                reviewText: job.reviewText,
+                cancellation_reason: job.cancellation_reason,
+                completedAt: job.completedAt,
+                scheduledAt: job.scheduledAt
             };
         });
     } catch (error) {

@@ -74,7 +74,7 @@ const Button = ({children,primary,onClick,danger}) => (
 export const Pill = ({ children }) => {
 
     const GOOD_STATUSES = ['completed', 'paid', 'confirmed', 'available'];
-    const ACTIVE_STATUSES = ['new request', 'in progress', 'upcoming'];
+    const ACTIVE_STATUSES = ['new request', 'in progress'];
 
     const label = typeof children === 'string' ? children.trim().toLowerCase() : '';
     
@@ -101,7 +101,6 @@ export function  JobsSection ({profile, allJobs}) {
     const visible = allJobs.filter(job => {
         if (tab === "All") return true;
         if (tab === "Requests") return job.status === "NEW-REQUEST";
-        if (tab === "Upcoming") return job.status === "ACCEPTED";
         if (tab === "In Progress") return job.status === "IN-PROGRESS";
         if (tab === "Completed") return job.status === "COMPLETED";
         if (tab === "Cancelled") return job.status === "CANCELLED";
@@ -122,7 +121,7 @@ export function  JobsSection ({profile, allJobs}) {
             </div>
 
             <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit">
-                {['All','Requests','Upcoming','In Progress','Completed','Cancelled'].map(t=><button key={t} onClick={()=>setTab(t)} 
+                {['All','Requests','In Progress','Completed','Cancelled'].map(t=><button key={t} onClick={()=>setTab(t)} 
                     className={`px-4 py-2 rounded-lg text-xs font-semibold ${tab===t?'bg-white text-teal-700 shadow-sm':'text-slate-500'}`}>{t}</button>
                 )}
             </div>

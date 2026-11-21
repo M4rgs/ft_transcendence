@@ -27,7 +27,7 @@ export function  DashboardSection ({profile, dataEarning, jobsData, allJobs }) {
 
     const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
     
-    const todayJobs = 2;
+    const todayJobs = allJobs.filter(job =>    job.status === "COMPLETED" &&    new Date(job.scheduledAt).toDateString() === new Date().toDateString()).length;
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
         (total, month) => ({
@@ -45,7 +45,7 @@ export function  DashboardSection ({profile, dataEarning, jobsData, allJobs }) {
         }
     );
       
-    const jobRequests = allJobs.filter(job => job.status === "NEW REQUEST");
+    const jobRequests = allJobs.filter(job => job.status === "NEW-REQUEST");
 
     const completionData = [
       { name: 'Completed', value: jobStats.completed, color: '#bb4d00' },
@@ -63,7 +63,6 @@ export function  DashboardSection ({profile, dataEarning, jobsData, allJobs }) {
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
-                  { label: 'Upcoming', value: jobStats.pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
                   { label: 'Completed', value: jobStats.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
                   { label: 'Rating', value: profile?.rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
                   { label: 'Reliability', value: reliability + '%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
