@@ -5,6 +5,7 @@ import PasswordStrength from "../../../components/auth/PasswordStrength";
 import { ArrowLeft, Eye, EyeOff, MapPin } from "lucide-react";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import { WorkerSteps, steps } from "./WorkerSteps";
+import EmailVerification from "../EmailVerification/EmailVerification";
 
 export default function Workersignup() {
   const [searchParams] = useSearchParams();
@@ -31,6 +32,8 @@ export default function Workersignup() {
   const [onboardingData, setOnboardingData] = useState({});
   const [loading, setLoading] = useState(false);
   const [onboardingError, setOnboardingError] = useState("");
+  const [showEmailVerification, setShowEmailVerification] = useState(false);
+  const [verificationToken, setVerificationToken] = useState(null);
 
   const navigate = useNavigate();
 
@@ -140,7 +143,8 @@ export default function Workersignup() {
       return;
     }
 
-    completeRegistration();
+    completeRegistration(verificationToken);
+
   }
 
   function handleOnboardingBack() {
@@ -154,7 +158,14 @@ export default function Workersignup() {
     setOnboardingStep(previous => previous - 1);
   }
 
-  async function completeRegistration() {
+  async function completeRegistration(token = null) {
+
+    if (!oauthMode && !token) {
+        setShowOnboarding(false);
+        setShowEmailVerification(true);
+        return;
+    }
+    
     if (
       onboardingData.minimumRate !== undefined &&
       onboardingData.maximumRate !== undefined &&
@@ -190,7 +201,10 @@ export default function Workersignup() {
       const response = await fetch("/api/auth/worker/register", {
           method: "POST",
           headers: {
-              "Content-Type": "application/json"
+              "Content-Type": "application/json",
+              ...(token && {
+                  "X-Registration-Token": token
+              })
           },
           credentials: "include",
           body: JSON.stringify(workFlow)
@@ -544,6 +558,25 @@ export default function Workersignup() {
           </div>
         </div>
       </div>
+      {showEmailVerification && (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+              <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+
+                  <EmailVerification
+                      email={email}
+                      onVerified={(token) => {
+                          setVerificationToken(token);
+                          setShowEmailVerification(false);
+                          setShowOnboarding(true);
+                      }}
+                      onClose={() => {
+                          setShowEmailVerification(false);
+                      }}
+                  />
+
+              </div>
+          </div>
+      )}
     </div>
   );
 }
