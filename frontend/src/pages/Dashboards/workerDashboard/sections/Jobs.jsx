@@ -52,7 +52,7 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
                 </div>
 
                 <div className="flex gap-2 mt-7">
-                   {job.status === "NEW-REQUEST" && <Button onClick={() => AcceptBooking(job.id, setAllJobs)}  primary> Accept request</Button>}
+                   {job.status === "NEW-REQUEST" && <Button onClick={() => {AcceptBooking(job.id, setAllJobs); onClose();}}  primary> Accept request</Button>}
                     <Button onClick={() => {setSelectedClientId(job.clientId); setCurrenteNav("messages");}} >  {job.status === "NEW-REQUEST" ? "Decline" : "Open chat"}</Button>
                 </div>
             </div>
