@@ -69,7 +69,7 @@ public class UploadController{
 
         String oldAvatar = worker.getAvatar();
 
-        worker.setAvatar(filename);
+        worker.setAvatar("/api/worker/profile/avatar/" + filename);
         workerRepository.save(worker);
 
         if (oldAvatar != null && !oldAvatar.isBlank()) {
@@ -82,19 +82,24 @@ public class UploadController{
         return ResponseEntity.ok(filename);
     }
 
-    @GetMapping("/profile/avatar/{filename}")
+    @GetMapping("/profile/avatar/{filename:.+}")
     public ResponseEntity<Resource> getAvatar(@PathVariable String filename) throws IOException {
 
-        Path directory = Paths.get("/app/uploads/pfp/").toAbsolutePath().normalize();
+        Path directory = Paths.get("/app/uploads/pfp/")
+                .toAbsolutePath()
+                .normalize();
 
         Path file = directory.resolve(filename).normalize();
 
-        if (!file.startsWith(directory) || !Files.exists(file))
+        if (!file.startsWith(directory) || !Files.isRegularFile(file)) {
             return ResponseEntity.notFound().build();
+        }
 
         Resource resource = new UrlResource(file.toUri());
 
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(resource);
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(resource);
     }
 
 }
