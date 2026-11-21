@@ -62,7 +62,6 @@ const tx = allJobs
             {/* Earning Chart */}
             <div className="grid grid-cols-4 gap-4">
               <Metric label="This Month" value={earningThisMonth + " DH"}  note={percntChange}/>
-              <Metric label="This Week" value={earningThisWeek+ " DH"}/>
               <Metric label="Completed Jobs" value={completedJobs}/>
               <Metric label="Average Earning" value={avgEarn+ " DH"}/>
             </div>

@@ -65,7 +65,6 @@ public class BookingController{
 
         book.setCreatedAt(LocalDateTime.now());
 
-        book.setUpdatedAt(LocalDateTime.now());
 
         // double price = "Urgent".equals(req.urgency()) && worker.getEmergencyPrice() > 0
         // ? worker.getEmergencyPrice()
@@ -88,6 +87,10 @@ public class BookingController{
         book.setStatus("NEW-REQUEST");
 
         book.setCurrency("MAD");
+
+        book.setCancellation_reason(null);
+        book.setReviewRating(0.0);
+        book.setReviewText(null);
 
         bookingRepository.save(book);
 
@@ -146,7 +149,6 @@ public class BookingController{
             return ResponseEntity.badRequest().body("Invalid status transition");
 
         book.setStatus(status);
-        book.setUpdatedAt(LocalDateTime.now());
 
         if ("COMPLETED".equals(status)) {
             bookingClient.addWorkerEarnings(book.getWorkerId(), book.getPrice());
