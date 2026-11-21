@@ -13,11 +13,11 @@ import {
   Tooltip,
 } from 'recharts';
 
-export function  EarningSection ({dataEarning, profile}) {
+export function  EarningSection ({dataEarning, profile, allJobs}) {
     
 
 
-    const completedJobs = 21;
+    const completedJobs = allJobs.filter(job => job.status === "COMPLETED").length;    
     const earningThisWeek = 1.298;
 
 
@@ -34,8 +34,16 @@ export function  EarningSection ({dataEarning, profile}) {
     const percntChange = calculatePercentage(earningLastMonth, earningThisMonth);
 
     const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
-
-    const tx=[['16 Sep','Youssef Benali','Electrical Repair','250 DH','Paid'],['15 Sep','Ahmed Amrani','Installation','450 DH','Paid'],['14 Sep','Sara Bennis','Panel Upgrade','750 DH','Pending'],['12 Sep','Omar Tazi','Lighting Repair','320 DH','Paid']];
+const tx = allJobs
+    .filter(job => job.status === "COMPLETED")
+    .map(job => [
+        job.id,
+        job.date,
+        job.customer,
+        job.service,
+        job.price,
+        "Paid"
+    ]);
     const earningsOverYear = dataEarning?.monthlyEarnings ? dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) : 0;
     
     return (
@@ -88,30 +96,32 @@ export function  EarningSection ({dataEarning, profile}) {
                 <div className="col-span-3 bg-white border border-slate-100 rounded-2xl overflow-hidden">
                   <div className="p-4 flex justify-between">
                     <h3 className="font-bold text-sm">Payment History</h3>
-                    <button className="text-xs text-teal-700 font-bold">View all</button>
+                    <button  className="text-xs text-teal-700 font-bold">View all</button> {/*** nzid on click hnaaaaaaaaaaaaa */}
                   </div>
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 text-slate-400">
-                      <tr>
-                        <th className="p-3">Date</th>
-                        <th>Customer</th>
-                        <th>Service</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {tx.map(x => (
-                        <tr key={x[0] + x[1]}>
-                          {x.map((y, i) => (
-                            <td key={y} className={`p-3 ${i === 3 ? 'font-bold text-slate-800' : 'text-slate-600'}`}>
-                              {y}
-                            </td>
-                          ))}
+                  <div className="max-h-[350px] overflow-y-auto">
+                    <table className="w-full text-xs text-left">
+                      <thead className="bg-slate-50 text-slate-400">
+                        <tr>
+                          <th className="p-3">Date</th>
+                          <th>Customer</th>
+                          <th>Service</th>
+                          <th>Amount</th>
+                          <th>Status</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {tx.map(x => (
+                              <tr key={x[0]}>
+                                  {x.slice(1).map((y, i) => (
+                                      <td key={i} className={`p-3 ${i === 3 ? 'font-bold text-slate-800' : 'text-slate-600'}`}>
+                                          {y}
+                                      </td>
+                                  ))}
+                              </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
               </div>
 
               <div className="space-y-4">         

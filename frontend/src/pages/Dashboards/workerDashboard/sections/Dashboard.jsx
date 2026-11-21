@@ -1,4 +1,4 @@
-import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, Shield} from "lucide-react";
+import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, XIcon, Shield} from "lucide-react";
 import {ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip,BarChart,Bar, PieChart, LineChart, Line, Pie, Cell} from 'recharts';
 
 export function calculatePercentage(lastRaw, thisRaw) {
@@ -7,8 +7,9 @@ export function calculatePercentage(lastRaw, thisRaw) {
     return Math.trunc(((thisRaw - lastRaw) / lastRaw) * 100);
 }
 
-export function  DashboardSection ({profile, dataEarning, jobsData }) {
+export function  DashboardSection ({profile, dataEarning, jobsData, allJobs }) {
 
+    
 
     const thisMonth = new Date().getMonth();
 
@@ -43,6 +44,8 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
             pending: 0
         }
     );
+      
+    const jobRequests = allJobs.filter(job => job.status === "NEW REQUEST");
 
     const completionData = [
       { name: 'Completed', value: jobStats.completed, color: '#bb4d00' },
@@ -141,9 +144,31 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
             <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-slate-900">Incoming Job Requests</h3>
+                <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{jobRequests.length} new</span>
               </div>
-              <div className="space-y-3">
-                hhhhh mnb3ed 
+              <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
+                {jobRequests.map((job) => (
+                  <div key={job.id} className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 hover:bg-teal-50 transition-colors border border-transparent hover:border-teal-100">
+                    <div className="flex-1">
+                      <div className="font-semibold text-slate-800 text-sm">{job.service}</div>
+                      <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
+                        <span>👤 {job.customer}</span>
+                        <span>📍 {job.distance} km</span>
+                        <span>🕐 {job.date} · {job.time}</span>
+                        <span className="font-mono text-slate-600 font-semibold">{job.price} DH</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 transition-colors flex items-center gap-1">
+                        <Check size={12} />
+                        Accept
+                      </button>
+                      <button className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 text-xs font-medium hover:bg-slate-100 transition-colors">
+                        <XIcon size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
