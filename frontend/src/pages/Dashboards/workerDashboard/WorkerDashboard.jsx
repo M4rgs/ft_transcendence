@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
 import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, ChevronDown} from "lucide-react"
 import { Logo } from "../../../Home/LandingPage";
 
@@ -15,6 +16,8 @@ import {meApi} from "./apis/meApi";
 import {getPortfolio} from "./apis/portfolioApi";
 import {earningsApi} from "./apis/earningsApi";
 import {jobsApi} from "./apis/jobsApi";
+import {getFormattedJobs} from "./apis/allJobsApi";
+
 import defaultAvatar from "../../../assets/images/default.jpg";
 
 export default function workerDashboard (){
@@ -46,6 +49,7 @@ export default function workerDashboard (){
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard');
     const [profile, setProfile, isLoading] = meApi();
+    const [allJobs, setAllJobs] = useState([]);
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -77,6 +81,14 @@ export default function workerDashboard (){
 
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
+        useEffect(() => {
+            const fetchJobs = async () => {
+                const data = await getFormattedJobs();
+                setAllJobs(data);
+            };
+        
+            fetchJobs();
+        }, []);
 
     const avatar =  profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
     
@@ -184,7 +196,7 @@ export default function workerDashboard (){
         <div className="p-6">
           {(() => {
             const Section = sections[currentNav];
-            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning}/>;
+            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning} allJobs={allJobs} />;
           })()}
          </div>
 
