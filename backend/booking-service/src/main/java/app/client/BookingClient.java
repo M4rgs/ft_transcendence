@@ -3,6 +3,8 @@ package app.client;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
+import app.dto.WorkerInfo;
+
 @Component
 public class BookingClient {
 
@@ -21,5 +23,10 @@ public class BookingClient {
     public void addWorkerEarnings(Long workerId, double amount) {
         String url = "http://worker-service:8889/api/worker/internal/addEarnings?workerId=" + workerId + "&amount=" + amount;
         restTemplate.postForObject(url, null, Void.class);
+    }
+
+    public WorkerInfo getWorkerInfo(Long workerId) {
+        String url = "http://worker-service:8889/api/worker/profile/fullinfos/" + workerId;
+        return restTemplate.getForObject(url, WorkerInfo.class);
     }
 }

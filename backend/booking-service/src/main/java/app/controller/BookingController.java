@@ -6,6 +6,9 @@ import app.dto.BookingRequest;
 import app.repository.BookingRepository;
 import app.service.JwtService;
 import app.client.BookingClient;
+import app.dto.BookingCustomerResponse;
+import app.dto.WorkerInfo;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,6 +35,23 @@ public class BookingController {
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
         this.bookingClient = bookingClient;
+    }
+
+    private BookingCustomerResponse toCustomerResponse(Booking book) {
+
+        WorkerInfo worker = bookingClient.getWorkerInfo(book.getWorkerId());
+
+        return new BookingCustomerResponse(
+            book.getId(),
+            book.getWorkerId(),
+            worker,
+            book.getSelectedService(),
+            book.getStatus(),
+            book.getScheduledAt().toLocalDate(),
+            book.getScheduledAt().toLocalTime(),
+            book.getPrice(),
+            book.getLocation()
+        );
     }
 
     @PostMapping("/create")
@@ -107,19 +127,23 @@ public class BookingController {
     }
 
     @GetMapping("/get/customer")
-    public ResponseEntity<?> getBookingBycustomer(@CookieValue(value = "SESSION", required = false) String token) {
+    public ResponseEntity<?> getBookingByCustomer(@CookieValue(value = "SESSION", required = false) String token) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
         if (!"customer".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Only workers can access these bookings");
+            return ResponseEntity.status(403).body("Only customers can access these bookings");
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
 
         List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
 
-        return ResponseEntity.ok(bookings);
+        List<BookingCustomerResponse> response = bookings.stream()
+            .map(this::toCustomerResponse)
+            .toList();
+
+        return ResponseEntity.ok(response);
     }
 
 
