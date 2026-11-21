@@ -7,6 +7,8 @@ import { BookingSummary } from "./components/BookingSummary";
 import { stepComponents } from "./steps";
 import { buildSchedule } from "./utils/slots";
 import { createBooking } from "./apis/bookApi";
+import { useSearchParams } from "react-router-dom";
+
 
 import {
   ArrowLeft,
@@ -37,10 +39,12 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const [searchParams] = useSearchParams();
+  const workerId = Number(searchParams.get("id"));
 
   const update = (patch) => setForm((current) => ({ ...current, ...patch }));
 
-  const [profile, setProfile, isLoading] = useWorkerInfos({ id: 10 });
+  const [profile, setProfile, isLoading] = useWorkerInfos({ id: workerId });
 
   const service = form.customService.trim() || form.selectedService;
 

@@ -43,7 +43,8 @@ export const getFormattedJobs = async () => {
                 reviewText: job.reviewText,
                 cancellation_reason: job.cancellation_reason,
                 completedAt: job.completedAt,
-                scheduledAt: job.scheduledAt
+                scheduledAt: job.scheduledAt,
+                description: job.description
             };
         });
     } catch (error) {

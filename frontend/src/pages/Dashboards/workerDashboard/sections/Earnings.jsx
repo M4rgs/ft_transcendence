@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import {ArrowUp, DollarSign, ArrowDown, Icon, Briefcase, Calendar, Check, Star, Shield, XIcon} from "lucide-react";
 import {Metric} from "../components/profileComponents/publicPreview"
 import {calculatePercentage} from "./Dashboard"
+import {getFormattedJobs} from "../apis/allJobsApi";
 
 import {
   ResponsiveContainer,
@@ -13,9 +14,19 @@ import {
   Tooltip,
 } from 'recharts';
 
-export function  EarningSection ({dataEarning, profile, allJobs}) {
+export function  EarningSection ({dataEarning, profile}) {
     
 
+    const [allJobs, setAllJobs] = useState([]);
+    
+    useEffect(() => {
+            const fetchJobs = async () => {
+                const data = await getFormattedJobs();
+                setAllJobs(data);
+            };
+        
+            fetchJobs();
+    }, []);
 
     const completedJobs = allJobs.filter(job => job.status === "COMPLETED").length;    
     const earningThisWeek = 1.298;
