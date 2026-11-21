@@ -50,7 +50,7 @@ export function ReviewsSection({ profile }) {
 
     const reviews = completedReviews.map(job => ({
         id: job.id,
-        customer: `Client #${job.customerId}`,
+        customer: job.customer,
         rating: Number(job.reviewRating),
         text: job.reviewText || "",
         service: job.service,

@@ -77,7 +77,7 @@ export function isPast(date, hour) {
 }
 
 export function isSlotExpired(slot, now = new Date()) {
-  const end = new Date(`${slot.date}T${slot.end}:00`);
+  const end = new Date(toApiDateTime(slot.date, slot.end));
   return end <= now;
 }
 

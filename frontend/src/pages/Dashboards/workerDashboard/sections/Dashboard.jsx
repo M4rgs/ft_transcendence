@@ -63,7 +63,7 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
 
     useEffect(() => {
         setJobRequests(
-            allJobs.filter(job => job.status === "NEW-REQUEST")
+            allJobs.filter(job => job.status  === "NEW-REQUEST")
         );
     }, [allJobs]);
 
