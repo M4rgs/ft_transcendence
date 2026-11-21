@@ -30,7 +30,6 @@ export const Metric = ({ label, value, note }) => (
 
 export function PublicPreview({ onClose, profile , jobStats}) {
 
-    const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
             <div className="max-w-3xl mx-auto bg-slate-50 rounded-3xl overflow-hidden">
@@ -46,7 +45,7 @@ export function PublicPreview({ onClose, profile , jobStats}) {
 
                 <div className="p-7">
                     <img
-                        src={avatar}
+                        src={profile?.avatar ? profile.avatar : defaultAvatar}
                         alt={`${profile?.firstname} ${profile?.lastname}`}
                         className="w-24 h-24 object-cover rounded-2xl border-4 border-white -mt-20 relative"
                     />

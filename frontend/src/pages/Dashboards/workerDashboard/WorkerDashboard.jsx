@@ -18,7 +18,6 @@ import {meApi} from "./apis/meApi";
 import {getPortfolio} from "./apis/portfolioApi";
 import {earningsApi} from "./apis/earningsApi";
 import {jobsApi} from "./apis/jobsApi";
-import {getFormattedJobs} from "./apis/allJobsApi";
 
 import defaultAvatar from "../../../assets/images/default.jpg";
 
@@ -53,7 +52,6 @@ export default function workerDashboard (){
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard');
     const [profile, setProfile, isLoading] = meApi();
-    const [allJobs, setAllJobs] = useState([]);
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -87,16 +85,8 @@ export default function workerDashboard (){
 
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
-        useEffect(() => {
-            const fetchJobs = async () => {
-                const data = await getFormattedJobs();
-                setAllJobs(data);
-            };
-        
-            fetchJobs();
-        }, []);
 
-    const avatar =  profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
+
     
     if (isLoading || !profile) {
         return (
@@ -161,7 +151,7 @@ export default function workerDashboard (){
         
         <div className="p-1 border-t border-slate-100">
           <div className="flex items-center gap-2.5 p-2">
-            <img src={avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+            <img src={profile?.avatar ? profile.avatar : defaultAvatar} alt="" className="w-8 h-8 rounded-full object-cover" />
             <div className="flex-1 min-w-0">
               <div className="text-xs font-bold text-slate-800 truncate">{profile.firstname} {" "} {profile.lastname}</div>
               <div className="text-[10px] text-slate-400">{profile.profession} · ⭐ {profile.rating} </div>
@@ -187,10 +177,10 @@ export default function workerDashboard (){
               <Bell size={18} />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" />
             </button>
-             <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><img src={avatar} alt="Customer profile" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" /><ChevronDown size={14} className="text-slate-400" /></button>
+             <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><img src={profile?.avatar ? profile.avatar : defaultAvatar} alt="Customer profile" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" /><ChevronDown size={14} className="text-slate-400" /></button>
               {profileOpen && (
                 <div className="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
-                  <div className="border-b border-slate-100 p-4"><div className="flex gap-3"><img src={avatar} className="h-12 w-12 rounded-full object-cover" /><div>
+                  <div className="border-b border-slate-100 p-4"><div className="flex gap-3"><img src={profile?.avatar ? profile.avatar : defaultAvatar} className="h-12 w-12 rounded-full object-cover" /><div>
                     <div className="text-sm font-bold">{profile.firstname} {" "} {profile.lastname}</div>
                     <p className="text-[10px] text-slate-400">{profile.email}</p>
                     <span className={profile.verified ? "mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700" : "mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-700"}>{profile.verified ? "Verified account" : "Not Verified"}</span></div></div></div>
@@ -205,7 +195,7 @@ export default function workerDashboard (){
         <div className="p-6">
           {(() => {
             const Section = sections[currentNav];
-            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning} allJobs={allJobs} />;
+            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning} setCurrenteNav={setCurrenteNav} />;
           })()}
          </div>
 

@@ -1,5 +1,10 @@
 import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, XIcon, Shield} from "lucide-react";
 import {ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip,BarChart,Bar, PieChart, LineChart, Line, Pie, Cell} from 'recharts';
+import {useState, useEffect} from "react";
+import {RejectBooking} from "../apis/bookingApi"
+import {AcceptBooking} from "../apis/bookingApi"
+import {getFormattedJobs} from "../apis/allJobsApi";
+
 
 export function calculatePercentage(lastRaw, thisRaw) {
     if (lastRaw === 0) 
@@ -7,9 +12,19 @@ export function calculatePercentage(lastRaw, thisRaw) {
     return Math.trunc(((thisRaw - lastRaw) / lastRaw) * 100);
 }
 
-export function  DashboardSection ({profile, dataEarning, jobsData, allJobs }) {
+export function  DashboardSection ({profile, dataEarning, jobsData }) {
 
     
+    const [allJobs, setAllJobs] = useState([]);
+
+    useEffect(() => {
+            const fetchJobs = async () => {
+                const data = await getFormattedJobs();
+                setAllJobs(data);
+            };
+        
+            fetchJobs();
+    }, []);
 
     const thisMonth = new Date().getMonth();
 
@@ -44,8 +59,13 @@ export function  DashboardSection ({profile, dataEarning, jobsData, allJobs }) {
             pending: 0
         }
     );
-      
-    const jobRequests = allJobs.filter(job => job.status === "NEW-REQUEST");
+    const [jobRequests, setJobRequests] = useState([]);
+
+    useEffect(() => {
+        setJobRequests(
+            allJobs.filter(job => job.status === "NEW-REQUEST")
+        );
+    }, [allJobs]);
 
     const completionData = [
       { name: 'Completed', value: jobStats.completed, color: '#bb4d00' },
@@ -158,11 +178,11 @@ export function  DashboardSection ({profile, dataEarning, jobsData, allJobs }) {
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      <button className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 transition-colors flex items-center gap-1">
+                      <button onClick={() => AcceptBooking(job.id, setJobRequests)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 transition-colors flex items-center gap-1">
                         <Check size={12} />
                         Accept
                       </button>
-                      <button className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 text-xs font-medium hover:bg-slate-100 transition-colors">
+                      <button onClick={() => RejectBooking(job.id, setJobRequests)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 text-xs font-medium hover:bg-slate-100 transition-colors">
                         <XIcon size={12} />
                       </button>
                     </div>

@@ -1,5 +1,7 @@
 
 import { Metric } from "../components/profileComponents/publicPreview";
+import {getFormattedJobs} from "../apis/allJobsApi";
+import { useState, useEffect } from "react";
 
 const SectionHeader = ({ title, subtitle, action }) => (
     <div className="flex items-start justify-between">
@@ -11,7 +13,19 @@ const SectionHeader = ({ title, subtitle, action }) => (
     </div>
 );
 
-export function ReviewsSection({ allJobs = [], profile }) {
+export function ReviewsSection({ profile }) {
+
+    const [allJobs, setAllJobs] = useState([]);
+    
+    useEffect(() => {
+            const fetchJobs = async () => {
+                const data = await getFormattedJobs();
+                setAllJobs(data);
+            };
+        
+            fetchJobs();
+    }, []);
+
     const jobs = Array.isArray(allJobs) ? allJobs : [];
 
     const completedJobs = jobs.filter(job => job.status === "COMPLETED");
