@@ -96,30 +96,32 @@ const tx = allJobs
                 <div className="col-span-3 bg-white border border-slate-100 rounded-2xl overflow-hidden">
                   <div className="p-4 flex justify-between">
                     <h3 className="font-bold text-sm">Payment History</h3>
-                    <button className="text-xs text-teal-700 font-bold">View all</button>
+                    <button  className="text-xs text-teal-700 font-bold">View all</button> {/*** nzid on click hnaaaaaaaaaaaaa */}
                   </div>
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 text-slate-400">
-                      <tr>
-                        <th className="p-3">Date</th>
-                        <th>Customer</th>
-                        <th>Service</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {tx.map(x => (
-                          <tr key={x[0]}>
-                              {x.slice(1).map((y, i) => (
-                                  <td key={i} className={`p-3 ${i === 3 ? 'font-bold text-slate-800' : 'text-slate-600'}`}>
-                                      {y}
-                                  </td>
-                              ))}
-                          </tr>
-                      ))}
-                  </tbody>
-                  </table>
+                  <div className="max-h-[350px] overflow-y-auto">
+                    <table className="w-full text-xs text-left">
+                      <thead className="bg-slate-50 text-slate-400">
+                        <tr>
+                          <th className="p-3">Date</th>
+                          <th>Customer</th>
+                          <th>Service</th>
+                          <th>Amount</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {tx.map(x => (
+                              <tr key={x[0]}>
+                                  {x.slice(1).map((y, i) => (
+                                      <td key={i} className={`p-3 ${i === 3 ? 'font-bold text-slate-800' : 'text-slate-600'}`}>
+                                          {y}
+                                      </td>
+                                  ))}
+                              </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
               </div>
 
               <div className="space-y-4">         
