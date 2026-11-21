@@ -66,8 +66,11 @@ public class SlotsController {
             if (start.isBefore(now))
                 throw new IllegalArgumentException("Cannot select a past time");
 
-            if (start.toLocalTime().isBefore(LocalTime.of(8, 0)) || end.toLocalTime().equals(LocalTime.MIDNIGHT) == false && end.toLocalTime().isAfter(LocalTime.of(23, 59)))
-                throw new IllegalArgumentException("Availability must be between 08:00 and 24:00");
+            if (start.toLocalTime().isBefore(LocalTime.of(8, 0)) ||
+                    (end.toLocalDate().equals(start.toLocalDate()) && end.toLocalTime().isAfter(LocalTime.of(23, 59))) ||
+                    end.toLocalDate().isAfter(start.toLocalDate()) && 
+                    (!end.toLocalDate().equals(start.toLocalDate().plusDays(1)) || !end.toLocalTime().equals(LocalTime.MIDNIGHT)))
+                        throw new IllegalArgumentException("Availability must be between 08:00 and 24:00");
     
             if (Duration.between(start, end).toHours() < 2)
                 throw new IllegalArgumentException("A slot must be at least 2 hours");
