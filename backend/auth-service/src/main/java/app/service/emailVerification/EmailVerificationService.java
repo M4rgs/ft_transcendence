@@ -32,12 +32,15 @@ public class EmailVerificationService {
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private static final int MAX_ATTEMPTS = 5;
 
-    @Transactional
+    @Transactional(noRollbackFor = ResponseStatusException.class)
     public void sendVerificationCode(String email) {
         
-        if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email elready exists.");
-        }
+        if (userRepository.existsByEmailIgnoreCase(email.trim())) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "This email is already registered. Please log in instead."
+        );
+}
 
         String VerifictionCode = forgotPassword.GenerateCode();
 
