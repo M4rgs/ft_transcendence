@@ -42,8 +42,12 @@ export default function EmailVerification ({email, onVerified, onClose}){
             setShowBox(true);
 
         } catch (error) {
-            setShowBox(false);
-            ShowError("Failed to send verification code.");
+            const message =
+            error.response?.data?.message ||
+            error.response?.data?.detail ||
+            error.response?.data?.error ||
+            "Failed to send verification code.";
+            ShowError(message);
         }
     };
 

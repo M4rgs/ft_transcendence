@@ -132,7 +132,13 @@ export default function Workersignup() {
 
     setOnboardingStep(0);
     setOnboardingError("");
-    setShowOnboarding(true);
+
+    if (!oauthMode) {
+      setShowEmailVerification(true);
+    } else {
+      setShowOnboarding(true);
+    }
+
   }
 
   function handleOnboardingNext() {
@@ -144,7 +150,6 @@ export default function Workersignup() {
     }
 
     completeRegistration(verificationToken);
-
   }
 
   function handleOnboardingBack() {
@@ -161,9 +166,8 @@ export default function Workersignup() {
   async function completeRegistration(token = null) {
 
     if (!oauthMode && !token) {
-        setShowOnboarding(false);
-        setShowEmailVerification(true);
-        return;
+      setOnboardingError("Please verify your email first.");
+      return;
     }
     
     if (
@@ -563,15 +567,18 @@ export default function Workersignup() {
               <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
 
                   <EmailVerification
-                      email={email}
-                      onVerified={(token) => {
-                          setVerificationToken(token);
-                          setShowEmailVerification(false);
-                          setShowOnboarding(true);
-                      }}
-                      onClose={() => {
-                          setShowEmailVerification(false);
-                      }}
+                    email={email}
+                    onVerified={(token) => {
+                      setVerificationToken(token);
+                      setShowEmailVerification(false);
+
+                      setOnboardingStep(0);
+                      setOnboardingError("");
+                      setShowOnboarding(true);
+                    }}
+                    onClose={() => {
+                        setShowEmailVerification(false);
+                    }}
                   />
 
               </div>
