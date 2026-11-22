@@ -38,6 +38,7 @@ public class EmailVerificationController {
         Map<String, Object> response = new HashMap<>();
             response.put("verified", true);
             response.put("verificationToken", verificationToken);
+            response.put("message", "Email verified successfully.");
         return ResponseEntity.status(200).body(response);
     }
 

@@ -1,8 +1,7 @@
-import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
-import {verifyEmailOtp, registerUser } from "./api/emailVerificationService";
+import {verifyEmailOtp, sendEmailOtp } from "./api/emailVerificationService";
 
 
 export default function  NumberBox ({ email, onVerified,  onclose }) {
@@ -11,7 +10,6 @@ export default function  NumberBox ({ email, onVerified,  onclose }) {
     const [code, setCode] = useState(Array(6).fill(""));
     const [Succ, setSucc] = useState("");
     const [Error, setError] = useState("");
-    const navigate = useNavigate();
 
 
 
@@ -21,12 +19,15 @@ export default function  NumberBox ({ email, onVerified,  onclose }) {
         setSucc("");
 
         try {
-            const data = await sendEmailOtp(Email);
+            const data = await sendEmailOtp(email);
 
             setSucc(data.message || "A new verification code has been sent.");
 
         } catch (error) {
-            setError("Failed to resend verification code.");
+            const message =
+                error.response?.data?.message ||
+                "Failed to resend verification code.";
+            setError(message);
         }
     };
 
@@ -46,26 +47,23 @@ export default function  NumberBox ({ email, onVerified,  onclose }) {
             const data = await verifyEmailOtp(email, verificationCode);
 
             if (data.verified && data.verificationToken) {
-
-                
                 setSucc("Email verified successfully!");
                 onVerified(data.verificationToken);
-                // Close OTP box after successful verification
                 setTimeout(() => {
                     setShowBox(false);
                 }, 1500);
-                window.location.href = `${path}`;
 
             } else {
-                setError(data.message || "Incorrect verification code.");
+                setError("Incorrect verification code.");
             }
 
         } catch (error) {
-            setError(
+            const message =
                 error.response?.data?.message ||
-                error.message ||
-                "Verification failed."
-            );
+                "Failed to resend verification code.";
+
+            setError(message);
+            
         }
     };
 
