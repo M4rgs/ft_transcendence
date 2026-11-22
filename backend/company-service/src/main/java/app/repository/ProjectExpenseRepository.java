@@ -1,0 +1,64 @@
+
+package app.repository;
+
+import app.entity.ProjectExpense;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import java.time.LocalDate;
+
+public interface ProjectExpenseRepository
+        extends JpaRepository<ProjectExpense, Long> {
+
+    List<ProjectExpense> findByProjectIdAndCompanyId(
+            Long projectId,
+            Long companyId
+    );
+
+    Optional<ProjectExpense> findByIdAndCompanyId(
+            Long id,
+            Long companyId
+    );
+
+    @Query("""
+        SELECT COALESCE(SUM(e.amount), 0)
+        FROM ProjectExpense e
+        WHERE e.projectId = :projectId
+        AND e.companyId = :companyId
+        """)
+    BigDecimal calculateProjectSpending(
+            @Param("projectId") Long projectId,
+            @Param("companyId") Long companyId
+    );
+
+    @Query("""
+        SELECT COALESCE(SUM(e.amount), 0)
+        FROM ProjectExpense e
+        WHERE e.companyId = :companyId
+        """)
+    BigDecimal calculateCompanySpending(
+            @Param("companyId") Long companyId
+    );
+
+    @Query(value = """
+        SELECT
+            EXTRACT(MONTH FROM expense_date) AS month,
+            COALESCE(SUM(amount), 0) AS amount
+        FROM project_expenses
+        WHERE company_id = :companyId
+          AND expense_date >= :startDate
+          AND expense_date < :endDate
+        GROUP BY EXTRACT(MONTH FROM expense_date)
+        ORDER BY month
+        """, nativeQuery = true)
+    List<Object[]> calculateMonthlySpending(
+            @Param("companyId") Long companyId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
+}

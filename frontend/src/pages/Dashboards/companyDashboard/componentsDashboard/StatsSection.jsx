@@ -1,3 +1,4 @@
+
 import {
   FolderKanban,
   CalendarDays,
@@ -7,43 +8,45 @@ import {
 
 import StatCard from "./StatCard";
 
-const stats = [
-  {
-    title: "Total Projects",
-    value: "24",
-    subtitle: "18 completed",
-    icon: FolderKanban,
-  },
-  {
-    title: "Active Bookings",
-    value: "12",
-    subtitle: "2 pending confirmation",
-    icon: CalendarDays,
-  },
-  {
-    title: "Total Spending",
-    value: "48,500 MAD",
-    subtitle: "Across all projects",
-    icon: Wallet,
-  },
-  {
-    title: "Workers Hired",
-    value: "36",
-    subtitle: "Across all projects",
-    icon: Users,
-  },
-];
+export default function StatsSection({ stats }) {
+  const spending = Number(stats?.totalSpending || 0);
 
-export default function StatsSection() {
+  const cards = [
+    {
+      title: "Total Projects",
+      value: stats?.totalProjects ?? 0,
+      subtitle: "Across all projects",
+      icon: FolderKanban,
+    },
+    {
+      title: "Active Bookings",
+      value: "--",
+      subtitle: "Data not connected yet",
+      icon: CalendarDays,
+    },
+    {
+      title: "Total Spending",
+      value: `${spending.toLocaleString("en-US")} MAD`,
+      subtitle: "Actual recorded expenses",
+      icon: Wallet,
+    },
+    {
+      title: "Workers Hired",
+      value: "--",
+      subtitle: "Data not connected yet",
+      icon: Users,
+    },
+  ];
+
   return (
     <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {stats.map((stat) => (
+      {cards.map((card) => (
         <StatCard
-          key={stat.title}
-          title={stat.title}
-          value={stat.value}
-          subtitle={stat.subtitle}
-          icon={stat.icon}
+          key={card.title}
+          title={card.title}
+          value={card.value}
+          subtitle={card.subtitle}
+          icon={card.icon}
         />
       ))}
     </section>
