@@ -7,6 +7,7 @@ import PasswordStrength from "../../../components/auth/PasswordStrength.jsx";
 import PhoneInput from 'react-phone-number-input'
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import EmailVerification from "../EmailVerification/EmailVerification.jsx";
 
 import "../../../App.css";
 
@@ -20,6 +21,7 @@ export default function costumerSignup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showEmailVerification, setShowEmailVerification] = useState(false);
 
 
   const [result, setResult] = useState("");
@@ -37,36 +39,59 @@ export default function costumerSignup() {
   const toggleConfirmPasswordVisibility = () => {
     setShowConfirmPassword((prev) => !prev);
   };
-  
+
   async function sendName(e) {
-    e.preventDefault();
+      e.preventDefault();
 
-    try {
-      const response = await fetch("/api/auth/customer/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },      
-        credentials: "include",
-        body: JSON.stringify({
-          firstname: firstName,
-          lastname: lastName,
-          phonenumber: phoneNumber,
-          email: email,
-          password: password,
-          confirmpassword: confirmPassword,
-          
-        }),
-      });
+      if (!firstName || !lastName || !email || !phoneNumber || !password) {
+          setResult("Please complete all required fields.");
+          return;
+      }
 
-      const text = await response.text();
-      setResult(text);
-      if (response.ok)
-        window.location.href = '/CustomerDashboard';
-    } catch (err) {
-      console.error(err);
-      setResult("Failed to connect to the server.");
-    }
+      if (password !== confirmPassword) {
+          setResult("Passwords do not match.");
+          return;
+      }
+
+      if (!agree) {
+          setResult("Please accept the terms and conditions.");
+          return;
+      }
+
+      setShowEmailVerification(true);
+  }
+  
+  async function completeRegistration(token) {
+
+      try {
+          const response = await fetch("/api/auth/customer/register", {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/json",
+                  "X-Registration-Token": token
+              },
+              credentials: "include",
+              body: JSON.stringify({
+                  firstname: firstName,
+                  lastname: lastName,
+                  phonenumber: phoneNumber,
+                  email: email,
+                  password: password,
+                  confirmpassword: confirmPassword,
+              }),
+          });
+
+          const text = await response.text();
+          setResult(text);
+
+          if (response.ok) {
+              window.location.href = "/CustomerDashboard";
+          }
+
+      } catch (err) {
+          console.error(err);
+          setResult("Failed to connect to the server.");
+      }
   }
 
   return (
@@ -286,6 +311,23 @@ export default function costumerSignup() {
           </div>
         </div>
       </div>
+
+      {showEmailVerification && (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+
+                <EmailVerification
+                    email={email}
+                    onVerified={(token) => {
+                        setShowEmailVerification(false);
+                        completeRegistration(token);
+                    }}
+                    onClose={() => setShowEmailVerification(false)}
+                />
+
+            </div>
+          </div>
+      )}
     </div>
   );
 }
