@@ -23,7 +23,6 @@ export function ProfileSection({profile, setProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
     const [selectedPortfolioImage, setSelectedPortfolioImage] = useState(null);
-    const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
     const fileInputRef = useRef(null);
     const [portfolio, setPortfolio] = getPortfolio();
 
@@ -74,7 +73,7 @@ export function ProfileSection({profile, setProfile, jobsData}) {
             <div className="bg-amber-700 text-white rounded-2xl p-5 flex items-center gap-5">
                 <div className="relative w-20 h-20 group">
                     <img
-                        src={avatar}
+                        src={profile?.avatar ? profile.avatar : defaultAvatar}
                         alt="Profile avatar"
                         className="w-20 h-20 rounded-2xl object-cover"
                     />

@@ -1,6 +1,7 @@
 
-import { useState } from "react";
-import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, ChevronDown} from "lucide-react"
+import { useState, useEffect } from "react";
+
+import {LayoutDashboard, Settings,Bell, Briefcase, Calendar, User, DollarSign, LogOut, Star, ChevronDown, MessageSquare} from "lucide-react"
 import { Logo } from "../../../Home/LandingPage";
 
 import {CalendarSection} from "./sections/Calendar";
@@ -9,12 +10,15 @@ import {SettingSection} from "./sections/Setting";
 import {ProfileSection} from "./sections/Profile";
 import {EarningSection} from "./sections/Earnings";
 import {JobsSection} from "./sections/Jobs";
+import {ReviewsSection} from "./sections/Reviews";
+import {MessageSection} from "./sections/Messages";
 import {NotVerified} from "./sections/NotVerified";
 
 import {meApi} from "./apis/meApi";
 import {getPortfolio} from "./apis/portfolioApi";
 import {earningsApi} from "./apis/earningsApi";
 import {jobsApi} from "./apis/jobsApi";
+
 import defaultAvatar from "../../../assets/images/default.jpg";
 
 export default function workerDashboard (){
@@ -39,7 +43,9 @@ export default function workerDashboard (){
       calendar: CalendarSection,
       profile: ProfileSection,
       earnings: EarningSection,
-      settings: SettingSection
+      settings: SettingSection,
+      reviews: ReviewsSection,
+      messages: MessageSection
     };
     
     const [profileOpen, setProfileOpen] = useState(false);
@@ -51,9 +57,11 @@ export default function workerDashboard (){
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
         { id: 'jobs', icon: Briefcase, label: 'Jobs' },
         {id: 'calendar', icon: Calendar, label: 'Calendar'},
-        {id: 'profile', icon: User, label: 'Profile'},
+        {id: 'messages', icon: MessageSquare, label: 'Messages'},
+        {id: 'reviews', icon: Star, label: 'Reviews'},
         { id: 'earnings', icon: DollarSign, label: 'Earnings'},
-        { id: 'settings', icon: Settings, label: 'Settings'}
+        {id: 'profile', icon: User, label: 'Profile'},
+        // { id: 'settings', icon: Settings, label: 'Settings'}
     ];
 
     const handleAvailabilityChange = async () => {
@@ -78,7 +86,7 @@ export default function workerDashboard (){
     const jobsData = jobsApi();
     const dataEarning = earningsApi();
 
-    const avatar =  profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
+
     
     if (isLoading || !profile) {
         return (
@@ -143,7 +151,7 @@ export default function workerDashboard (){
         
         <div className="p-1 border-t border-slate-100">
           <div className="flex items-center gap-2.5 p-2">
-            <img src={avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+            <img src={profile?.avatar ? profile.avatar : defaultAvatar} alt="" className="w-8 h-8 rounded-full object-cover" />
             <div className="flex-1 min-w-0">
               <div className="text-xs font-bold text-slate-800 truncate">{profile.firstname} {" "} {profile.lastname}</div>
               <div className="text-[10px] text-slate-400">{profile.profession} · ⭐ {profile.rating} </div>
@@ -169,11 +177,14 @@ export default function workerDashboard (){
               <Bell size={18} />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" />
             </button>
-             <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><img src={avatar} alt="Customer profile" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" /><ChevronDown size={14} className="text-slate-400" /></button>
+             <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><img src={profile?.avatar ? profile.avatar : defaultAvatar} alt="Customer profile" className="w-9 h-9 rounded-full object-cover border-2 border-amber-300" /><ChevronDown size={14} className="text-slate-400" /></button>
               {profileOpen && (
                 <div className="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
-                  <div className="border-b border-slate-100 p-4"><div className="flex gap-3"><img src={avatar} className="h-12 w-12 rounded-full object-cover" /><div><div className="text-sm font-bold">{profile.firstname} {" "} {profile.lastname}</div><p className="text-[10px] text-slate-400">{profile.email}</p><span className={profile.verified ? "mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700" : "mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-700"}>{profile.verified ? "Verified account" : "Not Verified"}</span></div></div></div>
-                  <div className="p-2">{[["Dashboard", "dashboard", LayoutDashboard], ["Jobs", "jobs", Briefcase], ["Calendar ", "calendar", Calendar], ["Profile", "profile", User], ["Earnings ", "earnings", DollarSign], ["Settings", "settings", Settings] ,].map(([label, page, Icon]) => { const MenuIcon = Icon; return<button key={label} onClick={() => { setCurrenteNav(page);  setProfileOpen(false); }}className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><MenuIcon size={14} />{label}
+                  <div className="border-b border-slate-100 p-4"><div className="flex gap-3"><img src={profile?.avatar ? profile.avatar : defaultAvatar} className="h-12 w-12 rounded-full object-cover" /><div>
+                    <div className="text-sm font-bold">{profile.firstname} {" "} {profile.lastname}</div>
+                    <p className="text-[10px] text-slate-400">{profile.email}</p>
+                    <span className={profile.verified ? "mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700" : "mt-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-700"}>{profile.verified ? "Verified account" : "Not Verified"}</span></div></div></div>
+                  <div className="p-2">{[["Dashboard", "dashboard", LayoutDashboard], ["Jobs", "jobs", Briefcase], ["Calendar ", "calendar", Calendar],["Messages ", "messages", MessageSquare], ["Revies ", "reviews", Star], ["Earnings ", "earnings", DollarSign], ["Profile", "profile", User] ,].map(([label, page, Icon]) => { const MenuIcon = Icon; return<button key={label} onClick={() => { setCurrenteNav(page);  setProfileOpen(false); }}className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><MenuIcon size={14} />{label}
             </button>; })}
           </div>
           <div className="border-t border-slate-100 p-2"><button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50"><LogOut size={14} />Log Out</button></div></div>
@@ -184,7 +195,7 @@ export default function workerDashboard (){
         <div className="p-6">
           {(() => {
             const Section = sections[currentNav];
-            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning}/>;
+            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning} setCurrenteNav={setCurrenteNav} />;
           })()}
          </div>
 
