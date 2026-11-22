@@ -1,5 +1,10 @@
-import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, Shield} from "lucide-react";
+import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, XIcon, Shield} from "lucide-react";
 import {ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip,BarChart,Bar, PieChart, LineChart, Line, Pie, Cell} from 'recharts';
+import {useState, useEffect} from "react";
+import {RejectBooking} from "../apis/bookingApi"
+import {AcceptBooking} from "../apis/bookingApi"
+import {getFormattedJobs} from "../apis/allJobsApi";
+
 
 export function calculatePercentage(lastRaw, thisRaw) {
     if (lastRaw === 0) 
@@ -9,6 +14,17 @@ export function calculatePercentage(lastRaw, thisRaw) {
 
 export function  DashboardSection ({profile, dataEarning, jobsData }) {
 
+    
+    const [allJobs, setAllJobs] = useState([]);
+
+    useEffect(() => {
+            const fetchJobs = async () => {
+                const data = await getFormattedJobs();
+                setAllJobs(data);
+            };
+        
+            fetchJobs();
+    }, []);
 
     const thisMonth = new Date().getMonth();
 
@@ -26,7 +42,7 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
 
     const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
     
-    const todayJobs = 2;
+    const todayJobs = allJobs.filter(job =>    job.status === "COMPLETED" &&    new Date(job.scheduledAt).toDateString() === new Date().toDateString()).length;
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
         (total, month) => ({
@@ -43,6 +59,13 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
             pending: 0
         }
     );
+    const [jobRequests, setJobRequests] = useState([]);
+
+    useEffect(() => {
+        setJobRequests(
+            allJobs.filter(job => job.status === "NEW-REQUEST")
+        );
+    }, [allJobs]);
 
     const completionData = [
       { name: 'Completed', value: jobStats.completed, color: '#bb4d00' },
@@ -60,7 +83,6 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
-                  { label: 'Upcoming', value: jobStats.pending, icon: Calendar, color: 'bg-blue-50 text-blue-700', trend: '' },
                   { label: 'Completed', value: jobStats.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
                   { label: 'Rating', value: profile?.rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
                   { label: 'Reliability', value: reliability + '%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
@@ -141,9 +163,31 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
             <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-slate-900">Incoming Job Requests</h3>
+                <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{jobRequests.length} new</span>
               </div>
-              <div className="space-y-3">
-                hhhhh mnb3ed 
+              <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
+                {jobRequests.map((job) => (
+                  <div key={job.id} className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 hover:bg-teal-50 transition-colors border border-transparent hover:border-teal-100">
+                    <div className="flex-1">
+                      <div className="font-semibold text-slate-800 text-sm">{job.service}</div>
+                      <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
+                        <span>👤 {job.customer}</span>
+                        <span>📍 {job.distance} km</span>
+                        <span>🕐 {job.date} · {job.time}</span>
+                        <span className="font-mono text-slate-600 font-semibold">{job.price} DH</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => AcceptBooking(job.id, setJobRequests)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 transition-colors flex items-center gap-1">
+                        <Check size={12} />
+                        Accept
+                      </button>
+                      <button onClick={() => RejectBooking(job.id, setJobRequests)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 text-xs font-medium hover:bg-slate-100 transition-colors">
+                        <XIcon size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 

@@ -25,6 +25,7 @@ function CompanySignup() {
     const [showEmailVerification, setShowEmailVerification] = useState(false);
 
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
 
     async function handleSubmit(event) 
     {
@@ -81,7 +82,7 @@ function CompanySignup() {
             const text = await response.text();
             setResult(text);
             if (response.ok || text === "ALREADY_LOGGED_IN") {
-                window.location.href = '/CompanyDashboard';
+                navigate("/");
             } else {
                 setError(text);
             }
@@ -89,8 +90,11 @@ function CompanySignup() {
         catch (err) 
         {
             console.error(err);
-            setResult("Failed to connect to the server.");
+            setError("Failed to connect to the server. Please try again.");
         }
+        finally {
+            setLoading(false);
+}
     }
 
     return (
@@ -305,9 +309,10 @@ function CompanySignup() {
                             {/* Submit */}
                             <button
                                 type="submit"
-                                className="mb-4 w-full button button--primary"
+                                disabled={loading}
+                                className="mb-4 w-full button button--primary disabled:opacity-50"
                             >
-                                Create Company Account
+                                {loading ? "Creating account..." : "Create Company Account"}
                             </button>
                         </form>
 

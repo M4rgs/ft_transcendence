@@ -1,15 +1,17 @@
 import { useState, useEffect } from "react";
 import defaultAvatar from "../../../../assets/images/default.jpg";
 import { Check, Phone, MessageSquare, Image, X } from "lucide-react";
+import {getFormattedJobs} from "../apis/allJobsApi";
+import {AcceptBooking} from "../apis/bookingApi"
+import {MessageSection} from "./Messages"
 
-
-function JobDetail({ job, onClose, avatar }) {
+function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav }) {
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/40 flex justify-end">
             <div className="w-[560px] h-full bg-white p-6 overflow-y-auto shadow-2xl">
                 <div className="flex items-center justify-between">
                     <div>
-                        <p className="text-xs text-slate-400">Booking MQ-24851</p>
+                        <p className="text-xs text-slate-400">{"Booking MQ-"}{job.id}</p>
                         <h3 className="text-lg font-bold mt-1">{job.service}</h3>
                     </div>
                     <button onClick={onClose} className="p-2 text-slate-400">
@@ -18,14 +20,11 @@ function JobDetail({ job, onClose, avatar }) {
                 </div>
 
                 <div className="flex gap-3 items-center mt-6 p-4 bg-slate-50 rounded-2xl">
-                    <img src={avatar} className="w-12 h-12 rounded-xl object-cover" />
+                    <img src= {profile?.avatar ? profile.avatar : defaultAvatar} className="w-12 h-12 rounded-xl object-cover" />
                     <div className="flex-1">
                         <b className="text-sm">{job.customer}</b>
-                        <p className="text-xs text-slate-400 mt-1">Customer · ★ 4.8</p>
+                        <p className="text-xs text-slate-400 mt-1">Customer</p>
                     </div>
-                    <button className="p-2 bg-white rounded-xl text-teal-700">
-                        <Phone size={16} />
-                    </button>
                     <button className="p-2 bg-white rounded-xl text-teal-700">
                         <MessageSquare size={16} />
                     </button>
@@ -48,17 +47,13 @@ function JobDetail({ job, onClose, avatar }) {
                 <div className="mt-5">
                     <h4 className="font-bold text-sm">Description</h4>
                     <p className="text-xs text-slate-500 leading-relaxed mt-2">
-                        The kitchen circuit trips when using the oven. Inspect the outlet, wiring and breaker, then provide a safe permanent repair.
+                       {job.description}
                     </p>
                 </div>
 
                 <div className="flex gap-2 mt-7">
-                    <Button primary>
-                        {job.status === "New Request" ? "Accept request" : "Start job"}
-                    </Button>
-                    <Button>
-                        {job.status === "New Request" ? "Decline" : "Open chat"}
-                    </Button>
+                   {job.status === "NEW-REQUEST" && <Button onClick={() => AcceptBooking(job.id, setAllJobs)}  primary> Accept request</Button>}
+                    <Button onClick={() => setCurrenteNav("messages")} >  {job.status === "NEW-REQUEST" ? "Decline" : "Open chat"}</Button>
                 </div>
             </div>
         </div>
@@ -75,7 +70,7 @@ const Button = ({children,primary,onClick,danger}) => (
 export const Pill = ({ children }) => {
 
     const GOOD_STATUSES = ['completed', 'paid', 'confirmed', 'available'];
-    const ACTIVE_STATUSES = ['new request', 'in progress', 'upcoming'];
+    const ACTIVE_STATUSES = ['new request', 'in progress'];
 
     const label = typeof children === 'string' ? children.trim().toLowerCase() : '';
     
@@ -93,81 +88,32 @@ export const Pill = ({ children }) => {
 
 
 
-export const getFormattedJobs = async () => {
-    try {
-        const response = await fetch("/api/worker/profile/getAllJobs", {
-            method: "GET",
-            credentials: "include"
-        });
-
-        if (!response.ok)
-            throw new Error("Failed to fetch jobs");
-
-        const jobs = await response.json();
-
-        return jobs.map(job => {
-            const date = new Date(job.scheduledAt);
-            const today = new Date();
-            const tomorrow = new Date();
-            tomorrow.setDate(today.getDate() + 1);
-
-            const isSameDay = (d1, d2) =>
-                d1.toDateString() === d2.toDateString();
-
-            let formattedDate = date.toLocaleDateString();
-
-            if (isSameDay(date, today))
-                formattedDate = "Today";
-            else if (isSameDay(date, tomorrow))
-                formattedDate = "Tomorrow";
-
-            return {
-                id: job.id,
-                clientId: job.customerId,
-                customer: `Client #${job.customerId}`,
-                service: job.service,
-                date: formattedDate,
-                time: date.toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit"
-                }),
-                location: job.location,
-                distance: null,
-                price: `${job.price} ${job?.currency}`,
-                status: job.status.replaceAll("-", " ")
-            };
-        });
-    } catch (error) {
-        console.error("Error fetching jobs:", error);
-        return [];
-    }
-};
-
-export function  JobsSection ({profile}) {
+export function  JobsSection ({profile , setCurrenteNav}) {
     const [tab, setTab] = useState('All'); 
 
-    const [jobs, setJobs] = useState([]);
-    const avatar = profile?.avatar ? `/api/worker/profile/avatar/${profile.avatar}` : defaultAvatar;
-
+    const [allJobs, setAllJobs] = useState([]);
 
     useEffect(() => {
-        const fetchJobs = async () => {
-            const data = await getFormattedJobs();
-            setJobs(data);
-        };
-
-        fetchJobs();
+            const fetchJobs = async () => {
+                const data = await getFormattedJobs();
+                setAllJobs(data);
+            };
+        
+            fetchJobs();
     }, []);
+    
 
-    const visible = jobs.filter(job => {
-        if (tab === "All") return true;
-        if (tab === "Requests") return job.status === "NEW-REQUEST";
-        if (tab === "Upcoming") return job.status === "ACCEPTED";
-        if (tab === "In Progress") return job.status === "IN-PROGRESS";
-        if (tab === "Completed") return job.status === "COMPLETED";
-        if (tab === "Cancelled") return job.status === "CANCELLED";
-        return true;
-    });
+    const visible = allJobs
+        .filter(job => {
+            if (tab === "All") return true;
+            if (tab === "Requests") return job.status === "NEW-REQUEST";
+            if (tab === "In Progress") return job.status === "IN-PROGRESS";
+            if (tab === "Completed") return job.status === "COMPLETED";
+            if (tab === "Cancelled") return job.status === "CANCELLED";
+            return true;
+        })
+        .sort((a, b) => Number(b.id) - Number(a.id));
+
     const [detail,setDetail]=useState("");
     return (
         <div className="space-y-6">
@@ -183,7 +129,7 @@ export function  JobsSection ({profile}) {
             </div>
 
             <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit">
-                {['All','Requests','Upcoming','In Progress','Completed','Cancelled'].map(t=><button key={t} onClick={()=>setTab(t)} 
+                {['All','Requests','In Progress','Completed','Cancelled'].map(t=><button key={t} onClick={()=>setTab(t)} 
                     className={`px-4 py-2 rounded-lg text-xs font-semibold ${tab===t?'bg-white text-teal-700 shadow-sm':'text-slate-500'}`}>{t}</button>
                 )}
             </div>
@@ -201,7 +147,7 @@ export function  JobsSection ({profile}) {
                 <div key={job.id} className="grid grid-cols-[1.8fr_1fr_1.4fr_.8fr_.8fr] items-center px-4 py-4 border-t border-slate-100 text-xs">
                     <div className="flex gap-3 items-center">
                         <img
-                            src={avatar}
+                            src={profile?.avatar ? profile.avatar : defaultAvatar}
                             className="w-10 h-10 rounded-xl object-cover"
                         />
                         <div>
@@ -231,7 +177,7 @@ export function  JobsSection ({profile}) {
             ))}
         </div>
         
-        {detail && <JobDetail job={detail} avatar={avatar} onClose={() => setDetail(null)} />}
+        {detail && <JobDetail job={detail} profile={profile} setAllJobs={setAllJobs} setCurrenteNav={setCurrenteNav} onClose={() => setDetail(null)} />}
         </div>
     );
 }
