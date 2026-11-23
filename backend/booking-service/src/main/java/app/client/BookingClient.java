@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 import app.dto.WorkerInfo;
+import app.dto.CustomerInfo;
 
 @Component
 public class BookingClient {
@@ -28,5 +29,10 @@ public class BookingClient {
     public WorkerInfo getWorkerInfo(Long workerId) {
         String url = "http://worker-service:8889/api/worker/profile/fullinfos/" + workerId;
         return restTemplate.getForObject(url, WorkerInfo.class);
+    }
+
+    public CustomerInfo getCustomerInfo(Long customerId){
+        String url  = "http://customer-service:8891/api/customer-booking/by-user-ids";
+        return restTemplate.getForObject(url, CustomerInfo.class);
     }
 }
