@@ -30,7 +30,6 @@ function CompanySignup() {
     async function handleSubmit(event) 
     {
         event.preventDefault();
-
         setShowEmailVerification(true);
     }
 
