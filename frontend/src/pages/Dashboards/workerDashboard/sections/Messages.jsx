@@ -134,7 +134,7 @@ export function MessageSection({ id, profile, selectedClientId, setSelectedClien
 
     const formatPrice = price => {
         if (price == null) return "-";
-        return `${price} MAD`;
+        return price;
     };
 
     const formatStatus = status => {
@@ -147,7 +147,7 @@ export function MessageSection({ id, profile, selectedClientId, setSelectedClien
             case "COMPLETED":
                 return "bg-emerald-50 text-emerald-700";
             case "IN-PROGRESS":
-                return "bg-blue-50 text-blue-700";
+                return "bg-green-50 text-green-700";
             case "CANCELLED":
                 return "bg-red-50 text-red-600";
             case "NEW-REQUEST":

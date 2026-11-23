@@ -88,8 +88,7 @@ export const Pill = ({ children }) => {
 
 
 
-export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId}) {
-    const [tab, setTab] = useState('All'); 
+export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId, setTab, tab}) {
 
     const [allJobs, setAllJobs] = useState([]);
 
@@ -134,7 +133,8 @@ export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId}) {
                 )}
             </div>
 
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden">
+            <div className=" bg-white border border-slate-100 rounded-2xl overflow-hidden">
+            
             <div className="grid grid-cols-[1.8fr_1fr_1.4fr_.8fr_.8fr] px-4 py-3 bg-slate-50 text-[10px] text-slate-400 uppercase tracking-wide">
                 <span>Customer & service</span>
                 <span>Schedule</span>
@@ -142,7 +142,7 @@ export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId}) {
                 <span>Estimate</span>
                 <span>Status</span>
             </div>
-                    
+            <div className="max-h-[700px] overflow-y-auto">
             {visible.map((job, i) => (
                 <div key={job.id} className="grid grid-cols-[1.8fr_1fr_1.4fr_.8fr_.8fr] items-center px-4 py-4 border-t border-slate-100 text-xs">
                     <div className="flex gap-3 items-center">
@@ -175,6 +175,8 @@ export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId}) {
 
                 </div>
             ))}
+            </div>
+   
         </div>
         
         {detail && <JobDetail job={detail} profile={profile} setAllJobs={setAllJobs} setSelectedClientId={setSelectedClientId} setCurrenteNav={setCurrenteNav} onClose={() => setDetail(null)} />}
