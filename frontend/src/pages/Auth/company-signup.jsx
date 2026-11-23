@@ -6,6 +6,7 @@ import PhoneInput from 'react-phone-number-input'
 import SignUpBar from "../../components/auth/SignupSidebar.jsx";
 import PasswordStrength from "../../components/auth/PasswordStrength";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import EmailVerification from "./EmailVerification/EmailVerification";
 
 function CompanySignup() {
     const [companyName, setCompanyName] = useState("");
@@ -21,14 +22,19 @@ function CompanySignup() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState("");
     const [result, setResult] = useState("");
+    const [showEmailVerification, setShowEmailVerification] = useState(false);
+
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
 
     async function handleSubmit(event) 
     {
         event.preventDefault();
-        setError("");
-        setLoading(true);
+
+        setShowEmailVerification(true);
+    }
+
+    async function completeRegistration(token) {
 
         if (
             !companyName ||
@@ -331,6 +337,20 @@ function CompanySignup() {
                     </div>
                 </div>
             </div>
+            {showEmailVerification && (
+                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                    <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-xl">
+                        <EmailVerification
+                            email={email}
+                            onVerified={(token) => {
+                                setShowEmailVerification(false);
+                                completeRegistration(token);
+                            }}
+                            onClose={() => setShowEmailVerification(false)}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

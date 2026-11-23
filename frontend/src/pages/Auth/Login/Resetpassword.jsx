@@ -29,7 +29,7 @@ export default function Resetpassword () {
             const data = await Resetpass(password);
 
             setSucc("Your password has been successfully reset. You can now log in.");
-            navigate("/AuthPage/login");
+            window.location.href = "/AuthPage/login";
 
         } catch (error) {
             setError(error.message);
