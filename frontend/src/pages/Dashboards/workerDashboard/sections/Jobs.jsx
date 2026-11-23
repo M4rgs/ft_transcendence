@@ -5,7 +5,7 @@ import {getFormattedJobs} from "../apis/allJobsApi";
 import {AcceptBooking} from "../apis/bookingApi"
 import {MessageSection} from "./Messages"
 
-function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav }) {
+function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelectedClientId }) {
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/40 flex justify-end">
             <div className="w-[560px] h-full bg-white p-6 overflow-y-auto shadow-2xl">
@@ -52,8 +52,8 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav }) {
                 </div>
 
                 <div className="flex gap-2 mt-7">
-                   {job.status === "NEW-REQUEST" && <Button onClick={() => AcceptBooking(job.id, setAllJobs)}  primary> Accept request</Button>}
-                    <Button onClick={() => setCurrenteNav("messages")} >  {job.status === "NEW-REQUEST" ? "Decline" : "Open chat"}</Button>
+                   {job.status === "NEW-REQUEST" && <Button onClick={() => {AcceptBooking(job.id, setAllJobs); onClose();}}  primary> Accept request</Button>}
+                    <Button onClick={() => {setSelectedClientId(job.clientId); setCurrenteNav("messages");}} >  {job.status === "NEW-REQUEST" ? "Decline" : "Open chat"}</Button>
                 </div>
             </div>
         </div>
@@ -88,8 +88,7 @@ export const Pill = ({ children }) => {
 
 
 
-export function  JobsSection ({profile , setCurrenteNav}) {
-    const [tab, setTab] = useState('All'); 
+export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId, setTab, tab}) {
 
     const [allJobs, setAllJobs] = useState([]);
 
@@ -134,7 +133,8 @@ export function  JobsSection ({profile , setCurrenteNav}) {
                 )}
             </div>
 
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden">
+            <div className=" bg-white border border-slate-100 rounded-2xl overflow-hidden">
+            
             <div className="grid grid-cols-[1.8fr_1fr_1.4fr_.8fr_.8fr] px-4 py-3 bg-slate-50 text-[10px] text-slate-400 uppercase tracking-wide">
                 <span>Customer & service</span>
                 <span>Schedule</span>
@@ -142,7 +142,7 @@ export function  JobsSection ({profile , setCurrenteNav}) {
                 <span>Estimate</span>
                 <span>Status</span>
             </div>
-                    
+            <div className="max-h-[700px] overflow-y-auto">
             {visible.map((job, i) => (
                 <div key={job.id} className="grid grid-cols-[1.8fr_1fr_1.4fr_.8fr_.8fr] items-center px-4 py-4 border-t border-slate-100 text-xs">
                     <div className="flex gap-3 items-center">
@@ -151,7 +151,7 @@ export function  JobsSection ({profile , setCurrenteNav}) {
                             className="w-10 h-10 rounded-xl object-cover"
                         />
                         <div>
-                            <p className="text-slate-700 font-semibold">Customer N {job.id}</p>
+                            <p className="text-slate-700 font-semibold">{job.customer}</p>
                             <p className="text-slate-500 mt-1">{job.service}</p>
                         </div>
                     </div>
@@ -175,9 +175,11 @@ export function  JobsSection ({profile , setCurrenteNav}) {
 
                 </div>
             ))}
+            </div>
+   
         </div>
         
-        {detail && <JobDetail job={detail} profile={profile} setAllJobs={setAllJobs} setCurrenteNav={setCurrenteNav} onClose={() => setDetail(null)} />}
+        {detail && <JobDetail job={detail} profile={profile} setAllJobs={setAllJobs} setSelectedClientId={setSelectedClientId} setCurrenteNav={setCurrenteNav} onClose={() => setDetail(null)} />}
         </div>
     );
 }

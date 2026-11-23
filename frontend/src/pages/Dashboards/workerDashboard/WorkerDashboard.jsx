@@ -52,6 +52,10 @@ export default function workerDashboard (){
     const [availability, setAvailability]= useState(false);
     const [currentNav, setCurrenteNav]= useState('dashboard');
     const [profile, setProfile, isLoading] = meApi();
+    const [selectedClientId, setSelectedClientId] = useState(null);
+    const [tab, setTab] = useState('All'); 
+
+
 
     const navItems = [
         { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -195,7 +199,7 @@ export default function workerDashboard (){
         <div className="p-6">
           {(() => {
             const Section = sections[currentNav];
-            return <Section profile={profile} setProfile={setProfile} jobsData={jobsData} dataEarning={dataEarning} setCurrenteNav={setCurrenteNav} />;
+            return <Section profile={profile} setProfile={setProfile} tab={tab} setTab={setTab} selectedClientId={selectedClientId} setSelectedClientId={setSelectedClientId} jobsData={jobsData} dataEarning={dataEarning} setCurrenteNav={setCurrenteNav} />;
           })()}
          </div>
 

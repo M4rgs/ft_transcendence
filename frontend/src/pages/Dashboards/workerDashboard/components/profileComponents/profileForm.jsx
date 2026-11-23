@@ -4,7 +4,7 @@ import {Save, ShieldCheck, Edit3, Check, Upload, Image, X, Eye, ArrowUp, ArrowDo
 
 export const Button = ({children,primary,onClick,danger}) => 
 (
-  <button onClick={onClick} className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${primary?'bg-teal-700 text-white hover:bg-teal-800':danger?'bg-red-50 text-red-600':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{children}</button>
+  <button onClick={onClick} className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors ${primary?'bg-amber-700 text-white hover:bg-amber-800':danger?'bg-red-50 text-red-600':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{children}</button>
 );
 
 

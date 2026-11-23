@@ -81,7 +81,7 @@ public class PotfolioController{
 
         Portfolio portfolio = new Portfolio();
         portfolio.setWorkerId(id);
-        portfolio.setImagePath("/uploads/portfolio/" + id + "/" + filename);
+        portfolio.setImagePath("/api/worker/profile/portfolio/" + id + "/" + filename);
 
         Portfolio savedPortfolio = portfolioRepository.save(portfolio);
 

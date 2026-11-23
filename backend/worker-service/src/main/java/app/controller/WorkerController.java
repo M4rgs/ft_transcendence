@@ -7,6 +7,7 @@ import app.dto.SlotDto;
 import app.dto.GetWorkersByIdsRequest;
 import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
+import app.repository.PortfolioRepository;
 import app.service.JwtService;
 
 import java.time.LocalDate;
@@ -33,11 +34,13 @@ public class WorkerController{
     private final JwtService jwtService;
     private final WorkerRepository workerRepository;
     private final WorkerSlotRepository workerSlotRepository;
+    private final PortfolioRepository portfolioRepository;
 
-    public WorkerController(WorkerRepository workerRepository, JwtService jwtService, WorkerSlotRepository workerSlotRepository) {
+    public WorkerController(WorkerRepository workerRepository, JwtService jwtService, WorkerSlotRepository workerSlotRepository,PortfolioRepository portfolioRepository) {
         this.jwtService = jwtService;
         this.workerRepository = workerRepository;
         this.workerSlotRepository = workerSlotRepository;
+        this.portfolioRepository = portfolioRepository;
     }
 
     @PostMapping("/initialize/{id}")
@@ -89,7 +92,7 @@ public class WorkerController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
 
-        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(), worker.getLastName(),worker.getPhone(), worker.getEmail(),  worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar(), worker.getCreatedAt());
+        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(), worker.getLastName(),worker.getPhone(), worker.getEmail(),  worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar(), worker.getCreatedAt() );
         
 
         return ResponseEntity.ok(infos);
@@ -131,7 +134,8 @@ public class WorkerController{
             worker.getAvatar(),
             worker.getLatitude(),
             worker.getLongitude(),
-            slots
+            slots,
+            portfolioRepository.findByWorkerId(worker.getId())
         ));
     }
 

@@ -14,7 +14,7 @@ import {
   Tooltip,
 } from 'recharts';
 
-export function  EarningSection ({dataEarning, profile}) {
+export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
     
 
     const [allJobs, setAllJobs] = useState([]);
@@ -45,16 +45,19 @@ export function  EarningSection ({dataEarning, profile}) {
     const percntChange = calculatePercentage(earningLastMonth, earningThisMonth);
 
     const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
-const tx = allJobs
-    .filter(job => job.status === "COMPLETED")
-    .map(job => [
-        job.id,
-        job.date,
-        job.customer,
-        job.service,
-        job.price,
-        "Paid"
-    ]);
+    
+    const tx = allJobs
+        .filter(job => job.status === "COMPLETED")
+        .slice(0, 6)
+        .map(job => [
+            job.id,
+            job.date,
+            job.customer,
+            job.service,
+            job.price,
+            "Paid"
+        ]);
+      
     const earningsOverYear = dataEarning?.monthlyEarnings ? dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) : 0;
     
     return (
@@ -106,7 +109,7 @@ const tx = allJobs
                 <div className="col-span-3 bg-white border border-slate-100 rounded-2xl overflow-hidden">
                   <div className="p-4 flex justify-between">
                     <h3 className="font-bold text-sm">Payment History</h3>
-                    <button  className="text-xs text-teal-700 font-bold">View all</button> {/*** nzid on click hnaaaaaaaaaaaaa */}
+                    <button onClick={() => { setCurrenteNav("jobs");setTab('Completed');}} className="text-xs text-teal-700 font-bold">View all</button> {/*** nzid on click hnaaaaaaaaaaaaa */}
                   </div>
                   <div className="max-h-[350px] overflow-y-auto">
                     <table className="w-full text-xs text-left">
