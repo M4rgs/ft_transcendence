@@ -39,6 +39,7 @@ public class Booking {
 
     private Double reviewRating;
     private String reviewText;
+    private String reviewTextCustomer;
 
     @ElementCollection
     @CollectionTable(name = "booking_photos", joinColumns = @JoinColumn(name = "booking_id"))
@@ -205,6 +206,14 @@ public class Booking {
 
     public void setReviewText(String reviewText) {
         this.reviewText = reviewText;
+    }
+
+    public String getReviewTextCustomer() {
+        return reviewTextCustomer;
+    }
+
+    public void setReviewTextCustomer(String reviewTextCustomer) {
+        this.reviewTextCustomer = reviewTextCustomer;
     }
 
     public List<String> getPhotos() {

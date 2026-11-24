@@ -10,6 +10,7 @@ import app.dto.BookingCustomerResponse;
 import app.dto.BookingWorkerResponse;
 import app.dto.WorkerInfo;
 import app.dto.CustomerInfo;
+import app.dto.WorkerReplyRequest;
 
 
 import java.time.LocalDateTime;
@@ -87,7 +88,8 @@ public class BookingController {
             book.getCurrency(),
             book.getStatus(),
             book.getReviewRating(),
-            book.getReviewText()
+            book.getReviewText(),
+            book.getReviewTextCustomer()
         );
     }
 
@@ -119,7 +121,12 @@ public class BookingController {
 
         if (!Boolean.TRUE.equals(isSlotAvailable))
             return ResponseEntity.badRequest().body("Selected slot is not available");
+        
+        List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
 
+        if (bookings != null && bookings.stream().anyMatch(b -> b.getWorkerId().equals(req.workerId())))
+            return ResponseEntity.status(403).body("You already booked this worker !");
+    
         Booking book = new Booking();
 
         book.setWorkerId(req.workerId());
@@ -280,4 +287,39 @@ public class BookingController {
 
         return ResponseEntity.ok("Booking cancelled successfully");
     }
+
+    @PostMapping("/workerReply")
+    public ResponseEntity<String> replyByWorker(@RequestBody WorkerReplyRequest req, @CookieValue(value = "SESSION", required = false) String token) {
+        
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Only workers can accept bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+
+        Booking book = bookingRepository.findById(req.bookingId()).orElse(null);
+
+        if (book == null)
+            return ResponseEntity.status(404).body("Booking not found");
+
+        if (!workerId.equals(book.getWorkerId()))
+            return ResponseEntity.status(403).body("You are not authorized to modify this booking");
+
+        if (book.getReviewTextCustomer() != null)
+            return ResponseEntity.status(403).body("customer already replied !");
+
+        if (req.reply().length() > 30)
+            return ResponseEntity.status(403).body("reply is too long !");
+
+        book.setReviewTextCustomer(req.reply());
+
+        bookingRepository.save(book);
+        
+        return ResponseEntity.ok("customer replyed succefully !");
+
+
+    }
+
 }

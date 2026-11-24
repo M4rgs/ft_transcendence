@@ -26,5 +26,6 @@ public record BookingWorkerResponse(
     String currency,
     String status,
     Double reviewRating,
-    String reviewText
+    String reviewText,
+    String reviewTextCustomer
 ) {}
