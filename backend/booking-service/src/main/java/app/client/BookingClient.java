@@ -5,6 +5,10 @@ import org.springframework.web.client.RestTemplate;
 
 import app.dto.WorkerInfo;
 import app.dto.CustomerInfo;
+import java.util.List;
+
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.*;
 
 @Component
 public class BookingClient {
@@ -31,8 +35,16 @@ public class BookingClient {
         return restTemplate.getForObject(url, WorkerInfo.class);
     }
 
-    public CustomerInfo getCustomerInfo(Long customerId){
-        String url  = "http://customer-service:8891/api/customer-booking/by-user-ids";
-        return restTemplate.getForObject(url, CustomerInfo.class);
+    public List<CustomerInfo> getCustomerInfo(List<Long> userIds) {
+        String url = "http://customer-service:8891/api/customer-booking/by-user-ids";
+
+        HttpEntity<List<Long>> request = new HttpEntity<>(userIds);
+
+        return restTemplate.exchange(
+            url,
+            HttpMethod.POST,
+            request,
+            new ParameterizedTypeReference<List<CustomerInfo>>() {}
+        ).getBody();
     }
 }
