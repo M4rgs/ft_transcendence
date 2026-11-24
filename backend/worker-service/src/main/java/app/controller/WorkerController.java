@@ -10,6 +10,11 @@ import app.repository.WorkerSlotRepository;
 import app.repository.PortfolioRepository;
 import app.service.JwtService;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.springframework.http.ResponseEntity;
@@ -199,5 +204,19 @@ public class WorkerController{
     public ResponseEntity<List<Worker>> getWorkersByIds(@RequestBody GetWorkersByIdsRequest request) {
         
         return ResponseEntity.ok(workerRepository.findByIdIn(request.userIds()));
+    }
+
+    @PostMapping("getTopWorkers")
+    public ResponseEntity<?> getTopWorkers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
+
+        if (page < 0 || size <= 0)
+            return ResponseEntity.badRequest().body("Invalid page or size parameters");
+
+        size = Math.min(size, 100);
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Worker> result = workerRepository.findTopWorkers(pageable);
+
+        return ResponseEntity.ok(result);
     }
 }
