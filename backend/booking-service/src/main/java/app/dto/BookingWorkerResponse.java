@@ -1,0 +1,30 @@
+package app.dto;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.LocalDateTime;
+
+public record BookingWorkerResponse(
+    Long id,
+    Long workerId,
+    CustomerInfo customer,
+    LocalDateTime scheduledAt,
+    LocalDate date,
+    LocalTime time,
+    LocalDateTime createdAt,
+    LocalDateTime completed_at,
+    LocalDateTime accepted_at,
+    LocalDateTime cancelled_at,
+    String service,
+    String urgency,
+    String selectedService,
+    String description,
+    String addressType,
+    String location,
+    String cancellation_reason,
+    Double price,
+    String currency,
+    String status,
+    Double reviewRating,
+    String reviewText
+) {}

@@ -7,7 +7,9 @@ import app.repository.BookingRepository;
 import app.service.JwtService;
 import app.client.BookingClient;
 import app.dto.BookingCustomerResponse;
+import app.dto.BookingWorkerResponse;
 import app.dto.WorkerInfo;
+import app.dto.CustomerInfo;
 
 
 import java.time.LocalDateTime;
@@ -53,6 +55,42 @@ public class BookingController {
             book.getLocation()
         );
     }
+    
+    private BookingWorkerResponse toWorkerResponse(Booking book) {
+
+        List<CustomerInfo> customers = bookingClient.getCustomerInfo(List.of(book.getCustomerId()));
+    
+        if (customers.isEmpty())
+            return null;
+    
+        CustomerInfo customer = customers.get(0);
+    
+        return new BookingWorkerResponse(
+            book.getId(),
+            book.getWorkerId(),
+            customer,
+            book.getScheduledAt(),
+            book.getScheduledAt().toLocalDate(),
+            book.getScheduledAt().toLocalTime(),
+            book.getCreatedAt(),
+            book.getCompleted_at(),
+            book.getAccepted_at(),
+            book.getCancelled_at(),
+            book.getService(),
+            book.getUrgency(),
+            book.getSelectedService(),
+            book.getDescription(),
+            book.getAddressType(),
+            book.getLocation(),
+            book.getCancellation_reason(),
+            book.getPrice(),
+            book.getCurrency(),
+            book.getStatus(),
+            book.getReviewRating(),
+            book.getReviewText()
+        );
+    }
+
 
     @PostMapping("/create")
     public ResponseEntity<?> createBooking(@CookieValue(value = "SESSION", required = false) String token, @RequestBody BookingRequest req) {
@@ -123,7 +161,11 @@ public class BookingController {
 
         List<Booking> bookings = bookingRepository.findByWorkerId(workerId);
 
-        return ResponseEntity.ok(bookings);
+        List<BookingWorkerResponse> response = bookings.stream()
+            .map(this::toWorkerResponse)
+            .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/get/customer")
