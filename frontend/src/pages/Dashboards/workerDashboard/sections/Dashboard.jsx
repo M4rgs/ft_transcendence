@@ -16,14 +16,21 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
 
     
     const [allJobs, setAllJobs] = useState([]);
-
+    const [loadingJobs, setLoadingJobs] = useState(true);
+    
     useEffect(() => {
-            const fetchJobs = async () => {
+        const fetchJobs = async () => {
+            try {
                 const data = await getFormattedJobs();
                 setAllJobs(data);
-            };
-        
-            fetchJobs();
+            } catch (error) {
+                console.error("Error fetching jobs:", error);
+            } finally {
+                setLoadingJobs(false);
+            }
+        };
+      
+        fetchJobs();
     }, []);
 
     const thisMonth = new Date().getMonth();
@@ -80,7 +87,7 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
         <div className="flex flex-col gap-5">
 
             {/* Dowing today cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
                   { label: 'Completed', value: jobStats.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
@@ -165,29 +172,67 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
                 <h3 className="font-bold text-slate-900">Incoming Job Requests</h3>
                 <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{jobRequests.length} new</span>
               </div>
-              <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2">
-                {jobRequests.map((job) => (
-                  <div key={job.id} className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 hover:bg-teal-50 transition-colors border border-transparent hover:border-teal-100">
-                    <div className="flex-1">
-                      <div className="font-semibold text-slate-800 text-sm">{job.service}</div>
-                      <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
-                        <span>👤 {job.customer}</span>
-                        <span>📍 {job.distance} km</span>
-                        <span>🕐 {job.date} · {job.time}</span>
-                        <span className="font-mono text-slate-600 font-semibold">{job.price} DH</span>
+
+  
+
+              <div className="space-y-3 max-h-[350px] overflow-y-auto pr-1 sm:pr-2">
+
+                  {loadingJobs ? (
+                      <div className="flex items-center justify-center py-20">
+                          <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
+                              <span className="text-sm font-medium text-slate-600">
+                                  Loading your jobs...
+                              </span>
+                          </div>
                       </div>
-                    </div>
-                    <div className="flex gap-2 shrink-0">
-                      <button onClick={() => AcceptBooking(job.id, setJobRequests)} className="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 transition-colors flex items-center gap-1">
-                        <Check size={12} />
-                        Accept
-                      </button>
-                      <button onClick={() => RejectBooking(job.id, setJobRequests)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 text-xs font-medium hover:bg-slate-100 transition-colors">
-                        <XIcon size={12} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  ) : jobRequests.length === 0 ? (
+                      <p className="text-center text-sm text-slate-400 py-10">
+                          No new job requests.
+                      </p>
+                  ) : (
+                      jobRequests.map((job) => (
+                          <div
+                              key={job.id}
+                              className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-slate-50 hover:bg-amber-50 transition-colors border border-transparent hover:border-amber-100"
+                          >
+                              {/* Job Information */}
+                              <div className="flex-1 min-w-0">
+                                  <div className="font-semibold text-slate-800 text-sm">
+                                      {job.service}
+                                  </div>
+                      
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-xs text-slate-400">
+                                      <span>👤 {job.customer}</span>
+                                      <span>📍 {job.distance} km</span>
+                                      <span>🕐 {job.date} · {job.time}</span>
+                                      <span className="font-mono text-slate-600 font-semibold">
+                                          {job.price} DH
+                                      </span>
+                                  </div>
+                              </div>
+                      
+                              {/* Actions */}
+                              <div className="flex items-center gap-2 sm:shrink-0">
+                                  <button
+                                      onClick={() => AcceptBooking(job.id, setJobRequests)}
+                                      className="flex-1 sm:flex-none px-3 py-2 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-800 transition-colors flex items-center justify-center gap-1"
+                                  >
+                                      <Check size={12} />
+                                      Accept
+                                  </button>
+                      
+                                  <button
+                                      onClick={() => RejectBooking(job.id, setJobRequests)}
+                                      className="px-3 py-2 rounded-lg border border-slate-200 text-slate-500 text-xs font-medium hover:bg-slate-100 transition-colors"
+                                  >
+                                      <XIcon size={12} />
+                                  </button>
+                              </div>
+                          </div>
+                      ))
+                  )}
+
               </div>
             </div>
 
