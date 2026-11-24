@@ -29,7 +29,6 @@ export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
     }, []);
 
     const completedJobs = allJobs.filter(job => job.status === "COMPLETED").length;    
-    const earningThisWeek = 1.298;
 
 
     const thisMonth = new Date().getMonth();
@@ -74,7 +73,7 @@ export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
             </div>
 
             {/* Earning Chart */}
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <Metric label="This Month" value={earningThisMonth + " DH"}  note={percntChange}/>
               <Metric label="Completed Jobs" value={completedJobs}/>
               <Metric label="Average Earning" value={avgEarn+ " DH"}/>
@@ -104,48 +103,70 @@ export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
 
 
 
-            <div className="grid grid-cols-4 gap-5">
-              
-                <div className="col-span-3 bg-white border border-slate-100 rounded-2xl overflow-hidden">
-                  <div className="p-4 flex justify-between">
-                    <h3 className="font-bold text-sm">Payment History</h3>
-                    <button onClick={() => { setCurrenteNav("jobs");setTab('Completed');}} className="text-xs text-teal-700 font-bold">View all</button> {/*** nzid on click hnaaaaaaaaaaaaa */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+
+              {/* Payment History */}
+              <div className="lg:col-span-3 min-w-0 bg-white border border-slate-100 rounded-2xl overflow-hidden">
+                  <div className="p-4 flex justify-between items-center">
+                      <h3 className="font-bold text-sm">Payment History</h3>
+                      <button
+                          onClick={() => {
+                              setCurrenteNav("jobs");
+                              setTab("Completed");
+                          }}
+                          className="text-xs text-teal-700 font-bold"
+                      >
+                          View all
+                      </button>
                   </div>
-                  <div className="max-h-[350px] overflow-y-auto">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-slate-50 text-slate-400">
-                        <tr>
-                          <th className="p-3">Date</th>
-                          <th>Customer</th>
-                          <th>Service</th>
-                          <th>Amount</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {tx.map(x => (
-                              <tr key={x[0]}>
-                                  {x.slice(1).map((y, i) => (
-                                      <td key={i} className={`p-3 ${i === 3 ? 'font-bold text-slate-800' : 'text-slate-600'}`}>
-                                          {y}
-                                      </td>
-                                  ))}
+                        
+                  <div className="max-h-[350px] overflow-y-auto overflow-x-auto">
+                      <table className="w-full min-w-[550px] text-xs text-left">
+                          <thead className="bg-slate-50 text-slate-400 sticky top-0">
+                              <tr>
+                                  <th className="p-3">Date</th>
+                                  <th>Customer</th>
+                                  <th>Service</th>
+                                  <th>Amount</th>
+                                  <th>Status</th>
                               </tr>
-                          ))}
-                      </tbody>
-                    </table>
+                          </thead>
+                        
+                          <tbody className="divide-y divide-slate-100">
+                              {tx.map(x => (
+                                  <tr key={x[0]}>
+                                      {x.slice(1).map((y, i) => (
+                                          <td
+                                              key={i}
+                                              className={`p-3 whitespace-nowrap ${i === 3? 'font-bold text-slate-800': 'text-slate-600'}`} >
+                                              {y}
+                                          </td>
+                                      ))}
+                                  </tr>
+                              ))}
+                          </tbody>
+                      </table>
                   </div>
               </div>
-
-              <div className="space-y-4">         
-                <div className="bg-amber-700 text-white rounded-2xl p-5">
-                  <p className="text-xs text-amber-100">Total Earnings Over Year</p>
-                  <p className="text-2xl font-bold mt-2">{earningsOverYear.toLocaleString()} DH</p>
-                  <p className="text-[10px] text-amber-200 mt-2">Since January 2026</p>
-                </div>
-              </div>  
-
-            </div>
+                            
+              {/* Total Earnings */}
+              <div className="lg:col-span-1 space-y-4">
+                  <div className="bg-amber-700 text-white rounded-2xl p-5">
+                      <p className="text-xs text-amber-100">
+                          Total Earnings Over Year
+                      </p>
+                            
+                      <p className="text-2xl font-bold mt-2">
+                          {earningsOverYear.toLocaleString()} DH
+                      </p>
+                            
+                      <p className="text-[10px] text-amber-200 mt-2">
+                          Since January 2026
+                      </p>
+                  </div>
+              </div>
+                            
+          </div>
 
 
         </div>
