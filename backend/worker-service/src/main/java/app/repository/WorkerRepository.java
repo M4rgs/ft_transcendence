@@ -25,4 +25,7 @@ public interface WorkerRepository extends JpaRepository<Worker, Long> {
 
                 @Query("SELECT w FROM Worker w WHERE (w.id IN :id)")
                 List<Worker> findByIdIn(@Param("id") List<Long> id);
+
+                @Query("SELECT w FROM Worker w WHERE w.status = 'VERIFIED' ORDER BY w.rating DESC, w.completedJobs DESC")
+                Page<Worker> findTopWorkers(Pageable pageable);
 }

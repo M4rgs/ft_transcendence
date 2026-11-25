@@ -6,6 +6,11 @@ import app.dto.BookingRequest;
 import app.repository.BookingRepository;
 import app.service.JwtService;
 import app.client.BookingClient;
+import app.dto.BookingCustomerResponse;
+import app.dto.BookingWorkerResponse;
+import app.dto.WorkerInfo;
+import app.dto.CustomerInfo;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +38,59 @@ public class BookingController {
         this.bookingRepository = bookingRepository;
         this.bookingClient = bookingClient;
     }
+
+    private BookingCustomerResponse toCustomerResponse(Booking book) {
+
+        WorkerInfo worker = bookingClient.getWorkerInfo(book.getWorkerId());
+
+        return new BookingCustomerResponse(
+            book.getId(),
+            book.getWorkerId(),
+            worker,
+            book.getSelectedService(),
+            book.getStatus(),
+            book.getScheduledAt().toLocalDate(),
+            book.getScheduledAt().toLocalTime(),
+            book.getPrice(),
+            book.getLocation()
+        );
+    }
+    
+    private BookingWorkerResponse toWorkerResponse(Booking book) {
+
+        List<CustomerInfo> customers = bookingClient.getCustomerInfo(List.of(book.getCustomerId()));
+    
+        if (customers.isEmpty())
+            return null;
+    
+        CustomerInfo customer = customers.get(0);
+    
+        return new BookingWorkerResponse(
+            book.getId(),
+            book.getWorkerId(),
+            customer,
+            book.getScheduledAt(),
+            book.getScheduledAt().toLocalDate(),
+            book.getScheduledAt().toLocalTime(),
+            book.getCreatedAt(),
+            book.getCompleted_at(),
+            book.getAccepted_at(),
+            book.getCancelled_at(),
+            book.getService(),
+            book.getUrgency(),
+            book.getSelectedService(),
+            book.getDescription(),
+            book.getAddressType(),
+            book.getLocation(),
+            book.getCancellation_reason(),
+            book.getPrice(),
+            book.getCurrency(),
+            book.getStatus(),
+            book.getReviewRating(),
+            book.getReviewText()
+        );
+    }
+
 
     @PostMapping("/create")
     public ResponseEntity<?> createBooking(@CookieValue(value = "SESSION", required = false) String token, @RequestBody BookingRequest req) {
@@ -103,23 +161,31 @@ public class BookingController {
 
         List<Booking> bookings = bookingRepository.findByWorkerId(workerId);
 
-        return ResponseEntity.ok(bookings);
+        List<BookingWorkerResponse> response = bookings.stream()
+            .map(this::toWorkerResponse)
+            .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/get/customer")
-    public ResponseEntity<?> getBookingBycustomer(@CookieValue(value = "SESSION", required = false) String token) {
+    public ResponseEntity<?> getBookingByCustomer(@CookieValue(value = "SESSION", required = false) String token) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
         if (!"customer".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Only workers can access these bookings");
+            return ResponseEntity.status(403).body("Only customers can access these bookings");
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
 
         List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
 
-        return ResponseEntity.ok(bookings);
+        List<BookingCustomerResponse> response = bookings.stream()
+            .map(this::toCustomerResponse)
+            .toList();
+
+        return ResponseEntity.ok(response);
     }
 
 

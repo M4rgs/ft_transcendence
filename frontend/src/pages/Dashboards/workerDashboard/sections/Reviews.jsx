@@ -50,7 +50,7 @@ export function ReviewsSection({ profile }) {
 
     const reviews = completedReviews.map(job => ({
         id: job.id,
-        customer: `Client #${job.customerId}`,
+        customer: job.customer,
         rating: Number(job.reviewRating),
         text: job.reviewText || "",
         service: job.service,
@@ -89,7 +89,7 @@ export function ReviewsSection({ profile }) {
                 <Metric label="Jobs Completed" value={jobsCompleted} />
             </div>
 
-            <div className="grid grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <div className="bg-white rounded-2xl border border-slate-100 p-5">
                     <h3 className="font-bold text-sm">Rating distribution</h3>
 
@@ -115,7 +115,7 @@ export function ReviewsSection({ profile }) {
                     </div>
                 </div>
 
-                <div className="col-span-2 bg-slate-900 rounded-2xl p-5 text-white">
+                <div className="lg:col-span-2 bg-slate-900 rounded-2xl p-5 text-white">
                     <h3 className="font-bold text-sm">Your Reputation</h3>
 
                     <div className="grid grid-cols-3 gap-4 mt-5">

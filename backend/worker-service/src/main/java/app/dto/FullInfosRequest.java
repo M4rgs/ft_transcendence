@@ -1,6 +1,7 @@
 package app.dto;
 
 import java.util.List;
+import app.entity.Portfolio;
 
 public record FullInfosRequest(Long id,
                                 String firstName,
@@ -21,5 +22,7 @@ public record FullInfosRequest(Long id,
                                 String avatar,
                                 double latitude,
                                 double longitude,
-                                List<SlotDto> availableSlots
+                                List<SlotDto> availableSlots,
+                                List<Portfolio> portfolio
+
 ) {}                            

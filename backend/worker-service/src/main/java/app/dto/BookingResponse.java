@@ -21,6 +21,7 @@ public record BookingResponse(
     String status,
     String urgency,
     Long workerId,
+    CustomerInfo customer,
     String cancellation_reason,
     Double reviewRating,
     String reviewText

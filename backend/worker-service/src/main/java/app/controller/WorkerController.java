@@ -7,7 +7,13 @@ import app.dto.SlotDto;
 import app.dto.GetWorkersByIdsRequest;
 import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
+import app.repository.PortfolioRepository;
 import app.service.JwtService;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -33,11 +39,13 @@ public class WorkerController{
     private final JwtService jwtService;
     private final WorkerRepository workerRepository;
     private final WorkerSlotRepository workerSlotRepository;
+    private final PortfolioRepository portfolioRepository;
 
-    public WorkerController(WorkerRepository workerRepository, JwtService jwtService, WorkerSlotRepository workerSlotRepository) {
+    public WorkerController(WorkerRepository workerRepository, JwtService jwtService, WorkerSlotRepository workerSlotRepository,PortfolioRepository portfolioRepository) {
         this.jwtService = jwtService;
         this.workerRepository = workerRepository;
         this.workerSlotRepository = workerSlotRepository;
+        this.portfolioRepository = portfolioRepository;
     }
 
     @PostMapping("/initialize/{id}")
@@ -89,7 +97,7 @@ public class WorkerController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
 
-        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(), worker.getLastName(),worker.getPhone(), worker.getEmail(),  worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar(), worker.getCreatedAt());
+        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(), worker.getLastName(),worker.getPhone(), worker.getEmail(),  worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar(), worker.getCreatedAt() );
         
 
         return ResponseEntity.ok(infos);
@@ -131,7 +139,8 @@ public class WorkerController{
             worker.getAvatar(),
             worker.getLatitude(),
             worker.getLongitude(),
-            slots
+            slots,
+            portfolioRepository.findByWorkerId(worker.getId())
         ));
     }
 
@@ -195,5 +204,19 @@ public class WorkerController{
     public ResponseEntity<List<Worker>> getWorkersByIds(@RequestBody GetWorkersByIdsRequest request) {
         
         return ResponseEntity.ok(workerRepository.findByIdIn(request.userIds()));
+    }
+
+    @PostMapping("getTopWorkers")
+    public ResponseEntity<?> getTopWorkers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
+
+        if (page < 0 || size <= 0)
+            return ResponseEntity.badRequest().body("Invalid page or size parameters");
+
+        size = Math.min(size, 100);
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Worker> result = workerRepository.findTopWorkers(pageable);
+
+        return ResponseEntity.ok(result);
     }
 }

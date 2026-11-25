@@ -69,25 +69,6 @@ public class JobsController{
 
         List<BookingResponse> bookings = bookingClient.getBookingsByWorker(token);
          return ResponseEntity.ok(bookings);
-        // return ResponseEntity.ok(fillCustomerIntoJobs(bookings));
     }
-    
-    // private List<JobWithCustomer> fillCustomerIntoJobs(List<BookingResponse> bookings) {
-    //     if (bookings.isEmpty())
-    //         return List.of();
 
-    //     List<Long> customerIds = bookings.stream()
-    //         .map(BookingResponse::customerId)
-    //         .distinct()
-    //         .toList();
-
-    //     List<CustomerInfo> customers = customerClient.getCustomersByUserIds(customerIds);
-
-    //     Map<Long, CustomerInfo> customerMap = customers.stream()
-    //         .collect(Collectors.toMap(CustomerInfo::userId, c -> c));
-
-    //     return bookings.stream()
-    //         .map(b -> new JobWithCustomer(b, customerMap.get(b.customerId())))
-    //         .toList();
-    // }
 }
