@@ -16,4 +16,13 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("SELECT b FROM Booking b WHERE b.customerId = :customerId")
     List<Booking> findByCustomerId(Long customerId);
+
+    @Query("""
+        SELECT AVG(b.reviewRating)
+        FROM Booking b
+        WHERE b.workerId = :workerId
+        AND b.status = 'COMPLETED'
+        AND b.reviewRating IS NOT NULL
+    """)
+    Double calculateWorkerRating(@Param("workerId") Long workerId);
 }

@@ -47,4 +47,10 @@ public class BookingClient {
             new ParameterizedTypeReference<List<CustomerInfo>>() {}
         ).getBody();
     }
+
+    public void updateRating(Long workerId, Double rating) {
+        String url = "http://worker-service:8889/api/worker/rating/" + workerId +"?rating=" + rating;
+        restTemplate.getForObject(url, WorkerInfo.class);
+
+    }
 }

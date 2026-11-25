@@ -315,11 +315,24 @@ public class BookingController {
 
         book.setReviewTextCustomer(req.reply());
 
+
         bookingRepository.save(book);
+
+        updateWorkerRating(workerId);
         
         return ResponseEntity.ok("customer replyed succefully !");
 
 
+    }
+
+
+    public void updateWorkerRating(Long workerId) {
+        
+        Double rating = bookingRepository.calculateWorkerRating(workerId);
+
+        rating = rating != null ? Math.round(rating * 10.0) / 10.0 : 0.0;
+
+        bookingClient.updateRating(workerId, rating);
     }
 
 }
