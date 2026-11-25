@@ -99,6 +99,8 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
             setIsSubmitting(true);
             const booking = await createBooking(payload);
             onConfirm?.(booking);
+            window.location.href = "/customerDashboard";
+
         } catch (err) {
             setError(err.message);
         } finally {

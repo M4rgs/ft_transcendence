@@ -24,6 +24,7 @@ public record BookingResponse(
     CustomerInfo customer,
     String cancellation_reason,
     Double reviewRating,
-    String reviewText
+    String reviewText,
+    String reviewTextCustomer
 
 ) {}

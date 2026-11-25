@@ -60,7 +60,7 @@ export default function App() {
         <Route path="reports" element={<AdminReports />} />
         <Route path="platform" element={<AdminPlatform />} />
       </Route>
-      <Route path="booking" element={<Booking/>} />
+      <Route path="booking" element={<AuthRoute triedRole="customer"> < Booking /> </ AuthRoute >} />
       <Route path="workerdashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
