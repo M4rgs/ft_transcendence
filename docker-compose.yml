@@ -127,6 +127,24 @@ services:
     env_file:
       - .env
 
+  chat-service:
+    build: ./backend/chat-service
+    container_name: chat-service
+    depends_on:
+      chat-db:
+        condition: service_healthy
+    restart: always
+    networks:
+      - my-back
+    ports:
+      - "8894:8894"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://chat-db:5432/chat_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_CHAT_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
+
   auth-db:
     image: postgres:17
     environment:
@@ -241,6 +259,25 @@ services:
     volumes:
       - booking_pgdata:/var/lib/postgresql/data
 
+  chat-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: chat_db
+      POSTGRES_USER: ${POSTGRES_CHAT_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5439:5432"
+    networks:
+      - my-back
+    volumes:
+      - chat_pgdata:/var/lib/postgresql/data
+
   frontend:
       build: ./frontend/
       container_name: frontend
@@ -266,3 +303,4 @@ volumes:
   admin_pgdata:
   booking_pgdata:
   moqaf-uploads:
+  chat_pgdata:

@@ -2,6 +2,7 @@ package app.controller;
 
 
 import app.model.UserGrowthResponse;
+import app.model.UserIdentityBatchRequest;
 
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -15,15 +16,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.data.domain.Sort;
 
 import app.model.UserPageResponse;
 import app.model.UserStatsResponse;
 import app.model.UserView;
+import app.model.UserIdentityResponse;
 import app.model.CustomerStatsResponse;
 import app.model.User;
 import app.repository.UserRepository;
+import jakarta.validation.Valid;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -73,6 +78,17 @@ public class UserController {
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<User> result = userRepository.findByFilters(role, banned, search, pageable);
         return UserPageResponse.from(result);
+    }
+
+    @GetMapping("/{id}/identity")
+    public UserIdentityResponse getUserIdentity(@PathVariable Long id) {
+        User user = userRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "User not found"
+            ));
+
+        return UserIdentityResponse.from(user);
     }
 
     @GetMapping("/stats")
@@ -223,5 +239,14 @@ public class UserController {
             suspendedCustomers,
             monthlyGrowthPercentage
         );
+    }
+    @PostMapping("/identities")
+    public List<UserIdentityResponse> getUserIdentities(
+        @Valid @RequestBody UserIdentityBatchRequest request
+    ) {
+        return userRepository.findAllById(request.userIds())
+            .stream()
+            .map(UserIdentityResponse::from)
+            .toList();
     }
 }

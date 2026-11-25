@@ -1,9 +1,11 @@
+import { ChatPanel } from "../../../../components/chat/ChatPanel";
 
-import { useState, useEffect, useRef } from "react";
-export function MessageSection() {
-    return (
-        <>
-        hna messages
-        </>
-    )
+export function MessageSection() 
+{
+  return (
+    <ChatPanel
+      participantLabel="User"
+      theme="worker"
+    />
+  );
 }

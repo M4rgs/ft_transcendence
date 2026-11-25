@@ -5,7 +5,7 @@ spring:
   cloud:
     gateway:
       server:
-        webmvc:
+        webflux:
           routes:
             - id: auth-service
               uri: http://auth-service:8888
@@ -31,3 +31,11 @@ spring:
               uri: http://booking-service:8893
               predicates:
                 - Path=/api/booking/**
+            - id: chat-service
+              uri: http://chat-service:8894
+              predicates:
+                - Path=/api/chat/**
+            - id: chat-websocket
+              uri: ws://chat-service:8894
+              predicates:
+                - Path=/ws-chat/**
