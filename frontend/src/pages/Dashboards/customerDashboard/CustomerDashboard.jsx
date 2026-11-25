@@ -6,7 +6,8 @@ import CustomerSections from "./Customer/CustomerSections";
 import Header from "./Customer/Header";
 import { useNotifications } from "./Notifications/hooks/useNotifications";
 import useCustomerProfile from "./hooks/useCustomerProfile";
-import { BarChart3, Bell, BookOpen, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Search, Settings, Star, User, UsersRound, X, } from "lucide-react";
+import { BarChart3, Bell, BookOpen, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Star, User, UsersRound, X, } from "lucide-react";
+import defaultAvatar from "../../../assets/images/default.jpg";
 
 const navIthem = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -19,7 +20,6 @@ const navIthem = [
     { id: "feedback", label: "Worker Feedback", icon: UsersRound },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "profile", label: "My Profile", icon: User },
-    { id: "settings", label: "Settings", icon: Settings },
     { id: "support", label: "Help & Support", icon: HelpCircle },
 ]
 
@@ -31,7 +31,6 @@ const mobileNavItems = [
   { id: "profile", label: "Profile", icon: User },
 ];
 
-const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250" // fetch form backend 
 
 
 
@@ -55,6 +54,11 @@ export default function CustomerDashboard (){
         loading: profileLoading,
         refetch: refetchProfile,
     } = useCustomerProfile();
+
+    const customerPhoto = customerProfile?.personalInfo?.photo
+        ? `/api/customer/profile/avatar/${customerProfile.personalInfo.photo}`
+        : defaultAvatar;
+
 
     const {
         notifications,
@@ -126,7 +130,7 @@ export default function CustomerDashboard (){
                 <div className="border-t border-slate-100 p-3">
                     <button onClick={() => go("profile")} className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-50 transition">
                         <img
-                            src={customerProfile?.personalInfo?.photo || avatar}
+                            src={customerPhoto}
                             alt="Customer profile"
                             className="h-9 w-9 rounded-full object-cover border border-slate-100"
                         />

@@ -167,7 +167,7 @@ export function WorkerMiniCard({ worker, onOpen, onRemove, navigate }) {
       <div className="flex items-center gap-3">
         <div className="relative">
           <img
-            src={worker.photo}
+            src={worker.avatar}
             alt={worker.name}
             className="h-12 w-12 rounded-xl object-cover"
           />
@@ -203,7 +203,7 @@ export function WorkerMiniCard({ worker, onOpen, onRemove, navigate }) {
             <Trash2 size={13} />
           </Button>
         ) : (
-          <Button primary>Book</Button>
+          <Button onClick={() => window.location.href = `/booking?id=${worker.id}`} primary>Book</Button>
         )}
       </div>
     </div>

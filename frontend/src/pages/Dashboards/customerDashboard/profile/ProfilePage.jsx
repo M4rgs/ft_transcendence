@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Check, Edit3, Settings, ShieldCheck, X, Home, Plus, MapPin, AlertCircle } from "lucide-react";
 import { PageHeader, Button } from "../Customer/DashboardPage";
 import customerService from "../services/customerService";
+import defaultAvatar from "../../../../assets/images/default.jpg";
 
-const defaultAvatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250";
+
+
 
 export function Field({
   label,
@@ -35,18 +37,26 @@ export function Field({
 // Create an independent copy so editing the draft
 // does not directly modify the original data.
 const cloneProfile = (profile) => {
-  if (!profile) return null;
-  return {
-    ...profile,
-    personalInfo: { ...(profile.personalInfo || {}) },
-    addresses: (profile.addresses || []).map((address) => ({ ...address })),
-    preferences: { ...(profile.preferences || {}) },
-    stats: { ...(profile.stats || {}) },
-  };
+  
+    if (!profile) 
+      return null;
+  
+  
+    return {
+      ...profile,
+      personalInfo: { ...(profile.personalInfo || {}) },
+      addresses: (profile.addresses || []).map((address) => ({ ...address })),
+      preferences: { ...(profile.preferences || {}) },
+      stats: { ...(profile.stats || {}) },
+    };
 };
 
 export const calculateProfileCompletion = (profile) => {
-  if (!profile || !profile.personalInfo) return 0;
+
+  if (!profile || !profile.personalInfo) 
+    return 0;
+
+
   const info = profile.personalInfo;
 
   const defaultAddress = profile.addresses?.find(
@@ -70,23 +80,28 @@ export const calculateProfileCompletion = (profile) => {
 };
 
 const formatMemberSince = (date) => {
-  if (!date) return "Not available";
+  
+    if (!date) 
+      return "Not available";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en", {
-    month: "long",
-    year: "numeric",
-  });
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en", {
+      month: "long",
+      year: "numeric",
+    });
 };
 
 function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile, onProfileUpdated }) {
+  
   const [saved, setSaved] = useState(() =>
     cloneProfile(customerProfile)
   );
 
+  
   const [draft, setDraft] = useState(() =>
     cloneProfile(customerProfile)
   );
 
+  
   const [editing, setEditing] = useState(startEditing);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -95,6 +110,11 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
 
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
+
+  const customerPhoto = saved.personalInfo.photo
+    ? `/api/customer/profile/avatar/${saved.personalInfo.photo}`
+    : defaultAvatar;
+
 
   const MAX_ADDRESSES = 3;
   const MAX_PHOTO_SIZE = 2 * 1024 * 1024; // 2 MB
@@ -113,23 +133,27 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
     ) || defaultAddress || draft?.addresses?.[0];
 
   // Sync state whenever customerProfile prop updates from backend
-  useEffect(() => {
-    if (customerProfile) {
-      const cloned = cloneProfile(customerProfile);
-      setSaved(cloned);
-      setDraft(cloned);
-      const defaultAddr = customerProfile.addresses?.find((a) => a.isDefault);
-      setSelectedAddressId(defaultAddr?.id || customerProfile.addresses?.[0]?.id || null);
-    }
-  }, [customerProfile]);
+
+
+    useEffect(() => {
+      if (customerProfile) {
+        const cloned = cloneProfile(customerProfile);
+        setSaved(cloned);
+        setDraft(cloned);
+        const defaultAddr = customerProfile.addresses?.find((a) => a.isDefault);
+        setSelectedAddressId(defaultAddr?.id || customerProfile.addresses?.[0]?.id || null);
+      }
+    }, [customerProfile]);
 
     // Handle a request to open the page directly in edit mode.
     useEffect(() => {
-        if (startEditing) {
-        setEditing(true);
-        onEditingHandled();
-        }
+          if (startEditing) {
+          setEditing(true);
+          onEditingHandled();
+          }
     }, [startEditing, onEditingHandled]);
+
+
 
     // Update personal information.
     const updatePersonalInfo = (key, value) => {
@@ -142,19 +166,25 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         }));
     };
 
+
+
     // Update the currently selected address.
     const updateAddress = (key, value) => {
-        if (!selectedAddress) return;
+        if (!selectedAddress) 
+          return;
 
-            setDraft((current) => ({
-                ...current,
-                addresses: current.addresses.map((address) =>
-                    address.id === selectedAddress.id
-                    ? { ...address, [key]: value }
-                    : address
-                ),
-            }));
+        setDraft((current) => ({
+            ...current,
+            addresses: current.addresses.map((address) =>
+                address.id === selectedAddress.id
+                ? { ...address, [key]: value }
+                : address
+            ),
+        }));
     };
+
+
+
 
     // Update customer preferences.
     const updatePreference = (key, value) => {
@@ -166,6 +196,8 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         },
         }));
     };
+
+
 
     // Add a new address to the draft.
     const addAddress = () => {
@@ -187,6 +219,8 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         setEditing(true);
     };
 
+
+
     // Form validation.
     const errors = {
         firstName: !draft.personalInfo.firstName?.trim()
@@ -202,7 +236,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
 
     // Save changes to backend
     const save = async () => {
-        if (errors.firstName || errors.email) return;
+
+        if (errors.firstName || errors.email) 
+          return;
 
         setSaving(true);
         setErrorMessage("");
@@ -236,10 +272,25 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
             };
 
             const updated = await customerService.updateProfile(payload);
-            const resolved = updated || cloneProfile(draft);
+
+            if (photoFile) {
+                const formData = new FormData();
+                formData.append("file", photoFile);
+
+                await customerService.uploadAvatar(formData);
+            }
+
+            
+            const refreshedProfile = await customerService.getProfile();
+
+            const resolved = refreshedProfile || updated || cloneProfile(draft);
 
             setSaved(cloneProfile(resolved));
             setDraft(cloneProfile(resolved));
+
+            setPhotoFile(null);
+            setPhotoPreview(null);
+
             setEditing(false);
             setSuccess(true);
 
@@ -258,7 +309,11 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
 
     // Discard changes.
     const discardChanges = () => {
+
         setDraft(cloneProfile(saved));
+
+        setPhotoFile(null);
+        setPhotoPreview(null);
 
         const savedDefaultAddress = saved.addresses.find(
         (address) => address.isDefault
@@ -271,6 +326,8 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         setEditing(false);
         setConfirmDiscard(false);
     };
+
+
 
     // Use saved information for the completion indicator.
     const profileCompletion = calculateProfileCompletion(saved);
@@ -356,9 +413,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         }
     };
 
-  if (!saved || !draft) {
-    return null;
-  }
+    if (!saved || !draft) {
+      return null;
+    }
 
   return (
     <div className="space-y-5">
@@ -419,7 +476,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
       <div className="flex flex-col gap-5 rounded-2xl bg-slate-900 p-6 text-white sm:flex-row sm:items-center">
         <div className="relative">
             <img
-                src={photoPreview || saved.personalInfo.photo || defaultAvatar}
+                src={photoPreview || customerPhoto}
                 alt="Customer profile"
                 className="h-24 w-24 rounded-full border-4 border-slate-700 object-cover"
             />
@@ -480,18 +537,18 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
               Profile completion
             </span>
 
-            <b>{profileCompletion}%</b>
+            <b>{saved.profileCompletion}%</b>
           </div>
 
           <div className="mt-2 h-2 rounded-full bg-slate-700">
             <div
               className="h-full rounded-full bg-teal-400 transition-all"
-              style={{ width: `${profileCompletion}%` }}
+              style={{ width: `${saved.profileCompletion}%` }}
             />
           </div>
 
           <p className="mt-2 text-[10px] text-slate-400">
-            {profileCompletion === 100
+            {saved.profileCompletion === 100
               ? "Your profile is complete!"
               : "Complete your profile to help workers serve you better."}
           </p>

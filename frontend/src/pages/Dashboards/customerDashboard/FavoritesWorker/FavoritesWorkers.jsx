@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Search, Filter, Heart } from "lucide-react";
 import { PageHeader, Button, WorkerMiniCard } from "../Customer/DashboardPage";
+import { normalizeWorker } from "../services/workerService";
+import { customerService } from "../services/customerService";
 
 
 
@@ -13,7 +15,11 @@ export default function FavoritesWorkers({ onOpenWorker, favoritesWorkers }) {
   const [search, setSearch] = useState("");
 
   const favoriteWorkers = favoriteRecords
-    .map((favorite) => favorite.worker)
+    .map((favorite) => {
+      const worker = favorite.worker;
+      return worker ? normalizeWorker(worker) : null;
+    })
+    .filter(Boolean)
     .filter(
       (worker) =>
         worker.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -37,10 +43,16 @@ export default function FavoritesWorkers({ onOpenWorker, favoritesWorkers }) {
     });
 
     
-    const removeFavorite = (workerId) => {
-        setFavoriteRecords((current) =>
-        current.filter((favorite) => favorite.workerId !== workerId)
-        );
+    const removeFavorite = async (workerId) => {
+        try {
+          await customerService.removeFavorite(workerId);
+
+            setFavoriteRecords((current) =>
+              current.filter((favorite) => favorite.workerId !== workerId)
+            );
+        } catch (error) {
+          console.error("Failed to remove favorite:", error);
+        }
     };
 
   return (

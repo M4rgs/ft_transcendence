@@ -76,6 +76,8 @@ services:
   customer-service:
     build: ./backend/customer-service
     container_name: customer-service
+    volumes:
+      - customer-uploads:/app/uploads/
     depends_on:
       customer-db:
         condition: service_healthy
@@ -88,6 +90,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://customer-db:5432/customer_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_CUSTOMER_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      UPLOAD_DIR: /app/uploads
+      WORKER_SERVICE_BASE_URL: http://worker-service:8889
+      BOOKING_SERVICE_BASE_URL: http://booking-service:8893
     env_file:
       - .env
   
@@ -266,3 +271,4 @@ volumes:
   admin_pgdata:
   booking_pgdata:
   moqaf-uploads:
+  customer-uploads:
