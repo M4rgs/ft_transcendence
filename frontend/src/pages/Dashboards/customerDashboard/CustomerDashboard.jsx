@@ -1,4 +1,7 @@
-import { useNavigate } from "react-router-dom";
+import {
+    useNavigate,
+    useSearchParams,
+} from "react-router-dom";
 import {useState } from "react";
 import { Logo } from "../../../Home/LandingPage"
 import LocationButton from "./Customer/LocationButton";
@@ -39,7 +42,14 @@ const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5
 
 export default function CustomerDashboard (){
 
-    const [active, setActive] = useState("dashboard");
+    const [searchParams] = useSearchParams();
+    const initialChatRecipientId =
+        searchParams.get("recipientId");
+    const [active, setActive] = useState(
+        searchParams.get("section") === "messages"
+            ? "messages"
+            : "dashboard"
+    );
     const [profileOpen, setProfileOpen] = useState(false);
     const [selectedWorker, setSelectedWorker] = useState(null);
     const [editProfileRequested, setEditProfileRequested] = useState(false);
@@ -157,6 +167,7 @@ export default function CustomerDashboard (){
                         onEditingHandled={() => setEditProfileRequested(false)}
                         onProfileUpdated={refetchProfile}
                         customerProfile={customerProfile}
+                        initialChatRecipientId={initialChatRecipientId}
 
                         notifications={notifications}
                         notificationsLoading={notificationsLoading}
