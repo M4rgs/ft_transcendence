@@ -325,6 +325,38 @@ public class BookingController {
 
     }
 
+    @PatchMapping("/complete")
+    public ResponseEntity<String> acceptWorkerBooking(@RequestParam Long id, @CookieValue(value = "SESSION", required = false) String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Only workers can accept bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+
+        Booking book = bookingRepository.findById(id).orElse(null);
+
+        if (book == null)
+            return ResponseEntity.status(404).body("Booking not found");
+
+        if (!workerId.equals(book.getWorkerId()))
+            return ResponseEntity.status(403).body("You are not authorized to modify this booking");
+
+        if (!"IN-PROGRESS".equals(book.getStatus()))
+            return ResponseEntity.badRequest().body("Only in progress can be completed");
+
+        book.setStatus("COMPLETED");
+        
+        book.setCompleted_at(LocalDateTime.now());
+
+        bookingRepository.save(book);
+
+        updateWorkerRating(workerId);
+
+        return ResponseEntity.ok("Booking completed successfully");
+    }
 
     public void updateWorkerRating(Long workerId) {
         
