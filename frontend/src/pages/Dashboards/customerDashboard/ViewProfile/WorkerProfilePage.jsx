@@ -59,7 +59,9 @@ export default function WorkerProfilePage() {
     };
 
     const handleChat = () => {
-        navigate(`/customer/messages?workerId=${workerId}`);
+        navigate(
+            `/CustomerDashboard?section=messages&recipientId=${workerId}`
+        );
     };
 
     return (

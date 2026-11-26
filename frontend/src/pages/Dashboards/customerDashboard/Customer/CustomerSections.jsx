@@ -13,6 +13,7 @@ import NotificationsPage from "../Notifications/NotificationsPage";
 import ProfilePage from "../profile/ProfilePage";
 import ProfileSkeleton from "../profile/ProfileSkeleton";
 import SupportPage from "../Support/SupportPage";
+import { ChatPanel } from "../../../../components/chat/ChatPanel";
 
 import useCustomerDashboard from "../hooks/useCustomerDashboard";
 import useCustomerBookings from "../hooks/useCustomerBookings";
@@ -330,6 +331,7 @@ export default function CustomerSections({
   markAllAsRead,
   onProfileUpdated,
   customerProfile,
+  initialChatRecipientId,
 }) {
   const [bookingDetail, setBookingDetail] = useState(null);
 
@@ -369,6 +371,14 @@ export default function CustomerSections({
         );
       case "bookings":
         return <BookingsSection navigate={navigate} />;
+      case "messages":
+        return (
+          <ChatPanel
+            participantLabel="User"
+            theme="customer"
+            initialRecipientId={initialChatRecipientId}
+          />
+        );
       case "favorites":
         return <FavoritesSection onOpenWorker={onOpenWorker} />;
       case "reviews":

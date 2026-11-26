@@ -6,6 +6,12 @@ import app.dto.BookingRequest;
 import app.repository.BookingRepository;
 import app.service.JwtService;
 import app.client.BookingClient;
+import app.dto.BookingCustomerResponse;
+import app.dto.BookingWorkerResponse;
+import app.dto.WorkerInfo;
+import app.dto.CustomerInfo;
+import app.dto.WorkerReplyRequest;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,6 +40,60 @@ public class BookingController {
         this.bookingClient = bookingClient;
     }
 
+    private BookingCustomerResponse toCustomerResponse(Booking book) {
+
+        WorkerInfo worker = bookingClient.getWorkerInfo(book.getWorkerId());
+
+        return new BookingCustomerResponse(
+            book.getId(),
+            book.getWorkerId(),
+            worker,
+            book.getSelectedService(),
+            book.getStatus(),
+            book.getScheduledAt().toLocalDate(),
+            book.getScheduledAt().toLocalTime(),
+            book.getPrice(),
+            book.getLocation()
+        );
+    }
+    
+    private BookingWorkerResponse toWorkerResponse(Booking book) {
+
+        List<CustomerInfo> customers = bookingClient.getCustomerInfo(List.of(book.getCustomerId()));
+    
+        if (customers.isEmpty())
+            return null;
+    
+        CustomerInfo customer = customers.get(0);
+    
+        return new BookingWorkerResponse(
+            book.getId(),
+            book.getWorkerId(),
+            customer,
+            book.getScheduledAt(),
+            book.getScheduledAt().toLocalDate(),
+            book.getScheduledAt().toLocalTime(),
+            book.getCreatedAt(),
+            book.getCompleted_at(),
+            book.getAccepted_at(),
+            book.getCancelled_at(),
+            book.getService(),
+            book.getUrgency(),
+            book.getSelectedService(),
+            book.getDescription(),
+            book.getAddressType(),
+            book.getLocation(),
+            book.getCancellation_reason(),
+            book.getPrice(),
+            book.getCurrency(),
+            book.getStatus(),
+            book.getReviewRating(),
+            book.getReviewText(),
+            book.getReviewTextCustomer()
+        );
+    }
+
+
     @PostMapping("/create")
     public ResponseEntity<?> createBooking(@CookieValue(value = "SESSION", required = false) String token, @RequestBody BookingRequest req) {
 
@@ -61,7 +121,12 @@ public class BookingController {
 
         if (!Boolean.TRUE.equals(isSlotAvailable))
             return ResponseEntity.badRequest().body("Selected slot is not available");
+        
+        List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
 
+        if (bookings != null && bookings.stream().anyMatch(b -> b.getWorkerId().equals(req.workerId())))
+            return ResponseEntity.status(403).body("You already booked this worker !");
+    
         Booking book = new Booking();
 
         book.setWorkerId(req.workerId());
@@ -103,23 +168,31 @@ public class BookingController {
 
         List<Booking> bookings = bookingRepository.findByWorkerId(workerId);
 
-        return ResponseEntity.ok(bookings);
+        List<BookingWorkerResponse> response = bookings.stream()
+            .map(this::toWorkerResponse)
+            .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/get/customer")
-    public ResponseEntity<?> getBookingBycustomer(@CookieValue(value = "SESSION", required = false) String token) {
+    public ResponseEntity<?> getBookingByCustomer(@CookieValue(value = "SESSION", required = false) String token) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
         if (!"customer".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Only workers can access these bookings");
+            return ResponseEntity.status(403).body("Only customers can access these bookings");
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
 
         List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
 
-        return ResponseEntity.ok(bookings);
+        List<BookingCustomerResponse> response = bookings.stream()
+            .map(this::toCustomerResponse)
+            .toList();
+
+        return ResponseEntity.ok(response);
     }
 
 
@@ -214,4 +287,52 @@ public class BookingController {
 
         return ResponseEntity.ok("Booking cancelled successfully");
     }
+
+    @PostMapping("/workerReply")
+    public ResponseEntity<String> replyByWorker(@RequestBody WorkerReplyRequest req, @CookieValue(value = "SESSION", required = false) String token) {
+        
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Only workers can accept bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+
+        Booking book = bookingRepository.findById(req.bookingId()).orElse(null);
+
+        if (book == null)
+            return ResponseEntity.status(404).body("Booking not found");
+
+        if (!workerId.equals(book.getWorkerId()))
+            return ResponseEntity.status(403).body("You are not authorized to modify this booking");
+
+        if (book.getReviewTextCustomer() != null)
+            return ResponseEntity.status(403).body("customer already replied !");
+
+        if (req.reply().length() > 30)
+            return ResponseEntity.status(403).body("reply is too long !");
+
+        book.setReviewTextCustomer(req.reply());
+
+
+        bookingRepository.save(book);
+
+        updateWorkerRating(workerId);
+        
+        return ResponseEntity.ok("customer replyed succefully !");
+
+
+    }
+
+
+    public void updateWorkerRating(Long workerId) {
+        
+        Double rating = bookingRepository.calculateWorkerRating(workerId);
+
+        rating = rating != null ? Math.round(rating * 10.0) / 10.0 : 0.0;
+
+        bookingClient.updateRating(workerId, rating);
+    }
+
 }

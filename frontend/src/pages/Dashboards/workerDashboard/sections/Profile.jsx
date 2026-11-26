@@ -161,18 +161,17 @@ export function ProfileSection({profile, setProfile, jobsData}) {
 
                         <div className="grid grid-cols-2 gap-2 mt-3">
                             {portfolio?.map((image, index) => {
-                                const imageUrl = `/api/worker/profile/portfolio/${image.workerId}/${image.imagePath.split('/').pop()}`;
 
                                 return (
                                     <div key={image.id} className="relative w-full aspect-square overflow-hidden rounded-xl border border-slate-300 bg-slate-100 group">
                                         <button
                                             type="button"
-                                            onClick={() => setSelectedPortfolioImage(imageUrl)}
+                                            onClick={() => setSelectedPortfolioImage(image.imagePath)}
                                             className="block h-full w-full"
                                             aria-label={`Open portfolio image ${index + 1}`}
                                         >
                                             <img
-                                                src={imageUrl}
+                                                src={image.imagePath}
                                                 alt={`Portfolio ${index + 1}`}
                                                 className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
                                             />

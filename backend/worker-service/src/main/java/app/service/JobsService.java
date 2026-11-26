@@ -38,6 +38,9 @@ public class JobsService {
             month.put("completed", 0L);
 
             for (BookingResponse booking : bookings) {
+                if (booking == null || booking.scheduledAt() == null)
+                    continue;
+                    
                 if (booking.scheduledAt().getYear() != year ||
                     booking.scheduledAt().getMonthValue() != i)
                     continue;
