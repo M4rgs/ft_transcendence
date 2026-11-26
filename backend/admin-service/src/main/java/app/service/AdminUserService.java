@@ -1,11 +1,16 @@
 package app.service;
 
+import java.util.Map;
 import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import app.dto.AdminCustomerView;
+import app.dto.AdminWorkerView;
 import app.dto.UserGrowthResponse;
 import app.dto.UserView;
 import app.model.AdminActionLog;
@@ -16,11 +21,20 @@ import app.model.UserStatsResponse;
 @Service 
 public class AdminUserService {
 
-    private AuthServiceClient authClient;
-    private AdminActionLogRepository logRepo; 
+    private final AuthServiceClient authClient;
+    private final CustomerServiceClient customerClient;
+    private final WorkerServiceClient workerClient;
+    private final AdminActionLogRepository logRepo;
 
-    public AdminUserService(AuthServiceClient authClient, AdminActionLogRepository logRepo) {
+    public AdminUserService(
+        AuthServiceClient authClient,
+        CustomerServiceClient customerClient,
+        WorkerServiceClient workerClient,
+        AdminActionLogRepository logRepo
+    ) {
         this.authClient = authClient;
+        this.customerClient = customerClient;
+        this.workerClient = workerClient;
         this.logRepo = logRepo;
     }
 
@@ -53,7 +67,52 @@ public class AdminUserService {
 
         if (size > 100)
             size = 100;
-        return authClient.getUsers(role, status, search, page, size);
+        UserPageResponse userPage = authClient.getUsers(
+            role,
+            status,
+            search,
+            page,
+            size
+        );
+
+        List<UserView> users = userPage.data();
+        List<Long> customerIds = users.stream()
+            .filter(user -> "customer".equalsIgnoreCase(user.getRole()))
+            .map(UserView::getId)
+            .toList();
+        List<Long> workerIds = users.stream()
+            .filter(user -> "worker".equalsIgnoreCase(user.getRole()))
+            .map(UserView::getId)
+            .toList();
+
+        Map<Long, AdminCustomerView> customersById = customerIds.isEmpty()
+            ? Map.of()
+            : customerClient.getCustomersByUserIds(customerIds)
+                .customers()
+                .stream()
+                .collect(Collectors.toMap(
+                    AdminCustomerView::userId,
+                    Function.identity()
+                ));
+
+        Map<Long, AdminWorkerView> workersById = workerIds.isEmpty()
+            ? Map.of()
+            : workerClient.getWorkersByIds(workerIds)
+                .stream()
+                .collect(Collectors.toMap(
+                    AdminWorkerView::id,
+                    Function.identity()
+                ));
+
+        for (UserView user : users) {
+            if ("customer".equalsIgnoreCase(user.getRole())) {
+                user.setCustomerDetails(customersById.get(user.getId()));
+            } else if ("worker".equalsIgnoreCase(user.getRole())) {
+                user.setWorkerDetails(workersById.get(user.getId()));
+            }
+        }
+
+        return userPage;
     }
 
     public UserView banUser(Long adminId, Long userId)

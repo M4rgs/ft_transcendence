@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye, UserCog, X } from 'lucide-react';
+import { ChevronDown, Eye, Rows3, Search, UserCog, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const mapCustomer = (customer) => {
@@ -218,26 +218,62 @@ const AdminCustomers = () => {
 
 
       {/* ── Table Filter Strip ── */}
-      <div className="flex w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <input
-          type="text"
-          placeholder="Search users..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-[#f4f5f8] px-4 py-2 text-xs shadow-2xs focus:border-teal-600 focus:outline-none sm:flex-1"
-        />
-        <select
-          value={size}
-          onChange={(event) => {
-            setSize(Number(event.target.value));
-            setPage(0);
-          }}
-          className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl text-slate-500 focus:outline-none"
-        >
-          <option value={5}>5 per page</option>
-          <option value={10}>10 per page</option>
-          <option value={20}>20 per page</option>
-        </select>
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        <label className="relative block min-w-0 flex-1 sm:max-w-sm">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            type="search"
+            placeholder="Search this page by name, city, or email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search customers on this page"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/10"
+          />
+        </label>
+
+        <div className="flex w-full items-center justify-between gap-5 sm:w-auto sm:border-l sm:border-slate-100 sm:pl-5">
+          <div className="text-right">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Results
+            </p>
+            <p className="mt-1 text-sm font-semibold text-slate-700">
+              {searchQuery.trim()
+                ? `${filteredCustomers.length} of ${customers.length} on this page`
+                : `${totalElements} ${totalElements === 1 ? 'customer' : 'customers'}`}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+            <Rows3 size={15} className="text-slate-400" />
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                Rows
+              </p>
+              <div className="relative">
+                <select
+                  value={size}
+                  onChange={(event) => {
+                    setSize(Number(event.target.value));
+                    setPage(0);
+                  }}
+                  className="appearance-none bg-transparent pr-5 text-xs font-semibold text-slate-700 outline-none"
+                  aria-label="Customers per page"
+                >
+                  <option value={5}>5</option>
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── Main Data View Area Table ── */}

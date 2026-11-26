@@ -1,19 +1,190 @@
 import { useState, useEffect } from 'react';
-import { Eye, XIcon, Check, MoreHorizontal } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Eye,
+  ListFilter,
+  Rows3,
+  Search,
+  XIcon
+} from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 
 
-const mapUserData = (Users) => ({
-  id: Users.id,
-  email: Users.email,
-  phone: Users.phone,
-  role: Users.role,
-  isBanned: Users.isBanned,
-  isVerified: Users.isVerified,
-  createdAt: Users.createdAt,
+const getUserDisplayName = (user) => {
+  const profile = user.role?.toLowerCase() === 'customer'
+    ? user.customerDetails?.personalInfo
+    : user.role?.toLowerCase() === 'worker'
+      ? user.workerDetails
+      : null;
+  const name = [profile?.firstName, profile?.lastName]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
 
-});
+  return name || user.email || `User #${user.id}`;
+};
+
+const UserDetailsModal = ({ user, onClose }) => {
+  if (!user) return null;
+
+  const isCustomer = user.role?.toLowerCase() === 'customer';
+  const customer = user.customerDetails;
+  const worker = user.workerDetails;
+  const customerProfile = customer?.personalInfo;
+  const defaultAddress = customer?.addresses?.find((address) => address.isDefault)
+    ?? customer?.addresses?.[0];
+  const displayName = getUserDisplayName(user);
+  const nameInitials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+  const profileImage = isCustomer ? customerProfile?.photo : worker?.avatar;
+  const profileSubtitle = isCustomer
+    ? [user.email, defaultAddress?.city].filter(Boolean).join(' • ')
+    : user.role?.toLowerCase() === 'worker'
+      ? [worker?.profession, worker?.location].filter(Boolean).join(' • ')
+      : user.email;
+  const verificationStatus = isCustomer
+    ? customerProfile?.verified ? 'Verified' : 'Unverified'
+    : user.role?.toLowerCase() === 'worker'
+      ? worker?.verified ?? 'Unknown'
+      : user.verified ? 'Verified' : 'Unverified';
+  const details = isCustomer
+    ? [
+        ['Preferred language', customerProfile?.preferredLanguage],
+        ['Member since', customerProfile?.memberSince],
+        ['City', defaultAddress?.city],
+        ['Address', [defaultAddress?.neighborhood, defaultAddress?.street].filter(Boolean).join(', ')],
+        ['Total bookings', customer?.statsInfo?.totalBookings],
+        ['Completed bookings', customer?.statsInfo?.completedBookings],
+        ['Cancelled bookings', customer?.statsInfo?.cancelledBookings],
+        ['Total spending', customer?.statsInfo?.totalSpending != null
+          ? `${customer.statsInfo.totalSpending} ${customer.statsInfo.currency ?? ''}`.trim()
+          : null],
+        ['Favorites', customer?.statsInfo?.favorites],
+        ['Reviews', customer?.statsInfo?.reviews],
+        ['Profile completion', customer?.profileCompletion != null
+          ? `${customer.profileCompletion}%`
+          : null],
+      ]
+    : user.role?.toLowerCase() === 'worker'
+      ? [
+          ['Profession', worker?.profession],
+          ['Location', worker?.location],
+          ['Experience', worker?.experience != null ? `${worker.experience} years` : null],
+          ['Rating', worker?.rating],
+          ['Completed jobs', worker?.completedJobs],
+          ['Verification', worker?.verified],
+          ['Availability', worker?.available == null ? null : worker.available ? 'Available' : 'Unavailable'],
+          ['Skills', worker?.primarySkills],
+          ['Joined', worker?.createdAt],
+        ]
+      : [];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+      onClick={onClose}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="user-details-title"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between border-b border-slate-100 p-6">
+          <div className="flex min-w-0 items-center gap-4">
+            {profileImage ? (
+              <img
+                src={profileImage}
+                alt={displayName}
+                className="h-14 w-14 shrink-0 rounded-2xl bg-slate-100 object-cover"
+              />
+            ) : (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-sm font-bold text-teal-700">
+                {nameInitials || 'U'}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-xs font-semibold capitalize text-teal-600">
+                {user.role} profile
+              </p>
+              <h2 id="user-details-title" className="mt-0.5 truncate text-xl font-bold text-slate-900">
+                {displayName}
+              </h2>
+              <p className="mt-1 truncate text-xs text-slate-400">
+                {profileSubtitle || '—'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close user profile"
+            className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          >
+            <XIcon size={18} />
+          </button>
+        </div>
+
+        <div className="space-y-6 p-4 sm:p-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {[
+              ['Email', user.email],
+              ['Phone', user.phone ?? customerProfile?.phone ?? worker?.phone],
+              ['Account created', user.createdAt ? new Date(user.createdAt).toLocaleDateString() : null],
+              ...details,
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {label}
+                </p>
+                <p className="mt-1.5 break-words text-sm font-semibold text-slate-700">
+                  {value === null || value === undefined || value === '' ? '—' : value}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Account status
+              </p>
+              <p className={`mt-1 text-sm font-bold ${user.banned ? 'text-red-600' : 'text-slate-800'}`}>
+                {user.banned ? 'Suspended' : 'Active'}
+              </p>
+            </div>
+            <div className="mx-2 h-9 w-px bg-slate-200" />
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Verification
+              </p>
+              <p className="mt-1 text-sm font-bold text-slate-800">
+                {verificationStatus}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end p-4 pt-0 sm:p-6 sm:pt-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+          >
+            Close
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+};
 
 
 const mapUserstats = (apiUser) => ({
@@ -93,6 +264,7 @@ const AdminUsers = () => {
   const [actionUserId, setActionUserId] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedUser, setSelectedUser] = useState(null);
 
     const handleTabChange = (tab) => {
     setActiveTab(tab);
@@ -261,30 +433,95 @@ const AdminUsers = () => {
       <TabNavigation activeTab={activeTab} onTabChange={handleTabChange}/>
 
       {/* ── Table Filter Strip ── */}
-      <div className="flex w-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:flex-row sm:items-center">
-        <input
-          type="text"
-          placeholder="Search users..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-[#f4f5f8] px-4 py-2 text-xs shadow-2xs focus:border-teal-600 focus:outline-none sm:flex-1"
-        />
-        <select
-          value={status}
-          onChange={(e) => {
-            setstatus(e.target.value);
-            setPage(0);
-          
-            if (activeTab === 'Suspended') {
-              setActiveTab('All');
-            }
-          }}
-          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 focus:outline-none sm:w-auto"
-        >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="banned">Suspended</option>
-        </select>
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          <label className="relative block min-w-0 flex-1 sm:max-w-sm">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              placeholder="Search users..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search users"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/10"
+            />
+          </label>
+
+          <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
+              <ListFilter size={16} />
+            </div>
+            <div>
+              <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                Account status
+              </p>
+              <div className="relative">
+                <select
+                  value={status}
+                  onChange={(e) => {
+                    setstatus(e.target.value);
+                    setPage(0);
+
+                    if (activeTab === 'Suspended') {
+                      setActiveTab('All');
+                    }
+                  }}
+                  className="min-w-32 appearance-none bg-transparent pr-6 text-xs font-semibold text-slate-700 outline-none"
+                >
+                  <option value="">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="banned">Suspended</option>
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex w-full items-center justify-between gap-5 sm:w-auto sm:border-l sm:border-slate-100 sm:pl-5">
+          <div className="text-right">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Results
+            </p>
+            <p className="mt-1 text-sm font-semibold text-slate-700">
+              {totalUsers} {totalUsers === 1 ? 'user' : 'users'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+            <Rows3 size={15} className="text-slate-400" />
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                Rows
+              </p>
+              <div className="relative">
+                <select
+                  value={size}
+                  onChange={(e) => {
+                    setSize(Number(e.target.value));
+                    setPage(0);
+                  }}
+                  className="appearance-none bg-transparent pr-5 text-xs font-semibold text-slate-700 outline-none"
+                  aria-label="Users per page"
+                >
+                  <option value={2}>2</option>
+                  <option value={5}>5</option>
+                  <option value={10}>10</option>
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
         {actionError && (
@@ -314,6 +551,13 @@ const AdminUsers = () => {
         {usersData.length > 0 ? (
           usersData.map((user) => {
             const status = user.banned ? 'Suspended' : 'Active';
+            const displayName = getUserDisplayName(user);
+            const location = user.role?.toLowerCase() === 'worker'
+              ? user.workerDetails?.location
+              : user.role?.toLowerCase() === 'customer'
+                ? user.customerDetails?.addresses?.find((address) => address.isDefault)?.city
+                  ?? user.customerDetails?.addresses?.[0]?.city
+                : null;
 
             return (
               <tr
@@ -323,10 +567,10 @@ const AdminUsers = () => {
                 <td className="p-4 pl-6">
                   <div>
                     <p className="font-bold text-slate-800">
-                      {user.email ?? '—'}
+                      {displayName}
                     </p>
                     <p className="text-[10px] text-slate-400 mt-0.5">
-                      {user.email}
+                      {user.email ?? '—'}
                     </p>
                   </div>
                 </td>
@@ -337,7 +581,7 @@ const AdminUsers = () => {
                 <td className="p-4 align-middle tabular-nums text-slate-500">
                   {user.phone ?? '—'}
                 </td>
-                <td className="p-4 align-middle text-slate-600">—</td>
+                <td className="p-4 align-middle text-slate-600">{location || '—'}</td>
                 <td className="p-4 align-middle text-slate-500">
                   {user.createdAt
                     ? new Date(user.createdAt).toLocaleDateString()
@@ -360,8 +604,9 @@ const AdminUsers = () => {
                   <div className="flex justify-end gap-0.5 text-slate-400">
                     <button
                       type="button"
+                      onClick={() => setSelectedUser(user)}
                       className="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors"
-                      aria-label={`View ${user.email}`}
+                      aria-label={`View ${displayName}`}
                     >
                       <Eye size={15} />
                     </button>
@@ -395,20 +640,15 @@ const AdminUsers = () => {
   )}
       </div>
 
+      <UserDetailsModal
+        user={selectedUser}
+        onClose={() => setSelectedUser(null)}
+      />
+
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <p className="text-xs text-slate-500">
       Page {page + 1} of {totalPages || 1}
     </p>
-    <select
-      value={size}
-      onChange={(e) => {setSize(Number(e.target.value));
-      setPage(0);}}
-    className="px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg"
-  >
-    <option value={2}>2 per page</option>
-    <option value={5}>5 per page</option>
-    <option value={10}>10 per page</option>
-  </select>
     <div className="flex justify-between gap-2 sm:justify-start">
       <button
         type="button"

@@ -73,6 +73,7 @@ const AdminVerification = () => {
   const [error, setError] = useState(null);
 
   const [page, setPage] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const pageSize = 10;
 
@@ -104,6 +105,13 @@ const AdminVerification = () => {
         const data = await response.json();
         const mappedUsers = data.content.map(mapUser);
 
+        // If the last worker on this page was reviewed, the current page may
+        // no longer exist. Move back one page so the next pending batch loads.
+        if (mappedUsers.length === 0 && page > 0 && page >= data.totalPages) {
+          setPage(Math.max(0, data.totalPages - 1));
+          return;
+        }
+
         setUsers(mappedUsers);
         setTotalPages(data.totalPages);
         setSelectedUserId(mappedUsers[0]?.id ?? null);
@@ -117,7 +125,7 @@ const AdminVerification = () => {
     };
 
     loadWorkers();
-  }, [page]);
+  }, [page, refreshKey]);
 
   useEffect(() => {
     const loadStats = async () => {
@@ -175,6 +183,7 @@ const AdminVerification = () => {
         throw new Error(message);
       }
 
+      const isLastWorkerOnPage = users.length === 1;
       setUsers((current) =>
         current.filter((worker) => worker.id !== id)
       );
@@ -184,6 +193,9 @@ const AdminVerification = () => {
         verifiedWorkers: current.verifiedWorkers + 1
       }));
       setReviewerNote('');
+      if (isLastWorkerOnPage) {
+        setRefreshKey((current) => current + 1);
+      }
     } catch (error) {
       setActionError(error.message);
     } finally {
@@ -227,6 +239,7 @@ const handleReject = async (id) => {
       throw new Error(message);
     }
 
+    const isLastWorkerOnPage = users.length === 1;
     setUsers((current) =>
       current.filter((worker) => worker.id !== id)
     );
@@ -236,6 +249,9 @@ const handleReject = async (id) => {
       rejectedWorkers: current.rejectedWorkers + 1
     }));
     setReviewerNote('');
+    if (isLastWorkerOnPage) {
+      setRefreshKey((current) => current + 1);
+    }
   } catch (error) {
     setActionError(error.message);
   } finally {
@@ -246,10 +262,9 @@ const handleReject = async (id) => {
   const selectedUser = users.find(u => u.id === selectedUserId) || users[0];
   if (loading) return <div className="p-4 sm:p-8">Loading...</div>;
   if (error)   return <div className="p-4 sm:p-8">Error: {error}</div>;
-  if (!selectedUser) return <div className="p-4 sm:p-8">No pending verifications</div>;
 
   return (
-    <div className="min-h-screen space-y-4 bg-[#f8fafc] p-4 font-sans sm:space-y-6 sm:p-8">
+    <div className="min-h-screen space-y-4 bg-[#f8fafc] p-4 font-sans sm:space-y-6 sm:p-8 lg:flex lg:h-[calc(100vh-4rem)] lg:min-h-0 lg:flex-col lg:overflow-hidden">
 
       {/* ── Stat Cards Layout ── */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
@@ -295,43 +310,58 @@ const handleReject = async (id) => {
         </p>
       )}
 
-      {/* ── Main Content Area (Split Grid) ── */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
+      {!selectedUser ? (
+        <div className="rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <CircleCheck size={24} />
+          </div>
+          <h2 className="mt-4 text-base font-semibold text-slate-900">
+            No pending verifications
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            There are no workers waiting for review right now.
+          </p>
+        </div>
+      ) : (
+      /* ── Main Content Area (Split Grid) ── */
+      <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-1 lg:items-stretch lg:gap-6">
         
         {/* Left List Section */}
-        <div className="lg:col-span-5 space-y-3">
-          {users.map((user) => {
-            const isSelected = user.id === selectedUserId;
-            return (
-              <div
-                key={user.id}
-                onClick={() => setSelectedUserId(user.id)}
-                className={`flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all duration-150 ${
-                  isSelected
-                    ? 'bg-white border-2 border-emerald-500 shadow-sm'
-                    : 'bg-white border border-slate-100 hover:border-slate-200 shadow-sm'
-                }`}
-              >
-                <div className="flex items-center gap-3.5">
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    className="w-12 h-12 rounded-xl object-cover"
-                  />
-                  <div>
-                    <h3 className="font-semibold text-slate-900 text-sm leading-tight">{user.name}</h3>
-                    <p className="text-xs font-medium text-emerald-600 mt-0.5">
-                      {user.role} <span className="text-slate-300 mx-0.5">•</span> {user.location}
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-1">{user.timeAgo}</p>
+        <div className="lg:col-span-5 lg:flex lg:h-full lg:min-h-0 lg:flex-col">
+          <div className="space-y-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
+            {users.map((user) => {
+              const isSelected = user.id === selectedUserId;
+              return (
+                <div
+                  key={user.id}
+                  onClick={() => setSelectedUserId(user.id)}
+                  className={`flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all duration-150 ${
+                    isSelected
+                      ? 'bg-white border-2 border-emerald-500 shadow-sm'
+                      : 'bg-white border border-slate-100 hover:border-slate-200 shadow-sm'
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="w-12 h-12 rounded-xl object-cover"
+                    />
+                    <div>
+                      <h3 className="font-semibold text-slate-900 text-sm leading-tight">{user.name}</h3>
+                      <p className="text-xs font-medium text-emerald-600 mt-0.5">
+                        {user.role} <span className="text-slate-300 mx-0.5">•</span> {user.location}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-1">{user.timeAgo}</p>
+                    </div>
                   </div>
+                  <ChevronRight className="w-4 h-4 text-slate-300" />
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-300" />
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
             {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-3">
+            <div className="flex items-center justify-between bg-[#f8fafc] pt-3 lg:shrink-0">
               <button
                 type="button"
                 disabled={page === 0}
@@ -449,6 +479,7 @@ const handleReject = async (id) => {
         </div>
 
       </div>
+      )}
 
     </div>
   );

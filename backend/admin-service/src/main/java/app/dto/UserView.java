@@ -9,6 +9,8 @@ public class UserView {
     private boolean isVerified;
     private boolean isBanned;
     private LocalDateTime createdAt; 
+    private AdminCustomerView customerDetails;
+    private AdminWorkerView workerDetails;
 
     public UserView() {} 
 
@@ -32,5 +34,15 @@ public class UserView {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public AdminCustomerView getCustomerDetails() { return customerDetails; }
+    public void setCustomerDetails(AdminCustomerView customerDetails) {
+        this.customerDetails = customerDetails;
+    }
+
+    public AdminWorkerView getWorkerDetails() { return workerDetails; }
+    public void setWorkerDetails(AdminWorkerView workerDetails) {
+        this.workerDetails = workerDetails;
+    }
 
 }
