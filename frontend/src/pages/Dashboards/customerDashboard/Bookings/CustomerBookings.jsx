@@ -25,24 +25,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
         "In progress",
         "Completed",
         "Cancelled",
-        "Disputed",
     ];
-
-    // const visible = demoBookings.filter((booking) =>{
-    //     const matchesSearch = `${booking.worker.name} ${booking.worker.profession} ${booking.service}`
-    //     .toLowerCase()
-    //     .includes(search.toLowerCase());
-
-    //     const matchesTab =
-    //     tab === "All" ||
-    //     (tab === "Requested" && booking.status === "pending") ||
-    //     (tab === "Upcoming" &&
-    //         ["accepted", "arriving"].includes(booking.status)) ||
-    //     (tab === "In Progress" && booking.status === "in-progress") ||
-    //     booking.status === tab.toLowerCase();
-
-    //     return matchesSearch && matchesTab;
-    // })
 
     const visible = demoBookings.filter((booking) => {
         const matchesSearch = `${booking.worker.name} ${booking.worker.profession} ${booking.service}`
@@ -51,11 +34,11 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
         const matchesTab =
             tab === "All" ||
-            (tab === "Requested" && booking.status === "pending") ||
+            (tab === "Requested" && booking.status === "NEW-REQUEST") ||
             (tab === "Upcoming" &&
             ["accepted", "arriving"].includes(booking.status)) ||
-            (tab === "In progress" && booking.status === "in-progress") ||
-            booking.status === tab.toLowerCase();
+            (tab === "In progress" && booking.status === "IN-PROGRESS") ||
+            booking.status.toLowerCase() === tab.toLowerCase();
 
         const bookingDate = new Date(booking.date);
 
@@ -128,7 +111,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
                             {/* Worker & service */}
                             <div className="flex min-w-0 items-center gap-3">
                                 <img
-                                    src={booking.worker.photo}
+                                    src={booking.worker.avatar}
                                     alt=""
                                     className="h-11 w-11 shrink-0 rounded-xl object-cover"
                                 />
@@ -248,7 +231,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                             <div className="border-t border-slate-100 pt-3">
                                 <button
-                                    onClick={() => setDetail(booking)}
+                                    onClick={() => setDetail(booking.id)}
                                     className="text-xs font-bold !text-teal-700"
                                 >
                                     View Booking

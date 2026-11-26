@@ -17,15 +17,23 @@ export const customerService = {
     return response.data;
   },
 
+  uploadAvatar: async (formData) => {
+    const response = await apiClient.post(API_ENDPOINTS.CUSTOMER.AVATAR,
+      formData
+    );
+
+    return response.data;
+  },
+
   getFavorites: async () => {
     const response = await apiClient.get(API_ENDPOINTS.CUSTOMER.FAVORITES);
     return response.data;
   },
 
   addFavorite: async (workerId) => {
-    const response = await apiClient.post(API_ENDPOINTS.CUSTOMER.FAVORITES, {
-      workerId,
-    });
+    const response = await apiClient.post(
+      API_ENDPOINTS.CUSTOMER.FAVORITE_BY_WORKER_ID(workerId)
+    );
     return response.data;
   },
 

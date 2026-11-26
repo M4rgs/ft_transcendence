@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import customerService from "../services/customerService";
 
-export function useCustomerFavorites(
-  initialFavorites = { favorites: [], totalFavorites: 0 }
-) {
-  const [favoritesWorkers, setFavoritesWorkers] = useState(initialFavorites);
+export function useCustomerFavorites() {
+  const [favoritesWorkers, setFavoritesWorkers] = useState({
+    favorites: [],
+    totalFavorites: 0,
+  });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -15,26 +17,28 @@ export function useCustomerFavorites(
       .getFavorites()
       .then((data) => {
         if (!isMounted || !data) return;
-        if (Array.isArray(data)) {
-          setFavoritesWorkers({
-            favorites: data,
-            totalFavorites: data.length,
-          });
-        } else if (data.favorites) {
-          setFavoritesWorkers(data);
-        }
+
+        setFavoritesWorkers({
+          favorites: data.favorites || [],
+          totalFavorites: data.totalFavorites || 0,
+        });
+
         setError(null);
       })
       .catch((err) => {
         if (!isMounted) return;
-        console.warn(
-          "Backend favorites API not available, using fallback data:",
-          err.message
-        );
+
+        // console.error("Failed to load favorites:", err);
         setError(err);
+
+        setFavoritesWorkers({
+          favorites: [],
+          totalFavorites: 0,
+        });
       })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        if (isMounted) 
+          setLoading(false);
       });
 
     return () => {

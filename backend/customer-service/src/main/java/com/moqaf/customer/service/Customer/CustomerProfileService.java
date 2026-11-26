@@ -44,7 +44,8 @@ public class CustomerProfileService {
             customerAddressesRepository.findByCustomer_CustomerId(customerId);
 
         CustomerPreferences preferences =
-            customerPreferencesRepository.findByCustomerId(customerId);
+            customerPreferencesRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new IllegalStateException("Customer preferences not found"));
 
         if (preferences == null) {
             preferences = new CustomerPreferences();
@@ -136,23 +137,43 @@ public class CustomerProfileService {
     public int calculateProfileCompletion(Customer customer, List<CustomerAddresses> addresses, CustomerPreferences preferences ){
         
         
-        int completion = 40; 
+        int completion = 0;
+
+        // Personal information: 40%
+        if (customer.getFirstName() != null &&
+            !customer.getFirstName().isBlank()) {
+            completion += 10;
+        }
+
+        if (customer.getLastName() != null &&
+            !customer.getLastName().isBlank()) {
+            completion += 10;
+        }
 
         if (customer.getPhoneNumber() != null &&
             !customer.getPhoneNumber().isBlank()) {
-            completion += 20;
+            completion += 15;
         }
 
+        if (customer.getPreferredLanguage() != null &&
+            !customer.getPreferredLanguage().isBlank()) {
+            completion += 5;
+        }
+
+        // Profile photo: 15%
+        if (customer.getPhoto() != null &&
+            !customer.getPhoto().isBlank()) {
+            completion += 15;
+        }
+
+        // Addresses: 20%
         if (addresses != null && !addresses.isEmpty()) {
             completion += 20;
         }
 
-        if (customer.getPhoto() != null && !customer.getPhoto().isBlank()) {
-            completion += 10;
-        }
-
+        // Preferences: 15%
         if (preferences != null) {
-            completion += 10;
+            completion += 15;
         }
 
         return completion;

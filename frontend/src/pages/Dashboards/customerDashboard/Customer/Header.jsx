@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import {Search, Bell, ChevronDown, User, Edit3, BookOpen, BarChart3, LogOut,  Settings, HelpCircle, FastForward} from "lucide-react";
+import {Search, Bell, ChevronDown, User, Heart,  Edit3, BookOpen, BarChart3, LogOut,  Settings, HelpCircle, FastForward} from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Logo } from "../../../../Home/LandingPage";
-import { useNotifications } from "../Notifications/hooks/useNotifications";
+// import { useNotifications } from "../Notifications/hooks/useNotifications";
+import defaultAvatar from "../../../../assets/images/default.jpg";
 
 
-const avatar = "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250"
 
 
 export default function Header ({ go, unreadCount, customerProfile }){
@@ -19,6 +19,11 @@ export default function Header ({ go, unreadCount, customerProfile }){
     const navigate = useNavigate();
     const menuRef = useRef(null);
 
+
+
+    const customerPhoto = customerProfile?.personalInfo?.photo
+            ? `/api/customer/profile/avatar/${customerProfile.personalInfo.photo}`
+            : defaultAvatar;
     
     // const badge = id === "messages" ?  unreadMessageCount == 0 ? "" : unreadMessageCount : id === "notifications" ? unreadCount == 0 ? "" : unreadCount  : "";
 
@@ -102,7 +107,7 @@ export default function Header ({ go, unreadCount, customerProfile }){
                         className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50 transition"
                     >
                         <img
-                            src={customerProfile?.personalInfo?.photo || avatar}
+                            src={customerPhoto}
                             alt="Customer profile"
                             className="h-8 w-8 rounded-full object-cover border border-slate-100"
                         />
@@ -115,7 +120,7 @@ export default function Header ({ go, unreadCount, customerProfile }){
                             <div className="border-b border-slate-100 p-4">
                                 <div className="flex gap-3">
                                     <img
-                                        src={customerProfile?.personalInfo?.photo || avatar}
+                                        src={customerPhoto}
                                         alt="Profile"
                                         className="h-12 w-12 rounded-full object-cover border border-slate-100"
                                     />
@@ -153,7 +158,7 @@ export default function Header ({ go, unreadCount, customerProfile }){
                                     ["Edit Profile", "profile", Edit3],
                                     ["My Bookings", "bookings", BookOpen],
                                     ["Spending & Activity", "spending", BarChart3],
-                                    ["Settings", "settings", Settings],
+                                    ["favorites", "favorites", Heart],
                                     ["Help & Support", "support", HelpCircle],
                                 ].map(([label, page, Icon]) => (
                                     <button

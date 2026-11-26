@@ -82,9 +82,22 @@ public class GlobalExceptionHandler {
 
     }
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<ApiError> handleResponseStatus(
+        org.springframework.web.server.ResponseStatusException ex,
+        HttpServletRequest request
+    ) {
+        return buildResponse(
+            HttpStatus.valueOf(ex.getStatusCode().value()),
+            ex.getReason() != null ? ex.getReason() : ex.getMessage(),
+            request.getRequestURI(),
+            null
+        );
+    }
+
     @ExceptionHandler(Exception.class)
     public  ResponseEntity<ApiError> handleException(Exception ex, HttpServletRequest req){
-
+        ex.printStackTrace();
         return buildResponse(
             HttpStatus.INTERNAL_SERVER_ERROR,
             "An unexpected error occurred",

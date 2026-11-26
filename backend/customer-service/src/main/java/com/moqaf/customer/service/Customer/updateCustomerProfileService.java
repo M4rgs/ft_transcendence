@@ -72,11 +72,14 @@ public class updateCustomerProfileService {
         List<CustomerAddresses> addresses =
             customerAddressesRepository.findByCustomer_CustomerId(customerId);
 
-        CustomerPreferences preferences =
-            customerPreferencesRepository.findById(customerId)
-                .orElseThrow(() ->
-                    new IllegalStateException("Customer preferences not found")
-                );
+         CustomerPreferences preferences =
+            customerPreferencesRepository.findByCustomerId(customerId)
+            .orElseThrow(() -> new IllegalStateException("Customer preferences not found")
+        );
+
+        if (preferences == null) {
+            throw new IllegalStateException("Customer preferences not found");
+        }
 
         customer.setProfileCompletion(
             customerProfileService.calculateProfileCompletion(customer, addresses, preferences)
@@ -92,9 +95,12 @@ public class updateCustomerProfileService {
     private void updatePreferences( Long customerId, UpdateCustomerProfileRequest.PreferencesRequest req ) {
         
         CustomerPreferences preferences =
-            customerPreferencesRepository.findById(customerId)
-                .orElseThrow(() ->
-                    new IllegalStateException("Customer preferences not found"));
+            customerPreferencesRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new IllegalStateException("Customer preferences not found"));
+        
+        if (preferences == null) {
+            throw new IllegalStateException("Customer preferences not found");
+        }
 
         preferences.setEmailNotifications(req.emailNotifications());
         preferences.setBookingReminders(req.bookingReminders());

@@ -1,16 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { worker as mockWorkers } from "../data/mockData";
 import { workerService } from "../services/workerService";
 import Wunavailable from "./Wunavailable";
 import WorkerProfile from "./WorkerProfile";
 
 export default function WorkerProfilePage() {
     const { workerId } = useParams();
-    const navigate = useNavigate();
     const [worker, setWorker] = useState(null);
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
 
     useEffect(() => {
         let isMounted = true;

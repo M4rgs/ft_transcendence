@@ -23,7 +23,8 @@ import workerService from "../services/workerService";
 import reviewService from "../services/reviewService";
 import paymentService from "../services/paymentService";
 import customerService from "../services/customerService";
-import {worker, bookings , demoBookings , favoritesWorkers, reviews, spendingData, feedbackData} from "../data/mockData"
+// remove the following import if you have a real backend
+import {worker,  bookings , demoBookings , reviews, spendingData, feedbackData} from "../data/mockData"
 
 
 
@@ -108,10 +109,44 @@ function MapSection({ onOpenWorker, userLocation, cityName }) {
 }
 
 function BookingsSection({ navigate }) {
-  const { worker: workersList, demoBookings: dBList } = useCustomerBookings(
-    worker,
-    demoBookings
-  );
+
+  const {
+    worker: workersList, 
+    demoBookings: dBList,
+    loading,
+    error, 
+    } = useCustomerBookings();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[300px] items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-teal-600" />
+          <p className="text-sm text-gray-500">Loading favorites...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    
+      return (
+        <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-red-100 bg-white px-6 py-12">
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50">
+            <AlertCircle className="h-8 w-8 text-red-500" />
+          </div>
+
+          <h3 className="text-lg font-semibold text-gray-800">
+            Unable to load bookings
+          </h3>
+
+          <p className="mt-2 max-w-sm text-center text-sm leading-6 text-gray-500">
+            Something went wrong while retrieving your bookings.
+            Please check your connection and try again.
+          </p>
+      </div>
+    )
+  }
 
   return (
     <Customerbookings
@@ -123,8 +158,20 @@ function BookingsSection({ navigate }) {
 }
 
 function FavoritesSection({ onOpenWorker }) {
-  const { favoritesWorkers: favData } = useCustomerFavorites(favoritesWorkers);
+  const { favoritesWorkers: favData,
+    loading,
+    error } = useCustomerFavorites();
 
+    if (loading) {
+      return (
+        <div className="flex min-h-[300px] items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-teal-600" />
+            <p className="text-sm text-gray-500">Loading favorites...</p>
+          </div>
+        </div>
+      );
+    }
   return (
     <FavoritesWorkers
       onOpenWorker={onOpenWorker}
