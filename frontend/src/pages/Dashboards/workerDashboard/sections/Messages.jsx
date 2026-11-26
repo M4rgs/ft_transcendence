@@ -1,11 +1,11 @@
 import { ChatPanel } from "../../../../components/chat/ChatPanel";
 
-export function MessageSection() 
-{
-  return (
-    <ChatPanel
-      participantLabel="User"
-      theme="worker"
-    />
-  );
+export function MessageSection({ selectedClientId }) {
+    return (
+        <ChatPanel
+            participantLabel="Customer"
+            theme="worker"
+            initialRecipientId={selectedClientId}
+        />
+    );
 }
