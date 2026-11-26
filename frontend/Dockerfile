@@ -12,4 +12,4 @@ COPY . .
 
 EXPOSE 5173
 
-CMD ["npx", "vite"]
+CMD ["npm", "run", "dev"]

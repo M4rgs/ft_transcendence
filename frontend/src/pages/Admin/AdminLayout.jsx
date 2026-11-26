@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
-import { Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, Bell, LayoutDashboard, Star, AlertTriangle, BarChart, Globe, ChevronDown, LogOut } from "lucide-react";
+import { Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, Bell, LayoutDashboard, AlertTriangle, BarChart, Globe, ChevronDown, LogOut } from "lucide-react";
 import moqafLogo from "../../assets/images/moqaf-logo.svg";
 
 const adminNavigation = [
@@ -11,7 +11,6 @@ const adminNavigation = [
     { path: "/admin/companies", label: "Companies", title: "Companies", Icon: Building },
     { path: "/admin/bookings", label: "Bookings", title: "Bookings", Icon: Calendar },
     { path: "/admin/verification", label: "Verification", title: "Worker Verification", Icon: CheckCircle },
-    { path: "/admin/reviews", label: "Reviews", title: "Review Moderation", Icon: Star },
     { path: "/admin/disputes", label: "Disputes", title: "Disputes", Icon: AlertTriangle },
     { path: "/admin/reports", label: "Reports", title: "Platform Reports", Icon: BarChart },
     { path: "/admin/platform", label: "Platform", title: "Platform", Icon: Globe },

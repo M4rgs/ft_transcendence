@@ -1,8 +1,13 @@
 package app.service;
 
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import app.dto.AdminWorkerView;
 import app.dto.AdminWorkerPageResponse;
 import app.dto.WorkerVerificationStatsResponse;
 import app.model.WorkerVerificationPageResponse;
@@ -69,5 +74,14 @@ public class WorkerServiceClient
             })
             .retrieve()
             .body(AdminWorkerPageResponse.class);
+    }
+
+    public List<AdminWorkerView> getWorkersByIds(List<Long> userIds)
+    {
+        return client.post()
+            .uri("/api/worker/getWorkersByIds")
+            .body(Map.of("userIds", userIds))
+            .retrieve()
+            .body(new ParameterizedTypeReference<List<AdminWorkerView>>() {});
     }
 }

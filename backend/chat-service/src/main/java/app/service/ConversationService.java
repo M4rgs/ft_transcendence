@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -80,7 +79,7 @@ public class ConversationService {
 
         Conversation conversation = conversationRepository
             .findByParticipantPairKey(participantPairKey)
-            .orElseGet(() -> createConversation(
+            .orElseGet(() -> findOrInsertConversation(
                 participantOneId,
                 participantTwoId,
                 participantPairKey
@@ -319,22 +318,23 @@ public class ConversationService {
             : displayName;
     }
 
-    private Conversation createConversation(
+    private Conversation findOrInsertConversation(
         Long participantOneId,
         Long participantTwoId,
         String participantPairKey
     ) {
-        try {
-            return conversationRepository.saveAndFlush(new Conversation(
-                participantOneId,
-                participantTwoId,
-                participantPairKey
+        conversationRepository.insertIfAbsent(
+            participantOneId,
+            participantTwoId,
+            participantPairKey
+        );
+
+        return conversationRepository
+            .findByParticipantPairKey(participantPairKey)
+            .orElseThrow(() -> new IllegalStateException(
+                "Conversation was not created or found for participant pair "
+                    + participantPairKey
             ));
-        } catch (DataIntegrityViolationException exception) {
-            return conversationRepository
-                .findByParticipantPairKey(participantPairKey)
-                .orElseThrow(() -> exception);
-        }
     }
 
     private AuthUserResponse loadUser(Long userId) {
