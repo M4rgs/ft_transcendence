@@ -38,14 +38,19 @@ export function CalendarSection() {
   const todaySlots = slots
     .filter((slot) => slot.date === today)
     .sort((a, b) => a.start.localeCompare(b.start));
+
   function fromApiSlot(slot) {
-    return {
-      id: slot.id,
-      date: slot.start.split("T")[0],
-      start: slot.start.split("T")[1].slice(0, 5),
-      end: slot.end.split("T")[1].slice(0, 5),
-    };
-  }
+      const date = slot.start.split("T")[0];
+      const endDate = slot.end.split("T")[0];
+      const endTime = slot.end.split("T")[1].slice(0, 5);
+      
+      return {
+        id: slot.id,
+        date,
+        start: slot.start.split("T")[1].slice(0, 5),
+        end: endDate !== date && endTime === "00:00" ? "24:00" : endTime,
+      };
+    }
 
   async function fetchSlots() {
       try {
