@@ -326,7 +326,7 @@ public class BookingController {
     }
 
     @PatchMapping("/complete")
-    public ResponseEntity<String> acceptWorkerBooking(@RequestParam Long id, @CookieValue(value = "SESSION", required = false) String token) {
+    public ResponseEntity<String> completeBooking(@RequestParam Long id, @CookieValue(value = "SESSION", required = false) String token) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
