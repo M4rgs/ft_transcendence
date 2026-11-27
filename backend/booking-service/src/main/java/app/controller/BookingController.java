@@ -9,6 +9,7 @@ import app.client.BookingClient;
 import app.dto.BookingCustomerResponse;
 import app.dto.BookingWorkerResponse;
 import app.dto.WorkerInfo;
+import app.dto.BookingStatics;
 import app.dto.CustomerInfo;
 import app.dto.WorkerReplyRequest;
 import app.entity.BookingPhotoUpload;
@@ -17,6 +18,11 @@ import app.repository.BookingPhotoUploadRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -405,6 +411,37 @@ public class BookingController {
         rating = rating != null ? Math.round(rating * 10.0) / 10.0 : 0.0;
 
         bookingClient.updateRating(workerId, rating);
+    }
+
+    @GetMapping("/getByStatus")
+    public ResponseEntity<?> getBookingByStatus(@RequestParam String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size){
+
+        if (page < 0 || size <= 0)
+            return ResponseEntity.badRequest().body("Invalid page or size parameters");
+
+        size = Math.min(size, 100);
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Booking> result = bookingRepository.findByFilters(status, pageable);
+
+        return ResponseEntity.ok(result);
+  
+    }
+
+    @GetMapping("/getStatistics")
+    public ResponseEntity<?> getBookingStatistics() {
+
+        Long new_request = bookingRepository.countByStatus("NEW-REQUEST");
+        Long in_progress = bookingRepository.countByStatus("IN-PROGRESS");
+        Long completed = bookingRepository.countByStatus("COMPLETED");
+        Long cancelled = bookingRepository.countByStatus("CANCELLED");
+
+        BookingStatics result = new BookingStatics(new_request, in_progress, completed, cancelled);
+
+        return ResponseEntity.ok(result);
     }
 
 }

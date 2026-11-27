@@ -25,4 +25,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
         AND b.reviewRating IS NOT NULL
     """)
     Double calculateWorkerRating(@Param("workerId") Long workerId);
+
+    @Query("SELECT b FROM Booking b WHERE (:status IS NULL OR  b.status = :status)")
+    Page<Booking> findByFilters(@Param("status") String status, Pageable pageable);
+
+    @Query("SELECT COUNT(b) FROM Booking b WHERE (:status IS NULL OR b.status = :status)")
+    Long countByStatus(@Param("status") String status);
 }
