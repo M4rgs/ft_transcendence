@@ -5,6 +5,7 @@ import app.dto.ProjectRequest;
 import app.entity.Project;
 import app.repository.CompanyRepository;
 import app.repository.ProjectRepository;
+import app.repository.ProjectWorkerRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,12 +16,15 @@ public class ProjectService {
 
     private final ProjectRepository projectRepository;
     private final CompanyRepository companyRepository;
+    private final ProjectWorkerRepository projectWorkerRepository;
 
     public ProjectService(
             ProjectRepository projectRepository,
-            CompanyRepository companyRepository) {
+            CompanyRepository companyRepository,
+            ProjectWorkerRepository projectWorkerRepository) {
         this.projectRepository = projectRepository;
         this.companyRepository = companyRepository;
+        this.projectWorkerRepository = projectWorkerRepository;
     }
 
     public Project createProject(Long companyId, ProjectRequest request) {
@@ -85,6 +89,7 @@ public class ProjectService {
         return projectRepository
                 .findByIdAndCompanyId(projectId, companyId)
                 .map(project -> {
+                    projectWorkerRepository.deleteByProjectIdAndCompanyId(projectId, companyId);
                     projectRepository.delete(project);
                     return true;
                 })

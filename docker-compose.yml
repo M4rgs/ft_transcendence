@@ -28,8 +28,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/auth_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_AUTH_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_PHONE: ${ADMIN_PHONE}
+      ADMIN_EMAIL: moqafsas@gmail.com
+      ADMIN_PHONE: "+212 6 66 66 66 66"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     env_file:
       - .env

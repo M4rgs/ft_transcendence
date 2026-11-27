@@ -32,8 +32,8 @@ export default function StatsSection({ stats }) {
     },
     {
       title: "Workers Hired",
-      value: "--",
-      subtitle: "Data not connected yet",
+      value: stats?.workersHired ?? 0,
+      subtitle: "Unique workers assigned to your projects",
       icon: Users,
     },
   ];

@@ -11,8 +11,8 @@ import {
 
 export default function SpendingChart({ monthlySpending = [] }) {
   const spendingData = monthlySpending.map((item) => ({
-    month: item.month.slice(0, 3),
-    spending: Number(item.amount),
+    month: String(item?.month ?? "").slice(0, 3),
+    spending: Number(item?.amount) || 0,
   }));
 
   return (
@@ -65,9 +65,7 @@ export default function SpendingChart({ monthlySpending = [] }) {
             <YAxis
               axisLine={false}
               tickLine={false}
-              tickFormatter={(value) =>
-                `${value / 1000}k`
-              }
+              tickFormatter={(value) => `${value / 1000}k`}
             />
 
             <Tooltip

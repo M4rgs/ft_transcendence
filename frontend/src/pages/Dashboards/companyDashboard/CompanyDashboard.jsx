@@ -6,6 +6,8 @@ import {
   getDashboardStats,
 } from "../companyDashboard/services/companyService";
 
+import ProjectDetailsPage from "./pages/ProjectDetailsPage";
+
 import Sidebar from "../companyDashboard/componentsDashboard/Sidebar";
 import DashboardHeader from "../companyDashboard/componentsDashboard/DashboardHeader";
 import StatsSection from "../companyDashboard/componentsDashboard/StatsSection";
@@ -28,26 +30,55 @@ export default function CompanyDashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [statsError, setStatsError] = useState("");
 
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
+
+  // Load company profile once.
   useEffect(() => {
-    const fetchDashboardData = async () => {
+    const fetchCompany = async () => {
       try {
-        const [companyData, statsData] = await Promise.all([
-          getMyCompany(),
-          getDashboardStats(),
-        ]);
-
+        const companyData = await getMyCompany();
         setCompany(companyData);
-        setDashboardStats(statsData);
       } catch (err) {
-        setError(err.message || "Failed to load dashboard.");
+        setError(err.message || "Failed to load company profile.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchDashboardData();
+    fetchCompany();
   }, []);
+
+  // Refresh statistics whenever the Dashboard becomes active.
+  useEffect(() => {
+    if (activePage !== "Dashboard") return;
+
+    let cancelled = false;
+
+    const fetchStats = async () => {
+      try {
+        const statsData = await getDashboardStats();
+
+        if (!cancelled) {
+          setDashboardStats(statsData);
+          setStatsError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setStatsError(
+            err.message || "Failed to load dashboard statistics."
+          );
+        }
+      }
+    };
+
+    fetchStats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePage]);
 
   if (loading) {
     return <div className="p-6">Loading company dashboard...</div>;
@@ -69,11 +100,26 @@ export default function CompanyDashboard() {
           <>
             <DashboardHeader company={company} />
 
-            <StatsSection stats={dashboardStats} />
+            {statsError && (
+              <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                {statsError}
+                <button
+                  type="button"
+                  onClick={() => setActivePage("Projects")}
+                  className="ml-2 font-semibold underline"
+                >
+                  View Projects
+                </button>
+              </div>
+            )}
+
+            <StatsSection stats={dashboardStats ?? {}} />
 
             <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
               <SpendingChart
-                monthlySpending={dashboardStats.monthlySpending}
+                monthlySpending={
+                  dashboardStats?.monthlySpending ?? []
+                }
               />
 
               <ProjectsProgress />
@@ -83,7 +129,21 @@ export default function CompanyDashboard() {
           </>
         )}
 
-        {activePage === "Projects" && <ProjectsPage />}
+        {activePage === "Projects" && (
+          selectedProjectId ? (
+            <ProjectDetailsPage
+              projectId={selectedProjectId}
+              onBack={() => setSelectedProjectId(null)}
+            />
+          ) : (
+            <ProjectsPage
+              onOpenProject={(projectId) =>
+                setSelectedProjectId(projectId)
+              }
+            />
+          )
+        )}
+
         {activePage === "Workers" && <WorkersPage />}
         {activePage === "Bookings" && <BookingsPage />}
         {activePage === "Reports" && <ReportsPage />}

@@ -17,4 +17,6 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
 
     // Count projects belonging to one company
     long countByCompanyId(Long companyId);
+
+    boolean existsByIdAndCompanyId(Long id, Long companyId);
 }
