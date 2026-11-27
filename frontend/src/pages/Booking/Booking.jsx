@@ -28,12 +28,13 @@ const initialForm = {
   description:
     "",
   urgency: "Normal",
-  photoCount: 0,
   termsAccepted: true,
+  photos: []
 };
 
 export default function Booking({ onBack, onConfirm, onMessage }) {
   const [form, setForm] = useState(initialForm);
+
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
 
@@ -46,7 +47,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
 
   const [profile, setProfile, isLoading] = useWorkerInfos({ id: workerId });
 
-  const service = form.customService.trim() || form.selectedService;
+  const service = profile?.profession;
 
   // Schedule built only from the worker's available slots
   const schedule = useMemo(
@@ -62,19 +63,22 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
     : "";
 
   const canContinue = useMemo(() => {
-    if (step === 0) return Boolean(service);
-    if (step === 1) return Boolean(selectedSlot);
-    if (step === 2)
-      return Boolean(form.location.trim() && form.description.trim().length >= 20);
-    return form.termsAccepted;
+    if (step === 0) return Boolean(selectedSlot);
+    if (step === 1)
+      return Boolean(
+        form.location.trim()
+        && form.description.trim().length >= 20
+        && form.photos.every((photo) => photo.uploadId)
+      );
+    return form.termsAccepted && form.photos.every((photo) => photo.uploadId);
   }, [step, service, selectedSlot, form]);
 
   const next = async () => {
     if (!canContinue) {
       setError(
-        step === 1
+        step === 0
           ? "Please choose one of the available times."
-          : step === 2
+          : step === 1
           ? "Add a service address and at least 20 characters describing the work."
           : "Complete the required information before continuing."
       );
@@ -83,32 +87,34 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
 
     setError("");
 
-    if (step === 3) {
-        const payload = {
-            workerId: profile.id,
-            service,
-            scheduledAt: selectedSlot.iso,
-            location: form.location,
-            description: form.description,
-            urgency: form.urgency,
-            addressType: form.addressType,
-            price: form.urgency === "Urgent" && profile.emergencyPrice > 0 ? profile.emergencyPrice : profile.minimumRate,            // add photos
-        };
+    if (step === 2) {
+      const bookingData = {
+        workerId: profile.id,
+        service,
+        selectedService: service,
+        scheduledAt: selectedSlot.iso,
+        location: form.location,
+        description: form.description,
+        urgency: form.urgency,
+        addressType: form.addressType,
+        price: form.urgency === "Urgent" && profile.emergencyPrice > 0
+          ? profile.emergencyPrice
+          : profile.minimumRate,
+        photoIds: form.photos.map((photo) => photo.uploadId),
+      };
 
-        try {
-            setIsSubmitting(true);
-            const booking = await createBooking(payload);
-            onConfirm?.(booking);
-            window.location.href = "/customerDashboard";
-
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setIsSubmitting(false);
-        }
-        return;
+      try {
+        setIsSubmitting(true);
+        const booking = await createBooking(bookingData);
+        onConfirm?.(booking);
+        window.location.href = "/customerDashboard";
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
     }
-
 
     setStep((current) => current + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -207,10 +213,10 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
               <Button
                 primary
                 onClick={next}
-                disabled={!canContinue}
+                disabled={!canContinue || isSubmitting}
                 className="sm:min-w-44"
               >
-                {step === 3 ? (
+                {step === 2 ? (
                   <>
                     Send Booking Request
                     <Check size={14} />
@@ -229,7 +235,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
             <WorkerCard profile={profile} onMessage={onMessage} />
             <BookingSummary
               step={step}
-              service={service}
+              service={profile.profession}
               scheduleText={scheduleText}
               location={form.location}
               minimumRate={profile.minimumRate}
