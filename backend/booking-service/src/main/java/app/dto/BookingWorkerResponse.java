@@ -3,6 +3,7 @@ package app.dto;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record BookingWorkerResponse(
     Long id,
@@ -27,5 +28,6 @@ public record BookingWorkerResponse(
     String status,
     Double reviewRating,
     String reviewText,
-    String reviewTextCustomer
+    String reviewTextCustomer,
+    List<String> photos
 ) {}

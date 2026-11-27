@@ -2,6 +2,7 @@ package app.dto;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 public record BookingCustomerResponse(
     Long id,
@@ -12,5 +13,10 @@ public record BookingCustomerResponse(
     LocalDate date,
     LocalTime time,
     Double price,
-    String address
+    String address,
+    String description,
+    String urgency,
+    String addressType,
+    String currency,
+    List<String> photos
 ) {}

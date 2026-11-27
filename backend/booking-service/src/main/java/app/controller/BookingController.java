@@ -11,6 +11,8 @@ import app.dto.BookingWorkerResponse;
 import app.dto.WorkerInfo;
 import app.dto.CustomerInfo;
 import app.dto.WorkerReplyRequest;
+import app.entity.BookingPhotoUpload;
+import app.repository.BookingPhotoUploadRepository;
 
 
 import java.time.LocalDateTime;
@@ -33,11 +35,17 @@ public class BookingController {
     private final JwtService jwtService;
     private final BookingRepository bookingRepository;
     private final BookingClient bookingClient;
+    private final BookingPhotoUploadRepository bookingPhotoUploadRepository;
 
-    public BookingController(BookingRepository bookingRepository, JwtService jwtService, BookingClient bookingClient) {
+    public BookingController(
+            BookingRepository bookingRepository,
+            JwtService jwtService,
+            BookingClient bookingClient,
+            BookingPhotoUploadRepository bookingPhotoUploadRepository) {
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
         this.bookingClient = bookingClient;
+        this.bookingPhotoUploadRepository = bookingPhotoUploadRepository;
     }
 
     private BookingCustomerResponse toCustomerResponse(Booking book) {
@@ -53,7 +61,12 @@ public class BookingController {
             book.getScheduledAt().toLocalDate(),
             book.getScheduledAt().toLocalTime(),
             book.getPrice(),
-            book.getLocation()
+            book.getLocation(),
+            book.getDescription(),
+            book.getUrgency(),
+            book.getAddressType(),
+            book.getCurrency(),
+            book.getPhotos()
         );
     }
     
@@ -89,7 +102,8 @@ public class BookingController {
             book.getStatus(),
             book.getReviewRating(),
             book.getReviewText(),
-            book.getReviewTextCustomer()
+            book.getReviewTextCustomer(),
+            book.getPhotos()
         );
     }
 
@@ -103,10 +117,21 @@ public class BookingController {
         if (!"customer".equals(jwtService.getRole(token)))
             return ResponseEntity.status(403).body("Only customers can create bookings");
 
-        if (req.workerId() == null || req.scheduledAt() == null)
+        if (req == null || req.workerId() == null || req.scheduledAt() == null)
             return ResponseEntity.badRequest().body("Worker and scheduled date are required");
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
+        List<Long> photoIds = req.photoIds() == null ? List.of() : req.photoIds();
+
+        if (photoIds.size() > 4 || photoIds.stream().distinct().count() != photoIds.size())
+            return ResponseEntity.badRequest().body("Invalid booking photos");
+
+        List<BookingPhotoUpload> photos = photoIds.isEmpty()
+                ? List.of()
+                : bookingPhotoUploadRepository.findByIdInAndCustomerIdAndBookingIdIsNull(photoIds, customerId);
+
+        if (photos.size() != photoIds.size())
+            return ResponseEntity.badRequest().body("One or more booking photos are invalid");
 
         Boolean workerExists = bookingClient.checkWorkerExists(req.workerId());
 
@@ -135,6 +160,9 @@ public class BookingController {
         book.setCreatedAt(LocalDateTime.now());
         book.setPrice(req.price());
         book.setService(req.service());
+        book.setSelectedService(
+            req.selectedService() == null ? req.service() : req.selectedService()
+        );
         book.setUrgency(req.urgency());
         book.setDescription(req.description());
         book.setAddressType(req.addressType());
@@ -145,7 +173,19 @@ public class BookingController {
         book.setReviewRating(null);
         book.setReviewText(null);
 
-        bookingRepository.save(book);
+        Booking savedBooking = bookingRepository.save(book);
+
+        for (BookingPhotoUpload photo : photos) {
+            photo.setBookingId(savedBooking.getId());
+            savedBooking.getPhotos().add(
+                "/api/booking/" + savedBooking.getId() + "/photos/" + photo.getId()
+            );
+        }
+
+        if (!photos.isEmpty()) {
+            bookingPhotoUploadRepository.saveAll(photos);
+            bookingRepository.save(savedBooking);
+        }
 
         return ResponseEntity.ok("Booking created successfully");
     }
