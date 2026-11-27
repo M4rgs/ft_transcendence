@@ -5,10 +5,18 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - auth-service
+      gateway-db:
+        condition: service_healthy
+      redis:
+        condition: service_started
     networks:
       - my-back
     restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://gateway-db:5432/gateway_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_GATEWAY_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      API_KEY_MANAGEMENT_SECRET: ${API_KEY_MANAGEMENT_SECRET}
     env_file:
       - .env
 
@@ -125,6 +133,8 @@ services:
       - my-back
     ports:
       - "8893:8893"
+    volumes:
+      - moqaf-uploads:/app/uploads/
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://booking-db:5432/booking_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_BOOKING_USER}
@@ -283,6 +293,25 @@ services:
     volumes:
       - chat_pgdata:/var/lib/postgresql/data
 
+  gateway-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gateway_db
+      POSTGRES_USER: ${POSTGRES_GATEWAY_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5440:5432"
+    networks:
+      - my-back
+    volumes:
+      - gateway_pgdata:/var/lib/postgresql/data
+
   frontend:
       build: ./frontend/
       container_name: frontend
@@ -295,6 +324,16 @@ services:
       tty: true
       networks:
         - my-back
+        
+  redis:
+    image: redis:7-alpine
+    container_name: gateway-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - my-back
+    restart: always
 
 networks:
   my-back:
@@ -310,3 +349,5 @@ volumes:
   moqaf-uploads:
   customer-uploads:
   chat_pgdata:
+  gateway_pgdata:
+  redis-data:
