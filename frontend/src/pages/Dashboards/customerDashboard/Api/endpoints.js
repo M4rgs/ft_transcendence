@@ -2,8 +2,9 @@ const API_ENDPOINTS = {
   CUSTOMER: {
     DASHBOARD: "/api/customer/dashboard",
     PROFILE: "/api/customer/profile",
+    AVATAR: "/api/customer/profile/avatar",
     ADDRESSES: "/api/customer/addresses",
-    ADDRESS_BY_ID: (id) => `/api/customer/addresses/${id}`,
+    // ADDRESS_BY_ID: (id) => `/api/customer/addresses/${id}`,
     PREFERENCES: "/api/customer/preferences",
     FAVORITES: "/api/customer/favorites",
     FAVORITE_BY_WORKER_ID: (workerId) => `/api/customer/favorites/${workerId}`,
@@ -16,14 +17,13 @@ const API_ENDPOINTS = {
   WORKER: {
     BASE: "/api/customer/workers",
     GET_WORKERS: "/api/customer/workers",
-    SEARCH: "/api/customer/workers/search",
     BY_ID: (id) => `/api/customer/workers/${id}`,
 
   },
 
   BOOKING: {
     BASE: "/api/customer/bookings",
-    MY_BOOKINGS: "/api/customer/bookings/my-bookings",
+    MY_BOOKINGS: "/api/customer/bookings",
     BY_ID: (id) => `/api/customer/bookings/${id}`,
   },
 

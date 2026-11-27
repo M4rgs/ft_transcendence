@@ -18,7 +18,6 @@ import AdminCustomers from "./pages/Admin/AdminCustomers";
 import AdminCompanies from "./pages/Admin/AdminCompanies";
 import AdminBookings from "./pages/Admin/AdminBookings";
 import AdminVerification from "./pages/Admin/AdminVerification";
-import AdminReviews from "./pages/Admin/AdminReviews";
 import AdminDisputes from "./pages/Admin/AdminDisputes";
 import AdminReports from "./pages/Admin/AdminReports";
 import AdminPlatform from "./pages/Admin/AdminPlatform";
@@ -55,12 +54,11 @@ export default function App() {
         <Route path="companies" element={<AdminCompanies />} />
         <Route path="bookings" element={<AdminBookings />} />
         <Route path="verification" element={<AdminVerification />} />
-        <Route path="reviews" element={<AdminReviews />} />
         <Route path="disputes" element={<AdminDisputes />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="platform" element={<AdminPlatform />} />
       </Route>
-      <Route path="booking" element={<Booking/>} />
+      <Route path="booking" element={<AuthRoute triedRole="customer"> < Booking /> </ AuthRoute >} />
       <Route path="workerdashboard" element={<AuthRoute triedRole="worker"> <WorkerDashboard/> </AuthRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>

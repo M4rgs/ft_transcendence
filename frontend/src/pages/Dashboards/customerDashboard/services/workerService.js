@@ -1,15 +1,14 @@
 import apiClient from "../Api/apiClient";
 import API_ENDPOINTS from "../Api/endpoints";
+import defaultAvatar from "../../../../assets/images/default.jpg";
 
-/**
- * Normalizes backend Worker entity to match Frontend UI component expectations.
- * Prevents runtime crashes caused by missing or differently named fields.
- */
+
 export const normalizeWorker = (w) => {
-  if (!w) return null;
+    if (!w) 
+      return null;
 
-  const fullName = [w.firstName, w.lastName].filter(Boolean).join(" ").trim();
-  const name = fullName || w.name || `Worker #${w.id}`;
+    const fullName = [w.firstName, w.lastName].filter(Boolean).join(" ").trim();
+    const name = fullName || w.name || `Worker #${w.id}`;
 
   const skills = typeof w.primarySkills === "string"
     ? w.primarySkills.split(",").map((s, idx) => ({ id: idx, skill: s.trim() }))
@@ -27,8 +26,8 @@ export const normalizeWorker = (w) => {
     profession: w.profession || "Specialist",
     rating: Number(w.rating || 0),
     reviews: Number(w.reviews ?? w.completedJobs ?? 0),
-    photo: w.photo || (w.avatar ? `/api/worker/profile/avatar/${w.avatar}` : "https://i.pravatar.cc/250?img=12"),
-    avatar: w.avatar || "",
+    photo: w.photo || defaultAvatar ,
+    avatar: w.avatar || defaultAvatar ,
     price: Number(w.price ?? w.minimumRate ?? 0),
     Minimumprice: Number(w.Minimumprice ?? w.minimumRate ?? 0),
     Maximumprice: Number(w.Maximumprice ?? w.maximumRate ?? 0),
@@ -64,7 +63,10 @@ export const workerService = {
    */
   getWorkersPage: async ({ page = 0, size = 50, status = "VERIFIED" } = {}) => {
     const params = { page, size };
-    if (status) params.status = status;
+
+
+    if (status) 
+      params.status = status;
 
     const response = await apiClient.get(API_ENDPOINTS.WORKER.GET_WORKERS, { params });
     const data = response.data;
@@ -100,13 +102,15 @@ export const workerService = {
   },
 
   searchWorkers: async (query) => {
+
     const response = await apiClient.get(API_ENDPOINTS.WORKER.SEARCH, {
       params: { q: query },
     });
+    
     const rawList = Array.isArray(response.data)
       ? response.data
       : (response.data?.content || []);
-    return rawList.map(normalizeWorker).filter(Boolean);
+    return (rawList.map(normalizeWorker).filter(Boolean));
   },
 };
 

@@ -1,23 +1,60 @@
-
-
 export async function createBooking(payload) {
-    const res = await fetch("/api/booking/create", {
+  const response = await fetch("/api/booking/create", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok)
+    throw new Error(await response.text());
+
+  return response.text();
+}
+
+export async function uploadBookingPhotos(files) {
+  const payload = new FormData();
+  files.forEach((file) => payload.append("photos", file));
+
+  const response = await fetch("/api/booking/photos", {
+    method: "POST",
+    credentials: "include",
+    body: payload,
+  });
+
+  if (!response.ok)
+    throw new Error(await response.text());
+
+  return response.json();
+}
+
+export async function deleteBookingPhoto(photoId) {
+  const response = await fetch(`/api/booking/photos/${photoId}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!response.ok)
+    throw new Error(await response.text());
+}
+
+export async function workerReply(bookingId, reply) {
+    const payload = {
+        bookingId: bookingId,
+        reply: reply
+    };
+
+    const res = await fetch("/api/booking/workerReply", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
     });
-
-    if (!res.ok) {
-        let message = "Failed to create booking";
-        try {
-            const err = await res.json();
-            message = err.message || message;
-        } catch {
-        }
-        throw new Error(message);
-    }
-
+    console.log(JSON.stringify(payload));
     const text = await res.text();
+
+    if (!res.ok)
+        throw new Error(text || "Failed to reply");
+
     return text;
 }

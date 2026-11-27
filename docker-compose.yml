@@ -5,10 +5,18 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - auth-service
+      gateway-db:
+        condition: service_healthy
+      redis:
+        condition: service_started
     networks:
       - my-back
     restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://gateway-db:5432/gateway_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_GATEWAY_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      API_KEY_MANAGEMENT_SECRET: ${API_KEY_MANAGEMENT_SECRET}
     env_file:
       - .env
 
@@ -76,6 +84,8 @@ services:
   customer-service:
     build: ./backend/customer-service
     container_name: customer-service
+    volumes:
+      - customer-uploads:/app/uploads/
     depends_on:
       customer-db:
         condition: service_healthy
@@ -88,6 +98,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://customer-db:5432/customer_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_CUSTOMER_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      UPLOAD_DIR: /app/uploads
+      WORKER_SERVICE_BASE_URL: http://worker-service:8889
+      BOOKING_SERVICE_BASE_URL: http://booking-service:8893
     env_file:
       - .env
   
@@ -120,9 +133,29 @@ services:
       - my-back
     ports:
       - "8893:8893"
+    volumes:
+      - moqaf-uploads:/app/uploads/
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://booking-db:5432/booking_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_BOOKING_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    env_file:
+      - .env
+
+  chat-service:
+    build: ./backend/chat-service
+    container_name: chat-service
+    depends_on:
+      chat-db:
+        condition: service_healthy
+    restart: always
+    networks:
+      - my-back
+    ports:
+      - "8894:8894"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://chat-db:5432/chat_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_CHAT_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
@@ -241,6 +274,44 @@ services:
     volumes:
       - booking_pgdata:/var/lib/postgresql/data
 
+  chat-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: chat_db
+      POSTGRES_USER: ${POSTGRES_CHAT_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5439:5432"
+    networks:
+      - my-back
+    volumes:
+      - chat_pgdata:/var/lib/postgresql/data
+
+  gateway-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gateway_db
+      POSTGRES_USER: ${POSTGRES_GATEWAY_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "5440:5432"
+    networks:
+      - my-back
+    volumes:
+      - gateway_pgdata:/var/lib/postgresql/data
+
   frontend:
       build: ./frontend/
       container_name: frontend
@@ -253,6 +324,16 @@ services:
       tty: true
       networks:
         - my-back
+        
+  redis:
+    image: redis:7-alpine
+    container_name: gateway-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - my-back
+    restart: always
 
 networks:
   my-back:
@@ -266,3 +347,7 @@ volumes:
   admin_pgdata:
   booking_pgdata:
   moqaf-uploads:
+  customer-uploads:
+  chat_pgdata:
+  gateway_pgdata:
+  redis-data:

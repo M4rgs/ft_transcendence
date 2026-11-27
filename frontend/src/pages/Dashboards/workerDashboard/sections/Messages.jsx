@@ -1,9 +1,11 @@
+import { ChatPanel } from "../../../../components/chat/ChatPanel";
 
-import { useState, useEffect, useRef } from "react";
-export function MessageSection() {
+export function MessageSection({ selectedClientId }) {
     return (
-        <>
-        hna messages
-        </>
-    )
+        <ChatPanel
+            participantLabel="Customer"
+            theme="worker"
+            initialRecipientId={selectedClientId}
+        />
+    );
 }

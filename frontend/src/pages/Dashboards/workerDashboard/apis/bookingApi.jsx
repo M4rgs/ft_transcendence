@@ -45,3 +45,27 @@ export const AcceptBooking = async (id, setJobRequests) => {
         return false;
     }
 };
+
+export const CompleteBooking = async (id, setJobRequests) => {
+    try {
+        const res = await fetch(`/api/booking/complete?id=${id}`, {
+            method: "PATCH",
+            credentials: "include"
+        });
+
+        if (!res.ok) {
+            const message = await res.text();
+            throw new Error(message || "accept failed");
+        }
+
+        setJobRequests(prev =>
+            prev.filter(job => String(job.id) !== String(id))
+        );
+
+        return true;
+
+    } catch (err) {
+        console.error("Booking completing error:", err);
+        return false;
+    }
+};

@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import bookingService from "../services/bookingService";
 
 export function useCustomerBookings(
@@ -11,36 +12,44 @@ export function useCustomerBookings(
   const [error, setError] = useState(null);
 
   useEffect(() => {
+
     let isMounted = true;
 
-    bookingService
-      .getMyBookings()
-      .then((data) => {
-        if (!isMounted || !data) 
-          return;
-        if (Array.isArray(data)) {
-          setDemoBookings(data);
-        } 
-        else if (data.demoBookings || data.bookings) {
-          setDemoBookings(data.demoBookings || data.bookings);
-          if (data.worker) setWorker(data.worker);
-        }
-        setError(null);
-      })
-      .catch((err) => {
-        if (!isMounted) 
-          return;
-        console.warn( "Backend bookings API not available, using fallback data:", err.message);
-        setError(err);
-      })
-      .finally(() => {
-        if (isMounted) 
-          setLoading(false);
-      });
+    const fetchBookings = async () => {
 
-    return () => {
-      isMounted = false;
+      try {
+          const data = await bookingService.getMyBookings();
+
+          if (!isMounted) 
+            return;
+
+          if (!Array.isArray(data)) {
+            throw new Error("Invalid bookings response from server");
+          }
+
+          setDemoBookings(data);
+          setError(null);
+      } catch (err) {
+
+          if (!isMounted) 
+            return;
+
+          console.error("Failed to fetch customer bookings:", err);
+          setError(err);
+
+      } finally {
+        
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
     };
+
+      fetchBookings();
+
+      return () => {
+        isMounted = false;
+      };
   }, []);
 
   return {

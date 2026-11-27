@@ -1,14 +1,13 @@
 import { Check } from "lucide-react";
 
 export const steps = [
-  { label: "Service", helper: "What you need" },
   { label: "Schedule", helper: "Date and time" },
   { label: "Location", helper: "Address and details" },
   { label: "Review", helper: "Confirm request" },
 ];
 export function StepNavigation({ current }) {
   return (
-    <div className="grid grid-cols-4">
+    <div className="grid grid-cols-3">
       {steps.map((item, index) => (
         <div key={item.label} className="relative">
           {index < steps.length - 1 && (

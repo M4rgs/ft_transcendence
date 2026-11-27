@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { ArrowLeft, Award, CalendarDays, Check, ChevronRight, Clock3, Heart, Languages, MapPin, MessageSquare, Phone, Share2, ShieldCheck, Star, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowLeft, Award, CalendarDays, Check, ChevronRight, Heart, Languages, MapPin, MessageSquare, Share2, ShieldCheck, Star, Wrench } from "lucide-react";
 import { Logo } from "../../../../Home/LandingPage";
+import customerService from "../services/customerService";
+import defaultAvatar from "../../../../assets/images/default.jpg";
 
 
 
@@ -95,8 +97,51 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
 
 
     const [favorite, setFavorite] = useState(false);
-      const [activeTab, setActiveTab] = useState("Overview");
+    const [activeTab, setActiveTab] = useState("Overview");
 
+    const [favoriteLoading, setFavoriteLoading] = useState(false);
+
+
+
+    useEffect(() => {
+        let isMounted = true;
+        if (worker && worker.id) {
+            customerService.getFavorites()
+                .then((data) => {
+                    if (isMounted && data && Array.isArray(data.favorites)) {
+                        const isFav = data.favorites.some(
+                            (f) => String(f.workerId) === String(worker.id)
+                        );
+                        setFavorite(isFav);
+                    }
+                })
+                .catch(() => {});
+        }
+        return () => {
+            isMounted = false;
+        };
+    }, [worker?.id]);
+
+    const handleFavorite = async () => {
+        if (favoriteLoading) 
+            return;
+
+        setFavoriteLoading(true);
+
+        try {
+            if (favorite) {
+                await customerService.removeFavorite(worker.id);
+                setFavorite(false);
+            } else {
+                await customerService.addFavorite(worker.id);
+                setFavorite(true);
+            }
+        } catch (error) {
+            console.error("Failed to update favorites:", error);
+        } finally {
+            setFavoriteLoading(false);
+        }
+    };
 
 
     const ratingStats = worker.ratingStats;
@@ -179,7 +224,8 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                             <Share2 size={16} />
                         </button>
                         <button
-                            onClick={() => setFavorite(!favorite)}
+                            onClick={handleFavorite}
+                            disabled={favoriteLoading}
                             className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
                             favorite
                             ? "border-red-100 bg-red-50 text-red-500"
@@ -200,7 +246,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                         <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end">
                             <div className="relative w-fit">
                                 <img
-                                    src={worker.photo}
+                                    src={worker.avatar}
                                     alt={worker.name}
                                     className="h-24 w-24 rounded-3xl border-4 border-white object-cover shadow-lg sm:h-28 sm:w-28"
                                 />

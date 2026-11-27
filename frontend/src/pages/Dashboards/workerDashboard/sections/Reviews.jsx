@@ -1,6 +1,7 @@
 
 import { Metric } from "../components/profileComponents/publicPreview";
-import {getFormattedJobs} from "../apis/allJobsApi";
+import { getFormattedJobs } from "../apis/allJobsApi";
+import { workerReply } from "../../../Booking/apis/bookApi";
 import { useState, useEffect } from "react";
 
 const SectionHeader = ({ title, subtitle, action }) => (
@@ -14,20 +15,25 @@ const SectionHeader = ({ title, subtitle, action }) => (
 );
 
 export function ReviewsSection({ profile }) {
-
     const [allJobs, setAllJobs] = useState([]);
-    
+    const [replySection, setReplySection] = useState(null);
+    const [replyText, setReplyText] = useState("");
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState("");
+
     useEffect(() => {
-            const fetchJobs = async () => {
+        const fetchJobs = async () => {
+            try {
                 const data = await getFormattedJobs();
                 setAllJobs(data);
-            };
-        
-            fetchJobs();
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        fetchJobs();
     }, []);
-
-    const jobs = Array.isArray(allJobs) ? allJobs : [];
-
+        const jobs = Array.isArray(allJobs) ? allJobs : [];
     const completedJobs = jobs.filter(job => job.status === "COMPLETED");
 
     const completedReviews = completedJobs.filter(
@@ -53,6 +59,7 @@ export function ReviewsSection({ profile }) {
         customer: job.customer,
         rating: Number(job.reviewRating),
         text: job.reviewText || "",
+        reviewTextCustomer: job.reviewTextCustomer,
         service: job.service,
         date: job.completedAt || job.scheduledAt
             ? new Date(job.completedAt || job.scheduledAt).toLocaleDateString()
@@ -75,6 +82,94 @@ export function ReviewsSection({ profile }) {
 
     const jobsCompleted = completedJobs.length;
 
+    const handleSendReply = async (reviewId) => {
+        if (!replyText.trim() || sending)
+            return;
+
+        setSending(true);
+        setError("");
+
+        try {
+            await workerReply(reviewId, replyText.trim());
+
+            setAllJobs(prev => prev.map(job =>
+                job.id === reviewId ? { ...job, reviewTextCustomer: replyText.trim() }: job
+            ));
+
+            setReplySection(null);
+            setReplyText("");
+        } catch (err) {
+            setError(err.message || "Failed to send reply");
+        } finally {
+            setSending(false);
+        }
+    };
+
+    const showReply = (reviewId, review) => (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between mb-5">
+                <div>
+                    <h2 className="text-lg font-bold text-slate-900">
+                        Reply to {review.customer}
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                        Write a response to this review.
+                    </p>
+                </div>
+
+                <button
+                    onClick={() => {
+                        setReplySection(null);
+                        setReplyText("");
+                        setError("");
+                    }}
+                    className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <textarea
+                autoFocus
+                value={replyText}
+                onChange={e => setReplyText(e.target.value)}
+                placeholder="Write your reply..."
+                rows={5}
+                className="w-full resize-none rounded-xl border border-slate-200 p-4 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+            />
+
+            {error && (
+                <p className="text-xs text-red-500 mt-2">{error}</p>
+            )}
+
+            <div className="flex justify-end gap-3 mt-5">
+                <button
+                    onClick={() => {
+                        setReplySection(null);
+                        setReplyText("");
+                        setError("");
+                    }}
+                    disabled={sending}
+                    className="rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    onClick={() => handleSendReply(reviewId)}
+                    disabled={!replyText.trim() || sending}
+                    className="rounded-xl bg-amber-400 px-6 py-2.5 text-sm font-bold text-white hover:bg-amber-500 disabled:opacity-50"
+                >
+                    {sending ? "Sending..." : "Send Reply"}
+                </button>
+            </div>
+        </div>
+    </div>
+);
+
+
+
     return (
         <div className="space-y-5">
             <SectionHeader
@@ -82,7 +177,7 @@ export function ReviewsSection({ profile }) {
                 subtitle="Customer feedback and your marketplace reputation."
             />
 
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Metric label="Average Rating" value={`${averageRating} ★`} />
                 <Metric label="Total Reviews" value={totalReviews} />
                 <Metric label="5-Star Reviews" value={fiveStarsReviews} />
@@ -118,7 +213,7 @@ export function ReviewsSection({ profile }) {
                 <div className="lg:col-span-2 bg-slate-900 rounded-2xl p-5 text-white">
                     <h3 className="font-bold text-sm">Your Reputation</h3>
 
-                    <div className="grid grid-cols-3 gap-4 mt-5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5">
                         {[
                             ["Rating", `${averageRating} / 5`],
                             ["Total Reviews", totalReviews],
@@ -155,15 +250,15 @@ export function ReviewsSection({ profile }) {
                     reviews.map(review => (
                         <div
                             key={review.id}
-                            className="bg-white border border-slate-100 rounded-2xl p-4 flex gap-4"
+                            className="bg-white border border-slate-100 rounded-2xl p-4 flex flex-col sm:flex-row gap-4"
                         >
-                            <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
+                            <div className="w-10 h-10 shrink-0 rounded-xl bg-slate-100 flex items-center justify-center">
                                 <span className="font-bold text-slate-500">
-                                    {review.customer.slice(-1)}
+                                    {review.customer?.slice(-1) || "?"}
                                 </span>
                             </div>
 
-                            <div className="flex-1">
+                            <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <b className="text-sm">
                                         {review.customer}
@@ -186,7 +281,24 @@ export function ReviewsSection({ profile }) {
                                 <p className="text-[10px] text-teal-700 mt-2 font-semibold">
                                     {review.service}
                                 </p>
+
                             </div>
+                            {!review.reviewTextCustomer &&  (
+                                    <>
+                                        <button
+                                            onClick={() => {
+                                                setReplySection(replySection === review.id ? null : review.id);
+                                                setReplyText("");
+                                                setError("");
+                                            }}
+                                            className="px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors"
+                                        >
+                                            {replySection === review.id ? "Close reply" : "Reply to review"}
+                                        </button>
+
+                                        {replySection === review.id && showReply(review.id, review)}
+                                    </>
+                                )}
                         </div>
                     ))
                 )}
