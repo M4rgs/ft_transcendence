@@ -148,6 +148,29 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
                         </div>
                     </section>
 
+                    {/* Customer photos */}
+                    <section>
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                            Photos
+                        </h4>
+
+                        {job.photos?.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                {job.photos.map((photo, index) => (
+                                    <img
+                                        key={`${photo}-${index}`}
+                                        src={photo}
+                                        alt={`Customer photo ${index + 1}`}
+                                        loading="lazy"
+                                        className="aspect-square w-full rounded-xl border border-slate-100 object-cover"
+                                    />
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-slate-400">No photos attached.</p>
+                        )}
+                    </section>
+
                     {/* Completion information */}
                     {job.status === "COMPLETED" && (
                         <div className="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
