@@ -8,6 +8,7 @@ import {
   FileBarChart,
   ChartNoAxesColumn,
   Settings,
+  MessageCircle,
   LogOut,
 } from "lucide-react";
 
@@ -49,6 +50,11 @@ const navigation = [
     label: "Settings",
     id: "Settings",
     icon: Settings,
+  },
+    {
+    label: "Messages",
+    id: "Messages",
+    icon: MessageCircle,
   },
 ];
 
