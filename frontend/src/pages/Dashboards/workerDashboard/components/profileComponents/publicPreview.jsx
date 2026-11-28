@@ -1,6 +1,7 @@
 
 
 import {ArrowUp, ArrowDown, X} from "lucide-react";
+import { useState, useEffect } from "react";
 
 import defaultAvatar from "../../../../../assets/images/default.jpg";
 
@@ -30,6 +31,17 @@ export const Metric = ({ label, value, note }) => (
 
 export function PublicPreview({ onClose, profile , jobStats}) {
 
+    useEffect(() => {
+    const handleKeyDown = (e) => {
+            if (e.key === "Escape")
+                onClose();
+        };
+    
+        window.addEventListener("keydown", handleKeyDown);
+    
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [onClose]);
+    
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 p-4 sm:p-8 overflow-y-auto">
             <div className="max-w-3xl mx-auto bg-slate-50 rounded-3xl overflow-hidden">
