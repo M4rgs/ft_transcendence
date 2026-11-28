@@ -13,11 +13,6 @@ export const bookingService = {
       return response.data;
     },
 
-    createBooking: async (bookingData) => {
-      const response = await apiClient.post(API_ENDPOINTS.BOOKING.BASE, bookingData);
-      return response.data;
-    },
-
     cancelBooking: async (id) => {
       const response = await apiClient.patch(`${API_ENDPOINTS.BOOKING.BY_ID(id)}/cancel`);
       return response.data;

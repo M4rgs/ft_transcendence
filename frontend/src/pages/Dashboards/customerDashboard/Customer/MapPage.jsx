@@ -1,19 +1,11 @@
 import { useState, useEffect,useRef } from "react";
-
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-
 import L from "leaflet";
-
 import MarkerClusterGroup from "react-leaflet-cluster";
-
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
-
 import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
-
 import "leaflet/dist/leaflet.css";
-
 import { PageHeader, WorkerMiniCard, Button } from "./DashboardPage";
-
 import { Search, Filter, MapPin, ArrowLeft } from "lucide-react";
 
 
@@ -107,64 +99,38 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
 const userLocationIcon = L.divIcon({
 
   className: "user-location-marker-container",
-
   html: `
-
     <div class="user-location-marker">
-
       <div class="user-location-pulse"></div>
-
       <div class="user-location-icon">
-
         <svg
-
           xmlns="http://www.w3.org/2000/svg"
-
           width="23"
-
           height="23"
-
           viewBox="0 0 24 24"
-
           fill="none"
-
           stroke="currentColor"
-
           stroke-width="2.5"
-
           stroke-linecap="round"
-
           stroke-linejoin="round"
-
         >
-
           <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
-
           <circle cx="12" cy="10" r="2.5"/>
-
         </svg>
-
       </div>
-
     </div>
-
   `,
 
   iconSize: [46, 46],
-
   iconAnchor: [23, 23],
-
 });
 
 
 function LocateUser({ userLocation }) {
 
     const map = useMap();
-
     const popupRef = useRef(null);
-
     const timerRef = useRef(null);
-
     useEffect(() => {
         return () => clearTimeout(timerRef.current);
     }, []);
@@ -272,17 +238,11 @@ function LocateUser({ userLocation }) {
 function escapeHtml(value) {
 
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-
     "&": "&amp;",
-
     "<": "&lt;",
-
     ">": "&gt;",
-
     '"': "&quot;",
-
     "'": "&#39;",
-
   })[char]);
 
 }
@@ -295,15 +255,17 @@ function createWorkerIcon(worker) {
   const rating = escapeHtml(worker.rating ?? "N/A");
 
 
-  const photo =
+//   const photo =
 
-    typeof worker.photo === "string" &&
+//     typeof worker.avatar === "string" &&
 
-    /^https?:\/\//i.test(worker.photo)
+//     /^https?:\/\//i.test(worker.avatar)
 
-      ? escapeHtml(worker.photo)
+//       ? escapeHtml(worker.avatar)
 
-      : "";
+//       : "";
+
+    const photo = worker?.avatar ? escapeHtml(worker.avatar) : "";
 
 
   return L.divIcon({
@@ -328,7 +290,7 @@ function createWorkerIcon(worker) {
 
           <div class="worker-map-profession">${profession}</div>
 
-          <div class="worker-map-rating">★ ${rating}</div>
+          <div class="worker-map-rating yellow">★ ${rating}</div>
 
         </div>
 

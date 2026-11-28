@@ -1,10 +1,15 @@
+
 package app.client;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.server.ResponseStatusException;
 
 import app.dto.WorkerInfo;
 import app.dto.CustomerInfo;
+
 import java.util.List;
 
 import org.springframework.core.ParameterizedTypeReference;
@@ -17,22 +22,85 @@ public class BookingClient {
 
     public Boolean checkWorkerExists(Long workerId) {
         String url = "http://worker-service:8889/api/worker/check/exists?workerId=" + workerId;
-        return restTemplate.getForObject(url, Boolean.class);
+
+        try {
+            return restTemplate.getForObject(url, Boolean.class);
+
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Worker Service is currently unavailable", e
+            );
+        }
     }
 
     public Boolean checkSlotAvailability(Long workerId, String date, String time) {
-        String url = "http://worker-service:8889/api/worker/check/slot?workerId=" + workerId + "&date=" + date + "&time=" + time;
-        return restTemplate.getForObject(url, Boolean.class);
+        String url = "http://worker-service:8889/api/worker/check/slot?workerId="
+            + workerId + "&date=" + date + "&time=" + time;
+
+        try {
+            return restTemplate.getForObject(url, Boolean.class);
+
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Worker Service is currently unavailable", e
+            );
+        }
     }
 
     public void addWorkerEarnings(Long workerId, double amount) {
-        String url = "http://worker-service:8889/api/worker/internal/addEarnings?workerId=" + workerId + "&amount=" + amount;
-        restTemplate.postForObject(url, null, Void.class);
+        String url = "http://worker-service:8889/api/worker/internal/addEarnings?workerId="
+            + workerId + "&amount=" + amount;
+
+        try {
+            restTemplate.postForObject(url, null, Void.class);
+
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Worker Service is currently unavailable", e
+            );
+        }
     }
 
     public WorkerInfo getWorkerInfo(Long workerId) {
         String url = "http://worker-service:8889/api/worker/profile/fullinfos/" + workerId;
-        return restTemplate.getForObject(url, WorkerInfo.class);
+
+        try {
+            return restTemplate.getForObject(url, WorkerInfo.class);
+
+        } catch (RestClientResponseException e) {
+
+            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+                return null;
+            }
+
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Worker Service is currently unavailable", e
+            );
+        }
     }
 
     public List<CustomerInfo> getCustomerInfo(List<Long> userIds) {
@@ -40,17 +108,44 @@ public class BookingClient {
 
         HttpEntity<List<Long>> request = new HttpEntity<>(userIds);
 
-        return restTemplate.exchange(
-            url,
-            HttpMethod.POST,
-            request,
-            new ParameterizedTypeReference<List<CustomerInfo>>() {}
-        ).getBody();
+        try {
+            return restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                request,
+                new ParameterizedTypeReference<List<CustomerInfo>>() {}
+            ).getBody();
+
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Customer Service is currently unavailable", e
+            );
+        }
     }
 
     public void updateRating(Long workerId, Double rating) {
-        String url = "http://worker-service:8889/api/worker/rating/" + workerId +"?rating=" + rating;
-        restTemplate.getForObject(url, WorkerInfo.class);
+        String url = "http://worker-service:8889/api/worker/rating/"
+            + workerId + "?rating=" + rating;
 
+        try {
+            restTemplate.getForObject(url, WorkerInfo.class);
+
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Worker Service is currently unavailable", e
+            );
+        }
     }
 }

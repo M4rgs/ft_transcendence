@@ -2,6 +2,8 @@ services:
 
   gateway:
     build: ./backend/gateway
+    mem_limit: 384m
+    cpus: 0.75
     ports:
       - "8080:8080"
     depends_on:
@@ -9,12 +11,16 @@ services:
     networks:
       - my-back
     restart: always
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
 
 
   auth-service:
     build: ./backend/auth-service
+    mem_limit: 384m
+    cpus: 0.75
     container_name: auth-service
     depends_on:
       auth-db:
@@ -31,12 +37,15 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PHONE: ${ADMIN_PHONE}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
 
 
   worker-service:
     build: ./backend/worker-service
+    mem_limit: 384m
+    cpus: 0.75
     container_name: worker-service
     depends_on:
       worker-db:
@@ -50,6 +59,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://worker-db:5432/worker_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_WORKER_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
     volumes:
@@ -57,6 +67,8 @@ services:
 
   admin-service:
     build: ./backend/admin-service
+    mem_limit: 384m
+    cpus: 0.75
     container_name: admin-service
     depends_on:
       admin-db:
@@ -70,11 +82,14 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://admin-db:5432/admin_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_ADMIN_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
 
   customer-service:
     build: ./backend/customer-service
+    mem_limit: 384m
+    cpus: 0.75
     container_name: customer-service
     volumes:
       - customer-uploads:/app/uploads/
@@ -93,11 +108,14 @@ services:
       UPLOAD_DIR: /app/uploads
       WORKER_SERVICE_BASE_URL: http://worker-service:8889
       BOOKING_SERVICE_BASE_URL: http://booking-service:8893
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
   
   company-service:
     build: ./backend/company-service
+    mem_limit: 384m
+    cpus: 0.75
     container_name: company-service
     depends_on:
       company-db:
@@ -111,11 +129,14 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://company-db:5432/company_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_COMPANY_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
 
   booking-service:
     build: ./backend/booking-service
+    mem_limit: 384m
+    cpus: 0.75
     container_name: booking-service
     depends_on:
       booking-db:
@@ -129,11 +150,14 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://booking-db:5432/booking_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_BOOKING_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
 
   chat-service:
     build: ./backend/chat-service
+    mem_limit: 384m
+    cpus: 0.75
     container_name: chat-service
     depends_on:
       chat-db:
@@ -147,11 +171,14 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://chat-db:5432/chat_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_CHAT_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
 
   auth-db:
     image: postgres:17
+    mem_limit: 256m
+    cpus: 0.40
     environment:
       POSTGRES_DB: auth_db
       POSTGRES_USER: ${POSTGRES_AUTH_USER}
@@ -171,6 +198,8 @@ services:
     
   worker-db:
     image: postgres:17
+    mem_limit: 256m
+    cpus: 0.40
     environment:
       POSTGRES_DB: worker_db
       POSTGRES_USER: ${POSTGRES_WORKER_USER}
@@ -190,6 +219,8 @@ services:
     
   customer-db:
     image: postgres:17
+    mem_limit: 256m
+    cpus: 0.40
     environment:
       POSTGRES_DB: customer_db
       POSTGRES_USER: ${POSTGRES_CUSTOMER_USER}
@@ -209,6 +240,8 @@ services:
     
   admin-db:
     image: postgres:17
+    mem_limit: 256m
+    cpus: 0.40
     environment:
       POSTGRES_DB: admin_db
       POSTGRES_USER: ${POSTGRES_ADMIN_USER}
@@ -228,6 +261,8 @@ services:
     
   company-db:
     image: postgres:17
+    mem_limit: 256m
+    cpus: 0.40
     environment:
       POSTGRES_DB: company_db
       POSTGRES_USER: ${POSTGRES_COMPANY_USER}
@@ -247,6 +282,8 @@ services:
 
   booking-db:
     image: postgres:17
+    mem_limit: 256m
+    cpus: 0.40
     environment:
       POSTGRES_DB: booking_db
       POSTGRES_USER: ${POSTGRES_BOOKING_USER}
@@ -266,6 +303,8 @@ services:
 
   chat-db:
     image: postgres:17
+    mem_limit: 256m
+    cpus: 0.40
     environment:
       POSTGRES_DB: chat_db
       POSTGRES_USER: ${POSTGRES_CHAT_USER}
@@ -284,17 +323,22 @@ services:
       - chat_pgdata:/var/lib/postgresql/data
 
   frontend:
-      build: ./frontend/
-      container_name: frontend
-      ports:
-        - "5173:5173"
-      volumes:
-        - ./frontend:/app
-        - /app/node_modules
-      stdin_open: true
-      tty: true
-      networks:
-        - my-back
+    build: ./frontend/
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    stdin_open: true
+    tty: true
+    mem_limit: 512m
+    cpus: 0.75
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=384"
+    networks:
+      - my-back
+    restart: unless-stopped
 
 networks:
   my-back:

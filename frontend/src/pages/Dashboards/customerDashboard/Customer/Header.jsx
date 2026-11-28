@@ -21,9 +21,10 @@ export default function Header ({ go, unreadCount, customerProfile }){
 
 
 
-    const customerPhoto = customerProfile?.personalInfo?.photo
-            ? `/api/customer/profile/avatar/${customerProfile.personalInfo.photo}`
-            : defaultAvatar;
+   
+
+    const customerPhoto = customerProfile?.personalInfo?.photo ? customerProfile?.personalInfo?.photo
+    : defaultAvatar;
     
     // const badge = id === "messages" ?  unreadMessageCount == 0 ? "" : unreadMessageCount : id === "notifications" ? unreadCount == 0 ? "" : unreadCount  : "";
 

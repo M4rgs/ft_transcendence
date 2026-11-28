@@ -30,12 +30,62 @@ import {worker,  bookings , demoBookings , reviews, spendingData, feedbackData} 
 
 
 
-function DashboardSection({ navigate, onOpenWorker, onOpenBooking, cityName, customerProfile }) {
-  const { workers, bookings: bList, demoBookings: dBList } = useCustomerDashboard(
-    [],
+
+function DashboardSection({
+  navigate,
+  onOpenWorker,
+  onOpenBooking,
+  cityName,
+  customerProfile,
+}) {
+  const {
+    workers,
     bookings,
-    demoBookings
-  );
+    dashboardData,
+    loading,
+    error,
+  } = useCustomerDashboard();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+          <p className="text-sm text-gray-500">
+            Loading your dashboard...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !dashboardData) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
+            <span className="text-2xl">!</span>
+          </div>
+
+          <h2 className="text-lg font-semibold text-gray-900">
+            Unable to load dashboard
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            We couldn't retrieve your dashboard data.
+            Please check your connection and try again.
+          </p>
+
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-6 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <DashboardPage
@@ -43,13 +93,14 @@ function DashboardSection({ navigate, onOpenWorker, onOpenBooking, cityName, cus
       onOpenWorker={onOpenWorker}
       workers={workers}
       onOpenBooking={onOpenBooking}
-      demoBookings={dBList}
-      bookings={bList}
+      bookings={bookings}
+      dashboardData={dashboardData}
       cityName={cityName}
       customerProfile={customerProfile}
     />
   );
 }
+
 
 function MapSection({ onOpenWorker, userLocation, cityName }) {
   const [workersList, setWorkersList] = useState([]);
@@ -59,6 +110,7 @@ function MapSection({ onOpenWorker, userLocation, cityName }) {
 
   const fetchWorkers = async (pageToLoad, append = false) => {
     setLoading(true);
+
     try {
       const res = await workerService.getWorkersPage({
         page: pageToLoad,
@@ -351,6 +403,7 @@ export default function CustomerSections({
 
   const renderSection = () => {
     switch (page) {
+
       case "dashboard":
         return (
           <DashboardSection
@@ -410,13 +463,12 @@ export default function CustomerSections({
         return <SupportPage demoBookings={demoBookings} />;
       default:
         return (
-          // <DashboardSection
-          //   navigate={navigate}
-          //   onOpenWorker={onOpenWorker}
-          //   onOpenBooking={setBookingDetail}
-          //   cityName={cityName}
-          // />
-          <></>
+           <DashboardSection
+             navigate={navigate}
+             onOpenWorker={onOpenWorker}
+             onOpenBooking={setBookingDetail}
+             cityName={cityName}
+           />
         );
     }
   };

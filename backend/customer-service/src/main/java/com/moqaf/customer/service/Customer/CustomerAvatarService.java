@@ -72,7 +72,9 @@ public class CustomerAvatarService {
 
 
             String oldPhoto = customer.getPhoto();
-            customer.setPhoto(filename);
+
+            customer.setPhoto("/api/customer/profile/avatar/" + filename);
+
             customerRepository.save(customer);
 
             if (oldPhoto != null && !oldPhoto.isEmpty()) {
@@ -98,8 +100,13 @@ public class CustomerAvatarService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
 
 
-        if (customer.getPhoto() == null || !customer.getPhoto().equals(filename)){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Avatar not found for this customer");
+        String savedPhoto = customer.getPhoto();
+
+        if (savedPhoto == null || !savedPhoto.endsWith("/" + filename)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Avatar not found for this customer"
+            );
         }
 
         Path avatarPath = Paths.get(

@@ -12,6 +12,7 @@ export function Field({
   value,
   onChange,
   type = "text",
+  maxlength="20",
   required,
   error,
 }) {
@@ -21,6 +22,7 @@ export function Field({
       <input
         type={type}
         value={value ?? ""}
+        maxLength={maxlength}
         readOnly={!onChange}
         onChange={(event) => onChange?.(event.target.value)}
         className={`mt-1.5 w-full rounded-xl border bg-slate-50 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none transition focus:bg-white focus:ring-2 focus:ring-teal-500/20 ${
@@ -111,8 +113,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
 
-  const customerPhoto = saved.personalInfo.photo
-    ? `/api/customer/profile/avatar/${saved.personalInfo.photo}`
+  const customerPhoto = saved.personalInfo.photo ? saved.personalInfo.photo
     : defaultAvatar;
 
 
@@ -512,7 +513,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
 
           <p className="mt-1 text-sm text-slate-400">
             Customer · {defaultAddress?.neighborhood || "No neighborhood"},{" "}
-            {defaultAddress?.city || "No city"}
+            {saved.defaultAddress?.City || "No city"}
           </p>
 
           <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-300">
@@ -681,6 +682,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                   <Field
                     label="City"
                     value={selectedAddress.city}
+                    maxlength="20"
                     onChange={
                       editing
                         ? (value) => updateAddress("city", value)
@@ -690,6 +692,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
 
                   <Field
                     label="Neighborhood"
+                    maxlength="20"
                     value={selectedAddress.neighborhood}
                     onChange={
                       editing
@@ -701,6 +704,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                   <div className="sm:col-span-2">
                     <Field
                       label="Street / address"
+                      maxlength="20"
                       value={selectedAddress.street}
                       onChange={
                         editing
@@ -747,7 +751,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                             <div className="flex items-center gap-2 text-xs font-bold pr-5">
                                 <Home size={13} />
 
-                                {address.label}
+                                {address.City || address.neighborhood
+                                ? `${address.city || ""}`
+                                : "Address not completed"}
 
                                 {address.isDefault && (
                                     <span className="ml-auto text-[9px] font-medium text-teal-700">

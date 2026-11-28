@@ -73,7 +73,7 @@ export default function BookingDetail({ booking, onClose, navigate }) {
 
                 <div className="mt-6 flex items-center gap-3 rounded-2xl bg-slate-50 p-4">
                     <img
-                        src={booking.worker.photo}
+                        src={booking.worker.avatar}
                         alt=""
                         className="h-14 w-14 rounded-xl object-cover"
                     />

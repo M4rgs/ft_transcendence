@@ -55,7 +55,7 @@ export default function WorkerProfilePage() {
     };
 
     const handleBook = () => {
-        navigate(`/customer/workers/${workerId}/book`);
+        window.location.href = `/booking?id=${worker.id}`;
     };
 
     const handleChat = () => {
