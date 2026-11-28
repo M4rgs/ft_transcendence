@@ -1,50 +1,33 @@
 package app.controller;
 
+import app.client.WorkerClient;
 import app.dto.DashboardStatsResponse;
-import app.dto.TopWorkerResponse;
+import app.dto.PlatformWorkerPageResponse;
 import app.service.DashboardService;
 import app.service.JwtService;
-import app.service.PlatformWorkerService;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestClientException;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/company/dashboard")
 public class DashboardController {
-
     private final DashboardService dashboardService;
-    private final PlatformWorkerService platformWorkerService;
     private final JwtService jwtService;
+    private final WorkerClient workerClient;
 
-    public DashboardController(
-            DashboardService dashboardService,
-            PlatformWorkerService platformWorkerService,
-            JwtService jwtService) {
-
+    public DashboardController(DashboardService dashboardService, JwtService jwtService,
+                               WorkerClient workerClient) {
         this.dashboardService = dashboardService;
-        this.platformWorkerService = platformWorkerService;
         this.jwtService = jwtService;
+        this.workerClient = workerClient;
     }
 
     private ResponseEntity<Void> validateCompany(String token) {
-
-        if (token == null || !jwtService.isValidateJwt(token)) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .build();
-        }
-
-        if (!"company".equals(jwtService.getRole(token))) {
-            return ResponseEntity
-                    .status(HttpStatus.FORBIDDEN)
-                    .build();
-        }
-
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (!"company".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         return null;
     }
 
@@ -54,45 +37,27 @@ public class DashboardController {
 
     @GetMapping("/stats")
     public ResponseEntity<?> getDashboardStats(
-            @CookieValue(value = "SESSION", required = false)
-            String token) {
-
+            @CookieValue(value = "SESSION", required = false) String token) {
         ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
-
-        Long companyId = getCompanyId(token);
-
-        DashboardStatsResponse response =
-                dashboardService.getDashboardStats(companyId);
-
+        if (authError != null) return authError;
+        DashboardStatsResponse response = dashboardService.getDashboardStats(getCompanyId(token));
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/platform-workers")
     public ResponseEntity<?> getPlatformWorkers(
-            @CookieValue(value = "SESSION", required = false)
-            String token) {
-
+            @CookieValue(value = "SESSION", required = false) String token,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
-
+        if (authError != null) return authError;
+        if (page < 0 || size < 1) return ResponseEntity.badRequest().body("Invalid page or size parameters.");
         try {
-            List<TopWorkerResponse> workers =
-                    platformWorkerService.getPlatformWorkers();
-
-            return ResponseEntity.ok(workers);
-
-        } catch (RestClientException | IllegalStateException e) {
-
-            return ResponseEntity
-                    .status(HttpStatus.BAD_GATEWAY)
-                    .body("Unable to retrieve workers from Worker Service");
+            PlatformWorkerPageResponse response = workerClient.getVerifiedWorkers(page, Math.min(size, 100));
+            return ResponseEntity.ok(response);
+        } catch (Exception exception) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body("Worker Service is currently unavailable.");
         }
     }
 }

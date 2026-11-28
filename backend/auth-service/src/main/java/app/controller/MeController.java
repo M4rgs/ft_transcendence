@@ -19,14 +19,21 @@ public class MeController {
     @GetMapping("/api/auth/me")
     public ResponseEntity<String> me(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
-        if (cookies == null) return ResponseEntity.status(401).body("Not authenticated");
-
+        if (cookies == null)
+            return ResponseEntity.status(401).body("Not authenticated");
+    
         for (Cookie cookie : cookies) {
-            if ("SESSION".equals(cookie.getName()) && jwtService.isValidateJwt(cookie.getValue())) {
-                
-                String role = jwtService.getRole(cookie.getValue()); 
-                               
-                return ResponseEntity.ok(role);
+            if ("SESSION".equals(cookie.getName())) {
+                try {
+                    if (!jwtService.isValidateJwt(cookie.getValue()))
+                        return ResponseEntity.status(401).body("Invalid session");
+    
+                    String role = jwtService.getRole(cookie.getValue());
+                    return ResponseEntity.ok(role);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    return ResponseEntity.status(401).body("Invalid session");
+                }
             }
         }
         return ResponseEntity.status(401).body("Not authenticated");

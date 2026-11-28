@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ListFilter, Rows3 } from 'lucide-react';
 
 
 const mapPlatformStats = (data) => [
@@ -169,94 +169,140 @@ const AdminPlatform = () => {
       </div>
 
       {/* Audit Log */}
-      <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden">
-        <div className="space-y-4 p-4 sm:p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Audit Log
-              </h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-bold text-slate-900">Audit Log</h2>
+      </div>
 
-              <p className="mt-1 text-xs text-slate-400">
-                {auditTotalElements} recorded actions
-              </p>
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
+                  <ListFilter size={16} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                    Action
+                  </p>
+                  <div className="relative">
+                    <select
+                      value={auditAction}
+                      onChange={(event) => {
+                        setAuditAction(event.target.value);
+                        setAuditPage(0);
+                      }}
+                      className="w-full min-w-36 appearance-none bg-transparent pr-6 text-xs font-semibold text-slate-700 outline-none"
+                    >
+                      <option value="">All actions</option>
+                      <option value="BAN_USER">Ban user</option>
+                      <option value="UNBAN_USER">Unban user</option>
+                      <option value="APPROVE_VERIFICATION">Approve verification</option>
+                      <option value="REJECT_VERIFICATION">Reject verification</option>
+                    </select>
+                    <ChevronDown
+                      size={13}
+                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
+                  <ListFilter size={16} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                    Target type
+                  </p>
+                  <div className="relative">
+                    <select
+                      value={auditTargetType}
+                      onChange={(event) => {
+                        setAuditTargetType(event.target.value);
+                        setAuditPage(0);
+                      }}
+                      className="w-full min-w-32 appearance-none bg-transparent pr-6 text-xs font-semibold text-slate-700 outline-none"
+                    >
+                      <option value="">All target types</option>
+                      <option value="user">Users</option>
+                      <option value="worker">Workers</option>
+                    </select>
+                    <ChevronDown
+                      size={13}
+                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <select
-              value={auditAction}
-              onChange={(event) => {
-                setAuditAction(event.target.value);
-                setAuditPage(0);
-              }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:w-auto"
-            >
-              <option value="">All actions</option>
-              <option value="BAN_USER">Ban user</option>
-              <option value="UNBAN_USER">Unban user</option>
-              <option value="APPROVE_VERIFICATION">
-                Approve verification
-              </option>
-              <option value="REJECT_VERIFICATION">
-                Reject verification
-              </option>
-            </select>
+            <div className="flex w-full items-center justify-between gap-5 sm:w-auto sm:border-l sm:border-slate-100 sm:pl-5">
+              <div className="text-right">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Results
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-700">
+                  {auditTotalElements} {auditTotalElements === 1 ? 'action' : 'actions'}
+                </p>
+              </div>
 
-            <select
-              value={auditTargetType}
-              onChange={(event) => {
-                setAuditTargetType(event.target.value);
-                setAuditPage(0);
-              }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:w-auto"
-            >
-              <option value="">All target types</option>
-              <option value="user">Users</option>
-              <option value="worker">Workers</option>
-            </select>
+              <div className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                <Rows3 size={15} className="text-slate-400" />
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                    Rows
+                  </p>
+                  <div className="relative">
+                    <select
+                      value={auditSize}
+                      onChange={(event) => {
+                        setAuditSize(Number(event.target.value));
+                        setAuditPage(0);
+                      }}
+                      className="appearance-none bg-transparent pr-5 text-xs font-semibold text-slate-700 outline-none"
+                      aria-label="Audit log rows per page"
+                    >
+                      <option value={5}>5</option>
+                      <option value={10}>10</option>
+                      <option value={20}>20</option>
+                    </select>
+                    <ChevronDown
+                      size={13}
+                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+      </div>
 
-            <select
-              value={auditSize}
-              onChange={(event) => {
-                setAuditSize(Number(event.target.value));
-                setAuditPage(0);
-              }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 sm:ml-auto sm:w-auto"
-            >
-              <option value={5}>5 per page</option>
-              <option value={10}>10 per page</option>
-              <option value={20}>20 per page</option>
-            </select>
-          </div>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-[760px] w-full">
-            <thead>
-              <tr className="border-y border-slate-100 bg-slate-50/50">
-                <th className="text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-6 py-3">
+      <div className="overflow-x-auto rounded-2xl border border-slate-100 bg-white shadow-xs">
+          <table className="min-w-[760px] w-full border-collapse text-left">
+            <thead className="border-b border-slate-100 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <tr>
+                <th className="p-4 pl-6">
                   Admin
                 </th>
-                <th className="text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-6 py-3">
+                <th className="p-4">
                   Action
                 </th>
-                <th className="text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-6 py-3">
+                <th className="p-4">
                   Date
                 </th>
-                <th className="text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-6 py-3">
+                <th className="p-4">
                   Target
                 </th>
-                <th className="text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-6 py-3">
+                <th className="p-4 pr-6">
                   Details
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-100">
               {loadingAudit ? (
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-6 py-8 text-center text-sm text-slate-400"
+                    className="p-8 text-center text-xs text-slate-400"
                   >
                     Loading audit logs...
                   </td>
@@ -265,7 +311,7 @@ const AdminPlatform = () => {
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-6 py-8 text-center text-sm text-red-600"
+                    className="p-8 text-center text-xs text-red-600"
                   >
                     Error: {auditError}
                   </td>
@@ -274,7 +320,7 @@ const AdminPlatform = () => {
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-6 py-8 text-center text-sm text-slate-400"
+                    className="p-8 text-center text-xs text-slate-400"
                   >
                     No audit actions recorded.
                   </td>
@@ -283,21 +329,21 @@ const AdminPlatform = () => {
                 auditLogs.map((row) => (
                   <tr
                     key={row.id}
-                    className="hover:bg-slate-50/50 transition-colors"
+                    className="text-xs text-slate-600 transition-colors hover:bg-slate-50/40"
                   >
-                    <td className="px-6 py-4 text-sm font-medium text-slate-800">
+                    <td className="p-4 pl-6 font-bold text-slate-800">
                       Admin #{row.adminId}
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-700">
+                    <td className="p-4 font-medium text-slate-700">
                       {row.action.replaceAll('_', ' ')}
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-500">
+                    <td className="p-4 text-slate-500">
                       {new Date(row.createdAt).toLocaleString()}
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-700">
+                    <td className="p-4 text-slate-700">
                       {row.targetType} #{row.targetId}
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-500 max-w-xs">
+                    <td className="max-w-xs truncate p-4 pr-6 text-slate-500">
                       {row.reason || '—'}
                     </td>
                   </tr>
@@ -307,8 +353,8 @@ const AdminPlatform = () => {
           </table>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-sm text-slate-500">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-slate-500">
             Page {auditPage + 1} of {auditTotalPages || 1}
           </p>
 
@@ -319,7 +365,7 @@ const AdminPlatform = () => {
               onClick={() =>
                 setAuditPage((currentPage) => currentPage - 1)
               }
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Previous
             </button>
@@ -334,12 +380,11 @@ const AdminPlatform = () => {
               onClick={() =>
                 setAuditPage((currentPage) => currentPage + 1)
               }
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
             </button>
           </div>
-        </div>
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import app.dto.DashboardStatsResponse;
 import app.dto.MonthlySpendingResponse;
 import app.repository.ProjectExpenseRepository;
 import app.repository.ProjectRepository;
+import app.repository.ProjectWorkerRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -18,13 +19,16 @@ public class DashboardService {
 
     private final ProjectRepository projectRepository;
     private final ProjectExpenseRepository expenseRepository;
+    private final ProjectWorkerRepository projectWorkerRepository;
 
     public DashboardService(
             ProjectRepository projectRepository,
-            ProjectExpenseRepository expenseRepository) {
+            ProjectExpenseRepository expenseRepository,
+            ProjectWorkerRepository projectWorkerRepository) {
 
         this.projectRepository = projectRepository;
         this.expenseRepository = expenseRepository;
+        this.projectWorkerRepository = projectWorkerRepository;
     }
 
     public DashboardStatsResponse getDashboardStats(Long companyId) {
@@ -83,7 +87,8 @@ public class DashboardService {
         return new DashboardStatsResponse(
                 totalProjects,
                 totalSpending,
-                monthlySpending
+                monthlySpending,
+                projectWorkerRepository.countDistinctWorkersByCompanyId(companyId)
         );
     }
 }

@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Eye,
   ListFilter,
+  Search,
   Rows3,
   ShieldX,
   X
@@ -44,6 +45,7 @@ const StatCard = ({ label, value }) => {
 const AdminWorkers = () => {
 
   const [workers, setWorkers] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
@@ -236,6 +238,12 @@ const AdminWorkers = () => {
     }
   };
 
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredWorkers = workers.filter((worker) =>
+    [worker.name, worker.phone, worker.profession, worker.location]
+      .some((value) => value.toLowerCase().includes(normalizedSearch))
+  );
+
   return (
     <div className="min-h-screen space-y-4 bg-slate-50/50 p-4 sm:space-y-6 sm:p-8">
 
@@ -269,36 +277,51 @@ const AdminWorkers = () => {
       )}
 
       {/* Worker table controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-white rounded-2xl border border-slate-100 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-            <ListFilter size={18} />
-          </div>
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          <label className="relative block min-w-0 flex-1 sm:max-w-sm">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search this page by name, phone, profession..."
+              aria-label="Search workers on this page"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/10"
+            />
+          </label>
 
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-              Verification
-            </p>
+          <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
+              <ListFilter size={16} />
+            </div>
 
-            <div className="relative">
-              <select
-                value={status}
-                onChange={(event) => {
-                  setStatus(event.target.value);
-                  setPage(0);
-                }}
-                className="appearance-none min-w-44 bg-transparent pr-7 text-sm font-semibold text-slate-700 outline-none cursor-pointer"
-              >
-                <option value="">All statuses</option>
-                <option value="PENDING">Pending</option>
-                <option value="VERIFIED">Verified</option>
-                <option value="REJECTED">Rejected</option>
-              </select>
-
-              <ChevronDown
-                size={15}
-                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-              />
+            <div>
+              <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                Verification
+              </p>
+              <div className="relative">
+                <select
+                  value={status}
+                  onChange={(event) => {
+                    setStatus(event.target.value);
+                    setPage(0);
+                  }}
+                  className="min-w-32 appearance-none bg-transparent pr-6 text-xs font-semibold text-slate-700 outline-none"
+                >
+                  <option value="">All statuses</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="VERIFIED">Verified</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+                <ChevronDown
+                  size={13}
+                  className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -310,7 +333,9 @@ const AdminWorkers = () => {
             </p>
 
             <p className="text-sm font-semibold text-slate-700 mt-1">
-              {totalElements} {totalElements === 1 ? 'worker' : 'workers'}
+              {normalizedSearch
+                ? `${filteredWorkers.length} of ${workers.length} on this page`
+                : `${totalElements} ${totalElements === 1 ? 'worker' : 'workers'}`}
             </p>
           </div>
 
@@ -375,8 +400,8 @@ const AdminWorkers = () => {
         </thead>
 
         <tbody className="divide-y divide-slate-100">
-          {workers.length > 0 ? (
-            workers.map((worker) => (
+          {filteredWorkers.length > 0 ? (
+            filteredWorkers.map((worker) => (
               <tr
                 key={worker.id}
                 className="text-xs text-slate-600 hover:bg-slate-50/40 transition-colors"
@@ -485,7 +510,9 @@ const AdminWorkers = () => {
                 colSpan={10}
                 className="p-8 text-center text-xs text-slate-400"
               >
-                No workers found.
+                {normalizedSearch
+                  ? 'No workers on this page match your search.'
+                  : 'No workers found.'}
               </td>
             </tr>
           )}

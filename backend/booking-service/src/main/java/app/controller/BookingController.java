@@ -9,12 +9,20 @@ import app.client.BookingClient;
 import app.dto.BookingCustomerResponse;
 import app.dto.BookingWorkerResponse;
 import app.dto.WorkerInfo;
+import app.dto.BookingStatics;
 import app.dto.CustomerInfo;
 import app.dto.WorkerReplyRequest;
+import app.entity.BookingPhotoUpload;
+import app.repository.BookingPhotoUploadRepository;
 
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,11 +41,17 @@ public class BookingController {
     private final JwtService jwtService;
     private final BookingRepository bookingRepository;
     private final BookingClient bookingClient;
+    private final BookingPhotoUploadRepository bookingPhotoUploadRepository;
 
-    public BookingController(BookingRepository bookingRepository, JwtService jwtService, BookingClient bookingClient) {
+    public BookingController(
+            BookingRepository bookingRepository,
+            JwtService jwtService,
+            BookingClient bookingClient,
+            BookingPhotoUploadRepository bookingPhotoUploadRepository) {
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
         this.bookingClient = bookingClient;
+        this.bookingPhotoUploadRepository = bookingPhotoUploadRepository;
     }
 
     private BookingCustomerResponse toCustomerResponse(Booking book) {
@@ -53,7 +67,12 @@ public class BookingController {
             book.getScheduledAt().toLocalDate(),
             book.getScheduledAt().toLocalTime(),
             book.getPrice(),
-            book.getLocation()
+            book.getLocation(),
+            book.getDescription(),
+            book.getUrgency(),
+            book.getAddressType(),
+            book.getCurrency(),
+            book.getPhotos()
         );
     }
     
@@ -89,7 +108,8 @@ public class BookingController {
             book.getStatus(),
             book.getReviewRating(),
             book.getReviewText(),
-            book.getReviewTextCustomer()
+            book.getReviewTextCustomer(),
+            book.getPhotos()
         );
     }
 
@@ -103,10 +123,21 @@ public class BookingController {
         if (!"customer".equals(jwtService.getRole(token)))
             return ResponseEntity.status(403).body("Only customers can create bookings");
 
-        if (req.workerId() == null || req.scheduledAt() == null)
+        if (req == null || req.workerId() == null || req.scheduledAt() == null)
             return ResponseEntity.badRequest().body("Worker and scheduled date are required");
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
+        List<Long> photoIds = req.photoIds() == null ? List.of() : req.photoIds();
+
+        if (photoIds.size() > 4 || photoIds.stream().distinct().count() != photoIds.size())
+            return ResponseEntity.badRequest().body("Invalid booking photos");
+
+        List<BookingPhotoUpload> photos = photoIds.isEmpty()
+                ? List.of()
+                : bookingPhotoUploadRepository.findByIdInAndCustomerIdAndBookingIdIsNull(photoIds, customerId);
+
+        if (photos.size() != photoIds.size())
+            return ResponseEntity.badRequest().body("One or more booking photos are invalid");
 
         Boolean workerExists = bookingClient.checkWorkerExists(req.workerId());
 
@@ -135,6 +166,9 @@ public class BookingController {
         book.setCreatedAt(LocalDateTime.now());
         book.setPrice(req.price());
         book.setService(req.service());
+        book.setSelectedService(
+            req.selectedService() == null ? req.service() : req.selectedService()
+        );
         book.setUrgency(req.urgency());
         book.setDescription(req.description());
         book.setAddressType(req.addressType());
@@ -145,7 +179,19 @@ public class BookingController {
         book.setReviewRating(null);
         book.setReviewText(null);
 
-        bookingRepository.save(book);
+        Booking savedBooking = bookingRepository.save(book);
+
+        for (BookingPhotoUpload photo : photos) {
+            photo.setBookingId(savedBooking.getId());
+            savedBooking.getPhotos().add(
+                "/api/booking/" + savedBooking.getId() + "/photos/" + photo.getId()
+            );
+        }
+
+        if (!photos.isEmpty()) {
+            bookingPhotoUploadRepository.saveAll(photos);
+            bookingRepository.save(savedBooking);
+        }
 
         return ResponseEntity.ok("Booking created successfully");
     }
@@ -325,6 +371,38 @@ public class BookingController {
 
     }
 
+    @PatchMapping("/complete")
+    public ResponseEntity<String> completeBooking(@RequestParam Long id, @CookieValue(value = "SESSION", required = false) String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Only workers can accept bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+
+        Booking book = bookingRepository.findById(id).orElse(null);
+
+        if (book == null)
+            return ResponseEntity.status(404).body("Booking not found");
+
+        if (!workerId.equals(book.getWorkerId()))
+            return ResponseEntity.status(403).body("You are not authorized to modify this booking");
+
+        if (!"IN-PROGRESS".equals(book.getStatus()))
+            return ResponseEntity.badRequest().body("Only in progress can be completed");
+
+        book.setStatus("COMPLETED");
+        
+        book.setCompleted_at(LocalDateTime.now());
+
+        bookingRepository.save(book);
+
+        updateWorkerRating(workerId);
+
+        return ResponseEntity.ok("Booking completed successfully");
+    }
 
     public void updateWorkerRating(Long workerId) {
         
@@ -333,6 +411,37 @@ public class BookingController {
         rating = rating != null ? Math.round(rating * 10.0) / 10.0 : 0.0;
 
         bookingClient.updateRating(workerId, rating);
+    }
+
+    @GetMapping("/getByStatus")
+    public ResponseEntity<?> getBookingByStatus(@RequestParam String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size){
+
+        if (page < 0 || size <= 0)
+            return ResponseEntity.badRequest().body("Invalid page or size parameters");
+
+        size = Math.min(size, 100);
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Booking> result = bookingRepository.findByFilters(status, pageable);
+
+        return ResponseEntity.ok(result);
+  
+    }
+
+    @GetMapping("/getStatistics")
+    public ResponseEntity<?> getBookingStatistics() {
+
+        Long new_request = bookingRepository.countByStatus("NEW-REQUEST");
+        Long in_progress = bookingRepository.countByStatus("IN-PROGRESS");
+        Long completed = bookingRepository.countByStatus("COMPLETED");
+        Long cancelled = bookingRepository.countByStatus("CANCELLED");
+
+        BookingStatics result = new BookingStatics(new_request, in_progress, completed, cancelled);
+
+        return ResponseEntity.ok(result);
     }
 
 }

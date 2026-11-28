@@ -1,108 +1,148 @@
 
-export default function ProjectCard({ project }) {
-  const statusStyles = {
-    "In Progress": "bg-blue-50 text-blue-700",
-    Completed: "bg-green-50 text-green-700",
-    Planning: "bg-slate-100 text-slate-600",
-  };
+import { Briefcase, Users, MapPin, ArrowUpRight} from "lucide-react";
 
-  const completionColor = {
-    "In Progress": "bg-blue-500",
-    Completed: "bg-green-500",
-    Planning: "bg-slate-300",
-  };
+const statusStyles = {
+  "In Progress": "bg-blue-100 text-blue-700",
+  Planning: "bg-slate-100 text-slate-700",
+  Completed: "bg-green-100 text-green-700",
+};
 
-  const spentPercentage =
-    project.budget > 0
-      ? Math.min((project.spent / project.budget) * 100, 100)
-      : 0;
+const formatNumber = (value) => {
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? number.toLocaleString("en-US")
+    : "—";
+};
+
+export default function ProjectCard({ project, onClick, onAddWorkers }) {
+  const completion = Math.min(
+    100,
+    Math.max(0, Number(project.completion) || 0)
+  );
+
+  const budget = Number(project.budget) || 0;
+  const spent = Number(project.spent);
+
+  const spendingPercentage =
+    Number.isFinite(spent) && budget > 0
+      ? Math.min(100, Math.max(0, (spent / budget) * 100))
+      : null;
+
+  const handleKeyDown = (event) => {
+    if (event.target !== event.currentTarget) return;
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onClick?.();
+    }
+  };
 
   return (
-    <article className="rounded-xl border border-slate-100 bg-white p-4">
-      {/* Project name and status */}
+    <article
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md ${
+        onClick ? "cursor-pointer hover:border-violet-200" : ""
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
-            {project.name} — {project.location}
-          </h2>
+          <h3 className="text-lg font-semibold text-slate-900">
+            {project.name}
+          </h3>
 
-          <span
-            className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-              statusStyles[project.status] ?? statusStyles.Planning
-            }`}
-          >
-            {project.status}
-          </span>
-        </div>
-
-        <span className="text-slate-400">›</span>
-      </div>
-
-      {/* Completion progress */}
-      <div className="mt-4">
-        <div className="flex justify-between text-xs text-slate-500">
-          <span>Completion</span>
-          <span className="font-semibold text-slate-700">
-            {project.completion}%
-          </span>
-        </div>
-
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-          <div
-            className={`h-full rounded-full ${
-              completionColor[project.status] ?? "bg-slate-300"
-            }`}
-            style={{ width: `${project.completion}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Project statistics */}
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {[
-          { value: project.workers, label: "Workers" },
-          { value: project.jobs, label: "Jobs" },
-          {
-            value: `${project.budget.toLocaleString("en-US")} DH`,
-            label: "Budget",
-          },
-        ].map((stat) => (
-          <div key={stat.label} className="rounded-lg bg-slate-50 p-3">
-            <p className="text-sm font-semibold text-slate-900">
-              {stat.value}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">{stat.label}</p>
+          <div className="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+            <MapPin size={15} />
+            <span>{project.location || "Location not specified"}</span>
           </div>
-        ))}
-      </div>
-
-      {/* Spending progress */}
-      <div className="mt-4">
-        <div className="flex justify-between gap-2 text-xs text-slate-400">
-          <span>Spent: {project.spent.toLocaleString("en-US")} DH</span>
-          <span>of {project.budget.toLocaleString("en-US")} DH</span>
         </div>
 
-        <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
+        <ArrowUpRight size={20} className="shrink-0 text-slate-400" />
+      </div>
+
+      <div className="mt-4">
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            statusStyles[project.status] ?? statusStyles.Planning
+          }`}
+        >
+          {project.status || "Planning"}
+        </span>
+      </div>
+
+      <div className="mt-6">
+        <div className="mb-2 flex justify-between text-sm">
+          <span className="font-medium text-slate-600">Project Progress</span>
+          <span className="font-semibold text-slate-800">{completion}%</span>
+        </div>
+
+        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-amber-400"
-            style={{ width: `${spentPercentage}%` }}
+            className="h-full rounded-full bg-violet-600"
+            style={{ width: `${completion}%` }}
           />
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="mt-5 grid grid-cols-2 gap-2">
+      {/* Workers */}
+      <div className="mt-6 border-t border-slate-100 pt-5">
+        <div className="flex items-center gap-2">
+          <Users size={17} className="text-slate-400" />
+          <div>
+            <p className="text-xs text-slate-400">Workers</p>
+            <p className="text-sm font-semibold text-slate-800">
+              {formatNumber(project.workers)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <div className="mb-2 flex justify-between text-sm">
+          <span className="text-slate-500">Budget</span>
+          <span className="font-semibold text-slate-800">
+            {formatNumber(project.budget)} MAD
+          </span>
+        </div>
+
+        {spendingPercentage !== null && (
+          <>
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-emerald-500"
+                style={{ width: `${spendingPercentage}%` }}
+              />
+            </div>
+
+            <p className="mt-2 text-xs text-slate-400">
+              Spent: {formatNumber(spent)} MAD
+            </p>
+          </>
+        )}
+      </div>
+
+      <div className="mt-5 flex gap-3 border-t border-slate-100 pt-4">
         <button
           type="button"
-          className="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-600 hover:bg-indigo-100"
+          onClick={(event) => {
+            event.stopPropagation();
+            onClick?.();
+          }}
+          className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
         >
           View Jobs
         </button>
 
         <button
           type="button"
-          className="rounded-lg bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100"
+          onClick={(event) => {
+            event.stopPropagation();
+            onAddWorkers?.(project);
+          }}
+          className="flex-1 rounded-lg bg-violet-50 px-3 py-2 text-sm font-medium text-violet-700 hover:bg-violet-100"
         >
           Add Workers
         </button>

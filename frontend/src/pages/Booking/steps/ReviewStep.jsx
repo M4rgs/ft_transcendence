@@ -14,7 +14,7 @@ export function ReviewStep({ profile, form, update }) {
         <p className="font-bold">Job description</p>
         <p>{form.description}</p>
         <p className="mt-2">
-          <b>Urgency:</b> {form.urgency} · <b>Photos:</b> {form.photoCount}
+          <b>Urgency:</b> {form.urgency} · <b>Photos:</b> {form.photos.length}
         </p>
       </div>
 

@@ -10,20 +10,8 @@ export default function TopWorkers() {
   useEffect(() => {
     const fetchWorkers = async () => {
       try {
-        const data = await getPlatformWorkers();
-
-        const topWorkers = data
-          .filter((worker) => worker.rating > 0)
-          .sort((a, b) => {
-            if (b.rating !== a.rating) {
-              return b.rating - a.rating;
-            }
-
-            return b.completedJobs - a.completedJobs;
-          })
-          .slice(0, 5);
-
-        setWorkers(topWorkers);
+        const response = await getPlatformWorkers(0, 5);
+        setWorkers(response.content ?? []);
       } catch (err) {
         setError(err.message || "Failed to load top workers.");
       } finally {
@@ -113,7 +101,7 @@ export default function TopWorkers() {
                         size={14}
                         className="fill-amber-400 text-amber-400"
                       />
-                      {worker.rating.toFixed(1)}
+                      {Number(worker.rating ?? 0).toFixed(1)}
                     </span>
                   </td>
 
@@ -124,12 +112,12 @@ export default function TopWorkers() {
                   <td className="px-3 py-4">
                     <span
                       className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                        worker.available
+                        worker.avaiable
                           ? "bg-emerald-50 text-emerald-700"
                           : "bg-amber-50 text-amber-700"
                       }`}
                     >
-                      {worker.available ? "Available" : "Unavailable"}
+                      {worker.avaiable ? "Available" : "Unavailable"}
                     </span>
                   </td>
                 </tr>
