@@ -192,9 +192,6 @@ export default function WorkerDashboard() {
                     <div className="flex items-center gap-2 md:gap-3">
 
                         
-                        <button className="relative w-9 h-9 rounded-xl hover:bg-slate-50 flex items-center justify-center text-slate-500">
-                            <Bell size={18} />
-                        </button>
 
                         <div className="relative">
                             <button
