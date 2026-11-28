@@ -2,6 +2,7 @@ import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, XIcon,
 import {ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip,BarChart,Bar, PieChart, LineChart, Line, Pie, Cell} from 'recharts';
 import {useState, useEffect} from "react";
 import {RejectBooking} from "../apis/bookingApi"
+import {CompleteBooking} from "../apis/bookingApi"
 import {AcceptBooking} from "../apis/bookingApi"
 import {getFormattedJobs} from "../apis/allJobsApi";
 
@@ -49,7 +50,8 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
 
     const avgEarn = dataEarning?.monthlyEarnings ? Math.trunc(dataEarning.monthlyEarnings.reduce((total, month) => total + month.amount, 0) / 12) : 0;
     
-    const todayJobs = allJobs.filter(job =>    job.status === "COMPLETED" &&    new Date(job.scheduledAt).toDateString() === new Date().toDateString()).length;
+    const todayJobs = allJobs.filter(job => job.status === "COMPLETED" && new Date(job.scheduledAt).toDateString() === new Date().toDateString()).length;
+
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
         (total, month) => ({
@@ -67,6 +69,7 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
         }
     );
     const [jobRequests, setJobRequests] = useState([]);
+    const [jobProgress, setJobProgress] = useState([]);
 
     useEffect(() => {
         setJobRequests(
@@ -74,10 +77,14 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
         );
     }, [allJobs]);
 
+    useEffect(() => {
+        setJobProgress(
+            allJobs.filter((job => job.status === "IN-PROGRESS" && new Date(job.scheduledAt).getTime() <= Date.now())));
+    }, [allJobs]);
+
     const completionData = [
       { name: 'Completed', value: jobStats.completed, color: '#bb4d00' },
       { name: 'Cancelled', value: jobStats.cancelled, color: '#dc2626' },
-      { name: 'No-show', value: jobStats.noShow, color: '#0f766e' },
       { name: 'Pending', value: jobStats.pending, color: '#94a3b8' },
     ];
 
@@ -161,6 +168,89 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
                   </ResponsiveContainer>
                 </div>
             </div>
+            {/* In Progress Jobs Label */}
+            <div className="bg-slate-900 text-white rounded-xl p-5">
+              <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-bold">Today Jobs</h3>
+                  <span className="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                      {jobProgress.length} active
+                  </span>
+              </div>
+
+              <div className="space-y-3 max-h-[350px] overflow-y-auto pr-1 sm:pr-2">
+                {loadingJobs ? (
+                     <div className="flex items-center justify-center py-20">
+                        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 px-5 py-3 shadow-lg">
+                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
+                            <span className="text-sm font-medium text-slate-300">
+                                Loading your jobs...
+                            </span>
+                        </div>
+                    </div>
+                  ) : 
+                  jobProgress.length === 0 ? (
+                      <p className="text-center text-sm text-slate-400 py-10">
+                          You don't have any jobs today.
+                      </p>
+                  ) : (
+                      jobProgress.map((job) => (
+                          <div
+                              key={job.id}
+                              className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-slate-800 border border-slate-700"
+                          >
+                              <div className="flex-1 min-w-0">
+                                  <div className="font-semibold text-white text-sm">
+                                      {job.service}
+                                  </div>
+                      
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-xs text-slate-400">
+                                      <span>👤 {job.customer}</span>
+                                      <span>📍 {job.distance} km</span>
+                                      <span>🕐 {job.date} · {job.time}</span>
+                                      <span className="font-mono text-amber-400 font-semibold">
+                                          {job.price} DH
+                                      </span>
+                                  </div>
+                              </div>
+                      
+                              {(() => {
+                                  const now = new Date();
+                                  let jobDate = job.date;
+                                  
+
+                                  if (jobDate === "Today") {
+                                      jobDate = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+                                  } else if (jobDate === "Tomorrow") {
+                                      const tomorrow = new Date();
+                                      tomorrow.setDate(tomorrow.getDate() + 1);
+                                      jobDate = `${tomorrow.getMonth() + 1}/${tomorrow.getDate()}/${tomorrow.getFullYear()}`;
+                                  }
+                                
+                                  const jobDateTime = new Date(`${jobDate} ${job.time}`);
+                                
+                                  if (!isNaN(jobDateTime.getTime()) && now >= jobDateTime) {
+                                      return (
+                                          <button
+                                              onClick={() => CompleteBooking(job.id, setJobProgress)}
+                                              className="text-xs font-bold text-white bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition-colors"
+                                          >
+                                              Complete
+                                          </button>
+                                      );
+                                  }
+                                
+                                  return (
+                                      <span className="text-xs font-bold text-amber-400 bg-amber-500/10 px-3 py-2 rounded-lg">
+                                          In Progress
+                                      </span>
+                                  );
+                              })()}
+                          </div>
+                      ))
+                  )}
+              </div>
+          </div>
+
 
             {/* Jobs  */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

@@ -46,7 +46,8 @@ export const AcceptBooking = async (id, setJobRequests) => {
     }
 };
 
-export const CompleteBooking = async (id, setJobRequests) => {
+
+export const CompleteBooking = async (id, setJobProgress) => {
     try {
         const res = await fetch(`/api/booking/complete?id=${id}`, {
             method: "PATCH",
@@ -55,10 +56,10 @@ export const CompleteBooking = async (id, setJobRequests) => {
 
         if (!res.ok) {
             const message = await res.text();
-            throw new Error(message || "accept failed");
+            throw new Error(message || "complete failed");
         }
 
-        setJobRequests(prev =>
+        setJobProgress(prev =>
             prev.filter(job => String(job.id) !== String(id))
         );
 

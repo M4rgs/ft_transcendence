@@ -8,6 +8,7 @@ import app.service.JwtService;
 import app.client.BookingClient;
 import app.dto.BookingCustomerResponse;
 import app.dto.BookingWorkerResponse;
+import app.dto.CustomerReplyRequest;
 import app.dto.WorkerInfo;
 import app.dto.BookingStatics;
 import app.dto.CustomerInfo;
@@ -154,7 +155,7 @@ public class BookingController {
         
         List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
 
-        if (bookings != null && bookings.stream().anyMatch(b -> b.getWorkerId().equals(req.workerId())))
+        if (bookings != null && bookings.stream().anyMatch(b -> b.getWorkerId().equals(req.workerId()) && "IN-PROGRESS".equals(b.getStatus())))
             return ResponseEntity.status(403).body("You already booked this worker !");
     
         Booking book = new Booking();
@@ -340,7 +341,7 @@ public class BookingController {
             return ResponseEntity.status(401).body("Not authenticated");
 
         if (!"worker".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Only workers can accept bookings");
+            return ResponseEntity.status(403).body("Only workers can reply to this bookings");
 
         Long workerId = Long.parseLong(jwtService.getUserId(token));
 
@@ -360,24 +361,62 @@ public class BookingController {
 
         book.setReviewTextCustomer(req.reply());
 
-
         bookingRepository.save(book);
-
-        updateWorkerRating(workerId);
         
         return ResponseEntity.ok("customer replyed succefully !");
 
 
     }
 
+    @PostMapping("/customerReply")
+    public ResponseEntity<String> replyByWorker(@RequestBody CustomerReplyRequest req, @CookieValue(value = "SESSION", required = false) String token) {
+            
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if (!"customer".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Only customers can reply to this bookings");
+
+        Long customerId = Long.parseLong(jwtService.getUserId(token));
+
+        Booking book = bookingRepository.findById(req.bookingId()).orElse(null);
+
+        if (book == null)
+            return ResponseEntity.status(404).body("Booking not found");
+
+        Long workerId = book.getWorkerId();
+
+        if (!customerId.equals(book.getCustomerId()))
+            return ResponseEntity.status(403).body("You are not authorized to modify this booking");
+
+        if (book.getReviewText() != null)
+            return ResponseEntity.status(403).body("worker already replied !");
+
+        if (req.reply().length() > 30)
+            return ResponseEntity.status(403).body("reply is too long !");
+
+        if (req.rating() < 0 || req.rating() > 5)
+            return ResponseEntity.status(403).body("invalid rating!");
+
+        book.setReviewText(req.reply());
+        book.setReviewRating(req.rating());
+
+        bookingRepository.save(book);
+
+        updateWorkerRating(workerId);
+        
+        return ResponseEntity.ok("customer repliedd succefully !");
+
+    }
+
     @PatchMapping("/complete")
-    public ResponseEntity<String> completeBooking(@RequestParam Long id, @CookieValue(value = "SESSION", required = false) String token) {
+    public ResponseEntity<String> completeBooking(@RequestParam Long id,@CookieValue(value = "SESSION", required = false) String token) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
         if (!"worker".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Only workers can accept bookings");
+            return ResponseEntity.status(403).body("Only workers can complete bookings");
 
         Long workerId = Long.parseLong(jwtService.getUserId(token));
 
@@ -393,23 +432,23 @@ public class BookingController {
             return ResponseEntity.badRequest().body("Only in progress can be completed");
 
         book.setStatus("COMPLETED");
-        
         book.setCompleted_at(LocalDateTime.now());
 
         bookingRepository.save(book);
 
-        updateWorkerRating(workerId);
+        // updateWorkerRating(workerId);
 
         return ResponseEntity.ok("Booking completed successfully");
     }
 
     public void updateWorkerRating(Long workerId) {
-        
-        Double rating = bookingRepository.calculateWorkerRating(workerId);
-
-        rating = rating != null ? Math.round(rating * 10.0) / 10.0 : 0.0;
-
-        bookingClient.updateRating(workerId, rating);
+        try {
+            Double rating = bookingRepository.calculateWorkerRating(workerId);
+            rating = rating != null ? Math.round(rating * 10.0) / 10.0 : 0.0;
+            bookingClient.updateRating(workerId, rating);
+        } catch (Exception e) {
+            System.err.println("Worker rating update failed: " + e.getMessage());
+        }
     }
 
     @GetMapping("/getByStatus")
@@ -417,21 +456,21 @@ public class BookingController {
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
-            
+
         if (page < 0 || size <= 0)
             return ResponseEntity.badRequest().body("Invalid page or size parameters");
-    
+
         size = Math.min(size, 100);
-    
+
         Pageable pageable = PageRequest.of(page, size);
-    
+
         Page<Booking> result;
-    
+
         if (status == null || status.isBlank())
             result = bookingRepository.findAll(pageable);
         else
             result = bookingRepository.findByFilters(status, pageable);
-    
+
         return ResponseEntity.ok(result);
     }
 

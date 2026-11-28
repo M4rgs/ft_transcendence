@@ -222,14 +222,14 @@ public class WorkerController{
 
     @PutMapping("/rating/{workerId}")
     public ResponseEntity<?> updateRating(@PathVariable Long workerId, @RequestParam(defaultValue = "0") Double rating) {
-        
-         Worker worker = workerRepository.findById(workerId).orElse(null);
-
-         if (worker == null)
+        Worker worker = workerRepository.findById(workerId).orElse(null);
+    
+        if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
-
+    
         worker.setRating(rating);
-
+        workerRepository.save(worker);
+    
         return ResponseEntity.ok().build();
     }
 }
