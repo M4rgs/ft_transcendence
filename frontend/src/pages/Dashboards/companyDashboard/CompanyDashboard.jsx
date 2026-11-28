@@ -21,6 +21,7 @@ import BookingsPage from "./pages/BookingsPage";
 import ReportsPage from "./pages/ReportsPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import SettingsPage from "./pages/SettingsPage";
+import MessagesPage from "./pages/MessagesPage";
 
 export default function CompanyDashboard() {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -148,6 +149,7 @@ export default function CompanyDashboard() {
         {activePage === "Bookings" && <BookingsPage />}
         {activePage === "Reports" && <ReportsPage />}
         {activePage === "Analytics" && <AnalyticsPage />}
+        {activePage === "Messages" && <MessagesPage />}
 
         {activePage === "Settings" && (
           <SettingsPage
@@ -164,6 +166,7 @@ export default function CompanyDashboard() {
           "Reports",
           "Analytics",
           "Settings",
+          "Messages"
         ].includes(activePage) && (
           <h1 className="text-2xl font-bold text-slate-900">
             {activePage}
