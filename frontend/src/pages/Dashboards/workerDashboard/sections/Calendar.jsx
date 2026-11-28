@@ -93,26 +93,44 @@ export function CalendarSection() {
       return () => clearInterval(interval);
     }, [slots]);
 
+    
   async function updateSlots(newSlots) {
-    setSlots(newSlots);
+    setError("");
 
     try {
       const response = await fetch("/api/worker/profile/openslots", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ availableSlots: newSlots.map(toApiSlot) }),
+        body: JSON.stringify({
+          availableSlots: newSlots.map(toApiSlot),
+        }),
       });
 
-      if (!response.ok) 
-        throw new Error("Request failed");
-    } catch {
-      setError("Could not save your availability. Please try again.");
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || "Request failed");
+      }
+
+      const data = await response.json();
+      setSlots(data.map(fromApiSlot));
+    } catch (error) {
+      setError(error.message || "Could not save your availability. Please try again.");
     }
   }
+
+
   function getNextId() {
-    return slots.length ? Math.max(...slots.map((slot) => slot.id)) + 1 : 0;
+    const temporaryIds = slots
+      .filter((slot) => slot.id < 0)
+      .map((slot) => slot.id);
+  
+    if (temporaryIds.length === 0)
+      return -1;
+  
+    return Math.min(...temporaryIds) - 1;
   }
+
   function moveWeek(direction) {
     const date = stringToDate(selectedDate);
     date.setDate(date.getDate() + direction * 7);
