@@ -64,8 +64,7 @@ public class BookingController {
             worker,
             book.getSelectedService(),
             book.getStatus(),
-            book.getScheduledAt().toLocalDate(),
-            book.getScheduledAt().toLocalTime(),
+            book.getScheduledAt(),
             book.getPrice(),
             book.getLocation(),
             book.getDescription(),
@@ -414,21 +413,26 @@ public class BookingController {
     }
 
     @GetMapping("/getByStatus")
-    public ResponseEntity<?> getBookingByStatus(@RequestParam String status,
+    public ResponseEntity<?> getBookingByStatus(
+            @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "50") int size){
-
+            @RequestParam(defaultValue = "50") int size) {
+            
         if (page < 0 || size <= 0)
             return ResponseEntity.badRequest().body("Invalid page or size parameters");
-
+    
         size = Math.min(size, 100);
-
+    
         Pageable pageable = PageRequest.of(page, size);
-
-        Page<Booking> result = bookingRepository.findByFilters(status, pageable);
-
+    
+        Page<Booking> result;
+    
+        if (status == null || status.isBlank())
+            result = bookingRepository.findAll(pageable);
+        else
+            result = bookingRepository.findByFilters(status, pageable);
+    
         return ResponseEntity.ok(result);
-  
     }
 
     @GetMapping("/getStatistics")
