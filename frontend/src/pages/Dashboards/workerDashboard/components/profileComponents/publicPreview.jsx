@@ -65,7 +65,7 @@ export function PublicPreview({ onClose, profile , jobStats}) {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-                        <Metric label="Customer Rating" value={`${profile.rating} ★`} />
+                        <Metric label="Rating" value={`${profile.rating} ★`} />
                         <Metric label="Experience" value={`${profile.experience} years`} />
                         <Metric label="Jobs Completed" value={jobStats.completed} />
                     </div>

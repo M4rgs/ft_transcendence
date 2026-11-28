@@ -1,3 +1,4 @@
+
 package app.controller;
 
 import app.dto.SlotsRequest;
@@ -8,19 +9,20 @@ import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
 import app.service.JwtService;
 
-
-
-import java.util.List;
-import java.util.ArrayList;
-
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
 
 @Transactional
 @RestController
@@ -40,107 +42,157 @@ public class SlotsController {
         this.workerSlotRepository = workerSlotRepository;
     }
 
-    private List<WorkerSlot> parseSlots(List<SlotDto> slots, Worker worker) {
+    private void validateSlot( SlotDto slot, WorkerSlot existing, LocalDateTime now, List<WorkerSlot> submitted) {
 
-        LocalDateTime now = LocalDateTime.now();
-        LocalDate today = now.toLocalDate();
-    
-        List<WorkerSlot> result = new ArrayList<>();
-    
-        if (slots == null)
-            throw new IllegalArgumentException("Slots cannot be null");
-    
-        for (SlotDto slot : slots) {
-            if (slot.start() == null || slot.end() == null)
-                throw new IllegalArgumentException("Start and end are required");
-    
-            LocalDateTime start = slot.start();
-            LocalDateTime end = slot.end();
-    
-            if (!start.isBefore(end))
-                throw new IllegalArgumentException("End must be after start");
-    
-            if (start.toLocalDate().isBefore(today))
-                throw new IllegalArgumentException("Cannot select a past date");
-    
-            if (start.isBefore(now))
+        if (slot.start() == null || slot.end() == null)
+            throw new IllegalArgumentException("Start and end are required");
+
+        LocalDateTime start = slot.start();
+        LocalDateTime end = slot.end();
+
+        if (!start.isBefore(end))
+            throw new IllegalArgumentException("End must be after start");
+
+        boolean isNewOrChanged = existing == null || !start.equals(existing.getStart()) || !end.equals(existing.getEnd());
+
+        if (isNewOrChanged) {
+            if (start.toLocalDate().isBefore(now.toLocalDate()) || start.isBefore(now))
                 throw new IllegalArgumentException("Cannot select a past time");
-
-            if (start.toLocalTime().isBefore(LocalTime.of(8, 0)) ||
-                end.isAfter(start.toLocalDate().plusDays(1).atStartOfDay()) ||
-                end.toLocalDate().isBefore(start.toLocalDate())) {
-                throw new IllegalArgumentException("Availability must be between 08:00 and 24:00");
-            }
-    
-            if (Duration.between(start, end).toHours() < 2)
-                throw new IllegalArgumentException("A slot must be at least 2 hours");
-    
-            for (WorkerSlot existing : result) {
-                if (start.isBefore(existing.getEnd()) && existing.getStart().isBefore(end))
-                    throw new IllegalArgumentException("Slots cannot overlap");
-            }
-    
-            WorkerSlot entity = new WorkerSlot();
-            entity.setWorker(worker);
-            entity.setStart(start);
-            entity.setEnd(end);
-            result.add(entity);
         }
-    
-        return result;
+
+        if (start.toLocalTime().isBefore(LocalTime.of(8, 0))
+                || end.isAfter(start.toLocalDate().plusDays(1).atStartOfDay())
+                || end.toLocalDate().isBefore(start.toLocalDate())) {
+            throw new IllegalArgumentException(
+                    "Availability must be between 08:00 and 24:00");
+        }
+
+        if (Duration.between(start, end).toMinutes() < 120)
+            throw new IllegalArgumentException("A slot must be at least 2 hours");
+
+        for (WorkerSlot other : submitted) {
+            if (start.isBefore(other.getEnd())
+                    && other.getStart().isBefore(end)) {
+                throw new IllegalArgumentException("Slots cannot overlap");
+            }
+        }
     }
-    
+
     @PostMapping("/profile/openslots")
-    public ResponseEntity<String> openSlots(@CookieValue(value = "SESSION", required = false) String token, @RequestBody SlotsRequest req) {
+    public ResponseEntity<?> openSlots( @CookieValue(value = "SESSION", required = false) String token, @RequestBody SlotsRequest req) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
         Long id = Long.parseLong(jwtService.getUserId(token));
-
         Worker worker = workerRepository.findById(id).orElse(null);
 
         if (worker == null)
             return ResponseEntity.notFound().build();
 
-        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+        if ("PENDING".equals(worker.getVerified())
+                || "REJECTED".equals(worker.getVerified())) {
             return ResponseEntity.status(403).body("Worker is not Verified");
+        }
 
-        List<WorkerSlot> entities = parseSlots(req.availableSlots(), worker);
+        try {
+            if (req == null || req.availableSlots() == null)
+                throw new IllegalArgumentException("Slots cannot be null");
 
-        workerSlotRepository.deleteByWorkerId(id);
+            LocalDateTime now = LocalDateTime.now();
 
-        workerSlotRepository.saveAll(entities);
+            List<WorkerSlot> existingSlots =
+                    workerSlotRepository.findByWorkerId(id);
 
-        return ResponseEntity.ok("Slots saved successfully");
+            Map<Long, WorkerSlot> existingById = new HashMap<>();
+            for (WorkerSlot existing : existingSlots)
+                existingById.put(existing.getId(), existing);
+
+            Set<Long> submittedIds = new HashSet<>();
+            List<WorkerSlot> submittedEntities = new ArrayList<>();
+            List<WorkerSlot> entitiesToSave = new ArrayList<>();
+
+            for (SlotDto slot : req.availableSlots()) {
+                if (slot == null)
+                    throw new IllegalArgumentException("Invalid slot");
+
+                WorkerSlot entity;
+                WorkerSlot existing = null;
+
+                if (slot.id() != null && slot.id() > 0) {
+                    if (!submittedIds.add(slot.id()))
+                        throw new IllegalArgumentException("Duplicate slot ID");
+
+                    existing = existingById.get(slot.id());
+
+                    if (existing == null)
+                        throw new IllegalArgumentException("Invalid slot ID");
+
+                    entity = existing;
+                } else {
+                    entity = new WorkerSlot();
+                    entity.setWorker(worker);
+                }
+
+                validateSlot(slot, existing, now, submittedEntities);
+
+                entity.setStart(slot.start());
+                entity.setEnd(slot.end());
+
+                submittedEntities.add(entity);
+                entitiesToSave.add(entity);
+            }
+
+            List<WorkerSlot> toDelete = new ArrayList<>();
+
+            for (WorkerSlot existing : existingSlots) {
+                if (!submittedIds.contains(existing.getId()))
+                    toDelete.add(existing);
+            }
+
+            workerSlotRepository.deleteAll(toDelete);
+
+            List<WorkerSlot> saved =
+                    workerSlotRepository.saveAll(entitiesToSave);
+
+            List<SlotDto> result = saved.stream()
+                    .map(slot -> new SlotDto(
+                            slot.getId(),
+                            slot.getStart(),
+                            slot.getEnd()))
+                    .toList();
+
+            return ResponseEntity.ok(result);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
-
     @GetMapping("/profile/getslots")
-    public ResponseEntity<?> GetSlots(@CookieValue(value = "SESSION", required = false) String token){
-        
+    public ResponseEntity<?> getSlots(@CookieValue(value = "SESSION", required = false) String token) {
+
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
         Long id = Long.parseLong(jwtService.getUserId(token));
-
         Worker worker = workerRepository.findById(id).orElse(null);
 
         if (worker == null)
-            return ResponseEntity.status(404).body("worker not found");
-        
-        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
+            return ResponseEntity.status(404).body("Worker not found");
+
+        if ("PENDING".equals(worker.getVerified())
+                || "REJECTED".equals(worker.getVerified())) {
             return ResponseEntity.status(403).body("Worker is not Verified");
-        
+        }
+
         List<SlotDto> slots = workerSlotRepository.findByWorkerId(id)
-                            .stream()
-                            .map(slot -> new SlotDto(
-                                slot.getId(),
-                                slot.getStart(),
-                                slot.getEnd()
-                            ))
-                            .toList();
-                        
+                .stream()
+                .map(slot -> new SlotDto(
+                        slot.getId(),
+                        slot.getStart(),
+                        slot.getEnd()))
+                .toList();
 
         return ResponseEntity.ok(slots);
     }
