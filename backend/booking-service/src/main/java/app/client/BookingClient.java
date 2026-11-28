@@ -132,15 +132,15 @@ public class BookingClient {
     public void updateRating(Long workerId, Double rating) {
         String url = "http://worker-service:8889/api/worker/rating/"
             + workerId + "?rating=" + rating;
-
+    
         try {
-            restTemplate.getForObject(url, WorkerInfo.class);
-
+            restTemplate.put(url, null);
+    
         } catch (RestClientResponseException e) {
             throw new ResponseStatusException(
                 e.getStatusCode(), e.getResponseBodyAsString(), e
             );
-
+    
         } catch (ResourceAccessException e) {
             throw new ResponseStatusException(
                 HttpStatus.SERVICE_UNAVAILABLE,
