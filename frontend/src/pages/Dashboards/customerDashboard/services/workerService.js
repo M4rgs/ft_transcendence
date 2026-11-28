@@ -10,11 +10,12 @@ export const normalizeWorker = (w) => {
     const fullName = [w.firstName, w.lastName].filter(Boolean).join(" ").trim();
     const name = fullName || w.name || `Worker #${w.id}`;
 
-  const skills = typeof w.primarySkills === "string"
-    ? w.primarySkills.split(",").map((s, idx) => ({ id: idx, skill: s.trim() }))
-    : Array.isArray(w.skills)
-    ? w.skills
-    : [];
+    // remove if not provided fron taha
+    const skills = typeof w.primarySkills === "string"
+      ? w.primarySkills.split(",").map((s, idx) => ({ id: idx, skill: s.trim() }))
+      : Array.isArray(w.skills)
+      ? w.skills
+      : [];
 
   return {
     id: w.id,

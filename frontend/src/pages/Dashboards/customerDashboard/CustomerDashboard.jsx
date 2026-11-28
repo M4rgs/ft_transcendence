@@ -65,8 +65,7 @@ export default function CustomerDashboard (){
         refetch: refetchProfile,
     } = useCustomerProfile();
 
-    const customerPhoto = customerProfile?.personalInfo?.photo
-        ? `/api/customer/profile/avatar/${customerProfile.personalInfo.photo}`
+    const customerPhoto = customerProfile?.personalInfo?.photo ? customerProfile?.personalInfo?.photo
         : defaultAvatar;
 
 

@@ -2,6 +2,7 @@ import apiClient from "../Api/apiClient";
 import API_ENDPOINTS from "../Api/endpoints";
 
 export const customerService = {
+  
   getDashboardData: async () => {
     const response = await apiClient.get(API_ENDPOINTS.CUSTOMER.DASHBOARD);
     return response.data;

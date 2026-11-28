@@ -2,6 +2,7 @@ package com.moqaf.customer.controller.CustomerAdmin;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,7 +33,7 @@ public class CustomerAdminController {
         return ResponseEntity.ok(cs);
     }
     
-    @GetMapping("/by-user-ids")
+    @PostMapping("/by-user-ids")
     public ResponseEntity<CustomerAdminBatchResponse> getCustomersByUserIds(@Valid @RequestBody List<Long> userIds) {
         
         CustomerAdminBatchResponse ab = customerAdminService.getCustomersBatch(userIds);

@@ -7,10 +7,6 @@ export const paymentService = {
     return response.data;
   },
 
-  getTransactionHistory: async () => {
-    const response = await apiClient.get(API_ENDPOINTS.PAYMENT.HISTORY);
-    return response.data;
-  },
 };
 
 export const PaymentService = paymentService;

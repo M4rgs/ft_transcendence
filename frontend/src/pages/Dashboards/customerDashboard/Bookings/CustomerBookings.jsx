@@ -104,11 +104,8 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
                         key={booking.id}
                         className="border-t border-slate-100 p-4"
                     >
-
-                        {/* ================= DESKTOP ================= */}
                         <div className="hidden lg:grid lg:grid-cols-[1.6fr_1fr_1.2fr_.7fr_.7fr] lg:items-center lg:gap-3">
 
-                            {/* Worker & service */}
                             <div className="flex min-w-0 items-center gap-3">
                                 <img
                                     src={booking.worker.avatar}
@@ -167,7 +164,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                             <div className="flex items-center gap-3">
                                 <img
-                                    src={booking.worker.photo}
+                                    src={booking.worker.avatar}
                                     alt=""
                                     className="h-11 w-11 shrink-0 rounded-xl object-cover"
                                 />
