@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect} from "react";
 import {ShieldCheck, Check, Upload, Pencil, Trash2, X, ChevronLeft, ChevronRight} from "lucide-react";
 import { handleAvatarChange } from "../apis/uploadApi";
 import {ProfileForm} from "../components/profileComponents/profileForm";
@@ -54,6 +54,20 @@ export function ProfileSection({profile, setProfile, jobsData}) {
             pending: 0
         }
     );
+    useEffect(() => {
+        if (!selectedPortfolioImage)
+            return;
+
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape")
+                setSelectedPortfolioImage(null);
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [selectedPortfolioImage]);    
+    
     return (  
         <div className="space-y-6">
             <div className="flex items-start justify-between">
@@ -225,6 +239,7 @@ export function ProfileSection({profile, setProfile, jobsData}) {
                     >
                         <X size={18} />
                     </button>
+                    
 
                     {portfolio && portfolio.length > 1 && (
                         <>
