@@ -26,6 +26,7 @@ import app.model.UserStatsResponse;
 import app.model.UserView;
 import app.model.UserIdentityResponse;
 import app.model.CustomerStatsResponse;
+import app.model.CompanyStatsResponse;
 import app.model.User;
 import app.repository.UserRepository;
 import jakarta.validation.Valid;
@@ -240,6 +241,62 @@ public class UserController {
             monthlyGrowthPercentage
         );
     }
+
+    @GetMapping("/company-stats")
+    public CompanyStatsResponse getCompanyStats() {
+        String companyRole = "company";
+
+        YearMonth currentMonth = YearMonth.now();
+        YearMonth previousMonth = currentMonth.minusMonths(1);
+
+        LocalDateTime previousMonthStart =
+            previousMonth.atDay(1).atStartOfDay();
+        LocalDateTime currentMonthStart =
+            currentMonth.atDay(1).atStartOfDay();
+        LocalDateTime nextMonthStart =
+            currentMonth.plusMonths(1).atDay(1).atStartOfDay();
+
+        long totalCompanies =
+            userRepository.countByRole(companyRole);
+        long activeCompanies =
+            userRepository.countByRoleAndIsBannedFalse(companyRole);
+        long suspendedCompanies =
+            userRepository.countByRoleAndIsBannedTrue(companyRole);
+        long newThisMonth =
+            userRepository
+                .countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                    companyRole,
+                    currentMonthStart,
+                    nextMonthStart
+                );
+        long newLastMonth =
+            userRepository
+                .countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                    companyRole,
+                    previousMonthStart,
+                    currentMonthStart
+                );
+
+        double monthlyGrowthPercentage;
+        if (newLastMonth == 0) {
+            monthlyGrowthPercentage = newThisMonth == 0 ? 0.0 : 100.0;
+        } else {
+            monthlyGrowthPercentage =
+                ((newThisMonth - newLastMonth) * 100.0) / newLastMonth;
+        }
+
+        monthlyGrowthPercentage =
+            Math.round(monthlyGrowthPercentage * 10.0) / 10.0;
+
+        return new CompanyStatsResponse(
+            totalCompanies,
+            activeCompanies,
+            newThisMonth,
+            suspendedCompanies,
+            monthlyGrowthPercentage
+        );
+    }
+
     @PostMapping("/identities")
     public List<UserIdentityResponse> getUserIdentities(
         @Valid @RequestBody UserIdentityBatchRequest request
