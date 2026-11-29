@@ -11,6 +11,7 @@ import app.model.UserStatsResponse;
 import app.dto.UserGrowthResponse;
 import app.dto.UserView;
 import app.dto.CustomerStatsResponse;
+import app.dto.CompanyStatsResponse;
 
 @Service
 public class AuthServiceClient {
@@ -86,5 +87,13 @@ public class AuthServiceClient {
             .uri("/api/auth/users/customer-stats")
             .retrieve()
             .body(CustomerStatsResponse.class);
+    }
+
+    public CompanyStatsResponse getCompanyStats()
+    {
+        return client.get()
+            .uri("/api/auth/users/company-stats")
+            .retrieve()
+            .body(CompanyStatsResponse.class);
     }
 }

@@ -22,4 +22,16 @@ public class RestClientConfig {
     {
         return RestClient.create(customerBaseUrl);
     }
+    @Bean
+    public RestClient bookingClient(
+            @Value("${booking.service.base-url}") String bookingBaseUrl) {
+        return RestClient.create(bookingBaseUrl);
+    }
+    @Bean
+    public RestClient companyClient(
+            @Value("${company.service.base-url}") String companyBaseUrl) {
+        return RestClient.create(companyBaseUrl);
+    }
+
+
 }

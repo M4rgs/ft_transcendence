@@ -74,6 +74,7 @@ public class CustomerAvatarService {
             String oldPhoto = customer.getPhoto();
 
             customer.setPhoto("/api/customer/profile/avatar/" + filename);
+            customer.setPhotoAdmin("/api/customer/profile/avatar/" + customerId + "/" + filename);
 
             customerRepository.save(customer);
 

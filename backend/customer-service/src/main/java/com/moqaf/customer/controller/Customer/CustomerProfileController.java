@@ -107,4 +107,33 @@ public class CustomerProfileController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
                 .body(avatar);
     }
+
+    @GetMapping("/profile/avatar/{customerId}/{filename}")
+    public ResponseEntity<Resource> getAvatarForAdmin(@PathVariable Long customerId, @PathVariable String filename, HttpServletRequest request) {
+
+        
+        if (customerId == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+       Resource avatar = customerAvatarService.getAvatar(customerId, filename);
+
+        String contentType;
+
+        try{
+            contentType = Files.probeContentType(Path.of(filename));
+
+        }catch (Exception e) {
+
+            contentType = null;
+        }
+
+        MediaType mediaType = contentType != null ? MediaType.parseMediaType(contentType) : MediaType.APPLICATION_OCTET_STREAM;
+
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                .body(avatar);
+    }
+
 }

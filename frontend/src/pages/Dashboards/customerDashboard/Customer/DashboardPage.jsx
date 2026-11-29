@@ -53,18 +53,24 @@ function formatDate(date) {
 }
 
 function getRelativeTime(date) {
-  if (!date) return "";
+
+  if (!date) 
+    return "";
 
   const parsedDate = new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) return "";
+  if (Number.isNaN(parsedDate.getTime())) 
+    return "";
 
   const difference = Date.now() - parsedDate.getTime();
   const minutes = Math.floor(difference / 60000);
 
-  if (minutes < 0) return formatDate(date);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 0) 
+    return formatDate(date);
+  if (minutes < 1) 
+    return "Just now";
+  if (minutes < 60)
+    return `${minutes} min ago`;
 
   const hours = Math.floor(minutes / 60);
 

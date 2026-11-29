@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle2, ChevronDown, ListFilter, Rows3 } from 'lucide-react';
+import { ChevronDown, ListFilter, Rows3 } from 'lucide-react';
 
 
 const mapPlatformStats = (data) => [
@@ -8,14 +8,6 @@ const mapPlatformStats = (data) => [
   { label: 'Active Workers', value: data.activeWorkers },
   { label: 'Active Customers', value: data.activeCustomers },
   { label: 'Active Companies', value: data.activeCompanies },
-];
-
-
-const healthRows = [
-  { label: 'API latency', value: '118 ms' },
-  { label: 'Chat delivery', value: '99.9%' },
-  { label: 'Payment success', value: '98.7%' },
-  { label: 'Map updates', value: 'Live', accent: 'text-emerald-400' },
 ];
 
 
@@ -135,37 +127,6 @@ const AdminPlatform = () => {
               </div>
             ))
           )}
-      </div>
-
-      {/* Main grid */}
-      <div className="grid grid-cols-12 gap-6">
-        {/* Marketplace health */}
-        <div className="col-span-12 rounded-2xl bg-slate-900 p-4 text-white sm:p-6">
-          <p className="text-xs text-slate-400 mb-1">Marketplace health</p>
-          <p className="text-5xl font-bold tracking-tight mt-1">99.97%</p>
-          <p className="text-xs text-emerald-400 mt-2 inline-flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            All systems operational
-          </p>
-
-          <div className="mt-8 space-y-3">
-            {healthRows.map((row) => (
-              <div
-                key={row.label}
-                className="flex items-center justify-between py-2 border-b border-slate-800 last:border-0"
-              >
-                <span className="text-xs text-slate-400">{row.label}</span>
-                <span
-                  className={`text-sm font-semibold ${
-                    row.accent || 'text-white'
-                  }`}
-                >
-                  {row.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* Audit Log */}
