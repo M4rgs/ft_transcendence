@@ -65,7 +65,9 @@ export const getFormattedJobs = async () => {
                     scheduledAt: job.scheduledAt,
                     description: job.description,
                     photos: Array.isArray(job.photos) ? job.photos : [],
-                    reviewTextCustomer: job.reviewTextCustomer
+                    reviewTextCustomer: job.reviewTextCustomer,
+                    projectId:job.projectId,
+                    companyId:job.companyId
                 };
             });
     } catch (error) {

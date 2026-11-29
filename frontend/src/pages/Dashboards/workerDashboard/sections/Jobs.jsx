@@ -36,6 +36,8 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
     
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [onClose]);
+    console.log("companyId:", job.companyId);
+console.log("job:", job);
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex justify-end">
             <div className="w-full sm:max-w-[560px] h-full bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
@@ -56,7 +58,7 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
                                 {job.service}
                             </h2>
                             <p className="text-sm text-slate-400 mt-1">
-                                Booking details and customer information
+                                Booking details and information
                             </p>
                         </div>
 
@@ -74,9 +76,9 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
 
                     {/* Customer */}
                     <section>
-                        <div className="flex items-center justify-between mb-3">
+                        <div className="mb-3 flex items-center justify-between">
                             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                                Customer
+                                {job.companyId != null ? "Company" : "Customer"}
                             </h4>
                         </div>
 
@@ -89,10 +91,10 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
 
                             <div className="flex-1 min-w-0">
                                 <h3 className="font-bold text-slate-900 text-sm">
-                                    {job.customer}
+                                    {job.companyId != null ? `Company #${job.companyId}` : job.customer}
                                 </h3>
                                 <p className="text-xs text-slate-400 mt-1">
-                                    Customer
+                                    {job.companyId != null ? "Company booking" : "Customer"}
                                 </p>
                             </div>
 
@@ -217,7 +219,6 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
                     {job.status === "IN-PROGRESS" && (
                         <div className="flex gap-3">
                             <Button onClick={openChat}>
-                                <MessageSquare size={15} className="inline mr-2" />
                                 Open chat
                             </Button>
                             <Button
@@ -227,7 +228,6 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
                                     onClose();
                                 }}
                             >
-                                <CheckCircle size={15} className="inline mr-2" />
                                 Complete job
                             </Button>
                         </div>

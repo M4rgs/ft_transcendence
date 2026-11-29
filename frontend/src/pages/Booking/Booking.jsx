@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useWorkerInfos } from "./apis/workerInfos";
 import { WorkerCard } from "./sections/WorkerCard";
 import { Button } from "./components/Button";
@@ -42,12 +42,30 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
 
   const [searchParams] = useSearchParams();
   const workerId = Number(searchParams.get("id"));
+  const projectId = Number(searchParams.get("projectId"));
 
   const update = (patch) => setForm((current) => ({ ...current, ...patch }));
 
   const [profile, setProfile, isLoading] = useWorkerInfos({ id: workerId });
 
   const service = profile?.profession;
+
+  const [role, setRole] = useState(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", {
+      credentials: "include"
+    })
+      .then(async (res) => {
+        if (res.ok) {
+          const userRole = await res.text();
+          setRole(userRole);
+        }
+      })
+      .catch(() => {
+        setRole(null);
+      });
+  }, []);
 
   // Schedule built only from the worker's available slots
   const schedule = useMemo(
@@ -101,6 +119,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
           ? profile.emergencyPrice
           : profile.minimumRate,
         photoIds: form.photos.map((photo) => photo.uploadId),
+        projectId:projectId ? projectId : nullz
       };
 
       try {
@@ -203,6 +222,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
               update={update}
               schedule={schedule}
               activeDay={activeDay}
+              role={role}
             />
 
             <div className="mt-7 flex flex-col-reverse gap-2 border-t border-slate-100 pt-5 sm:flex-row sm:justify-between">
