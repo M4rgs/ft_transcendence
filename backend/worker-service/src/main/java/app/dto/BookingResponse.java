@@ -8,6 +8,8 @@ public record BookingResponse(
     LocalDateTime createdAt,
     String currency,
     Long customerId,
+    Long projectId,
+    Long companyId,
     String description,
     Long id,
     String location,
