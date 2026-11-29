@@ -36,6 +36,8 @@ public class Customer {
 
     private String photo;
 
+    private String photoAdmin;
+
     private String preferredLanguage;
 
     private Boolean verified;

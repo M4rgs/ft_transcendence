@@ -104,6 +104,7 @@ public class CustomerProfileService {
                 customer.getEmail(),
                 customer.getPhoneNumber(),
                 customer.getPhoto(),
+                customer.getPhotoAdmin(),
                 customer.getPreferredLanguage(),
                 customer.getVerified() != null ? customer.getVerified() : true,
                 customer.getMemberSince()
