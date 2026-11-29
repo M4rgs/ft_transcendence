@@ -11,7 +11,6 @@ const adminNavigation = [
     { path: "/admin/companies", label: "Companies", title: "Companies", Icon: Building },
     { path: "/admin/bookings", label: "Bookings", title: "Bookings", Icon: Calendar },
     { path: "/admin/verification", label: "Verification", title: "Worker Verification", Icon: CheckCircle },
-    { path: "/admin/disputes", label: "Disputes", title: "Disputes", Icon: AlertTriangle },
     { path: "/admin/reports", label: "Reports", title: "Platform Reports", Icon: BarChart },
     { path: "/admin/platform", label: "Platform", title: "Platform", Icon: Globe },
 ];
