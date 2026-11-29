@@ -41,6 +41,10 @@ public class Booking {
     private String reviewText;
     private String reviewTextCustomer;
 
+    private Long projectId;
+    private Long companyId;
+
+
     @ElementCollection
     @CollectionTable(name = "booking_photos", joinColumns = @JoinColumn(name = "booking_id"))
     @Column(name = "photo")
@@ -70,6 +74,14 @@ public class Booking {
 
     public void setCustomerId(Long customerId) {
         this.customerId = customerId;
+    }
+
+    public Long getProjectId() {
+        return projectId;
+    }
+
+    public void setProjectId(Long projectId) {
+        this.projectId = projectId;
     }
 
     public LocalDateTime getScheduledAt() {
@@ -118,6 +130,14 @@ public class Booking {
 
     public void setService(String service) {
         this.service = service;
+    }
+    
+    public Long getCompanyId() {
+        return companyId;
+    }
+
+    public void setCompanyId(Long companyId) {
+        this.companyId = companyId;
     }
 
     public String getUrgency() {

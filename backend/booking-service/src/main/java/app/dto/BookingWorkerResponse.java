@@ -9,6 +9,8 @@ public record BookingWorkerResponse(
     Long id,
     Long workerId,
     CustomerInfo customer,
+    Long projectId,
+    Long companyId,
     LocalDateTime scheduledAt,
     LocalDate date,
     LocalTime time,

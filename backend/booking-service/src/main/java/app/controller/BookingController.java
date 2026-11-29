@@ -7,6 +7,7 @@ import app.repository.BookingRepository;
 import app.service.JwtService;
 import app.client.BookingClient;
 import app.dto.BookingCustomerResponse;
+import app.dto.BookingCompanyResponse;
 import app.dto.BookingWorkerResponse;
 import app.dto.CustomerReplyRequest;
 import app.dto.WorkerInfo;
@@ -75,20 +76,50 @@ public class BookingController {
             book.getPhotos()
         );
     }
+
+    private BookingCompanyResponse toCompanyResponse(Booking book) {
+
+        WorkerInfo worker = bookingClient.getWorkerInfo(book.getWorkerId());
+
+        return new BookingCompanyResponse(
+            book.getId(),
+            book.getWorkerId(),
+            worker,
+            book.getSelectedService(),
+            book.getProjectId(),
+            book.getStatus(),
+            book.getScheduledAt(),
+            book.getPrice(),
+            book.getLocation(),
+            book.getDescription(),
+            book.getUrgency(),
+            book.getAddressType(),
+            book.getCurrency(),
+            book.getPhotos()
+        );
+    }
+
     
     private BookingWorkerResponse toWorkerResponse(Booking book) {
+        
+        CustomerInfo customer = null;
 
-        List<CustomerInfo> customers = bookingClient.getCustomerInfo(List.of(book.getCustomerId()));
-    
-        if (customers.isEmpty())
-            return null;
-    
-        CustomerInfo customer = customers.get(0);
-    
+        if (book.getCustomerId() != null) {
+            List<CustomerInfo> customers = bookingClient.getCustomerInfo(
+                List.of(book.getCustomerId())
+            );
+
+            if (customers != null && !customers.isEmpty()) {
+                customer = customers.get(0);
+            }
+        }
+
         return new BookingWorkerResponse(
             book.getId(),
             book.getWorkerId(),
             customer,
+            book.getProjectId(),
+            book.getCompanyId(),
             book.getScheduledAt(),
             book.getScheduledAt().toLocalDate(),
             book.getScheduledAt().toLocalTime(),
@@ -115,29 +146,46 @@ public class BookingController {
 
 
     @PostMapping("/create")
-    public ResponseEntity<?> createBooking(@CookieValue(value = "SESSION", required = false) String token, @RequestBody BookingRequest req) {
+    public ResponseEntity<?> createBooking(
+            @CookieValue(value = "SESSION", required = false) String token,
+            @RequestBody BookingRequest req) {
 
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
-        if (!"customer".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Only customers can create bookings");
+        String role = jwtService.getRole(token);
+
+        if (!"customer".equals(role) && !"company".equals(role))
+            return ResponseEntity.status(403).body("Only customers and companies can create bookings");
 
         if (req == null || req.workerId() == null || req.scheduledAt() == null)
             return ResponseEntity.badRequest().body("Worker and scheduled date are required");
 
-        Long customerId = Long.parseLong(jwtService.getUserId(token));
+        if ("company".equals(role) && req.projectId() == null)
+            return ResponseEntity.badRequest().body("Project ID is required for company bookings");
+
+        if ("customer".equals(role) && req.projectId() != null)
+            return ResponseEntity.badRequest().body("Customers cannot provide a project ID");
+
+        Long userId = Long.parseLong(jwtService.getUserId(token));
+
         List<Long> photoIds = req.photoIds() == null ? List.of() : req.photoIds();
+        List<BookingPhotoUpload> photos = List.of();
 
-        if (photoIds.size() > 4 || photoIds.stream().distinct().count() != photoIds.size())
-            return ResponseEntity.badRequest().body("Invalid booking photos");
+        if ("customer".equals(role)) {
+            if (photoIds.size() > 4 || photoIds.stream().distinct().count() != photoIds.size())
+                return ResponseEntity.badRequest().body("Invalid booking photos");
 
-        List<BookingPhotoUpload> photos = photoIds.isEmpty()
-                ? List.of()
-                : bookingPhotoUploadRepository.findByIdInAndCustomerIdAndBookingIdIsNull(photoIds, customerId);
+            if (!photoIds.isEmpty()) {
+                photos = bookingPhotoUploadRepository
+                    .findByIdInAndCustomerIdAndBookingIdIsNull(photoIds, userId);
 
-        if (photos.size() != photoIds.size())
-            return ResponseEntity.badRequest().body("One or more booking photos are invalid");
+                if (photos.size() != photoIds.size())
+                    return ResponseEntity.badRequest().body("One or more booking photos are invalid");
+            }
+        } 
+        else if (!photoIds.isEmpty()) 
+            return ResponseEntity.badRequest().body("Companies cannot upload booking photos");
 
         Boolean workerExists = bookingClient.checkWorkerExists(req.workerId());
 
@@ -152,16 +200,24 @@ public class BookingController {
 
         if (!Boolean.TRUE.equals(isSlotAvailable))
             return ResponseEntity.badRequest().body("Selected slot is not available");
-        
-        List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
 
-        if (bookings != null && bookings.stream().anyMatch(b -> b.getWorkerId().equals(req.workerId()) && "IN-PROGRESS".equals(b.getStatus())))
+        List<Booking> bookings = bookingRepository.findByCustomerIdOrByCompanyId(userId);
+
+        if (bookings != null && bookings.stream().anyMatch( b -> req.workerId().equals(b.getWorkerId()) && "IN-PROGRESS".equals(b.getStatus())))
             return ResponseEntity.status(403).body("You already booked this worker !");
-    
+
         Booking book = new Booking();
 
         book.setWorkerId(req.workerId());
-        book.setCustomerId(customerId);
+
+        if ("customer".equals(role))
+            book.setCustomerId(userId);
+
+        if ("company".equals(role)) {
+            book.setCompanyId(userId);
+            book.setProjectId(req.projectId());
+        }
+
         book.setScheduledAt(req.scheduledAt());
         book.setCreatedAt(LocalDateTime.now());
         book.setPrice(req.price());
@@ -241,6 +297,25 @@ public class BookingController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/get/company")
+    public ResponseEntity<?> getBookingByCompany(@CookieValue(value = "SESSION", required = false) String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if (!"company".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Only companies can access these bookings");
+
+        Long companyId = Long.parseLong(jwtService.getUserId(token));
+
+        List<Booking> bookings = bookingRepository.findByCompanyId(companyId);
+
+        List<BookingCompanyResponse> response = bookings.stream()
+            .map(this::toCompanyResponse)
+            .toList();
+
+        return ResponseEntity.ok(response);
+    }
 
     @PatchMapping("/reject")
     public ResponseEntity<String> rejectWorkerBooking(@RequestParam Long id, @CookieValue(value = "SESSION", required = false) String token) {
