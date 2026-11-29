@@ -1,3 +1,4 @@
+
 package com.moqaf.customer.service.Customer;
 
 import org.springframework.stereotype.Service;
@@ -11,52 +12,55 @@ import com.moqaf.customer.dto.Response.CustomerDashboard.DashboardWorkerDto;
 
 import com.moqaf.customer.entity.Customer.CustomerFavorite;
 import com.moqaf.customer.repository.CustomerFavoriteRepository;
-import com.moqaf.customer.service.Client.WorkerServiceClient;
+
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.util.List;
-import java.util.Objects;
+
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
-
-@Service 
-@AllArgsConstructor 
+@Service
+@AllArgsConstructor
 public class CustomerDashboardService {
-    
+
     private final CustomerBookingService customerBookingService;
     private final CustomerFavoriteRepository customerFavoriteRepository;
-    private final WorkerServiceClient workerServiceClient;
 
+    @Transactional
+    public CustomerDashboardResponse getDashboard(
+            String sessionCookie,
+            Long customerId) {
 
-    @Transactional 
-    public CustomerDashboardResponse getDashboard(String sessionCookie, Long customerId){
-
-
-        
-
-        List<CustomerBookingResponse> bookings =  customerBookingService.getCustomerBookings(sessionCookie);
+        // 1. Get customer bookings, including complete worker responses
+        List<CustomerBookingResponse> bookings =
+                customerBookingService.getCustomerBookings(sessionCookie);
 
         if (bookings == null) {
             bookings = List.of();
         }
 
-
+        // 2. Get customer favorites
         List<CustomerFavorite> favorites =
-        customerFavoriteRepository.findAllByCustomer_CustomerId(customerId);
-        
+                customerFavoriteRepository
+                        .findAllByCustomer_CustomerId(customerId);
+
         if (favorites == null) {
-                favorites = List.of();
+            favorites = List.of();
         }
 
         long favoriteWorkers = favorites.stream()
                 .filter(Objects::nonNull)
                 .count();
 
+        // 3. Calculate current and previous months
         YearMonth currentMonth = YearMonth.now();
         YearMonth previousMonth = currentMonth.minusMonths(1);
 
@@ -72,79 +76,86 @@ public class CustomerDashboardService {
                 .filter(b -> YearMonth.from(b.date()).equals(previousMonth))
                 .count();
 
-        long bookingsChange = currentMonthBookings - previousMonthBookings;
+        long bookingsChange =
+                currentMonthBookings - previousMonthBookings;
 
+        // 4. Calculate spending
+        BigDecimal currentMonthSpending =
+                calculateSpending(bookings, currentMonth);
 
-        BigDecimal currentMonthSpending = calculateSpending(
-                bookings, currentMonth);
+        BigDecimal previousMonthSpending =
+                calculateSpending(bookings, previousMonth);
 
-        BigDecimal previousMonthSpending = calculateSpending(
-                bookings, previousMonth);
+        double spendingChange =
+                previousMonthSpending.compareTo(BigDecimal.ZERO) == 0
+                        ? 0.0
+                        : currentMonthSpending
+                                .subtract(previousMonthSpending)
+                                .multiply(BigDecimal.valueOf(100))
+                                .divide(
+                                        previousMonthSpending,
+                                        2,
+                                        RoundingMode.HALF_UP
+                                )
+                                .doubleValue();
 
-        double spendingChange = previousMonthSpending.compareTo(BigDecimal.ZERO) == 0
-                ? 0.0
-                : currentMonthSpending.subtract(previousMonthSpending)
-                        .multiply(BigDecimal.valueOf(100))
-                        .divide(previousMonthSpending, 2,
-                                java.math.RoundingMode.HALF_UP)
-                        .doubleValue();
-
+        // 5. General booking statistics
         long totalBookings = bookings.stream()
-        .filter(Objects::nonNull)
-        .count();
+                .filter(Objects::nonNull)
+                .count();
 
-        Long completedBookings = bookings.stream()
+        long completedBookings = bookings.stream()
                 .filter(Objects::nonNull)
                 .filter(b -> "COMPLETED".equalsIgnoreCase(b.status()))
                 .count();
 
-        
-        double completionRate = totalBookings == 0 ? 0.0 : (completedBookings.doubleValue() * 100.0) / totalBookings;
+        double completionRate = totalBookings == 0
+                ? 0.0
+                : (completedBookings * 100.0) / totalBookings;
 
-        BigDecimal totalSpent = bookings.stream()
-                        .filter(Objects::nonNull)
-                        .filter(b -> "COMPLETED".equalsIgnoreCase(b.status()))
-                        .filter(b -> b.price() != null)
-                        .map(b -> BigDecimal.valueOf(b.price()))
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
+        BigDecimal totalSpent = calculateSpending(bookings, null);
 
-        LocalDateTime now = LocalDateTime.now();
-
-        var upcomingBooking = bookings.stream()
+        // 6. Find upcoming booking
+        // An IN-PROGRESS booking takes priority, even if scheduledAt is null.
+        CustomerBookingResponse inProgressBooking = bookings.stream()
                 .filter(Objects::nonNull)
-                .filter(booking -> booking.date() != null)
-                .filter(booking -> booking.time() != null)
-                .filter(booking -> {
-                    LocalDateTime scheduledAt = LocalDateTime.of(
-                            booking.date(),
-                            booking.time()
-                    );
+                .filter(b -> "IN-PROGRESS".equalsIgnoreCase(b.status()))
+                .findFirst()
+                .orElse(null);
 
-                    return scheduledAt.isAfter(now);
-                })
-                .filter(booking ->
-                        !"CANCELLED".equalsIgnoreCase(booking.status()))
-                .min(Comparator.comparing(booking ->
-                        LocalDateTime.of(booking.date(), booking.time())));
+        CustomerBookingResponse upcomingBooking = inProgressBooking;
+
+        // If there is no IN-PROGRESS booking, find the next future booking.
+        if (upcomingBooking == null) {
+
+            LocalDateTime now = LocalDateTime.now();
+
+            upcomingBooking = bookings.stream()
+                    .filter(Objects::nonNull)
+                    .filter(b -> getScheduledAt(b) != null)
+                    .filter(b -> getScheduledAt(b).isAfter(now))
+                    .filter(b -> !isTerminalStatus(b.status()))
+                    .min(Comparator.comparing(this::getScheduledAt))
+                    .orElse(null);
+        }
 
         DashboardBookingDto upcomingBookingDto =
-                upcomingBooking.map(this::mapBooking).orElse(null);     
+                upcomingBooking != null
+                        ? mapBooking(upcomingBooking)
+                        : null;
 
+        // 7. Get the three most recent bookings
         List<DashboardBookingDto> recentBookings = bookings.stream()
                 .filter(Objects::nonNull)
                 .sorted(Comparator.comparing(
-                        (CustomerBookingResponse booking) -> {
-                            LocalDateTime scheduledAt = getScheduledAt(booking);
-                            return scheduledAt != null
-                                    ? scheduledAt
-                                    : LocalDateTime.MIN;
-                        },
-                        Comparator.reverseOrder()))
+                        this::getScheduledAt,
+                        Comparator.nullsFirst(Comparator.naturalOrder())
+                ).reversed())
                 .limit(3)
                 .map(this::mapBooking)
                 .toList();
 
+        // 8. Build statistics DTO
         DashboardStatisticsDto statistics =
                 new DashboardStatisticsDto(
                         totalBookings,
@@ -157,10 +168,11 @@ public class CustomerDashboardService {
                         0
                 );
 
+        // TODO: Implement customer profile and activity integration
         List<DashboardActivityDto> recentActivity = List.of();
 
         return new CustomerDashboardResponse(
-                null, // Customer profile integration
+                null,
                 statistics,
                 upcomingBookingDto,
                 recentBookings,
@@ -168,36 +180,50 @@ public class CustomerDashboardService {
         );
     }
 
-
-
+    // Calculate completed booking spending
     private BigDecimal calculateSpending(
-        List<CustomerBookingResponse> bookings,
-        YearMonth month) {
+            List<CustomerBookingResponse> bookings,
+            YearMonth month) {
 
-    return bookings.stream()
-            .filter(Objects::nonNull)
-            .filter(b -> "COMPLETED".equalsIgnoreCase(b.status()))
-            .filter(b -> b.price() != null)
-            .filter(b -> month == null ||
-                    (b.date() != null &&
-                    YearMonth.from(b.date()).equals(month)))
-            .map(b -> BigDecimal.valueOf(b.price()))
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-}
+        return bookings.stream()
+                .filter(Objects::nonNull)
+                .filter(b -> "COMPLETED".equalsIgnoreCase(b.status()))
+                .filter(b -> b.price() != null)
+                .filter(b -> month == null ||
+                        (b.date() != null &&
+                                YearMonth.from(b.date()).equals(month)))
+                .map(b -> BigDecimal.valueOf(b.price()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 
-
-    private LocalDateTime getScheduledAt(CustomerBookingResponse booking) {
+    // Convert date and time into LocalDateTime
+    private LocalDateTime getScheduledAt(
+            CustomerBookingResponse booking) {
 
         if (booking.date() == null || booking.time() == null) {
             return null;
         }
 
-        return LocalDateTime.of(booking.date(), booking.time());
+        return LocalDateTime.of(
+                booking.date(),
+                booking.time()
+        );
     }
 
-    private DashboardBookingDto mapBooking(CustomerBookingResponse booking) {
+    // Identify statuses that should not be considered upcoming
+    private boolean isTerminalStatus(String status) {
 
-        DashboardWorkerDto worker = null;
+        return "CANCELLED".equalsIgnoreCase(status)
+                || "COMPLETED".equalsIgnoreCase(status)
+                || "REJECTED".equalsIgnoreCase(status);
+    }
+
+    // Map complete booking response into dashboard booking DTO
+    private DashboardBookingDto mapBooking(
+            CustomerBookingResponse booking) {
+
+        DashboardWorkerDto worker =
+                mapDashboardWorker(booking.worker(), booking.workerId());
 
         return new DashboardBookingDto(
                 booking.id(),
@@ -214,5 +240,119 @@ public class CustomerDashboardService {
         );
     }
 
+    // Extract the worker from the complete Worker Service response
+    private DashboardWorkerDto mapDashboardWorker(
+            Object workerResponse,
+            Long workerId) {
 
+        if (!(workerResponse instanceof Map<?, ?> response)) {
+            return null;
+        }
+
+        Map<?, ?> workerData = response;
+
+        // Your endpoint returns a paginated response:
+        // { "content": [ { worker fields } ], ... }
+
+        Object content = response.get("content");
+
+        if (content instanceof List<?> workers) {
+
+            workerData = null;
+
+            for (Object item : workers) {
+
+                if (!(item instanceof Map<?, ?> worker)) {
+                    continue;
+                }
+
+                Long returnedWorkerId = toLong(worker.get("id"));
+
+                if (workerId != null &&
+                        workerId.equals(returnedWorkerId)) {
+
+                    workerData = worker;
+                    break;
+                }
+            }
+        }
+
+        if (workerData == null) {
+            return null;
+        }
+
+        String firstName = getText(workerData, "firstName");
+        String lastName = getText(workerData, "lastName");
+
+        String name = (
+                (firstName == null ? "" : firstName) + " " +
+                (lastName == null ? "" : lastName)
+        ).trim();
+
+        return new DashboardWorkerDto(
+                toLong(workerData.get("id")),
+                firstName,
+                lastName,
+                name,
+                getText(workerData, "avatar"),
+                getText(workerData, "profession"),
+                toDouble(workerData.get("rating")),
+                null,
+                null,
+                toBoolean(workerData.get("avaiable"),
+                        workerData.get("available"))
+        );
+    }
+
+    private String getText(Map<?, ?> data, String field) {
+
+        Object value = data.get(field);
+
+        return value == null ? null : value.toString();
+    }
+
+    private Long toLong(Object value) {
+
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+
+        if (value != null) {
+            try {
+                return Long.parseLong(value.toString());
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    private Double toDouble(Object value) {
+
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+
+        if (value != null) {
+            try {
+                return Double.parseDouble(value.toString());
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean toBoolean(Object primary, Object fallback) {
+
+        Object value = primary != null ? primary : fallback;
+
+        if (value instanceof Boolean bool) {
+            return bool;
+        }
+
+        return value != null && Boolean.parseBoolean(value.toString());
+    }
 }

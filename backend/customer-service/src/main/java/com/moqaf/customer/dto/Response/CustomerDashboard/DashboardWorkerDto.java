@@ -1,14 +1,14 @@
 package com.moqaf.customer.dto.Response.CustomerDashboard;
 
 public record DashboardWorkerDto(
-    Long id,
+   Long id,
     String firstName,
     String lastName,
     String name,
     String avatar,
     String profession,
-    double rating,
-    double reliability,
-    double distance,
+    Double rating,
+    Double reliability,
+    Double distance,
     boolean available
 ) {}

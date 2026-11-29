@@ -23,7 +23,6 @@ services:
     env_file:
       - .env
 
-
   auth-service:
     build: ./backend/auth-service
     mem_limit: 384m
@@ -47,7 +46,6 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     env_file:
       - .env
-
 
   worker-service:
     build: ./backend/worker-service
@@ -367,17 +365,6 @@ services:
     networks:
       - my-back
     restart: unless-stopped
-      build: ./frontend/
-      container_name: frontend
-      ports:
-        - "5173:5173"
-      volumes:
-        - ./frontend:/app
-        - /app/node_modules
-      stdin_open: true
-      tty: true
-      networks:
-        - my-back
         
   redis:
     image: redis:7-alpine

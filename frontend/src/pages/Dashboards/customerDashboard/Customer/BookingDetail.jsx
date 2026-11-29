@@ -7,20 +7,19 @@ export default function BookingDetail({ booking, onClose, navigate }) {
     const steps = [
         "Requested",
         "Accepted",
-        "Arriving",
         "In Progress",
         "Completed",
     ]
 
     const current =
     booking.status === "completed"
-      ? 4
-      : booking.status === "in-progress"
-        ? 3
+      ? 3
+      : booking.status === "IN-PROGRESS"
+        ? 2
         : booking.status === "arriving"
-          ? 2
+          ? 1
           : booking.status === "accepted"
-            ? 1
+            ? 0
             : 0;
 
     return (
@@ -98,7 +97,7 @@ export default function BookingDetail({ booking, onClose, navigate }) {
 
                 <div className="mt-5 grid grid-cols-2 gap-3">
                     {[
-                        ["Date & time", `${booking.date} ${booking.time}`],
+                        ["Date & time", `${booking.scheduledAt}`],
                         ["Service address", booking.location],
                         ["Service value", `${booking.price} DH`],
                         ["Payment status", booking.status === "completed" ? "Paid" : "Not yet collected",],

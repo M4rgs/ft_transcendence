@@ -1,5 +1,5 @@
 
-package app.gateway.security;
+package app.security;
 
 import app.entity.ApiKey;
 import app.repository.ApiKeyRepository;
