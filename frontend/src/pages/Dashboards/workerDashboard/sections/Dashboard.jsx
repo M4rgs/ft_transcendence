@@ -1,4 +1,4 @@
-import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, XIcon, Shield} from "lucide-react";
+import {ArrowUp, DollarSign, ArrowDown, Briefcase, Calendar, Check, Star, XIcon, Shield, Building2} from "lucide-react";
 import {ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip,BarChart,Bar, PieChart, LineChart, Line, Pie, Cell} from 'recharts';
 import {useState, useEffect} from "react";
 import {RejectBooking} from "../apis/bookingApi"
@@ -294,7 +294,7 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
                       
                                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-xs text-slate-400">
                                         <span>
-                                            👤 {job.companyId != null ? `Company #${job.companyId}` : job.customer}
+                                             {job.companyId != null? <><Building2 size={14} /> Company #{job.companyId}</>: <>👤 {job.customer}</>}
                                         </span>
                                         <span>📍 {job.distance ?? "N/A"} km</span>
                                         <span>🕐 {job.date} · {job.time}</span>

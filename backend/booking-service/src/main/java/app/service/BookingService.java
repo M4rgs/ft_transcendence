@@ -1,0 +1,212 @@
+package app.service;
+
+import app.client.BookingClient;
+import app.dto.BookingRequest;
+import app.dto.BookingStatics;
+import app.entity.Booking;
+import app.entity.BookingPhotoUpload;
+import app.repository.BookingPhotoUploadRepository;
+import app.repository.BookingRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class BookingService {
+
+    private final JwtService jwtService;
+    private final BookingRepository bookingRepository;
+    private final BookingPhotoUploadRepository bookingPhotoUploadRepository;
+    private final BookingClient bookingClient;
+    private final BookingMapper bookingMapper;
+
+    public BookingService(
+            JwtService jwtService,
+            BookingRepository bookingRepository,
+            BookingPhotoUploadRepository bookingPhotoUploadRepository,
+            BookingClient bookingClient,
+            BookingMapper bookingMapper) {
+
+                
+        this.jwtService = jwtService;
+        this.bookingRepository = bookingRepository;
+        this.bookingPhotoUploadRepository = bookingPhotoUploadRepository;
+        this.bookingClient = bookingClient;
+        this.bookingMapper = bookingMapper;
+    }
+
+    public BookingResult<?> createBooking(String token, BookingRequest req) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        String role = jwtService.getRole(token);
+
+        if (!"customer".equals(role) && !"company".equals(role))
+            return BookingResult.forbidden("Only customers and companies can create bookings");
+
+        if (req == null || req.workerId() == null || req.scheduledAt() == null)
+            return BookingResult.badRequest("Worker and scheduled date are required");
+
+        if ("company".equals(role) && req.projectId() == null)
+            return BookingResult.badRequest("Project ID is required for company bookings");
+
+        if ("customer".equals(role) && req.projectId() != null)
+            return BookingResult.badRequest("Customers cannot provide a project ID");
+
+        Long userId = Long.parseLong(jwtService.getUserId(token));
+        List<Long> photoIds = req.photoIds() == null ? List.of() : req.photoIds();
+        List<BookingPhotoUpload> photos = List.of();
+
+        if ("customer".equals(role)) {
+            if (photoIds.size() > 4 || photoIds.stream().distinct().count() != photoIds.size())
+                return BookingResult.badRequest("Invalid booking photos");
+
+            if (!photoIds.isEmpty()) {
+                photos = bookingPhotoUploadRepository
+                    .findByIdInAndCustomerIdAndBookingIdIsNull(photoIds, userId);
+
+                if (photos.size() != photoIds.size())
+                    return BookingResult.badRequest("One or more booking photos are invalid");
+            }
+        } 
+
+        else if (!photoIds.isEmpty())
+            return BookingResult.badRequest("Companies cannot upload booking photos");
+
+        if (!Boolean.TRUE.equals(bookingClient.checkWorkerExists(req.workerId())))
+            return BookingResult.notFound("Worker not found");
+
+        if (!Boolean.TRUE.equals(bookingClient.checkSlotAvailability(
+                req.workerId(),
+                req.scheduledAt().toLocalDate().toString(),
+                req.scheduledAt().toLocalTime().toString())))
+            return BookingResult.badRequest("Selected slot is not available");
+
+        List<Booking> bookings =
+            bookingRepository.findByCustomerIdOrByCompanyId(userId);
+
+        if (bookings != null && bookings.stream().anyMatch(
+                booking -> req.workerId().equals(booking.getWorkerId())
+                    && "IN-PROGRESS".equals(booking.getStatus())))
+            return BookingResult.forbidden("You already booked this worker !");
+
+        Booking booking = new Booking();
+        booking.setWorkerId(req.workerId());
+
+        if ("customer".equals(role))
+            booking.setCustomerId(userId);
+
+        if ("company".equals(role)) {
+            booking.setCompanyId(userId);
+            booking.setProjectId(req.projectId());
+        }
+
+        booking.setScheduledAt(req.scheduledAt());
+        booking.setCreatedAt(LocalDateTime.now());
+        booking.setPrice(req.price());
+        booking.setService(req.service());
+        booking.setSelectedService(req.selectedService() == null ? req.service() : req.selectedService());
+        booking.setUrgency(req.urgency());
+        booking.setDescription(req.description());
+        booking.setAddressType(req.addressType());
+        booking.setLocation(req.location());
+        booking.setStatus("NEW-REQUEST");
+        booking.setCurrency("MAD");
+        booking.setCancellation_reason(null);
+        booking.setReviewRating(null);
+        booking.setReviewText(null);
+
+        Booking savedBooking = bookingRepository.save(booking);
+
+        for (BookingPhotoUpload photo : photos) {
+            photo.setBookingId(savedBooking.getId());
+            savedBooking.getPhotos().add("/api/booking/" + savedBooking.getId() + "/photos/" + photo.getId());
+        }
+
+        if (!photos.isEmpty()) {
+            bookingPhotoUploadRepository.saveAll(photos);
+            bookingRepository.save(savedBooking);
+        }
+
+        return BookingResult.ok("Booking created successfully");
+    }
+
+    public BookingResult<?> getBookingsByWorker(String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only workers can access these bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+        if (!Boolean.TRUE.equals(bookingClient.checkWorkerExists(workerId)))
+            return BookingResult.notFound("Worker not found");
+
+        List<Booking> bookings = bookingRepository.findByWorkerId(workerId);
+        return BookingResult.ok(bookings.stream()
+            .map(bookingMapper::toWorkerResponse)
+            .toList());
+    }
+
+    public BookingResult<?> getBookingsByCustomer(String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        if (!"customer".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only customers can access these bookings");
+
+        Long customerId = Long.parseLong(jwtService.getUserId(token));
+        List<Booking> bookings = bookingRepository.findByCustomerId(customerId);
+
+        return BookingResult.ok(bookings.stream()
+            .map(bookingMapper::toCustomerResponse)
+            .toList());
+    }
+
+    public BookingResult<?> getBookingsByCompany(String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        if (!"company".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only companies can access these bookings");
+
+        Long companyId = Long.parseLong(jwtService.getUserId(token));
+        List<Booking> bookings = bookingRepository.findByCompanyId(companyId);
+
+        return BookingResult.ok(bookings.stream()
+            .map(bookingMapper::toCompanyResponse)
+            .toList());
+    }
+
+    public BookingResult<?> getBookingsByStatus(String status, int page, int size) {
+
+        if (page < 0 || size <= 0)
+            return BookingResult.badRequest("Invalid page or size parameters");
+
+        Pageable pageable = PageRequest.of(page, Math.min(size, 100));
+
+        Page<Booking> result = status == null || status.isBlank() ? bookingRepository.findAll(pageable) : bookingRepository.findByFilters(status, pageable);
+
+        return BookingResult.ok(result);
+    }
+
+    public BookingResult<?> getBookingStatistics() {
+
+        BookingStatics result = new BookingStatics(
+            bookingRepository.countByStatus("NEW-REQUEST"),
+            bookingRepository.countByStatus("IN-PROGRESS"),
+            bookingRepository.countByStatus("COMPLETED"),
+            bookingRepository.countByStatus("CANCELLED")
+        );
+
+        return BookingResult.ok(result);
+    }
+}
