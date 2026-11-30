@@ -2,17 +2,19 @@ import { useNavigate } from "react-router-dom";
 import {Search, Bell, ChevronDown, User, Heart,  Edit3, BookOpen, BarChart3, LogOut,  Settings, HelpCircle, FastForward} from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Logo } from "../../../../Home/LandingPage";
-// import { useNotifications } from "../Notifications/hooks/useNotifications";
 import defaultAvatar from "../../../../assets/images/default.jpg";
+import LocationButton from "./LocationButton";
 
 
 
 
-export default function Header ({ go, unreadCount, customerProfile }){
+export default function Header ({ go, customerProfile }){
 
     const [ search, setSearch ] = useState("");
     const [ profileOpen, setProfileOpen ] = useState(null);
     const [ LogoutOpen ,setLogoutOpen ] = useState(false);
+    const [cityName, setCityName] = useState(null);
+    const [userLocation, setUserLocation] = useState(null);
     const [ Result, setResult ] = useState("");
     const [ Error , setError ] = useState("");
     const [EditProfileRequested, setEditProfileRequested] = useState(false);
@@ -26,8 +28,6 @@ export default function Header ({ go, unreadCount, customerProfile }){
     const customerPhoto = customerProfile?.personalInfo?.photo ? customerProfile?.personalInfo?.photo
     : defaultAvatar;
     
-    // const badge = id === "messages" ?  unreadMessageCount == 0 ? "" : unreadMessageCount : id === "notifications" ? unreadCount == 0 ? "" : unreadCount  : "";
-
     const handleLogout = async () => {
 
         try {
@@ -59,7 +59,7 @@ export default function Header ({ go, unreadCount, customerProfile }){
 
         const close = (e) => {
 
-            if (!menuRef.current?.contains(event.target))
+            if (!menuRef.current?.contains(e.target))
                 setProfileOpen(false);
         }
 
@@ -73,35 +73,21 @@ export default function Header ({ go, unreadCount, customerProfile }){
     return (
 
         <header className="z-30 flex shrink-0 items-center gap-3 border-b border-slate-100 bg-white px-4 py-3 md:px-6">
-            <div className="flex items-center gap-2 md:hidden">
+            <div className="hidden flex items-center gap-2 ">
                 <div className="border-b border-slate-50 px-1 py-1">
                     <div className="flex w-full min-w-0 items-center gap-2.5 overflow-hidden">
                         <Logo />
                     </div>
                 </div>
             </div>
-            <div className="relative hidden max-w-md flex-1 lg:block">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                    placeholder="Search workers, bookings or messages"
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-teal-400 focus:bg-white"
+            <div className="flex min-w-0 flex-1 md:hidden">
+                <LocationButton
+                    compact
+                    onUserLocation={setUserLocation}
+                    onCityName={setCityName}
                 />
             </div>
-            <div className="ml-auto flex items-center gap-2">
-                <button
-                    onClick={() => go("notifications")}
-                    className="relative flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50"
-                >
-                    <Bell size={18} />
-
-                    {unreadCount > 0 && (
-                        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-                            {unreadCount > 9 ? "9+" : unreadCount}
-                        </span>
-                    )}
-                </button>
-
+            <div className="ml-auto flex shrink-0 items-center gap-2">
                 <div className="relative" ref={menuRef}>
                     <button
                         onClick={() => setProfileOpen(!profileOpen)}
@@ -117,7 +103,7 @@ export default function Header ({ go, unreadCount, customerProfile }){
 
                     {profileOpen && (
 
-                        <div className="text-[#62748E] absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl">
+                        <div className="absolute right-0 top-full z-[2000] mt-2 w-72 overflow-hidden rounded-2xl border border-slate-100 bg-white text-[#62748E] shadow-xl">
                             <div className="border-b border-slate-100 p-4">
                                 <div className="flex gap-3">
                                     <img

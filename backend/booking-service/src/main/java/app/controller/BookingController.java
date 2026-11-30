@@ -72,7 +72,13 @@ public class BookingController {
             book.getUrgency(),
             book.getAddressType(),
             book.getCurrency(),
-            book.getPhotos()
+            book.getPhotos(),
+
+            book.getCreatedAt(),
+            book.getAccepted_at(),
+            book.getCompleted_at(),
+            book.getCancelled_at(),
+            book.getCancellation_reason()
         );
     }
     

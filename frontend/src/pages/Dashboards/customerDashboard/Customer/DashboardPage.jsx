@@ -1,4 +1,4 @@
-
+import { useState } from "react";
 import { CalendarDays, CheckCircle2, WalletCards, Heart, Trash2, MapPin, CircleDollarSign, MessageSquare, ChevronRight } from "lucide-react";
 
 // --------------------------------------------------
@@ -250,9 +250,6 @@ export function WorkerMiniCard({
   );
 }
 
-// --------------------------------------------------
-// Dashboard page
-// --------------------------------------------------
 
 export default function DashboardPage({
   navigate,
@@ -264,7 +261,8 @@ export default function DashboardPage({
   cityName,
   customerProfile,
 }) {
-  // Backend response sections
+  const [showFullDescription, setShowFullDescription] = useState(false);
+
   const customer = dashboardData?.customer;
   const statistics = dashboardData?.statistics;
 
@@ -285,6 +283,8 @@ export default function DashboardPage({
     customer?.firstName ||
     customerProfile?.personalInfo?.firstName ||
     "there";
+
+  const workerId = upcomingBooking?.worker?.id || null;
 
   const customerCity =
     customer?.city ||
@@ -309,7 +309,6 @@ export default function DashboardPage({
   const availableFavoriteWorkers =
     statistics?.availableFavoriteWorkers ?? 0;
 
-  // Upcoming booking information
   const upcomingWorker = upcomingBooking?.worker;
 
   const upcomingWorkerName =
@@ -326,14 +325,14 @@ export default function DashboardPage({
 
   return (
     <div className="space-y-5">
-      {/* Header */}
+
 
       <PageHeader
         title="My Dashboard"
         subtitle={`Welcome back, ${name}! Manage your bookings, discover trusted workers, and keep track of your activity.`}
       />
 
-      {/* Statistics */}
+
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Metric
@@ -368,7 +367,7 @@ export default function DashboardPage({
         />
       </div>
 
-      {/* Upcoming booking and map */}
+
 
       <div className="grid gap-5 xl:grid-cols-3">
         <div className="rounded-2xl bg-slate-900 p-5 text-white xl:col-span-2">
@@ -399,22 +398,38 @@ export default function DashboardPage({
                 <img
                   src={upcomingWorker?.avatar || DEFAULT_AVATAR}
                   alt={upcomingWorkerName}
+                  onClick={() => window.location.href = `/customer/workers/${upcomingBooking.worker.id}`}
                   onError={(event) => {
                     event.currentTarget.src = DEFAULT_AVATAR;
                   }}
-                  className="h-16 w-16 rounded-2xl object-cover"
+                  className="h-16 w-16 rounded-2xl object-cover cursor-pointer"
                 />
-
                 <div className="flex-1">
                   <div className="font-bold">
                     {upcomingWorkerName}
                   </div>
 
                   <div className="text-xs font-semibold text-teal-300">
-                    {upcomingBooking.service || "Service"}
-                    {upcomingBooking.description
-                      ? ` · ${upcomingBooking.description}`
-                      : ""}
+                    {upcomingBooking.service || "Service"}{" "}
+                    {upcomingBooking.description && (
+                      <button
+                        type="button"
+                        onClick={() => setShowFullDescription((prev) => !prev)}
+                        className="text-left text-xs font-semibold text-teal-300 hover:text-teal-200"
+                      >
+                        {showFullDescription
+                          ? upcomingBooking.description
+                          : ` ${upcomingBooking.description.slice(0, 20)}${
+                              upcomingBooking.description.length > 20 ? "..." : ""
+                            }`}
+
+                        {upcomingBooking.description.length > 20 && (
+                          <span className="ml-1 underline">
+                            {showFullDescription ? "Show less" : "Read more"}
+                          </span>
+                        )}
+                      </button>
+                    )}
                   </div>
 
                   <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-400">
@@ -476,8 +491,6 @@ export default function DashboardPage({
           )}
         </div>
 
-        {/* Nearby workers */}
-
         <button
           type="button"
           onClick={() => navigate?.("map")}
@@ -510,10 +523,8 @@ export default function DashboardPage({
         </button>
       </div>
 
-      {/* Recent bookings and activity */}
 
       <div className="grid gap-5 xl:grid-cols-3">
-        {/* Recent bookings */}
 
         <div className="rounded-2xl border border-slate-100 bg-white p-5 xl:col-span-2">
           <div className="mb-4 flex items-center justify-between">
