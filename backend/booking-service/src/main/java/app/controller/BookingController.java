@@ -3,6 +3,8 @@ package app.controller;
 import app.dto.BookingRequest;
 import app.service.BookingResult;
 import app.service.BookingService;
+import app.service.BookingEarningsService;
+import app.service.BookingStatisticsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,9 +19,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class BookingController {
 
     private final BookingService bookingService;
+    private final BookingEarningsService bookingEarningsService;
+    private final BookingStatisticsService bookingStatisticsService;
 
-    public BookingController(BookingService bookingService) {
+    public BookingController(BookingService bookingService, BookingStatisticsService bookingStatisticsService, BookingEarningsService bookingEarningsService) {
         this.bookingService = bookingService;
+        this.bookingEarningsService = bookingEarningsService;
+        this.bookingStatisticsService = bookingStatisticsService;
     }
 
     @PostMapping("/create")
@@ -43,13 +49,23 @@ public class BookingController {
     }
 
     @GetMapping("/getByStatus")
-    public ResponseEntity<?> getBookingByStatus(@RequestParam(required = false) String status,@RequestParam(defaultValue = "0") int page,@RequestParam(defaultValue = "50") int size) {
+    public ResponseEntity<?> getBookingByStatus(@RequestParam(required = false) String status, @RequestParam(defaultValue = "0") int page,@RequestParam(defaultValue = "50") int size) {
         return toResponse(bookingService.getBookingsByStatus(status, page, size));
     }
 
     @GetMapping("/getStatistics")
     public ResponseEntity<?> getBookingStatistics() {
         return toResponse(bookingService.getBookingStatistics());
+    }
+
+    @GetMapping("/admin/monthly-revenue")
+    public ResponseEntity<?> getBookingsEarnings (@RequestParam(defaultValue = "2026") int year) {
+        return ResponseEntity.ok(bookingEarningsService.getYearlyEarnings(year));
+    }
+
+    @GetMapping("/admin/statistics")
+    public ResponseEntity<?> getBookingStatisticss() {
+        return ResponseEntity.ok(bookingStatisticsService.getBookingStatisticssGlobal());
     }
 
     private ResponseEntity<?> toResponse(BookingResult<?> result) {
