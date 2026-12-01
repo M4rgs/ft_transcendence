@@ -36,8 +36,7 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
     
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [onClose]);
-    console.log("companyId:", job.companyId);
-console.log("job:", job);
+
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex justify-end">
             <div className="w-full sm:max-w-[560px] h-full bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
