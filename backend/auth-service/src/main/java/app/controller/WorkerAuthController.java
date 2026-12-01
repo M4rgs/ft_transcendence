@@ -10,6 +10,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import app.model.WorkerRequest;
 import org.springframework.http.ResponseEntity;
 import app.model.User;
+import app.model.LocationResponse;
+import org.springframework.http.HttpMethod;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.client.RestTemplate;
+import com.fasterxml.jackson.databind.JsonNode;
+
 
 import java.util.Map;
 import java.util.Set;
@@ -154,6 +162,33 @@ public class WorkerAuthController {
         return ResponseEntity.ok()
             .header("Set-Cookie", cookie.toString())
             .body("Registration completed!");
+    }
+
+    @Value("${ipgeolocation.api-key}")
+    private String apiKey;
+
+    @GetMapping("/api/auth/worker/getCity")
+    public ResponseEntity<?> getWorkerCity() {
+        try {
+            String url = "https://api.ipgeolocation.io/v3/ipgeo?apiKey=" + apiKey + "&include=*";
+
+            RestTemplate restTemplate = new RestTemplate();
+
+            Map<?, ?> response = restTemplate.getForObject(url, Map.class);
+            Map<?, ?> location = (Map<?, ?>) response.get("location");
+
+            LocationResponse result = new LocationResponse(
+                (String) location.get("city"),
+                Double.valueOf((String) location.get("latitude")),
+                Double.valueOf((String) location.get("longitude"))
+            );
+
+            return ResponseEntity.ok(result);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(e.getMessage());
+        }
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
