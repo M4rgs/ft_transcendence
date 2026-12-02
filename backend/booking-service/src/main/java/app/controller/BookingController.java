@@ -22,27 +22,7 @@ public class BookingController {
     private final BookingEarningsService bookingEarningsService;
     private final BookingStatisticsService bookingStatisticsService;
 
-        return new BookingCustomerResponse(
-            book.getId(),
-            book.getWorkerId(),
-            worker,
-            book.getSelectedService(),
-            book.getStatus(),
-            book.getScheduledAt(),
-            book.getPrice(),
-            book.getLocation(),
-            book.getDescription(),
-            book.getUrgency(),
-            book.getAddressType(),
-            book.getCurrency(),
-            book.getPhotos(),
-
-            book.getCreatedAt(),
-            book.getAccepted_at(),
-            book.getCompleted_at(),
-            book.getCancelled_at(),
-            book.getCancellation_reason()
-        );
+        
     public BookingController(BookingService bookingService, BookingStatisticsService bookingStatisticsService, BookingEarningsService bookingEarningsService) {
         this.bookingService = bookingService;
         this.bookingEarningsService = bookingEarningsService;
