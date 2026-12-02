@@ -9,7 +9,6 @@ import FavoritesWorkers from "../FavoritesWorker/FavoritesWorkers";
 import ReviewsPage from "../Reviews/ReviewsPage";
 import SpendingPage from "../Spending/SpendingPage";
 import Workerfeedback from "../Feedback/Workerfeedback";
-import NotificationsPage from "../Notifications/NotificationsPage";
 import ProfilePage from "../profile/ProfilePage";
 import ProfileSkeleton from "../../../../components/common/ProfileSkeleton";
 import SupportPage from "../Support/SupportPage";
@@ -377,10 +376,6 @@ export default function CustomerSections({
   userLocation,
   cityName,
   onEditingHandled,
-  notifications,
-  notificationsLoading,
-  markAsRead,
-  markAllAsRead,
   onProfileUpdated,
   customerProfile,
   initialChatRecipientId,
@@ -440,16 +435,6 @@ export default function CustomerSections({
         return <SpendingSection onOpenBooking={handleSpandingBooking} />;
       case "feedback":
         return <FeedbackSection navigate={navigate} />;
-      case "notifications":
-        return (
-          <NotificationsPage
-            navigate={navigate}
-            notifications={notifications}
-            notificationsLoading={notificationsLoading}
-            markAsRead={markAsRead}
-            markAllAsRead={markAllAsRead}
-          />
-        );
       case "profile":
         return (
           <ProfileSection
@@ -459,8 +444,6 @@ export default function CustomerSections({
             onProfileUpdated={onProfileUpdated}
           />
         );
-      case "support":
-        return <SupportPage demoBookings={demoBookings} />;
       default:
         return (
            <DashboardSection
