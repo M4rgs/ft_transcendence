@@ -5,7 +5,7 @@ import { SectionTitle } from "../components/SectionTitle";
 import { urgencyOptions } from "../constants/bookingData";
 import { deleteBookingPhoto, uploadBookingPhotos } from "../apis/bookApi";
 
-export function LocationStep({ form, update, profile }) {
+export function LocationStep({ form, update, profile, role }) {
   const [isUploading, setIsUploading] = useState(false);
   const [photoError, setPhotoError] = useState("");
 
@@ -108,7 +108,7 @@ export function LocationStep({ form, update, profile }) {
         subtitle="Help the worker prepare and reach the correct address."
       />
 
-      <div>
+      {role === "customer" && <div>
         <div className="mb-3 flex items-center justify-between">
           <div className="text-xs font-bold text-slate-700">Choose a saved address</div>
           <button
@@ -140,7 +140,7 @@ export function LocationStep({ form, update, profile }) {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       <label className="block text-xs font-bold text-slate-700">
         Full service address <span className="text-red-500">*</span>
@@ -193,7 +193,7 @@ export function LocationStep({ form, update, profile }) {
         </div>
       </div>
 
-      <div>
+     {role === "customer" && <div>
         <div className="mb-2 flex items-center justify-between">
           <div>
             <div className="text-xs font-bold text-slate-700">Add photos</div>
@@ -250,7 +250,7 @@ export function LocationStep({ form, update, profile }) {
             </label>
           )}
         </div>
-      </div>
+      </div>} 
     </div>
   );
 }

@@ -1,0 +1,126 @@
+package app.service;
+
+import app.entity.Booking;
+import app.repository.BookingRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+@Service
+public class BookingLifecycleService {
+
+    private final JwtService jwtService;
+    private final BookingRepository bookingRepository;
+
+    public BookingLifecycleService( JwtService jwtService,BookingRepository bookingRepository) {
+        
+        this.jwtService = jwtService;
+        this.bookingRepository = bookingRepository;
+    }
+
+    public BookingResult<String> reject(String token, Long id) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only workers can reject bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+        Booking booking = bookingRepository.findById(id).orElse(null);
+
+        if (booking == null)
+            return BookingResult.notFound("Booking not found");
+
+        if (!workerId.equals(booking.getWorkerId()))
+            return BookingResult.forbidden("You are not authorized to modify this booking");
+
+        if (!"NEW-REQUEST".equals(booking.getStatus()))
+            return BookingResult.badRequest("Only new requests can be rejected");
+
+        booking.setStatus("CANCELLED");
+        booking.setCancellation_reason("Rejected by worker");
+        booking.setCancelled_at(LocalDateTime.now());
+        bookingRepository.save(booking);
+
+        return BookingResult.ok("Booking rejected successfully");
+    }
+
+    public BookingResult<String> accept(String token, Long id) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only workers can accept bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+        Booking booking = bookingRepository.findById(id).orElse(null);
+
+        if (booking == null)
+            return BookingResult.notFound("Booking not found");
+        if (!workerId.equals(booking.getWorkerId()))
+            return BookingResult.forbidden("You are not authorized to modify this booking");
+        if (!"NEW-REQUEST".equals(booking.getStatus()))
+            return BookingResult.badRequest("Only new requests can be accepted");
+
+        booking.setStatus("IN-PROGRESS");
+        booking.setAccepted_at(LocalDateTime.now());
+        bookingRepository.save(booking);
+
+        return BookingResult.ok("Booking accepted successfully");
+    }
+
+    public BookingResult<String> cancelByCustomer(String token, Long id, String reason) {
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+        if (!"customer".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only customers can cancel bookings");
+
+        Long customerId = Long.parseLong(jwtService.getUserId(token));
+        Booking booking = bookingRepository.findById(id).orElse(null);
+
+        if (booking == null)
+            return BookingResult.notFound("Booking not found");
+        if (!customerId.equals(booking.getCustomerId()))
+            return BookingResult.forbidden("You are not authorized to modify this booking");
+        if (!"NEW-REQUEST".equals(booking.getStatus())
+                && !"IN-PROGRESS".equals(booking.getStatus()))
+            return BookingResult.badRequest("Booking cannot be cancelled");
+
+        booking.setStatus("CANCELLED");
+        booking.setCancellation_reason(
+            reason == null || reason.isBlank() ? "Cancelled by customer" : reason);
+        booking.setCancelled_at(LocalDateTime.now());
+        bookingRepository.save(booking);
+
+        return BookingResult.ok("Booking cancelled successfully");
+    }
+
+    public BookingResult<String> complete(String token, Long id) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        if (!"worker".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only workers can complete bookings");
+
+        Long workerId = Long.parseLong(jwtService.getUserId(token));
+        Booking booking = bookingRepository.findById(id).orElse(null);
+
+        if (booking == null)
+            return BookingResult.notFound("Booking not found");
+
+        if (!workerId.equals(booking.getWorkerId()))
+            return BookingResult.forbidden("You are not authorized to modify this booking");
+
+        if (!"IN-PROGRESS".equals(booking.getStatus()))
+            return BookingResult.badRequest("Only in progress can be completed");
+
+        booking.setStatus("COMPLETED");
+        booking.setCompleted_at(LocalDateTime.now());
+        bookingRepository.save(booking);
+
+        return BookingResult.ok("Booking completed successfully");
+    }
+}

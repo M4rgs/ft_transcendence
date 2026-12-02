@@ -17,6 +17,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("SELECT b FROM Booking b WHERE b.customerId = :customerId")
     List<Booking> findByCustomerId(Long customerId);
 
+    @Query("SELECT b FROM Booking b WHERE b.companyId = :companyId")
+    List<Booking> findByCompanyId(Long companyId);
+
+
     @Query("""
         SELECT AVG(b.reviewRating)
         FROM Booking b
@@ -31,4 +35,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("SELECT COUNT(b) FROM Booking b WHERE (:status IS NULL OR b.status = :status)")
     Long countByStatus(@Param("status") String status);
+     
+    @Query("SELECT b FROM Booking b WHERE b.customerId = :userId OR b.companyId = :userId")
+    List<Booking> findByCustomerIdOrByCompanyId(Long userId);
 }
