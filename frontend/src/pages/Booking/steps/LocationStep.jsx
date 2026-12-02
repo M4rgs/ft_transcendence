@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { MapPin, Plus, X, Upload, Home, FileText } from "lucide-react";
-import { SectionTitle } from "../components/SectionTitle";
+import SectionTitle from "../../../components/common/SectionTitle";
 import { urgencyOptions } from "../constants/bookingData";
 import { deleteBookingPhoto, uploadBookingPhotos } from "../apis/bookApi";
 

@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useWorkerInfos } from "./apis/workerInfos";
-import { WorkerCard } from "./sections/WorkerCard";
-import { Button } from "./components/Button";
+import WorkerCard from "../../components/common/WorkerCard";
+import Button from "../../components/common/Button";
 import { StepNavigation } from "./components/StepNavigation";
 import { BookingSummary } from "./components/BookingSummary";
 import { stepComponents } from "./steps";
@@ -119,7 +119,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
           ? profile.emergencyPrice
           : profile.minimumRate,
         photoIds: form.photos.map((photo) => photo.uploadId),
-        projectId:projectId ? projectId : nullz
+        projectId:projectId ? projectId : null
       };
 
       try {
