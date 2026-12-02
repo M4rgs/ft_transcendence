@@ -6,6 +6,7 @@ public record AdminCompanyView(
     Long id,
     Long userId,
     String name,
+    String email,
     String type,
     String phone,
     String location,

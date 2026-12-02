@@ -98,12 +98,17 @@ export function ChatPanel({
 }) {
   const colors = CHAT_THEMES[theme] ?? CHAT_THEMES.customer;
   const [conversations, setConversations] = useState([]);
+  const [conversationPage, setConversationPage] = useState(0);
+  const [totalConversationPages, setTotalConversationPages] = useState(0);
+  const [loadingMoreConversations, setLoadingMoreConversations] = useState(false);
+  const [moreConversationsError, setMoreConversationsError] = useState(null);
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [olderMessagesLoading, setOlderMessagesLoading] = useState(false);
+  const [olderMessagesError, setOlderMessagesError] = useState(null);
   const [hasOlderMessages, setHasOlderMessages] = useState(false);
   const [messagesError, setMessagesError] = useState(null);
   const [draft, setDraft] = useState("");
@@ -127,7 +132,16 @@ export function ChatPanel({
 
     const refreshRequest = getConversations()
       .then((data) => {
-        setConversations(data.content);
+        setConversations((currentConversations) => {
+          const firstPageIds = new Set(
+            data.content.map((conversation) => conversation.id)
+          );
+          const previouslyLoadedConversations = currentConversations
+            .filter((conversation) => !firstPageIds.has(conversation.id));
+
+          return [...data.content, ...previouslyLoadedConversations];
+        });
+        setTotalConversationPages(data.totalPages);
         return data.content;
       })
       .catch((requestError) => {
@@ -146,6 +160,36 @@ export function ChatPanel({
     conversationRefreshRef.current = refreshRequest;
     return refreshRequest;
   }, []);
+
+  const loadMoreConversations = useCallback(async () => {
+    if (loadingMoreConversations || conversationPage + 1 >= totalConversationPages) {
+      return;
+    }
+
+    const nextPage = conversationPage + 1;
+    setLoadingMoreConversations(true);
+    setMoreConversationsError(null);
+
+    try {
+      const data = await getConversations(nextPage);
+      setConversations((currentConversations) => {
+        const existingIds = new Set(
+          currentConversations.map((conversation) => conversation.id)
+        );
+        const additionalConversations = data.content.filter(
+          (conversation) => !existingIds.has(conversation.id)
+        );
+
+        return [...currentConversations, ...additionalConversations];
+      });
+      setConversationPage(data.page);
+      setTotalConversationPages(data.totalPages);
+    } catch (requestError) {
+      setMoreConversationsError(requestError.message);
+    } finally {
+      setLoadingMoreConversations(false);
+    }
+  }, [conversationPage, loadingMoreConversations, totalConversationPages]);
 
   const handleIncomingMessage = useCallback(
     (incomingMessage) => {
@@ -280,6 +324,7 @@ export function ChatPanel({
     loadingOlderMessagesRef.current = false;
     pendingPrependScrollHeightRef.current = null;
     setMessagesError(null);
+    setOlderMessagesError(null);
     setSendError(null);
   }
 
@@ -291,6 +336,7 @@ export function ChatPanel({
     loadingOlderMessagesRef.current = false;
     pendingPrependScrollHeightRef.current = null;
     setMessagesError(null);
+    setOlderMessagesError(null);
     setSendError(null);
   }
 
@@ -323,6 +369,9 @@ export function ChatPanel({
           : data.content;
 
         setConversations(loadedConversations);
+        setConversationPage(data.page);
+        setTotalConversationPages(data.totalPages);
+        setMoreConversationsError(null);
 
         if (initialConversation) {
           setSelectedConversation(initialConversation);
@@ -391,6 +440,7 @@ export function ChatPanel({
       !selectedConversation
       || !container
       || !hasOlderMessages
+      || olderMessagesError
       || loadingOlderMessagesRef.current
     ) {
       return;
@@ -398,8 +448,10 @@ export function ChatPanel({
 
     loadingOlderMessagesRef.current = true;
     setOlderMessagesLoading(true);
+    setOlderMessagesError(null);
     const previousScrollHeight = container.scrollHeight;
     const nextPage = messagePageRef.current + 1;
+    const requestedConversationId = selectedConversation.id;
 
     try {
       const data = await getMessages(
@@ -407,7 +459,7 @@ export function ChatPanel({
         nextPage
       );
 
-      if (selectedConversation.id !== Number(container.dataset.conversationId)) {
+      if (requestedConversationId !== Number(container.dataset.conversationId)) {
         return;
       }
 
@@ -426,11 +478,14 @@ export function ChatPanel({
       setHasOlderMessages(data.page + 1 < data.totalPages);
     } catch (requestError) {
       console.error("Failed to load older messages:", requestError);
+      if (requestedConversationId === Number(container.dataset.conversationId)) {
+        setOlderMessagesError(requestError.message);
+      }
     } finally {
       loadingOlderMessagesRef.current = false;
       setOlderMessagesLoading(false);
     }
-  }, [hasOlderMessages, selectedConversation]);
+  }, [hasOlderMessages, olderMessagesError, selectedConversation]);
 
   function handleMessagesScroll(event) {
     if (event.currentTarget.scrollTop <= 80) {
@@ -572,6 +627,25 @@ export function ChatPanel({
               );
             })}
           </div>
+          {moreConversationsError && (
+            <p role="alert" className="mx-2 mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+              Could not load more conversations: {moreConversationsError}
+            </p>
+          )}
+          {conversationPage + 1 < totalConversationPages && (
+            <button
+              type="button"
+              onClick={loadMoreConversations}
+              disabled={loadingMoreConversations}
+              className="mt-2 w-full rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-60"
+            >
+              {loadingMoreConversations
+                ? "Loading conversations..."
+                : moreConversationsError
+                  ? "Retry loading conversations"
+                  : "Load more conversations"}
+            </button>
+          )}
         </div>
       </aside>
 
@@ -628,6 +702,19 @@ export function ChatPanel({
               {olderMessagesLoading && (
                 <p className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-xs text-slate-500 shadow-sm">
                   Loading older messages...
+                </p>
+              )}
+              {olderMessagesError && (
+                <p role="alert" className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+                  <span>Could not load older messages: {olderMessagesError}</span>
+                  <button
+                    type="button"
+                    onClick={loadOlderMessages}
+                    disabled={olderMessagesLoading}
+                    className="shrink-0 font-semibold underline disabled:opacity-50"
+                  >
+                    Retry
+                  </button>
                 </p>
               )}
               {messagesLoading && (

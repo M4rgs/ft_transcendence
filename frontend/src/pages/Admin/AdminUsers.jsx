@@ -9,13 +9,19 @@ import {
   XIcon
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { getApiErrorMessage } from '../../services/apiError';
 
 
 
 const getUserDisplayName = (user) => {
-  const profile = user.role?.toLowerCase() === 'customer'
+  const role = user.role?.toLowerCase();
+  if (role === 'company' && user.companyDetails?.name) {
+    return user.companyDetails.name;
+  }
+
+  const profile = role === 'customer'
     ? user.customerDetails?.personalInfo
-    : user.role?.toLowerCase() === 'worker'
+    : role === 'worker'
       ? user.workerDetails
       : null;
   const name = [profile?.firstName, profile?.lastName]
@@ -47,7 +53,9 @@ const UserDetailsModal = ({ user, onClose }) => {
     ? [user.email, defaultAddress?.city].filter(Boolean).join(' • ')
     : user.role?.toLowerCase() === 'worker'
       ? [worker?.profession, worker?.location].filter(Boolean).join(' • ')
-      : user.email;
+      : user.role?.toLowerCase() === 'company'
+        ? [user.companyDetails?.type, user.companyDetails?.location].filter(Boolean).join(' • ')
+        : user.email;
   const verificationStatus = isCustomer
     ? customerProfile?.verified ? 'Verified' : 'Unverified'
     : user.role?.toLowerCase() === 'worker'
@@ -253,8 +261,8 @@ const AdminUsers = () => {
   const [totalUsers, setTotalUsers] = useState(0);
 
   const [userStats, setStats] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState(null);
 
 
   const [usersData, setUsersData] = useState([]);
@@ -289,6 +297,8 @@ const AdminUsers = () => {
   };
   useEffect(() => {
     const loadStats = async () => {
+      setStatsLoading(true);
+      setStatsError(null);
       try 
       {
         const res = await fetch('/api/admin/users/stats', {
@@ -296,7 +306,7 @@ const AdminUsers = () => {
         });
 
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(await getApiErrorMessage(res, 'Could not load user statistics.'));
         }
 
         const data = await res.json();
@@ -304,11 +314,11 @@ const AdminUsers = () => {
       } 
       catch (e) 
       {
-        setError(e.message);
+        setStatsError(e.message);
       } 
       finally 
       {
-        setLoading(false);
+        setStatsLoading(false);
       }
     };
     loadStats();
@@ -345,7 +355,7 @@ const AdminUsers = () => {
         });
 
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(await getApiErrorMessage(res, 'Could not load users.'));
         }
 
         const pageData = await res.json();
@@ -388,18 +398,7 @@ const AdminUsers = () => {
 
         if (!response.ok) 
         {
-          let message = `Request failed with status ${response.status}`;
-          try 
-          {
-            const body = await response.json();
-
-            if (body.message) 
-            {
-              message = body.message;
-            }
-          } 
-          catch {}
-          throw new Error(message);
+          throw new Error(await getApiErrorMessage(response, `Could not ${action} user.`));
         }
         await response.json();
         setRefreshKey((current) => current + 1);
@@ -415,19 +414,17 @@ const AdminUsers = () => {
     }
 
   };
-  if (loading) return <div className="p-4 sm:p-8">Loading...</div>;
-  if (error)   return <div className="p-4 sm:p-8">Error: {error}</div>;
-  
-
   return (
     <div className="min-h-screen space-y-4 bg-slate-50/50 p-4 sm:space-y-6 sm:p-8">
 
       {/* ── Stat Cards Layout ── */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {Object.entries(userStats).map(([label, value]) => (
-          <StatCard key={label} label={label} value={value} />
+          <StatCard key={label} label={label} value={statsLoading || statsError ? '—' : value} />
         ))}
       </div>
+      {statsLoading && <p className="text-xs text-slate-400">Loading user statistics...</p>}
+      {statsError && <p role="alert" className="text-xs text-red-600">Could not load user statistics: {statsError}</p>}
 
       {/* ── Separated Tab Navigation row ── */}
       <TabNavigation activeTab={activeTab} onTabChange={handleTabChange}/>
@@ -552,12 +549,20 @@ const AdminUsers = () => {
           usersData.map((user) => {
             const status = user.banned ? 'Suspended' : 'Active';
             const displayName = getUserDisplayName(user);
-            const location = user.role?.toLowerCase() === 'worker'
+            const role = user.role?.toLowerCase();
+            const location = role === 'worker'
               ? user.workerDetails?.location
-              : user.role?.toLowerCase() === 'customer'
+              : role === 'customer'
                 ? user.customerDetails?.addresses?.find((address) => address.isDefault)?.city
                   ?? user.customerDetails?.addresses?.[0]?.city
-                : null;
+                : role === 'company'
+                  ? user.companyDetails?.location
+                  : null;
+            const phone = role === 'company'
+              ? user.companyDetails?.phone ?? user.phone
+              : role === 'customer'
+                ? user.customerDetails?.personalInfo?.phone ?? user.phone
+                : user.phone;
 
             return (
               <tr
@@ -569,17 +574,17 @@ const AdminUsers = () => {
                     <p className="font-bold text-slate-800">
                       {displayName}
                     </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="mt-0.5 text-[10px] text-slate-400">
                       {user.email ?? '—'}
                     </p>
                   </div>
                 </td>
 
                 <td className="p-4 align-middle font-medium text-slate-700">
-                  {user.role}
+                  {role === 'company' ? 'Company' : user.role}
                 </td>
                 <td className="p-4 align-middle tabular-nums text-slate-500">
-                  {user.phone ?? '—'}
+                  {phone ?? '—'}
                 </td>
                 <td className="p-4 align-middle text-slate-600">{location || '—'}</td>
                 <td className="p-4 align-middle text-slate-500">

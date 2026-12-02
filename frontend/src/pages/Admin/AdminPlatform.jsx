@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ChevronDown, ListFilter, Rows3 } from 'lucide-react';
+import { getApiErrorMessage } from '../../services/apiError';
 
 
 const mapPlatformStats = (data) => [
@@ -37,7 +38,7 @@ const AdminPlatform = () => {
 
         if (!res.ok) 
         {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(await getApiErrorMessage(res, 'Could not load platform statistics.'));
         }
 
         const data = await res.json();
@@ -82,9 +83,7 @@ const AdminPlatform = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load audit logs (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load audit logs.'));
         }
 
         const data = await response.json();

@@ -2,7 +2,6 @@ package app.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -33,7 +32,7 @@ public class CustomerServiceClient
 
     public CustomerAdminBatchResponse getCustomersByUserIds(List<Long> userIds)
     {
-        return client.method(HttpMethod.GET)
+        return client.post()
             .uri("/api/customer/by-user-ids")
             .body(userIds)
             .retrieve()

@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.Cookie;
 import app.dto.AdminBookingPageResponse;
+import app.dto.AdminBookingKpiResponse;
+import app.dto.AdminMonthlyRevenueResponse;
 import app.dto.AdminBookingStatisticsResponse;
 import app.service.AdminBookingService;
 import app.service.AdminGuard;
@@ -62,5 +64,34 @@ public class AdminBookingController {
         }
         adminGuard.check(token);
         return ResponseEntity.ok(bookingService.getStatistics());
+    }
+
+    @GetMapping("/kpis")
+    public ResponseEntity<AdminBookingKpiResponse> getBookingKpis(HttpServletRequest request)
+    {
+        String token = getSessionToken(request);
+        adminGuard.check(token);
+        return ResponseEntity.ok(bookingService.getKpis());
+    }
+
+    @GetMapping("/monthly-revenue")
+    public ResponseEntity<AdminMonthlyRevenueResponse> getMonthlyRevenue(
+            @RequestParam(defaultValue = "2026") int year,
+            HttpServletRequest request)
+    {
+        String token = getSessionToken(request);
+        adminGuard.check(token);
+        return ResponseEntity.ok(bookingService.getMonthlyRevenue(year));
+    }
+
+    private String getSessionToken(HttpServletRequest request)
+    {
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("SESSION".equals(cookie.getName())) return cookie.getValue();
+            }
+        }
+        return null;
     }
 }
