@@ -86,17 +86,18 @@ public class CustomerBookingService {
                 worker,
                 service,
                 booking.status(),
-                booking.scheduledAt() != null
-                        ? booking.scheduledAt().toLocalDate()
-                        : null,
-                booking.scheduledAt() != null
-                        ? booking.scheduledAt().toLocalTime()
-                        : null,
+                booking.date(),
+                booking.time(),
                 booking.price(),
                 booking.currency(),
-                booking.location(),
+                booking.address(),
                 booking.urgency(),
-                booking.description()
+                booking.description(),
+                booking.createdAt(),
+                booking.acceptedAt(),
+                booking.completedAt(),
+                booking.cancelledAt(),
+                booking.cancellationReason()
         );
     }
 }

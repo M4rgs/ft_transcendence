@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Map } from "lucide-react";
 
-export default function LocationButton({ onUserLocation, onCityName }) {
+export default function LocationButton({ onUserLocation, onCityName, compact = false }) {
     const [locationStatus, setLocationStatus] = useState("idle");
     
     const watchIdRef = useRef(null);
@@ -113,9 +113,13 @@ export default function LocationButton({ onUserLocation, onCityName }) {
             type="button"
             onClick={getUserLocation}
             disabled={locationStatus === "loading"}
-            className={`mx-3 my-3 w-[calc(100%-1.5rem)] rounded-xl border border-teal-200 bg-teal-50 p-3 text-left shadow-sm transition-all duration-300 hover:border-teal-400 hover:bg-teal-100 ${
-                locationStatus === "idle" ? "location-pulse" : ""
-            } disabled:opacity-70`}
+            className={`transition-all duration-300 disabled:opacity-70 ${
+            compact
+                ? "flex w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2.5 hover:bg-teal-100"
+                : `mx-3 my-3 w-[calc(100%-1.5rem)] rounded-xl border border-teal-200 bg-teal-50 p-3 text-left shadow-sm hover:border-teal-400 hover:bg-teal-100 ${
+                    locationStatus === "idle" ? "location-pulse" : ""
+                }`
+            }`}
         >
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
                 <Map size={14} className="text-teal-700" />
