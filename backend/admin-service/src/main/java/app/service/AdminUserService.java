@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import app.dto.AdminCompanyView;
 import app.dto.AdminCustomerView;
 import app.dto.AdminWorkerView;
 import app.dto.UserGrowthResponse;
@@ -24,17 +25,20 @@ public class AdminUserService {
     private final AuthServiceClient authClient;
     private final CustomerServiceClient customerClient;
     private final WorkerServiceClient workerClient;
+    private  final CompanyServiceClient companyClient;
     private final AdminActionLogRepository logRepo;
 
     public AdminUserService(
         AuthServiceClient authClient,
         CustomerServiceClient customerClient,
         WorkerServiceClient workerClient,
+        CompanyServiceClient companyClient,
         AdminActionLogRepository logRepo
     ) {
         this.authClient = authClient;
         this.customerClient = customerClient;
         this.workerClient = workerClient;
+        this.companyClient = companyClient;
         this.logRepo = logRepo;
     }
 
@@ -85,6 +89,11 @@ public class AdminUserService {
             .map(UserView::getId)
             .toList();
 
+        List<Long> companyIds = users.stream()
+            .filter(user -> "company".equalsIgnoreCase(user.getRole()))
+            .map(UserView::getId)
+            .toList();
+
         Map<Long, AdminCustomerView> customersById = customerIds.isEmpty()
             ? Map.of()
             : customerClient.getCustomersByUserIds(customerIds)
@@ -104,11 +113,24 @@ public class AdminUserService {
                     Function.identity()
                 ));
 
+
+        Map<Long, AdminCompanyView> companyById = companyIds.isEmpty()
+            ? Map.of()
+            : companyClient.getCompanyrsByUserIds(companyIds)
+                .companies()
+                .stream()
+                .collect(Collectors.toMap(
+                    AdminCompanyView::userId,
+                    Function.identity()
+                ));
+
         for (UserView user : users) {
             if ("customer".equalsIgnoreCase(user.getRole())) {
                 user.setCustomerDetails(customersById.get(user.getId()));
             } else if ("worker".equalsIgnoreCase(user.getRole())) {
                 user.setWorkerDetails(workersById.get(user.getId()));
+            } else if ("company".equalsIgnoreCase(user.getRole())) {
+                user.setCompanyDetails(companyById.get(user.getId()));
             }
         }
 

@@ -9,12 +9,14 @@ import {
   ShieldX,
   X
 } from 'lucide-react';
+import { getApiErrorMessage } from '../../services/apiError';
 
 const mapWorker = (worker) => ({
   id: worker.id,
   name:
     `${worker.firstName ?? ''} ${worker.lastName ?? ''}`.trim()
     || `Worker #${worker.id}`,
+  email: worker.email ?? '—',
   phone: worker.phone ?? '—',
   avatar:
     worker.avatar
@@ -91,9 +93,7 @@ const AdminWorkers = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load workers (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load workers.'));
         }
 
         const data = await response.json();
@@ -125,9 +125,7 @@ const AdminWorkers = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load statistics (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load verification statistics.'));
         }
 
         const data = await response.json();
@@ -155,18 +153,6 @@ const AdminWorkers = () => {
     setVerificationError(null);
   };
 
-  const readActionError = async (response) => {
-    const contentType = response.headers.get('content-type') ?? '';
-
-    if (contentType.includes('application/json')) {
-      const body = await response.json();
-      return body.message ?? `Request failed (${response.status})`;
-    }
-
-    const text = await response.text();
-    return text || `Request failed (${response.status})`;
-  };
-
   const handleVerify = async () => {
     if (!selectedWorker) {
       return;
@@ -185,7 +171,7 @@ const AdminWorkers = () => {
       );
 
       if (!response.ok) {
-        throw new Error(await readActionError(response));
+        throw new Error(await getApiErrorMessage(response, 'Could not approve worker verification.'));
       }
 
       setSelectedWorker(null);
@@ -225,7 +211,7 @@ const AdminWorkers = () => {
       );
 
       if (!response.ok) {
-        throw new Error(await readActionError(response));
+        throw new Error(await getApiErrorMessage(response, 'Could not reject worker verification.'));
       }
 
       setSelectedWorker(null);
@@ -240,7 +226,7 @@ const AdminWorkers = () => {
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredWorkers = workers.filter((worker) =>
-    [worker.name, worker.phone, worker.profession, worker.location]
+    [worker.name, worker.email, worker.phone, worker.profession, worker.location]
       .some((value) => value.toLowerCase().includes(normalizedSearch))
   );
 

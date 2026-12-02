@@ -18,5 +18,11 @@ public record BookingCustomerResponse(
     String urgency,
     String addressType,
     String currency,
-    List<String> photos
+    List<String> photos,
+
+    LocalDateTime createdAt,
+    LocalDateTime acceptedAt,
+    LocalDateTime completedAt,
+    LocalDateTime cancelledAt,
+    String cancellationReason
 ) {}

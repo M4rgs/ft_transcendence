@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, Eye, Rows3, Search, UserCog, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getApiErrorMessage } from '../../services/apiError';
 
 const mapCustomer = (customer) => {
   const personalInfo = customer.personalInfo ?? {};
@@ -114,9 +115,7 @@ const AdminCustomers = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load Customer (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load customers.'));
         }
 
         const data = await response.json();
@@ -149,9 +148,7 @@ const AdminCustomers = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load customer statistics (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load customer statistics.'));
         }
 
         const data = await response.json();
@@ -310,7 +307,9 @@ const AdminCustomers = () => {
                     <div className="flex items-center gap-3">
                       <img src={customer.avatar} className="w-9 h-9 rounded-xl object-cover bg-slate-100" alt="" />
                       <div>
-                        <p className="font-bold text-slate-800">{customer.name}</p>                      </div>
+                        <p className="font-bold text-slate-800">{customer.name}</p>
+                        <p className="mt-0.5 text-[10px] text-slate-400">{customer.email}</p>
+                      </div>
                     </div>
                   </td>
                   <td className="p-4 align-middle font-medium text-slate-700">{customer.location}</td>

@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import app.dto.AdminBookingPageResponse;
+import app.dto.AdminBookingKpiResponse;
+import app.dto.AdminMonthlyRevenueResponse;
 import app.dto.AdminBookingStatisticsResponse;
 
 
@@ -47,5 +49,15 @@ public class AdminBookingService {
     public AdminBookingStatisticsResponse getStatistics()
     {
         return bookingServiceClient.getStatistics();
+    }
+
+    public AdminBookingKpiResponse getKpis()
+    {
+        return bookingServiceClient.getKpis();
+    }
+
+    public AdminMonthlyRevenueResponse getMonthlyRevenue(int year)
+    {
+        return bookingServiceClient.getMonthlyRevenue(year);
     }
 }

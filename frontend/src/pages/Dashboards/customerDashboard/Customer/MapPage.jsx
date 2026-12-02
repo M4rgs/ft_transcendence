@@ -67,6 +67,8 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
 }
 
 
+
+
 const userLocationIcon = L.divIcon({
 
   className: "user-location-marker-container",
@@ -220,62 +222,35 @@ function escapeHtml(value) {
 
 
 function createWorkerIcon(worker) {
-
-  const profession = escapeHtml(worker.profession);
-
+  const profession = escapeHtml(worker.profession || "Worker");
   const rating = escapeHtml(worker.rating ?? "N/A");
-
-
-//   const photo =
-
-//     typeof worker.avatar === "string" &&
-
-//     /^https?:\/\//i.test(worker.avatar)
-
-//       ? escapeHtml(worker.avatar)
-
-//       : "";
-
-    const photo = worker?.avatar ? escapeHtml(worker.avatar) : "";
-
+  const photo = worker?.avatar ? escapeHtml(worker.avatar) : "";
 
   return L.divIcon({
-
     className: "worker-marker-icon",
 
     html: `
-
       <div class="worker-map-label">
-
         ${
-
           photo
-
             ? `<img src="${photo}" alt="" class="worker-map-photo" />`
-
             : `<div class="worker-map-photo worker-map-placeholder">👷</div>`
-
         }
 
         <div class="worker-map-info">
-
           <div class="worker-map-profession">${profession}</div>
-
-          <div class="worker-map-rating yellow">★ ${rating}</div>
-
+          <div class="worker-map-rating">
+            <span>★</span> ${rating}
+          </div>
         </div>
-
       </div>
-
     `,
 
-    iconSize: [150, 46],
-
-    iconAnchor: [75, 23],
-
+    iconSize: [130, 44],
+    iconAnchor: [65, 22],
   });
-
 }
+
 
 
 function hasMatchingSlot(worker, requestedStart, requestedEnd) {

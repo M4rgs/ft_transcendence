@@ -2,7 +2,10 @@ package com.moqaf.customer.dto.Response;
 
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+
+
 
 public record CustomerBookingResponse(
 
@@ -28,6 +31,12 @@ public record CustomerBookingResponse(
 
         String urgency,
 
-        String description
+        String description,
+
+        LocalDateTime createdAt,
+        LocalDateTime acceptedAt,
+        LocalDateTime completedAt,
+        LocalDateTime cancelledAt,
+        String cancellationReason
 
 ) {}

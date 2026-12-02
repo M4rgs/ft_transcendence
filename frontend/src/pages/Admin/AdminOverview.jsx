@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, XCircle, TrendingUp, Eye, ChevronRight} from "lucide-react";
+import {Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, XCircle, TrendingUp, Eye} from "lucide-react";
 import {XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Area, AreaChart, BarChart, Bar} from "recharts";
+import { getApiErrorMessage } from '../../services/apiError';
 
 const mapOverviewStats = (data) => [
   {
@@ -30,13 +31,6 @@ const mapOverviewStats = (data) => [
   },
 ];
 
-const bookingStats = [
-  { label: "Total Bookings", value: "24,650", change: "+31%", trend: "up", icon: Calendar, color: "bg-cyan-100 text-cyan-600" },
-  { label: "Completed Jobs", value: "19,240", change: "+28%", trend: "up", icon: CheckCircle, color: "bg-teal-100 text-teal-600" },
-  { label: "Cancellation Rate", value: "6.2%", change: "-0.8%", trend: "down", icon: XCircle, color: "bg-red-100 text-red-500" },
-  { label: "Platform Revenue", value: "284k DH", change: "+35%", trend: "up", icon: TrendingUp, color: "bg-indigo-100 text-indigo-600" },
-];
-
 const StatCard = ({ stat }) => {
   const Icon = stat.icon;
   return (
@@ -52,14 +46,6 @@ const StatCard = ({ stat }) => {
   );
 };
 
-const revenueData = [
-  { month: "May", revenue: 182 },
-  { month: "Jun", revenue: 215 },
-  { month: "Jul", revenue: 248 },
-  { month: "Aug", revenue: 271 },
-  { month: "Sep", revenue: 284 },
-];
-
 const mapPendingVerification = (worker) => ({
   id: worker.id,
   name:
@@ -71,12 +57,6 @@ const mapPendingVerification = (worker) => ({
   profession: worker.profession ?? 'Worker',
   location: worker.location ?? 'Location not provided',
 });
-
-const recentDisputes = [
-  { id: "#DSP-001", customer: "Sara Amrani",  worker: "Karim Tazi",   reason: "Worker no-show",    status: "open",          priority: "high",   date: "1 day ago" },
-  { id: "#DSP-002", customer: "Nadia Idrissi", worker: "Omar Sqalli",  reason: "Poor work quality", status: "investigating", priority: "medium", date: "2 days ago" },
-];
-
 
 const PendingVerificationCard = ({
   workers,
@@ -151,51 +131,6 @@ const PendingVerificationCard = ({
   </div>
 );
 
-// ─── Recent Disputes Card ─────────────────────────────────────────────────────
-const RecentDisputesCard = () => (
-  <div className="rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <h3 className="font-bold text-slate-900">Recent Disputes</h3>
-      <span className="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded-full">
-        {recentDisputes.filter((d) => d.status === "open").length} open
-      </span>
-    </div>
-    <div className="space-y-3">
-      {recentDisputes.map((d) => {
-        const statusColor =
-          d.status === "resolved"      ? "bg-green-50 text-green-700"
-          : d.status === "investigating" ? "bg-amber-50 text-amber-700"
-          : "bg-red-50 text-red-700";
-        const priorityColor =
-          d.priority === "high"   ? "bg-red-500"
-          : d.priority === "medium" ? "bg-amber-400"
-          : "bg-slate-300";
-        return (
-          <div
-            key={d.id}
-            className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 transition-colors hover:bg-red-50/30"
-          >
-            <div className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${priorityColor}`} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs text-slate-400">{d.id}</span>
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${statusColor}`}>
-                  {d.status}
-                </span>
-              </div>
-              <div className="font-semibold text-slate-800 text-sm mt-1">{d.reason}</div>
-              <div className="mt-0.5 break-words text-xs leading-relaxed text-slate-400">
-                Worker: {d.worker} · Customer: {d.customer} · {d.date}
-              </div>
-            </div>
-            <ChevronRight size={14} className="text-slate-400 mt-1" />
-          </div>
-        );
-      })}
-    </div>
-  </div>
-);
-
 // ─── Main Component ────────────────────────────────────────────────────────────
 const AdminOverview = () => {
 
@@ -212,6 +147,13 @@ const AdminOverview = () => {
   const [pendingError, setPendingError] = useState(null);
   const [pendingTotal, setPendingTotal] = useState(0);
 
+  const [bookingKpis, setBookingKpis] = useState(null);
+  const [bookingKpisError, setBookingKpisError] = useState(null);
+  const [revenueData, setRevenueData] = useState([]);
+  const [revenueCurrency, setRevenueCurrency] = useState('MAD');
+  const [revenueLoading, setRevenueLoading] = useState(true);
+  const [revenueError, setRevenueError] = useState(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -223,7 +165,7 @@ const AdminOverview = () => {
         });
       if (!res.ok)
       {
-        throw new Error(`HTTP ${res.status}`);
+        throw new Error(await getApiErrorMessage(res, 'Could not load user statistics.'));
       }
       const data = await res.json();
       setUserStats(mapOverviewStats(data));
@@ -255,9 +197,7 @@ const AdminOverview = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load pending workers (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load pending workers.'));
         }
 
         const data = await response.json();
@@ -290,9 +230,7 @@ const AdminOverview = () => {
         );
       
         if (!response.ok) {
-          throw new Error(
-            `Failed to load platform growth (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load platform growth.'));
         }
       
         const data = await response.json();
@@ -317,27 +255,85 @@ const AdminOverview = () => {
   
     loadGrowth();
   }, []);
-  if (loadingStats) {
-    return <div className="p-4 sm:p-8">Loading overview...</div>;
-  }
-  
-  if (statsError) {
-    return <div className="p-4 text-red-600 sm:p-8">Error: {statsError}</div>;
-  }
+
+  useEffect(() => {
+    const loadBookingKpis = async () => {
+      try {
+        const response = await fetch('/api/admin/bookings/kpis', {
+          credentials: 'include',
+        });
+        if (!response.ok) {
+          throw new Error(await getApiErrorMessage(response, 'Could not load booking KPIs.'));
+        }
+        setBookingKpis(await response.json());
+      } catch (error) {
+        setBookingKpisError(error.message);
+      }
+    };
+
+    loadBookingKpis();
+  }, []);
+
+  useEffect(() => {
+    const loadMonthlyRevenue = async () => {
+      const year = new Date().getFullYear();
+      try {
+        const response = await fetch(`/api/admin/bookings/monthly-revenue?year=${year}`, {
+          credentials: 'include',
+        });
+        if (!response.ok) {
+          throw new Error(await getApiErrorMessage(response, 'Could not load monthly revenue.'));
+        }
+        const result = await response.json();
+        setRevenueCurrency(result.currency || 'MAD');
+        setRevenueData((result.data ?? []).map((point) => {
+          const [pointYear, pointMonth] = point.month.split('-').map(Number);
+          return {
+            month: new Date(pointYear, pointMonth - 1, 1).toLocaleDateString('en', { month: 'short' }),
+            revenue: Number(point.revenue) || 0,
+          };
+        }));
+      } catch (error) {
+        setRevenueError(error.message);
+      } finally {
+        setRevenueLoading(false);
+      }
+    };
+
+    loadMonthlyRevenue();
+  }, []);
+
+  const bookingStats = [
+    { label: 'Total Bookings', value: bookingKpis ? Number(bookingKpis.totalBookings ?? 0).toLocaleString() : '—', icon: Calendar, color: 'bg-cyan-100 text-cyan-600' },
+    { label: 'Completed Jobs', value: bookingKpis ? Number(bookingKpis.completedBookings ?? 0).toLocaleString() : '—', icon: CheckCircle, color: 'bg-teal-100 text-teal-600' },
+    { label: 'Cancellation Rate', value: bookingKpis ? `${bookingKpis.cancellationRate ?? 0}%` : '—', icon: XCircle, color: 'bg-red-100 text-red-500' },
+    { label: 'Booking Revenue', value: bookingKpis ? `${Number(bookingKpis.platformRevenue ?? 0).toLocaleString()} ${bookingKpis.currency || 'MAD'}` : '—', icon: TrendingUp, color: 'bg-indigo-100 text-indigo-600' },
+  ];
   return (
     <div className="space-y-4 p-4 sm:space-y-6 sm:p-6">
 
       {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {userStats.map((stat) => (
-          <StatCard key={stat.label} stat={stat} />
-        ))}
-      </div>
+      {loadingStats ? (
+        <p className="text-sm text-slate-400">Loading platform statistics...</p>
+      ) : statsError ? (
+        <p role="alert" className="text-sm text-red-600">Could not load platform statistics: {statsError}</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {userStats.map((stat) => (
+            <StatCard key={stat.label} stat={stat} />
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {bookingStats.map((stat) => (
           <StatCard key={stat.label} stat={stat} />
         ))}
       </div>
+      {bookingKpisError && (
+        <p role="alert" className="text-xs text-red-600">
+          Booking KPIs unavailable: {bookingKpisError}
+        </p>
+      )}
 
       {/* ── 2-col row: Growth Chart + Revenue Chart ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -476,12 +472,19 @@ const AdminOverview = () => {
           <div className="mb-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-semibold text-slate-800">Monthly Revenue</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Platform commission in thousands (DH)</p>
+              <p className="text-xs text-slate-400 mt-0.5">Completed booking revenue ({revenueCurrency})</p>
             </div>
             <span className="shrink-0 rounded-lg bg-teal-50 px-3 py-1.5 text-sm font-bold text-teal-700">
-              +35% YoY
+              {new Date().getFullYear()}
             </span>
           </div>
+          {revenueLoading ? (
+            <div className="flex h-[200px] items-center justify-center text-sm text-slate-400">Loading monthly revenue...</div>
+          ) : revenueError ? (
+            <div role="alert" className="flex h-[200px] items-center justify-center text-center text-sm text-red-600">{revenueError}</div>
+          ) : revenueData.length === 0 ? (
+            <div className="flex h-[200px] items-center justify-center text-sm text-slate-400">No monthly revenue data available.</div>
+          ) : (
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={revenueData} barCategoryGap="35%" margin={{ left: -16, right: 4 }}>
               <defs>
@@ -492,28 +495,25 @@ const AdminOverview = () => {
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
               <XAxis dataKey="month"  tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-              <YAxis width={36} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}k`} />
+              <YAxis width={45} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(value) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value)} />
               <Tooltip
                 contentStyle={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, fontSize: 12 }}
-                formatter={(value) => [`${value}k DH`, "Revenue"]}
+                formatter={(value) => [`${Number(value).toLocaleString()} ${revenueCurrency}`, "Revenue"]}
               />
               <Bar dataKey="revenue" fill="url(#colorRevenue)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
+          )}
         </div>
       </div>
 
-      {/* ── 2-col row: Pending Verification + Recent Disputes ── */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <PendingVerificationCard
-          workers={pendingWorkers}
-          total={pendingTotal}
-          loading={loadingPending}
-          error={pendingError}
-          onReview={() => navigate('/admin/verification')}
-        />
-        <RecentDisputesCard />
-      </div>
+      <PendingVerificationCard
+        workers={pendingWorkers}
+        total={pendingTotal}
+        loading={loadingPending}
+        error={pendingError}
+        onReview={() => navigate('/admin/verification')}
+      />
     </div>
   );
 };

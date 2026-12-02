@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ArrayList;
 
 @Service
 @AllArgsConstructor
@@ -169,7 +170,7 @@ public class CustomerDashboardService {
                 );
 
         // TODO: Implement customer profile and activity integration
-        List<DashboardActivityDto> recentActivity = List.of();
+        List<DashboardActivityDto> recentActivity = buildRecentActivity(bookings);
 
         return new CustomerDashboardResponse(
                 null,
@@ -179,6 +180,72 @@ public class CustomerDashboardService {
                 recentActivity
         );
     }
+
+    private List<DashboardActivityDto> buildRecentActivity(
+        List<CustomerBookingResponse> bookings) {
+
+        List<DashboardActivityDto> activities = new ArrayList<>();
+
+        for (CustomerBookingResponse booking : bookings) {
+
+                if (booking == null) {
+                continue;
+                }
+
+                String service = booking.service() == null
+                        ? "Service"
+                        : booking.service();
+
+                addActivity(
+                        activities,
+                        booking,
+                        "BOOKING_CREATED",
+                        "Booking created",
+                        "You requested " + service,
+                        booking.createdAt()
+                );
+
+                addActivity(
+                        activities,
+                        booking,
+                        "BOOKING_ACCEPTED",
+                        "Booking accepted",
+                        "Your " + service + " booking was accepted",
+                        booking.acceptedAt()
+                );
+
+                addActivity(
+                        activities,
+                        booking,
+                        "BOOKING_COMPLETED",
+                        "Booking completed",
+                        "Your " + service + " service was completed",
+                        booking.completedAt()
+                );
+
+                addActivity(
+                        activities,
+                        booking,
+                        "BOOKING_CANCELLED",
+                        "Booking cancelled",
+                        booking.cancellationReason() == null
+                                || booking.cancellationReason().isBlank()
+                                ? "Your " + service + " booking was cancelled"
+                                : booking.cancellationReason(),
+                        booking.cancelledAt()
+                );
+        }
+
+        return activities.stream()
+                .sorted(
+                        Comparator.comparing(
+                                DashboardActivityDto::createdAt
+                        ).reversed()
+                )
+                .limit(5)
+                .toList();
+}
+
 
     // Calculate completed booking spending
     private BigDecimal calculateSpending(
@@ -240,7 +307,27 @@ public class CustomerDashboardService {
         );
     }
 
-    // Extract the worker from the complete Worker Service response
+    private void addActivity(
+                List<DashboardActivityDto> activities,
+                CustomerBookingResponse booking,
+                String type,
+                String title,
+                String description,
+                LocalDateTime createdAt) {
+
+        if (createdAt == null) return;
+
+        activities.add(new DashboardActivityDto(
+                booking.id(),
+                type,
+                title,
+                description,
+                booking.workerId(),
+                createdAt
+        ));
+    }
+
+    // Extract the worker from the complete Worker service respons
     private DashboardWorkerDto mapDashboardWorker(
             Object workerResponse,
             Long workerId) {
@@ -252,7 +339,6 @@ public class CustomerDashboardService {
         Map<?, ?> workerData = response;
 
         // Your endpoint returns a paginated response:
-        // { "content": [ { worker fields } ], ... }
 
         Object content = response.get("content");
 

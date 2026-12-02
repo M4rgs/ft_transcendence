@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ChevronRight, Eye, Users, Clock3, CircleCheck, CircleX} from 'lucide-react';
+import { getApiErrorMessage } from '../../services/apiError';
 
 const mapUser = (worker) => ({
   id: worker.id,
@@ -99,7 +100,7 @@ const AdminVerification = () => {
         );
 
         if (!response.ok) {
-          throw new Error(`Failed to load workers (${response.status})`);
+          throw new Error(await getApiErrorMessage(response, 'Could not load verification queue.'));
         }
 
         const data = await response.json();
@@ -139,9 +140,7 @@ const AdminVerification = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load statistics (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load verification statistics.'));
         }
 
         const data = await response.json();
@@ -168,19 +167,7 @@ const AdminVerification = () => {
       );
 
       if (!response.ok) {
-        let message = `Request failed with status ${response.status}`;
-
-        try {
-          const body = await response.json();
-
-          if (body.message) {
-            message = body.message;
-          }
-        } catch {
-          // The error response was not JSON.
-        }
-
-        throw new Error(message);
+        throw new Error(await getApiErrorMessage(response, 'Could not approve worker verification.'));
       }
 
       const isLastWorkerOnPage = users.length === 1;
@@ -224,19 +211,7 @@ const handleReject = async (id) => {
     );
 
     if (!response.ok) {
-      let message = `Request failed with status ${response.status}`;
-
-      try {
-        const body = await response.json();
-
-        if (body.message) {
-          message = body.message;
-        }
-      } catch {
-        // The error response was not JSON.
-      }
-
-      throw new Error(message);
+      throw new Error(await getApiErrorMessage(response, 'Could not reject worker verification.'));
     }
 
     const isLastWorkerOnPage = users.length === 1;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ListFilter, Rows3, Search } from 'lucide-react';
+import { getApiErrorMessage } from '../../services/apiError';
 
 const STATUS_OPTIONS = [
   { value: 'NEW-REQUEST', label: 'Pending' },
@@ -30,15 +31,6 @@ const StatCard = ({ label, value, loading }) => (
     </p>
   </div>
 );
-
-const readError = async (response) => {
-  const contentType = response.headers.get('content-type') ?? '';
-  if (contentType.includes('application/json')) {
-    const body = await response.json();
-    return body.message ?? body.detail ?? `Request failed (${response.status})`;
-  }
-  return (await response.text()) || `Request failed (${response.status})`;
-};
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -79,7 +71,7 @@ const AdminBookings = () => {
         const response = await fetch('/api/admin/bookings/stats', {
           credentials: 'include'
         });
-        if (!response.ok) throw new Error(await readError(response));
+        if (!response.ok) throw new Error(await getApiErrorMessage(response, 'Could not load booking statistics.'));
 
         const data = await response.json();
         if (!cancelled) setStats(data);
@@ -112,7 +104,7 @@ const AdminBookings = () => {
           `/api/admin/bookings?${params.toString()}`,
           { credentials: 'include' }
         );
-        if (!response.ok) throw new Error(await readError(response));
+        if (!response.ok) throw new Error(await getApiErrorMessage(response, 'Could not load bookings.'));
 
         const data = await response.json();
         if (cancelled) return;
