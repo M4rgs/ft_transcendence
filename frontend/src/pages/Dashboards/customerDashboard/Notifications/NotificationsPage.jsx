@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Bell, ChevronRight, Settings } from "lucide-react";
 import { useNotifications } from "./hooks/useNotifications";
-import { PageHeader, Button } from "../Customer/DashboardPage";
+import PageHeader from "../../../../components/common/PageHeader";
+import Button from "../../../../components/common/Button";
 
 
 function NotificationsPage({navigate, notifications, loading, markAsRead, markAllAsRead}) {

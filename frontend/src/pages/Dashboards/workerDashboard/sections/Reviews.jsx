@@ -1,5 +1,5 @@
 
-import { Metric } from "../components/profileComponents/publicPreview";
+import Metric from "../../../../components/common/Metric";
 import { getFormattedJobs } from "../apis/allJobsApi";
 import { workerReply } from "../../../Booking/apis/bookApi";
 import { useState, useEffect } from "react";

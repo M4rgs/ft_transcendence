@@ -52,6 +52,7 @@ export default function WorkerDashboard() {
     const [profile, setProfile, isLoading] = meApi();
     const [selectedClientId, setSelectedClientId] = useState(null);
     const [tab, setTab] = useState("All");
+    const [selectedEarningsYear, setSelectedEarningsYear] = useState(() => new Date().getFullYear());
 
     const navItems = [
         { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -87,7 +88,7 @@ export default function WorkerDashboard() {
     };
 
     const jobsData = jobsApi();
-    const dataEarning = earningsApi();
+    const dataEarning = earningsApi(selectedEarningsYear);
 
     if (isLoading || !profile) {
         return (
@@ -295,6 +296,8 @@ export default function WorkerDashboard() {
                                 setSelectedClientId={setSelectedClientId}
                                 jobsData={jobsData}
                                 dataEarning={dataEarning}
+                                selectedEarningsYear={selectedEarningsYear}
+                                setSelectedEarningsYear={setSelectedEarningsYear}
                                 setCurrenteNav={setCurrenteNav}
                             />
                         );

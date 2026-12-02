@@ -1,33 +1,11 @@
 
 
-import {ArrowUp, ArrowDown, X} from "lucide-react";
-import { useState, useEffect } from "react";
+import { X } from "lucide-react";
+import { useEffect } from "react";
+import Metric from "../../../../../components/common/Metric";
 
 import defaultAvatar from "../../../../../assets/images/default.jpg";
 
-export const Metric = ({ label, value, note }) => (
-    <div className="bg-white border border-slate-100 rounded-2xl p-3 sm:p-4 min-w-0">
-        <p className="text-xs text-slate-400 truncate">{label}</p>
-
-        <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 break-words">
-            {value}
-        </p>
-
-        {note != null && (
-            <div className="mt-2 sm:mt-3 flex items-center gap-1.5 text-xs">
-                {note > 0 ? (
-                    <ArrowUp size={12} className="text-green-500 shrink-0" />
-                ) : (
-                    <ArrowDown size={12} className="text-red-500 shrink-0" />
-                )}
-
-                <span className={`font-semibold ${note > 0 ? "text-green-500" : "text-red-500"}`}>
-                    {note} %
-                </span>
-            </div>
-        )}
-    </div>
-);
 
 export function PublicPreview({ onClose, profile , jobStats}) {
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {CalendarDays, ChevronDown , X, } from "lucide-react";
-import { Field } from "../Customer/MapPage";
-import { Button, PageHeader, statusStyles } from "../Customer/DashboardPage";
+import Field from "../../../../components/common/Field";
+import Button from "../../../../components/common/Button";
 
 
 

@@ -1,4 +1,6 @@
-import { PageHeader, Button, Metric } from "../Customer/DashboardPage";
+import PageHeader from "../../../../components/common/PageHeader";
+import Button from "../../../../components/common/Button";
+import Metric from "../../../../components/common/Metric";
 import  DateRangeFilter  from "../Bookings/DateRangeFilter";
 import { CheckCircle2, Star, MessageSquare, X, Filter, ShieldCheck , Search } from "lucide-react";
 import { useState } from "react";

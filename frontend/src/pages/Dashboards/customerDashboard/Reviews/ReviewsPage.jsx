@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { PageHeader, Button} from "../Customer/DashboardPage";
+import PageHeader from "../../../../components/common/PageHeader";
+import Button from "../../../../components/common/Button";
 import  DateRangeFilter  from "../Bookings/DateRangeFilter";
 
 

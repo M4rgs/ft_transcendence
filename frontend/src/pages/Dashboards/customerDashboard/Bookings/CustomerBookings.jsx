@@ -1,5 +1,6 @@
 import { useState } from "react";
-import {PageHeader, statusStyles } from "../Customer/DashboardPage";
+import PageHeader from "../../../../components/common/PageHeader";
+import { statusStyles } from "../Customer/DashboardPage";
 
 import {Search, MapPin} from "lucide-react";
 import  BookingDetail  from "../Customer/BookingDetail";

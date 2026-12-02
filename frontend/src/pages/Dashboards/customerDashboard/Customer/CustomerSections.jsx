@@ -11,7 +11,7 @@ import SpendingPage from "../Spending/SpendingPage";
 import Workerfeedback from "../Feedback/Workerfeedback";
 import NotificationsPage from "../Notifications/NotificationsPage";
 import ProfilePage from "../profile/ProfilePage";
-import ProfileSkeleton from "../profile/ProfileSkeleton";
+import ProfileSkeleton from "../../../../components/common/ProfileSkeleton";
 import SupportPage from "../Support/SupportPage";
 import { ChatPanel } from "../../../../components/chat/ChatPanel";
 

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Search, Filter, Heart } from "lucide-react";
-import { PageHeader, Button, WorkerMiniCard } from "../Customer/DashboardPage";
+import PageHeader from "../../../../components/common/PageHeader";
+import Button from "../../../../components/common/Button";
+import WorkerMiniCard from "../../../../components/common/WorkerMiniCard";
 import { normalizeWorker } from "../services/workerService";
 import { customerService } from "../services/customerService";
 

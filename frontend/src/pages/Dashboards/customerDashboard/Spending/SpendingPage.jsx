@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { WalletCards, CheckCircle2, CircleDollarSign, CalendarDays, Download, Filter, } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip, PieChart, Pie, Cell, BarChart, Bar, } from "recharts";
-import { PageHeader, Button, Metric } from "../Customer/DashboardPage";
+import PageHeader from "../../../../components/common/PageHeader";
+import Button from "../../../../components/common/Button";
+import Metric from "../../../../components/common/Metric";
 import  DateRangeFilter  from "../Bookings/DateRangeFilter";
 
 
