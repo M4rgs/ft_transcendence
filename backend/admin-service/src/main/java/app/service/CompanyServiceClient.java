@@ -1,10 +1,14 @@
 package app.service;
 
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import app.dto.AdminCompanyPageResponse;
+import app.dto.CompanyAdminBatchResponse;
 
 @Service
 public class CompanyServiceClient {
@@ -25,5 +29,13 @@ public class CompanyServiceClient {
             })
             .retrieve()
             .body(AdminCompanyPageResponse.class);
+    }
+    public CompanyAdminBatchResponse getCompanyrsByUserIds(List<Long> userIds)
+    {
+        return client.post()
+            .uri("/api/company/admin/companies/by-user-ids")
+            .body(Map.of("userIds", userIds))
+            .retrieve()
+            .body(CompanyAdminBatchResponse.class);
     }
 }

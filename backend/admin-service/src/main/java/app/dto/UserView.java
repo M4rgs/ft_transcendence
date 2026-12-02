@@ -11,6 +11,7 @@ public class UserView {
     private LocalDateTime createdAt; 
     private AdminCustomerView customerDetails;
     private AdminWorkerView workerDetails;
+    private AdminCompanyView companyDetails;
 
     public UserView() {} 
 
@@ -45,4 +46,8 @@ public class UserView {
         this.workerDetails = workerDetails;
     }
 
+    public AdminCompanyView getCompanyDetails() { return companyDetails; }
+    public void setCompanyDetails(AdminCompanyView companyDetails) {
+        this.companyDetails = companyDetails;
+    }
 }

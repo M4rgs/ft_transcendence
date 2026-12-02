@@ -8,6 +8,7 @@ public record AdminWorkerView(
     Long id,
     String firstName,
     String lastName,
+    String email,
     String phone,
     String avatar,
     String profession,
