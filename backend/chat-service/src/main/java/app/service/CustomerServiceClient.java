@@ -22,7 +22,7 @@ public class CustomerServiceClient {
     }
 
     public CustomerBatchResponse getCustomers(List<Long> userIds) {
-        return client.method(HttpMethod.GET)
+        return client.method(HttpMethod.POST)
             .uri("/api/customer/by-user-ids")
             .body(userIds)
             .retrieve()
