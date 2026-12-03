@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import {verifyEmailOtp, sendEmailOtp } from "./api/emailVerificationService";
 
 
-export default function  NumberBox ({ email, onVerified,  onclose }) {
+export default function  NumberBox ({ email, onVerified,  onclose, setShowBox }) {
 
     const inputRefs = useRef([]);
     const [code, setCode] = useState(Array(6).fill(""));
