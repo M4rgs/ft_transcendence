@@ -291,11 +291,11 @@ function CompanySignup() {
                                 />
                                 <span className="text-sm text-slate-600">
                                     I agree to MOQAF's{" "}
-                                    <Link to="https://google.com/">
+                                    <Link to="/terms-of-service" target="_blank" rel="noreferrer">
                                         <span className="text-teal-700 hover:underline cursor-pointer">Terms of Service</span>
                                     </Link>
                                     {" "}and{" "}
-                                    <Link to="https://google.com/">
+                                    <Link to="/privacy-policy" target="_blank" rel="noreferrer">
                                         <span className="text-teal-700 hover:underline cursor-pointer">Privacy Policy</span>
                                     </Link>
                                 </span>

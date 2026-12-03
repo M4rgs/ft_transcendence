@@ -141,7 +141,18 @@ export default function App () {
                                     <div className="footer-col" key={col[0]}>
                                         <strong>{col[0]}</strong>
                                         {col.slice(1).map( item => 
-                                            <a href={item==="Home"?"#home":"#about"} key={item}>
+                                            <a
+                                                href={
+                                                    item === "Privacy"
+                                                        ? "/privacy-policy"
+                                                        : item === "Terms"
+                                                            ? "/terms-of-service"
+                                                            : item === "Home"
+                                                                ? "#home"
+                                                                : "#about"
+                                                }
+                                                key={item}
+                                            >
                                                 {item}
                                             </a>
                                         )}

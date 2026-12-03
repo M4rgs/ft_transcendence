@@ -25,6 +25,8 @@ import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
 import Resetpassword from  "./pages/Auth/Login/Resetpassword";
 import WorkerProfilePage from "./pages/Dashboards/customerDashboard/ViewProfile/WorkerProfilePage";
 import EmailVerification from "./pages/Auth/EmailVerification/EmailVerification";
+import TermsOfService from "./components/common/TermsOfService";
+import PrivacyPolicy from "./components/common/PrivacyPolicy";
 
 export default function App() {
   return (
@@ -44,6 +46,8 @@ export default function App() {
       <Route path="/signup/worker/" element={<AuthRoute> <Workersignup /> </AuthRoute>} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
       <Route path="/email-verification" element={<AuthRoute> <EmailVerification /> </AuthRoute>} />
+      <Route path="/terms-of-service" element={<TermsOfService />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminOverview />} />
         <Route path="overview" element={<AdminOverview />} />
