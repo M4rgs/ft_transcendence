@@ -31,6 +31,7 @@ export default function Workersignup() {
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [onboardingData, setOnboardingData] = useState({});
   const [loading, setLoading] = useState(false);
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
   const [onboardingError, setOnboardingError] = useState("");
   const [showEmailVerification, setShowEmailVerification] = useState(false);
   const [verificationToken, setVerificationToken] = useState(null);
@@ -68,16 +69,20 @@ export default function Workersignup() {
       .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(d => {
         setEmail(d.email);
-        setFirstname(d.firstname || "");
-        setLastname(d.lastname || "");
+        setFirstname(d.firstname.trim() || "");
+        setLastname(d.lastname.trim() || "");
       })
       .catch(() => navigate("/AuthPage/login"));
   }, []);
 
-  function onSubmit(event) {
+  async function onSubmit(event) {
     event.preventDefault();
     setErrors({});
     setResult({});
+
+    if (!event.currentTarget.reportValidity()) {
+      return;
+    }
 
     if (
       !firstname.trim() ||
@@ -124,6 +129,37 @@ export default function Workersignup() {
       return;
     }
 
+    setCheckingAvailability(true);
+    try {
+      const response = await fetch("/api/auth/worker/check-contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          email: email.trim(),
+          phone: phone.trim()
+        })
+      });
+
+      if (!response.ok) {
+        const message = (await response.text()).trim();
+        setErrors({
+          availability: message || "Email or phone number is already in use."
+        });
+        return;
+      }
+    } catch (error) {
+      console.error("Failed to check signup contact details:", error);
+      setErrors({
+        availability: "Unable to check your email and phone. Please try again."
+      });
+      return;
+    } finally {
+      setCheckingAvailability(false);
+    }
+
     setOnboardingData(previous => ({
       ...previous,
       profession
@@ -142,6 +178,16 @@ export default function Workersignup() {
 
   function handleOnboardingNext() {
     setOnboardingError("");
+
+    if (
+      onboardingStep === 2 &&
+      Number(onboardingData.minimumRate) > Number(onboardingData.maximumRate)
+    ) {
+      setOnboardingError(
+        "The minimum rate cannot be greater than the maximum rate."
+      );
+      return;
+    }
 
     if (onboardingStep < steps.length - 1) {
       setOnboardingStep(previous => previous + 1);
@@ -186,12 +232,12 @@ export default function Workersignup() {
     setOnboardingError("");
 
     const workFlow = {
-      firstname,
-      lastname,
-      phone,
-      email,
-      profession,
-      location,
+      firstname: firstname.trim(),
+      lastname: lastname.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      profession: profession.trim(),
+      location: location.trim(),
       latitude,
       longitude,
       ...onboardingData,
@@ -282,6 +328,11 @@ export default function Workersignup() {
                   {errors.required && (
                     <p className="mb-4 text-sm text-red-500">
                       {errors.required}
+                    </p>
+                  )}
+                  {errors.availability && (
+                    <p className="mb-4 text-sm text-red-500" role="alert">
+                      {errors.availability}
                     </p>
                   )}
 
@@ -471,31 +522,34 @@ export default function Workersignup() {
                     />
                     <span className="text-sm text-slate-600">
                       I agree to MOQAF&apos;s{" "}
-                      <a
-                        href="https://google.com/"
+                      <Link
+                        to="/terms-of-service"
                         target="_blank"
                         rel="noreferrer"
                         className="text-teal-700 hover:underline"
                       >
                         Terms of Service
-                      </a>{" "}
+                      </Link>{" "}
                       and{" "}
-                      <a
-                        href="https://google.com/"
+                      <Link
+                        to="/privacy-policy"
                         target="_blank"
                         rel="noreferrer"
                         className="text-teal-700 hover:underline"
                       >
                         Privacy Policy
-                      </a>
+                      </Link>
                     </span>
                   </label>
 
                   <button
                     type="submit"
+                    disabled={checkingAvailability}
                     className="button button--primary mb-4 w-full"
                   >
-                    Continue to Profile Setup
+                    {checkingAvailability
+                      ? "Checking email and phone..."
+                      : "Continue to Profile Setup"}
                   </button>
                 </form>
 

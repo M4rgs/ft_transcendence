@@ -87,13 +87,19 @@ public class BookingService {
                 req.scheduledAt().toLocalTime().toString())))
             return BookingResult.badRequest("Selected slot is not available");
 
-        List<Booking> bookings =
-            bookingRepository.findByCustomerIdOrByCompanyId(userId);
+        List<Booking> bookings = bookingRepository.findByCustomerIdOrByCompanyId(userId);
 
-        if (bookings != null && bookings.stream().anyMatch(
-                booking -> req.workerId().equals(booking.getWorkerId())
-                    && "IN-PROGRESS".equals(booking.getStatus())))
-            return BookingResult.forbidden("You already booked this worker !");
+        if (bookings != null && bookings.stream().anyMatch(booking -> {
+            
+            if (!req.workerId().equals(booking.getWorkerId()) || !"IN-PROGRESS".equals(booking.getStatus()))
+                return false;
+
+            if ("customer".equals(role))
+                return true;
+
+            return req.projectId().equals(booking.getProjectId());
+        }))
+            return BookingResult.forbidden("You already have an in-progress booking with this worker in this project!");
 
         Booking booking = new Booking();
         booking.setWorkerId(req.workerId());

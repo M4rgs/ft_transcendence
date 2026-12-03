@@ -1,17 +1,10 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import SignupSidebar from "../../../components/auth/SignupSidebar";
-import PasswordStrength from "../../../components/auth/PasswordStrength";
-import { ArrowLeft, Eye, EyeOff, MapPin } from "lucide-react";
-import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
-
 export const steps = [
   {
     title: "Your Profession And Skills",
     desc: "What is your main trade?",
     fields: [
       { name: "profession", label: "Profession", required: true },
-      { name: "primarySkills", label: "Primary skills" }
+      { name: "primarySkills", label: "Primary skills", required: true },
     ]
   },
   {

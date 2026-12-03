@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import app.dto.CancelBookingReason;
 
 @RestController
 @RequestMapping("/api/booking")
@@ -31,8 +34,8 @@ public class BookingLifecycleController {
     }
 
     @PatchMapping("/cancelByCustomer")
-    public ResponseEntity<String> cancelByCustomer(@RequestParam Long id ,@RequestParam(required = false) String reason, @CookieValue(value = "SESSION", required = false) String token) {
-        return toResponse(bookingLifecycleService.cancelByCustomer(token, id, reason));
+    public ResponseEntity<String> cancelByCustomer(@RequestParam Long id , @RequestBody CancelBookingReason rquest, @CookieValue(value = "SESSION", required = false) String token) {
+        return toResponse(bookingLifecycleService.cancelByCustomer(token, id, rquest));
     }
 
     @PatchMapping("/complete")

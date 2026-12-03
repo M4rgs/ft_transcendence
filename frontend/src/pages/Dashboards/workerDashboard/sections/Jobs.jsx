@@ -86,7 +86,7 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
 
                         <div className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50/70">
                             <img
-                                src={profile?.avatar || defaultAvatar}
+                                src={job.customerPhoto || defaultAvatar}
                                 alt="Customer"
                                 className="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm"
                             />
@@ -339,7 +339,7 @@ export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId, se
 
                                     <div className="flex gap-3 items-center min-w-0">
                                         <img
-                                            src={profile?.avatar || defaultAvatar}
+                                            src={job.customerPhoto || defaultAvatar}
                                             alt=""
                                             className="w-10 h-10 rounded-xl object-cover shrink-0"
                                         />
@@ -384,7 +384,7 @@ export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId, se
                                     {/* Customer */}
                                     <div className="flex items-center gap-3">
                                         <img
-                                            src={profile?.avatar || defaultAvatar}
+                                            src={job.customerPhoto || defaultAvatar}
                                             alt=""
                                             className="w-11 h-11 rounded-xl object-cover shrink-0"
                                         />

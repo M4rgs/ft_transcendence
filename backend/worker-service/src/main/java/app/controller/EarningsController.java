@@ -7,6 +7,7 @@ import app.service.EarningsService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 
@@ -66,15 +67,14 @@ public class EarningsController {
         return ResponseEntity.ok("added " + amount + " to the worker succefully !");
     }
 
+    @Transactional
     @PostMapping("/internal/addEarnings")
     public ResponseEntity<?> addEarnings(@RequestParam Long workerId, @RequestParam double amount) {
-        Worker worker = workerRepository.findById(workerId).orElse(null);
-    
-        if (worker == null)
+        
+        if (workerRepository.incrementCompletedJobs(workerId) == 0)
             return ResponseEntity.status(404).body("Worker not found");
     
         earningsService.addEarning(workerId, amount);
-        worker.setCompletedJobs(worker.getCompletedJobs() + 1);
     
         return ResponseEntity.ok("Earnings added successfully");
     }
