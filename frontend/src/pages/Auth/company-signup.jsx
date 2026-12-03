@@ -82,7 +82,7 @@ function CompanySignup() {
             const text = await response.text();
             setResult(text);
             if (response.ok || text === "ALREADY_LOGGED_IN") {
-                navigate("/");
+                window.location.href = "/CompanyDashboard"
             } else {
                 setError(text);
             }
