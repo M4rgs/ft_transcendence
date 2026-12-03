@@ -4,6 +4,7 @@ import app.entity.Booking;
 import app.client.BookingClient;
 import app.repository.BookingRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -27,6 +28,7 @@ public class BookingLifecycleService {
         this.bookingClient = bookingClient;
     }
 
+    @Transactional
     public BookingResult<String> reject(String token, Long id) {
 
         if (token == null || !jwtService.isValidateJwt(token))
@@ -36,7 +38,7 @@ public class BookingLifecycleService {
             return BookingResult.forbidden("Only workers can reject bookings");
 
         Long workerId = Long.parseLong(jwtService.getUserId(token));
-        Booking booking = bookingRepository.findById(id).orElse(null);
+        Booking booking = bookingRepository.findByIdForUpdate(id).orElse(null);
 
         if (booking == null)
             return BookingResult.notFound("Booking not found");
@@ -55,6 +57,7 @@ public class BookingLifecycleService {
         return BookingResult.ok("Booking rejected successfully");
     }
 
+    @Transactional
     public BookingResult<String> accept(String token, Long id) {
 
         if (token == null || !jwtService.isValidateJwt(token))
@@ -64,7 +67,7 @@ public class BookingLifecycleService {
             return BookingResult.forbidden("Only workers can accept bookings");
 
         Long workerId = Long.parseLong(jwtService.getUserId(token));
-        Booking booking = bookingRepository.findById(id).orElse(null);
+        Booking booking = bookingRepository.findByIdForUpdate(id).orElse(null);
 
         if (booking == null)
             return BookingResult.notFound("Booking not found");
@@ -81,7 +84,6 @@ public class BookingLifecycleService {
     }
 
     public BookingResult<String> cancelByCustomer(String token, Long id, CancelBookingReason rquest) {
-
         if (token == null || !jwtService.isValidateJwt(token))
             return BookingResult.unauthorized("Not authenticated");
 
@@ -89,7 +91,7 @@ public class BookingLifecycleService {
             return BookingResult.forbidden("Only customers can cancel bookings");
 
         Long customerId = Long.parseLong(jwtService.getUserId(token));
-        Booking booking = bookingRepository.findById(id).orElse(null);
+        Booking booking = bookingRepository.findByIdForUpdate(id).orElse(null);
 
         if (booking == null)
             return BookingResult.notFound("Booking not found");
@@ -99,7 +101,7 @@ public class BookingLifecycleService {
         
         if (!"NEW-REQUEST".equals(booking.getStatus()) && !"IN-PROGRESS".equals(booking.getStatus()))
             return BookingResult.badRequest("Booking cannot be cancelled");
-        
+      
         if (rquest.reason() == null || ( rquest.reason() != null &&  rquest.reason().length() > 255)) 
             return BookingResult.badRequest("Cancellation reason is invalid or too long");
         
@@ -111,6 +113,7 @@ public class BookingLifecycleService {
         return BookingResult.ok("Booking cancelled successfully");
     }
 
+    @Transactional
     public BookingResult<String> complete(String token, Long id) {
 
         if (token == null || !jwtService.isValidateJwt(token))
@@ -120,7 +123,7 @@ public class BookingLifecycleService {
             return BookingResult.forbidden("Only workers can complete bookings");
 
         Long workerId = Long.parseLong(jwtService.getUserId(token));
-        Booking booking = bookingRepository.findById(id).orElse(null);
+        Booking booking = bookingRepository.findByIdForUpdate(id).orElse(null);
 
         if (booking == null)
             return BookingResult.notFound("Booking not found");

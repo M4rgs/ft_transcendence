@@ -79,7 +79,8 @@ export default function EmailVerification ({email, onVerified, onClose}){
                     <NumberBox 
                     email={email}
                     onVerified={onVerified}
-                    onclose={() => setShowBox(false)}/>
+                    onclose={() => setShowBox(false)}
+                    setShowBox={setShowBox}/>
                 )}
             </AnimatePresence>
         </div>

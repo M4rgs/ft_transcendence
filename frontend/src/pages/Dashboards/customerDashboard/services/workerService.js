@@ -62,14 +62,14 @@ export const workerService = {
   /**
    * Fetches a paginated slice of workers from backend.
    */
-  getWorkersPage: async ({ page = 0, size = 50, status = "VERIFIED" } = {}) => {
+  getWorkersPage: async ({ page = 0, size = 50, status = "VERIFIED", signal } = {}) => {
     const params = { page, size };
 
 
     if (status) 
       params.status = status;
 
-    const response = await apiClient.get(API_ENDPOINTS.WORKER.GET_WORKERS, { params });
+    const response = await apiClient.get(API_ENDPOINTS.WORKER.GET_WORKERS, { params, signal });
     const data = response.data;
 
     // Handle both Spring Data Page object { content: [...] } and raw array [...]

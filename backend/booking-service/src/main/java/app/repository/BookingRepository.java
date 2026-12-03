@@ -1,15 +1,25 @@
 package app.repository;
 
 import app.entity.Booking;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.id = :id")
+    Optional<Booking> findByIdForUpdate(@Param("id") Long id);
 
     @Query("SELECT b FROM Booking b WHERE b.workerId = :workerId")
     List<Booking> findByWorkerId(Long workerId);
@@ -20,6 +30,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("SELECT b FROM Booking b WHERE b.companyId = :companyId")
     List<Booking> findByCompanyId(Long companyId);
 
+
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE Booking b
+        SET b.reviewRating = :rating, b.reviewText = :text, b.reviewedAt = :reviewedAt
+        WHERE b.id = :bookingId AND b.customerId = :customerId AND b.status = 'COMPLETED'
+          AND b.reviewRating IS NULL AND (b.reviewText IS NULL OR TRIM(b.reviewText) = '')
+    """)
+    int saveCustomerReview(@Param("bookingId") Long bookingId, @Param("customerId") Long customerId,
+                           @Param("rating") Double rating, @Param("text") String text,
+                           @Param("reviewedAt") LocalDateTime reviewedAt);
 
     @Query("""
         SELECT AVG(b.reviewRating)

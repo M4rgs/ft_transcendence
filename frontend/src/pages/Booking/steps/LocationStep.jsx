@@ -1,26 +1,18 @@
 
-import { useState } from "react";
-import { MapPin, Plus, X, Upload, Home, FileText } from "lucide-react";
+import { useRef, useState } from "react";
+import { MapPin, Plus, X, Upload } from "lucide-react";
 import SectionTitle from "../../../components/common/SectionTitle";
 import { urgencyOptions } from "../constants/bookingData";
 import { deleteBookingPhoto, uploadBookingPhotos } from "../apis/bookApi";
 
-export function LocationStep({ form, update, profile, role }) {
+export function LocationStep({
+  form, update, role, location, savedAddresses, selectedAddress, addressLoadError,
+}) {
   const [isUploading, setIsUploading] = useState(false);
   const [photoError, setPhotoError] = useState("");
+  const addressInput = useRef(null);
 
-  const addressOptions = [
-    ["Home", "23 Rue Abdelkrim El Khattabi", Home],
-    ["Work", profile?.location || "Work address", FileText],
-    ["Other", "Choose another location", MapPin],
-  ];
-
-  const addressValues = {
-    Home: "23 Rue Abdelkrim El Khattabi, Maarif",
-    Work: profile?.location || "",
-  };
-
-  const { addressType, location, description, urgency, photos = [] } = form;
+  const { description, urgency, photos = [] } = form;
 
   const addPhotos = async (e) => {
     const selectedFiles = Array.from(e.target.files || []);
@@ -108,47 +100,68 @@ export function LocationStep({ form, update, profile, role }) {
         subtitle="Help the worker prepare and reach the correct address."
       />
 
-      {role === "customer" && <div>
-        <div className="mb-3 flex items-center justify-between">
-          <div className="text-xs font-bold text-slate-700">Choose a saved address</div>
-          <button
-            type="button"
-            onClick={() => update({ addressType: "Other", location: "" })}
-            className="flex items-center gap-1 text-[10px] font-bold text-teal-700"
-          >
-            <Plus size={12} />
-            Add address
-          </button>
-        </div>
+      {role === "customer" && (!savedAddresses || savedAddresses.length > 0) && (
+        <div>
+          {savedAddresses?.length > 0 ? (
+            <>
+              <div className="mb-3 flex items-center justify-between">
+                <div className="text-xs font-bold text-slate-700">Choose a saved address</div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    update({ addressSelection: null });
+                    addressInput.current?.focus();
+                  }}
+                  className="flex items-center gap-1 text-xs font-bold text-teal-700"
+                >
+                  <Plus size={14} />
+                  Use a new address
+                </button>
+              </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          {addressOptions.map(([type, address, AddressIcon]) => (
-            <button
-              type="button"
-              key={type}
-              onClick={() => update({
-                addressType: type,
-                ...(addressValues[type] ? { location: addressValues[type] } : {}),
-              })}
-              className={`rounded-2xl border p-4 text-left ${
-                addressType === type ? "border-teal-400 bg-teal-50" : "border-slate-200 bg-white"
-              }`}
-            >
-              <AddressIcon size={16} className={addressType === type ? "text-teal-700" : "text-slate-400"} />
-              <div className="mt-3 text-xs font-bold">{type}</div>
-              <p className="mt-1 text-[10px] leading-4 text-slate-400">{address}</p>
-            </button>
-          ))}
+              <div className="grid gap-3 sm:grid-cols-3">
+                {savedAddresses.map((address) => {
+                  const selected = selectedAddress?.id === address.id;
+                  return (
+                    <button
+                      type="button"
+                      key={address.id}
+                      aria-pressed={selected}
+                      onClick={() => update({ addressSelection: address.id })}
+                      className={`min-w-0 rounded-2xl border p-4 text-left ${
+                        selected ? "border-teal-400 bg-teal-50" : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      <MapPin size={16} className={selected ? "text-teal-700" : "text-slate-400"} />
+                      <div className="mt-3 flex flex-wrap items-center gap-x-2 text-xs font-bold">
+                        {address.label}
+                        {address.isDefault && <span className="text-[10px] text-teal-700">Default</span>}
+                      </div>
+                      <p className="mt-1 break-words text-xs leading-4 text-slate-600">{address.location}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <p role="status" className="text-xs text-slate-500">
+              {addressLoadError
+                ? "Couldn’t load saved addresses. You can enter the service address below."
+                : "Loading saved addresses…"}
+            </p>
+          )}
         </div>
-      </div>}
+      )}
 
       <label className="block text-xs font-bold text-slate-700">
         Full service address <span className="text-red-500">*</span>
         <div className="relative mt-2">
           <MapPin size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
-            value={location || ""}
-            onChange={(e) => update({ location: e.target.value })}
+            ref={addressInput}
+            value={selectedAddress ? location : form.manualAddress}
+            placeholder="Street address, neighborhood, city"
+            onChange={(e) => update({ addressSelection: null, manualAddress: e.target.value })}
             className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm font-normal outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20"
           />
         </div>

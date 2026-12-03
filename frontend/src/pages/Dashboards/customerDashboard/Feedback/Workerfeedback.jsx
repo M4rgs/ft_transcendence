@@ -1,183 +1,121 @@
+import { useState } from "react";
+import { CheckCircle2, MessageSquare, Search, ShieldCheck, Star, X } from "lucide-react";
 import PageHeader from "../../../../components/common/PageHeader";
 import Button from "../../../../components/common/Button";
 import Metric from "../../../../components/common/Metric";
-import  DateRangeFilter  from "../Bookings/DateRangeFilter";
-import { CheckCircle2, Star, MessageSquare, X, Filter, ShieldCheck , Search } from "lucide-react";
-import { useState } from "react";
+import defaultAvatar from "../../../../assets/images/default.jpg";
+import DateRangeFilter from "../Bookings/DateRangeFilter";
+import { getLocalDateKey } from "../Bookings/dateRange";
 
+function getWorkerName(worker) {
+    return worker?.name || [worker?.firstName, worker?.lastName].filter(Boolean).join(" ") || "Worker";
+}
 
-
-export default function Workerfeedback({navigate, feedbackData}){
-
-    const [ detail, setDetail] = useState(null);
-    const [dateRange, setDateRange] = useState({
-        startDate: null,
-        endDate: null,
-    });
-    const { stats, entries } = feedbackData;
+export default function Workerfeedback({ bookings, loading, error, onOpenBooking }) {
+    const [detail, setDetail] = useState(null);
+    const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [search, setSearch] = useState("");
 
+    const completedBookings = bookings.filter((booking) => booking.status?.toUpperCase() === "COMPLETED");
+    const entries = completedBookings.filter((booking) => booking.workerFeedback?.trim());
+    const completion = bookings.length ? Math.round(completedBookings.length * 100 / bookings.length) : 0;
+    const searchText = search.trim().toLowerCase();
+    const { startDate, endDate } = dateRange;
     const filteredEntries = entries.filter((entry) => {
+        const matchesSearch = [
+            getWorkerName(entry.worker), entry.worker?.profession, entry.service, `Booking #${entry.id}`, entry.workerFeedback,
+        ].some((value) => value?.toLowerCase().includes(searchText));
+        if (!matchesSearch || (!startDate && !endDate)) return matchesSearch;
 
-        const matchesSearch = `${entry.worker.name} ${entry.worker.profession}`
-            .toLowerCase()
-            .includes(search.toLowerCase());
+        const completedDate = getLocalDateKey(entry.completedAt);
+        return Boolean(completedDate
+            && (!startDate || completedDate >= startDate)
+            && (!endDate || completedDate <= endDate));
+    }).sort((first, second) => (second.completedAt || "").localeCompare(first.completedAt || ""));
 
-        const feedbackDate = entry.date;
-
-        if (!feedbackDate) {
-            return !dateRange.startDate && !dateRange.endDate;
-        }
-
-        const matchesStart =
-            !dateRange.startDate || feedbackDate >= dateRange.startDate;
-
-        const matchesEnd =
-            !dateRange.endDate || feedbackDate <= dateRange.endDate;
-
-        return  matchesSearch && matchesStart && matchesEnd;
-    });
-
-    return ( 
-
+    return (
         <div className="space-y-5">
             <PageHeader
                 title="Worker Feedback"
-                subtitle="Feedback workers have shared about their service experience with you."
-                action={<DateRangeFilter compact onApply={setDateRange} />}
+                subtitle="Replies workers have shared on your completed bookings."
+                action={!loading && !error && <DateRangeFilter compact defaultPreset="All Time" onApply={setDateRange} />}
             />
 
-            <div className="rounded-xl bg-slate-900 px-4 py-3 text-xs text-slate-300">
-                <b className="text-white">Worker Feedback</b> is feedback you receive.{" "}
-                <b className="text-white">My Reviews</b> contains reviews you write
-                about workers.
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-                <Metric
-                    label="Average Feedback"
-                    value={stats.averageFeedback}
-                    icon={Star}
-                    note="Only submitted ratings"
-                />
-                <Metric
-                    label="Feedback Received"
-                    value={stats.feedbackReceived}
-                    icon={MessageSquare}
-                    note="Across completed jobs"
-                    tone="blue"
-                />
-                <Metric
-                    label="Jobs Completed"
-                    value={stats.jobsCompleted}
-                    icon={CheckCircle2}
-                    note="82% of all bookings"
-                    tone="amber"
-                />
-                <Metric
-                    label="Booking Completion"
-                    value={stats.bookingCompletion}
-                    icon={ShieldCheck}
-                    note="No overall customer score"
-                    tone="purple"
-                />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-                <div className="relative min-w-64 flex-1">
-                    <Search
-                        size={14}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    />
-                    <input
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search feedback, worker or booking"
-                        className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs outline-none focus:border-teal-400"
-                    />
-                </div>
-                <Button>
-                    <Filter size={13} /> Worker, profession, rating, status
-                </Button>
-            </div>
-
-            <div className="space-y-3">
-                {filteredEntries.map((entry, index) => (
-                <div
-                    key={entry.booking}
-                    className="rounded-2xl border border-slate-100 bg-white p-5"
-                >
-                    <div className="flex gap-4">
-                    <img
-                        src={entry.worker.photo}
-                        alt=""
-                        className="h-12 w-12 rounded-xl object-cover"
-                    />
-                    <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                        <b className="text-sm">{entry.worker.name}</b>
-                        <span className="text-xs font-semibold text-teal-700">
-                            {entry.worker.profession}
-                        </span>
-                        <span className="text-amber-500">
-                            {"★".repeat(entry.rating)}
-                        </span>
-                        </div>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                        {entry.text}
-                        </p>
-                        <div className="mt-3 flex flex-wrap items-center gap-4 text-[10px] text-slate-400">
-                        <span>{entry.booking}</span>
-                        <span>{entry.service}</span>
-                        <span>Feedback: {entry.date}</span>
-                        </div>
-                    </div>
-                    <Button onClick={() => setDetail(index)}>View Details</Button>
-                    </div>
-                </div>
-                ))}
-            </div>
-
-            {detail !== null && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-                <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
-                    <div className="flex justify-between">
-                    <div className="text-lg font-bold">Feedback details</div>
-                    <button onClick={() => setDetail(null)}>
-                        <X size={18} />
-                    </button>
+            {loading || error ? (
+                <p role="status" className="rounded-2xl border border-slate-100 bg-white p-5 text-sm text-slate-600">
+                    {loading ? "Loading worker feedback…" : "Couldn’t load worker feedback. Please try again."}
+                </p>
+            ) : (
+                <>
+                    <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+                        <Metric label="Average Feedback" value="—" icon={Star} note="Worker replies are text only" />
+                        <Metric label="Feedback Received" value={entries.length} icon={MessageSquare} note="Across completed jobs" tone="blue" />
+                        <Metric label="Jobs Completed" value={completedBookings.length} icon={CheckCircle2} note={`Of ${bookings.length} bookings`} tone="amber" />
+                        <Metric label="Booking Completion" value={`${completion}%`} icon={ShieldCheck} tone="purple" />
                     </div>
 
-                    <div className="mt-5 flex items-center gap-3">
-                    <img
-                        src={entries[detail].worker.photo}
-                        className="h-12 w-12 rounded-xl object-cover"
-                        alt=""
-                    />
                     <div>
-                        <b>{entries[detail].worker.name}</b>
-                        <p className="text-xs text-teal-700">
-                        {entries[detail].worker.profession}
-                        </p>
-                    </div>
+                        <div className="relative">
+                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                aria-label="Search worker feedback"
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Search feedback, worker or booking"
+                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs outline-none focus:border-teal-400"
+                            />
+                        </div>
+                        <p className="mt-2 text-xs text-slate-500">Date range uses the job completion date.</p>
                     </div>
 
-                    <p className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
-                    {entries[detail].text}
-                    </p>
-                    <div className="mt-4 text-xs text-slate-500">
-                    Related booking: <b>{entries[detail].booking}</b> ·{" "}
-                    {entries[detail].date}
+                    <div className="space-y-3">
+                        {filteredEntries.length ? filteredEntries.map((entry) => (
+                            <div key={entry.id} className="rounded-2xl border border-slate-100 bg-white p-5">
+                                <div className="flex flex-wrap gap-4">
+                                    <img src={entry.worker?.avatar || defaultAvatar} alt="" className="h-12 w-12 rounded-xl object-cover" />
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <b className="text-sm">{getWorkerName(entry.worker)}</b>
+                                            <span className="text-xs font-semibold text-teal-700">{entry.worker?.profession}</span>
+                                        </div>
+                                        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600">{entry.workerFeedback}</p>
+                                        <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
+                                            <span>Booking #{entry.id}</span>
+                                            {entry.service && <span>{entry.service}</span>}
+                                            {entry.completedAt && <span>Completed {new Date(entry.completedAt).toLocaleDateString("en-GB")}</span>}
+                                        </div>
+                                    </div>
+                                    <Button onClick={() => setDetail(entry)}>View Details</Button>
+                                </div>
+                            </div>
+                        )) : (
+                            <p className="rounded-2xl border border-dashed border-slate-200 bg-white py-10 text-center text-sm text-slate-500">
+                                {entries.length ? "No feedback matches your filters." : "You haven’t received any worker feedback yet."}
+                            </p>
+                        )}
                     </div>
-                    <div className="mt-5 flex justify-end gap-2">
-                    <Button onClick={() => navigate("support")}>
-                        Contact Support
-                    </Button>
-                    <Button primary onClick={() => navigate("bookings")}>
-                        View Booking
-                    </Button>
+                </>
+            )}
+
+            {detail && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+                    <div role="dialog" aria-modal="true" aria-labelledby="worker-feedback-title" className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+                        <div className="flex justify-between">
+                            <h2 id="worker-feedback-title" className="text-lg font-bold">Feedback details</h2>
+                            <button type="button" aria-label="Close feedback details" onClick={() => setDetail(null)}><X size={18} /></button>
+                        </div>
+                        <p className="mt-3 text-sm font-semibold">{getWorkerName(detail.worker)}</p>
+                        <p className="mt-3 whitespace-pre-wrap break-words rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">{detail.workerFeedback}</p>
+                        <div className="mt-4 flex items-center justify-between gap-2">
+                            <span className="text-xs text-slate-500">Booking #{detail.id}</span>
+                            <Button primary onClick={() => {
+                                onOpenBooking(detail);
+                                setDetail(null);
+                            }}>
+                                View Booking
+                            </Button>
+                        </div>
                     </div>
-                </div>
                 </div>
             )}
         </div>

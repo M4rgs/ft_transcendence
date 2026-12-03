@@ -12,6 +12,7 @@ import com.moqaf.customer.dto.Response.CustomerDashboard.DashboardWorkerDto;
 
 import com.moqaf.customer.entity.Customer.CustomerFavorite;
 import com.moqaf.customer.repository.CustomerFavoriteRepository;
+import com.moqaf.customer.service.Client.WorkerServiceClient;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -34,6 +35,7 @@ public class CustomerDashboardService {
 
     private final CustomerBookingService customerBookingService;
     private final CustomerFavoriteRepository customerFavoriteRepository;
+    private final WorkerServiceClient workerServiceClient;
 
     @Transactional
     public CustomerDashboardResponse getDashboard(
@@ -57,9 +59,11 @@ public class CustomerDashboardService {
             favorites = List.of();
         }
 
-        long favoriteWorkers = favorites.stream()
+        List<Long> favoriteWorkerIds = favorites.stream()
                 .filter(Objects::nonNull)
-                .count();
+                .map(CustomerFavorite::getWorkerId)
+                .toList();
+        Long availableFavoriteWorkers = workerServiceClient.countAvailableWorkers(favoriteWorkerIds);
 
         // 3. Calculate current and previous months
         YearMonth currentMonth = YearMonth.now();
@@ -87,18 +91,10 @@ public class CustomerDashboardService {
         BigDecimal previousMonthSpending =
                 calculateSpending(bookings, previousMonth);
 
-        double spendingChange =
-                previousMonthSpending.compareTo(BigDecimal.ZERO) == 0
-                        ? 0.0
-                        : currentMonthSpending
-                                .subtract(previousMonthSpending)
-                                .multiply(BigDecimal.valueOf(100))
-                                .divide(
-                                        previousMonthSpending,
-                                        2,
-                                        RoundingMode.HALF_UP
-                                )
-                                .doubleValue();
+        BigDecimal spendingDelta = currentMonthSpending.subtract(previousMonthSpending);
+        BigDecimal spendingChange = previousMonthSpending.signum() == 0
+                ? (spendingDelta.signum() == 0 ? BigDecimal.ZERO : null)
+                : spendingDelta.movePointRight(2).divide(previousMonthSpending, 2, RoundingMode.HALF_UP);
 
         // 5. General booking statistics
         long totalBookings = bookings.stream()
@@ -164,9 +160,10 @@ public class CustomerDashboardService {
                         completedBookings,
                         Math.round(completionRate * 100.0) / 100.0,
                         totalSpent,
+                        spendingDelta,
                         spendingChange,
-                        favoriteWorkers,
-                        0
+                        favoriteWorkerIds.size(),
+                        availableFavoriteWorkers
                 );
 
         // TODO: Implement customer profile and activity integration
@@ -256,11 +253,16 @@ public class CustomerDashboardService {
                 .filter(Objects::nonNull)
                 .filter(b -> "COMPLETED".equalsIgnoreCase(b.status()))
                 .filter(b -> b.price() != null)
-                .filter(b -> month == null ||
-                        (b.date() != null &&
-                                YearMonth.from(b.date()).equals(month)))
+                .filter(b -> month == null || month.equals(getSpendingMonth(b)))
                 .map(b -> BigDecimal.valueOf(b.price()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private YearMonth getSpendingMonth(CustomerBookingResponse booking) {
+        if (booking.completedAt() != null) {
+            return YearMonth.from(booking.completedAt());
+        }
+        return booking.date() == null ? null : YearMonth.from(booking.date());
     }
 
     // Convert date and time into LocalDateTime
@@ -303,7 +305,10 @@ public class CustomerDashboardService {
                 booking.price() == null
                         ? BigDecimal.ZERO
                         : BigDecimal.valueOf(booking.price()),
-                booking.currency()
+                booking.currency(),
+                booking.reviewRating(),
+                booking.reviewText(),
+                booking.cancellationReason()
         );
     }
 

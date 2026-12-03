@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { getApiErrorMessage } from '../../services/apiError';
+import defaultAvatar from '../../assets/images/default.jpg';
 
 
 
@@ -48,7 +49,7 @@ const UserDetailsModal = ({ user, onClose }) => {
     .map((part) => part[0])
     .join('')
     .toUpperCase();
-  const profileImage = isCustomer ? customerProfile?.photo : worker?.avatar;
+  const profileImage = isCustomer ? customerProfile?.photoAdmin : worker?.avatar;
   const profileSubtitle = isCustomer
     ? [user.email, defaultAddress?.city].filter(Boolean).join(' • ')
     : user.role?.toLowerCase() === 'worker'
@@ -110,6 +111,10 @@ const UserDetailsModal = ({ user, onClose }) => {
             {profileImage ? (
               <img
                 src={profileImage}
+                onError={isCustomer ? (event) => {
+                  const image = event.currentTarget;
+                  if (image.getAttribute('src') !== defaultAvatar) image.src = defaultAvatar;
+                } : undefined}
                 alt={displayName}
                 className="h-14 w-14 shrink-0 rounded-2xl bg-slate-100 object-cover"
               />

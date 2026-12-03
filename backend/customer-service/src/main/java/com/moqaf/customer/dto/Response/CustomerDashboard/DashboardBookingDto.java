@@ -12,5 +12,8 @@ public record DashboardBookingDto(
     LocalDateTime scheduledAt,
     String location,
     BigDecimal price,
-    String currency
+    String currency,
+    Double reviewRating,
+    String reviewText,
+    String cancellationReason
 ) {}

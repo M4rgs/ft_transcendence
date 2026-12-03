@@ -2,7 +2,9 @@ package com.moqaf.customer.service;
 
 import com.moqaf.customer.service.JwtService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Cookie;
@@ -16,6 +18,34 @@ public class SecurityUtils {
     
     public Long extractCustomerId(HttpServletRequest request) {
 
+        String token = getSessionToken(request);
+
+        if (token == null || token.isBlank() ||
+            !jwtService.isValidateJwt(token)) {
+            return null;
+        }
+
+        String role = jwtService.getRole(token);
+
+        if (!"CUSTOMER".equalsIgnoreCase(role)) {
+            return null;
+        }
+
+        return Long.parseLong(jwtService.getUserId(token));
+    }
+
+    public void requireAdminOrWorker(HttpServletRequest request) {
+        String token = getSessionToken(request);
+        if (token == null || token.isBlank() || !jwtService.isValidateJwt(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or missing session");
+        }
+        String role = jwtService.getRole(token);
+        if (!"admin".equalsIgnoreCase(role) && !"worker".equalsIgnoreCase(role)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin or worker access required");
+        }
+    }
+
+    public String getSessionToken(HttpServletRequest request) {
         String token = null;
 
         if (request.getCookies() != null) {
@@ -35,17 +65,6 @@ public class SecurityUtils {
             }
         }
 
-        if (token == null || token.isBlank() ||
-            !jwtService.isValidateJwt(token)) {
-            return null;
-        }
-
-        String role = jwtService.getRole(token);
-
-        if (!"CUSTOMER".equalsIgnoreCase(role)) {
-            return null;
-        }
-
-        return Long.parseLong(jwtService.getUserId(token));
+        return token;
     }
 }

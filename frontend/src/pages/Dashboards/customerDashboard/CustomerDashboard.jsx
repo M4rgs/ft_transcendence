@@ -2,13 +2,15 @@ import {
     useNavigate,
     useSearchParams,
 } from "react-router-dom";
-import {useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "../../../Home/LandingPage"
 import LocationButton from "./Customer/LocationButton";
 import CustomerSections from "./Customer/CustomerSections";
 import Header from "./Customer/Header";
+import customerService from "./services/customerService";
+import useCustomerLocation from "./hooks/useCustomerLocation";
 import useCustomerProfile from "./hooks/useCustomerProfile";
-import { BarChart3, Bell, BookOpen, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Star, User, UsersRound, X, } from "lucide-react";
+import { BarChart3, BookOpen, Heart, LayoutDashboard, Map, MessageSquare, Star, User, UsersRound,} from "lucide-react";
 import defaultAvatar from "../../../assets/images/default.jpg";
 
 const navIthem = [
@@ -21,7 +23,6 @@ const navIthem = [
     { id: "spending", label: "Spending & Activity", icon: BarChart3 },
     { id: "feedback", label: "Worker Feedback", icon: UsersRound },
     { id: "profile", label: "My Profile", icon: User },
-    { id: "support", label: "Help & Support", icon: HelpCircle },
 ]
 
 const mobileNavItems = [
@@ -52,17 +53,31 @@ export default function CustomerDashboard (){
     const [selectedWorker, setSelectedWorker] = useState(null);
     const [editProfileRequested, setEditProfileRequested] = useState(false);
 
-    const [cityName, setCityName] = useState("");
-
-    const [userLocation, setUserLocation] = useState(null);
+    const { userLocation, locationStatus, retryLocation } = useCustomerLocation();
 
     const navigate = useNavigate();
 
-    const {
-        customerProfile,
-        loading: profileLoading,
-        refetch: refetchProfile,
-    } = useCustomerProfile();
+    const profile = useCustomerProfile();
+    const { customerProfile, refetch: refetchProfile } = profile;
+
+    const [gpsAddressError, setGpsAddressError] = useState(false);
+    const [gpsAddressAttempt, setGpsAddressAttempt] = useState(0);
+    const submittedGpsAttempt = useRef(null);
+
+    useEffect(() => {
+        if (
+            customerProfile?.addresses?.length !== 0 ||
+            !userLocation ||
+            userLocation.accuracy > 100 ||
+            submittedGpsAttempt.current === gpsAddressAttempt
+        ) return;
+
+        submittedGpsAttempt.current = gpsAddressAttempt;
+        customerService.saveFirstGpsAddress(userLocation.latitude, userLocation.longitude)
+            .then(() => refetchProfile())
+            .then((profile) => setGpsAddressError(!profile))
+            .catch(() => setGpsAddressError(true));
+    }, [customerProfile, gpsAddressAttempt, refetchProfile, userLocation]);
 
     const customerPhoto = customerProfile?.personalInfo?.photo ? customerProfile?.personalInfo?.photo
         : defaultAvatar;
@@ -93,7 +108,7 @@ export default function CustomerDashboard (){
                         Customer Portal
                     </div>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-700"> <LocationButton  onUserLocation={setUserLocation} onCityName={setCityName}  /></div>
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-700"><LocationButton locationStatus={locationStatus} retryLocation={retryLocation} /></div>
                 <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1 text-[#62748E]" >
                     {navIthem.map(({id, label, icon: Icon}) => {
                         return (
@@ -137,19 +152,33 @@ export default function CustomerDashboard (){
                 </div>
             </aside>
             <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                <Header go={go} customerProfile={customerProfile} />
+                <Header
+                    go={go}
+                    customerProfile={customerProfile}
+                    locationStatus={locationStatus}
+                    retryLocation={retryLocation}
+                />
 
                 <div className="flex-1 overflow-y-auto p-4 md:p-6">
+                    {gpsAddressError && customerProfile?.addresses?.length === 0 && (
+                        <div role="status" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                            Couldn’t save an address from GPS.{" "}
+                            <button type="button" className="underline" onClick={() => {
+                                setGpsAddressError(false);
+                                setGpsAddressAttempt((previous) => previous + 1);
+                            }}>
+                                Try again
+                            </button>
+                        </div>
+                    )}
                     <CustomerSections 
                         page={active}
                         navigate={go}
                         onOpenWorker={onOpenWorker}
                         editProfileRequested={editProfileRequested}
                         userLocation={userLocation}
-                        cityName={cityName}
                         onEditingHandled={() => setEditProfileRequested(false)}
-                        onProfileUpdated={refetchProfile}
-                        customerProfile={customerProfile}
+                        profile={profile}
                         initialChatRecipientId={initialChatRecipientId}
                     />
                 </div>

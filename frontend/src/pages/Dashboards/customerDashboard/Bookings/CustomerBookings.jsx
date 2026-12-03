@@ -3,17 +3,19 @@ import PageHeader from "../../../../components/common/PageHeader";
 import { statusStyles } from "../Customer/DashboardPage";
 
 import {Search, MapPin} from "lucide-react";
-import  BookingDetail  from "../Customer/BookingDetail";
 import DateRangeFilter from "./DateRangeFilter";
 
 
 
 
-export default function Customerbookings({navigate, worker, demoBookings}) {
+function getWorkerName(worker) {
+    return worker?.name || [worker?.firstName, worker?.lastName].filter(Boolean).join(" ") || "Worker";
+}
+
+export default function Customerbookings({onOpenBooking, demoBookings}) {
 
     const [tab, setTab ] = useState("All");
     const [search, setSearch] = useState("");
-    const [detail, setDetail] = useState(null);
     const [dateRange, setDateRange] = useState({
     startDate: null,
     endDate: null,
@@ -29,7 +31,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
     ];
 
     const visible = demoBookings.filter((booking) => {
-        const matchesSearch = `${booking.worker.name} ${booking.worker.profession} ${booking.service}`
+        const matchesSearch = `${getWorkerName(booking.worker)} ${booking.worker?.profession} ${booking.service}`
             .toLowerCase()
             .includes(search.toLowerCase());
 
@@ -41,15 +43,15 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
             (tab === "In progress" && booking.status === "IN-PROGRESS") ||
             booking.status.toLowerCase() === tab.toLowerCase();
 
-        const bookingDate = new Date(booking.date);
+        const bookingDate = booking.date ? new Date(`${booking.date}T00:00:00`) : null;
 
         const matchesStart =
             !dateRange.startDate ||
-            bookingDate >= new Date(`${dateRange.startDate}T00:00:00`);
+            (bookingDate && bookingDate >= new Date(`${dateRange.startDate}T00:00:00`));
 
         const matchesEnd =
             !dateRange.endDate ||
-            bookingDate <= new Date(`${dateRange.endDate}T23:59:59`);
+            (bookingDate && bookingDate <= new Date(`${dateRange.endDate}T23:59:59`));
 
         return matchesSearch && matchesTab && matchesStart && matchesEnd;
     });
@@ -109,18 +111,18 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                             <div className="flex min-w-0 items-center gap-3">
                                 <img
-                                    src={booking.worker.avatar}
+                                    src={booking.worker?.avatar}
                                     alt=""
                                     className="h-11 w-11 shrink-0 rounded-xl object-cover"
                                 />
 
                                 <div className="min-w-0">
                                     <div className="truncate text-xs font-bold">
-                                        {booking.worker.name}
+                                        {getWorkerName(booking.worker)}
                                     </div>
 
                                     <div className="mt-0.5 text-[10px] font-semibold text-teal-700">
-                                        {booking.worker.profession} · {booking.service}
+                                        {booking.worker?.profession} · {booking.service}
                                     </div>
 
                                     <div className="mt-0.5 text-[9px] text-slate-400">
@@ -130,7 +132,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
                             </div>
 
                             <div className="text-xs text-slate-600">
-                                <b>{booking.date}</b>
+                                <b>{booking.date || "Date not specified"}</b>
                                 <div className="mt-1 text-slate-400">
                                     {booking.time}
                                 </div>
@@ -139,7 +141,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                             <div className="flex items-center gap-1 text-xs text-slate-500">
                                 <MapPin size={12} className="shrink-0" />
-                                {booking.worker.location}
+                                {booking.address || booking.location || "Address not provided"}
                             </div>
 
                             <div className="text-xs font-bold">
@@ -148,13 +150,13 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                             <div>
                                 <span
-                                    className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${statusStyles[booking.status]}`}
+                                    className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${statusStyles[booking.status.toLowerCase()]}`}
                                 >
                                     {booking.status}
                                 </span>
 
                                 <button
-                                    onClick={() => setDetail(booking)}
+                                    onClick={() => onOpenBooking(booking)}
                                     className="mt-2 block text-[10px] font-bold !text-teal-700"
                                 >
                                     View Booking
@@ -165,18 +167,18 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                             <div className="flex items-center gap-3">
                                 <img
-                                    src={booking.worker.avatar}
+                                    src={booking.worker?.avatar}
                                     alt=""
                                     className="h-11 w-11 shrink-0 rounded-xl object-cover"
                                 />
 
                                 <div className="min-w-0 flex-1">
                                     <div className="text-xs font-bold text-slate-900">
-                                        {booking.worker.name}
+                                        {getWorkerName(booking.worker)}
                                     </div>
 
                                     <div className="mt-0.5 text-[10px] font-semibold text-teal-700">
-                                        {booking.worker.profession} · {booking.service}
+                                        {booking.worker?.profession} · {booking.service}
                                     </div>
 
                                     <div className="mt-0.5 text-[9px] text-slate-400">
@@ -192,7 +194,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
                                     </span>
 
                                     <span className="text-right font-semibold text-slate-700">
-                                        {booking.date} · {booking.time}
+                                        {[booking.date, booking.time].filter(Boolean).join(" · ") || "Date not specified"}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between gap-3 text-xs">
@@ -202,7 +204,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                                     <span className="flex items-center gap-1 text-right text-slate-600">
                                         <MapPin size={12} className="shrink-0" />
-                                        {booking.worker.location}
+                                        {booking.address || booking.location || "Address not provided"}
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between text-xs">
@@ -220,7 +222,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
                                     </span>
 
                                     <span
-                                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${statusStyles[booking.status]}`}
+                                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${statusStyles[booking.status.toLowerCase()]}`}
                                     >
                                         {booking.status}
                                     </span>
@@ -229,7 +231,7 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
                             <div className="border-t border-slate-100 pt-3">
                                 <button
-                                    onClick={() => setDetail(booking.id)}
+                                    onClick={() => onOpenBooking(booking)}
                                     className="text-xs font-bold !text-teal-700"
                                 >
                                     View Booking
@@ -248,13 +250,6 @@ export default function Customerbookings({navigate, worker, demoBookings}) {
 
             </div>
 
-            {detail && (
-                <BookingDetail 
-                    booking={detail}
-                    onClose={() => setDetail(null)}
-                    navigate={navigate}
-                />
-            )}
         </div>
     );
 

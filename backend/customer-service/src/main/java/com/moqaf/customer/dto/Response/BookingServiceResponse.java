@@ -1,5 +1,6 @@
 package com.moqaf.customer.dto.Response;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDate;
@@ -15,23 +16,28 @@ public record BookingServiceResponse(
 
         Long workerId,
 
+        Object worker,
+
         Long customerId,
+
+        LocalDateTime scheduledAt,
 
         LocalDate date,
         
         LocalTime time,
 
+        @JsonAlias("location")
         String address,
 
         LocalDateTime createdAt,
 
-        @JsonProperty("completed_at")
+        @JsonAlias("completed_at")
         LocalDateTime completedAt,
 
         @JsonProperty("accepted_at")
         LocalDateTime acceptedAt,
 
-        @JsonProperty("cancelled_at")
+        @JsonAlias("cancelled_at")
         LocalDateTime cancelledAt,
 
         String service,
@@ -44,7 +50,7 @@ public record BookingServiceResponse(
 
         String addressType,
 
-        @JsonProperty("cancellation_reason")
+        @JsonAlias("cancellation_reason")
         String cancellationReason,
 
         Double price,
@@ -56,6 +62,10 @@ public record BookingServiceResponse(
         Double reviewRating,
 
         String reviewText,
+
+        LocalDateTime reviewedAt,
+
+        String workerFeedback,
 
         List<String> photos
 

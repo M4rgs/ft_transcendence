@@ -1,6 +1,8 @@
 import { ArrowUp, ArrowDown } from "lucide-react";
 
-export default function Metric({label,value,icon: Icon,note,tone = "teal",}) {
+export default function Metric({
+  label, value, icon: Icon, note, trend = typeof note === "number" ? note : 0, tone = "teal",
+}) {
   const tones = {
     teal: "bg-teal-50 text-teal-700",
     blue: "bg-blue-50 text-blue-700",
@@ -25,17 +27,14 @@ export default function Metric({label,value,icon: Icon,note,tone = "teal",}) {
       </p>
       {note != null && (
         <div className="mt-2 flex items-center gap-1.5 text-xs sm:mt-3">
-          {note > 0 ? (
-            <ArrowUp size={12} className="shrink-0 text-green-500" />
-          ) : (
-            <ArrowDown size={12} className="shrink-0 text-red-500" />
-          )}
+          {trend > 0 && <ArrowUp size={12} className="shrink-0 text-green-500" />}
+          {trend < 0 && <ArrowDown size={12} className="shrink-0 text-red-500" />}
           <span
             className={`font-semibold ${
-              note > 0 ? "text-green-500" : "text-red-500"
+              trend > 0 ? "text-green-500" : trend < 0 ? "text-red-500" : "text-slate-500"
             }`}
           >
-            {note} %
+            {typeof note === "number" ? `${note}%` : note}
           </span>
         </div>
       )}

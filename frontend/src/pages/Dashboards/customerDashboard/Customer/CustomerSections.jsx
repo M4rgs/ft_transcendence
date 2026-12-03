@@ -11,19 +11,13 @@ import SpendingPage from "../Spending/SpendingPage";
 import Workerfeedback from "../Feedback/Workerfeedback";
 import ProfilePage from "../profile/ProfilePage";
 import ProfileSkeleton from "../../../../components/common/ProfileSkeleton";
-import SupportPage from "../Support/SupportPage";
 import { ChatPanel } from "../../../../components/chat/ChatPanel";
 
 import useCustomerDashboard from "../hooks/useCustomerDashboard";
 import useCustomerBookings from "../hooks/useCustomerBookings";
 import useCustomerFavorites from "../hooks/useCustomerFavorites";
-import useCustomerProfile from "../hooks/useCustomerProfile";
 import workerService from "../services/workerService";
 import reviewService from "../services/reviewService";
-import paymentService from "../services/paymentService";
-import customerService from "../services/customerService";
-// remove the following import if you have a real backend
-import {worker,  bookings , demoBookings , reviews, spendingData, feedbackData} from "../data/mockData"
 
 
 
@@ -34,16 +28,22 @@ function DashboardSection({
   navigate,
   onOpenWorker,
   onOpenBooking,
-  cityName,
-  customerProfile,
+  profile,
+  userLocation,
+  bookingUpdates,
 }) {
+  const { customerProfile } = profile;
+  const addresses = customerProfile?.addresses ?? [];
+  const customerCity = addresses.find((address) => address.isDefault)?.city?.trim()
+    || addresses.find((address) => address.city?.trim())?.city.trim();
   const {
     workers,
+    recommendationsStatus,
     bookings,
     dashboardData,
     loading,
     error,
-  } = useCustomerDashboard();
+  } = useCustomerDashboard(customerCity, userLocation, bookingUpdates);
 
   if (loading) {
     return (
@@ -91,17 +91,24 @@ function DashboardSection({
       navigate={navigate}
       onOpenWorker={onOpenWorker}
       workers={workers}
+      customerCity={customerCity}
+      recommendationsStatus={profile.loading && !customerProfile ? "loading" : recommendationsStatus}
       onOpenBooking={onOpenBooking}
       bookings={bookings}
-      dashboardData={dashboardData}
-      cityName={cityName}
+      dashboardData={dashboardData && {
+        ...dashboardData,
+        upcomingBooking: bookingUpdates[dashboardData.upcomingBooking?.id]?.status === "CANCELLED"
+          ? null
+          : dashboardData.upcomingBooking,
+        recentBookings: bookings.map((booking) => ({ ...booking, ...bookingUpdates[booking.id] })),
+      }}
       customerProfile={customerProfile}
     />
   );
 }
 
 
-function MapSection({ onOpenWorker, userLocation, cityName }) {
+function MapSection({ onOpenWorker, userLocation }) {
   const [workersList, setWorkersList] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -151,7 +158,6 @@ function MapSection({ onOpenWorker, userLocation, cityName }) {
       onOpenWorker={onOpenWorker}
       workers={workersList}
       userLocation={userLocation}
-      cityName={cityName}
       onLoadMore={handleLoadMore}
       hasMore={hasMore}
       loadingMore={loading}
@@ -159,7 +165,7 @@ function MapSection({ onOpenWorker, userLocation, cityName }) {
   );
 }
 
-function BookingsSection({ navigate }) {
+function BookingsSection({ onOpenBooking, bookingUpdates }) {
 
   const {
     worker: workersList, 
@@ -201,9 +207,9 @@ function BookingsSection({ navigate }) {
 
   return (
     <Customerbookings
-      navigate={navigate}
+      onOpenBooking={onOpenBooking}
       worker={workersList}
-      demoBookings={dBList}
+      demoBookings={dBList.map((booking) => ({ ...booking, ...bookingUpdates[booking.id] }))}
     />
   );
 }
@@ -232,99 +238,52 @@ function FavoritesSection({ onOpenWorker }) {
 }
 
 function ReviewsSection({ onOpenWorker }) {
-  const [reviewsList, setReviewsList] = useState(reviews);
-  const [workersList, setWorkersList] = useState(worker);
+  const [reviewsList, setReviewsList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    let isMounted = true;
-    async function fetchReviews() {
-      try {
-        const res = await reviewService.getMyReviews();
-        if (isMounted && res) {
-          setReviewsList(Array.isArray(res) ? res : res.reviews || reviews);
-          if (res.workers) setWorkersList(res.workers);
-        }
-      } catch (err) {
-        console.warn("Backend reviews API not available, using fallback:", err.message);
-      }
-    }
-    fetchReviews();
-    return () => {
-      isMounted = false;
-    };
+    let active = true;
+    reviewService.getMyReviews()
+      .then((reviews) => {
+        if (active) setReviewsList(reviews);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
-  return (
-    <ReviewsPage
-      onOpenWorker={onOpenWorker}
-      worker={workersList}
-      reviews={reviewsList}
-    />
-  );
+  return <ReviewsPage onOpenWorker={onOpenWorker} reviews={reviewsList} loading={loading} error={error} />;
 }
 
-function SpendingSection({ onOpenBooking }) {
-  const [spending, setSpending] = useState(spendingData);
 
-  useEffect(() => {
-    let isMounted = true;
-    async function fetchSpending() {
-      try {
-        const res = await paymentService.getSpendingData();
-        if (isMounted && res) {
-          setSpending(res);
-        }
-      } catch (err) {
-        console.warn("Backend spending API not available, using fallback:", err.message);
-      }
-    }
-    fetchSpending();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+function SpendingSection({ onOpenBooking, bookingUpdates }) {
+  const { demoBookings: bookings, loading, error } = useCustomerBookings();
 
   return (
     <SpendingPage
       onOpenBooking={onOpenBooking}
-      spendingData={spending}
+      bookings={bookings.map((booking) => ({ ...booking, ...bookingUpdates[booking.id] }))}
+      loading={loading}
+      error={error}
     />
   );
 }
 
-function FeedbackSection({ navigate }) {
-  const [feedback, setFeedback] = useState(feedbackData);
+function FeedbackSection({ onOpenBooking }) {
+  const { demoBookings: bookings, loading, error } = useCustomerBookings();
 
-  useEffect(() => {
-    let isMounted = true;
-    async function fetchFeedback() {
-      try {
-        const res = await customerService.getFeedback();
-        if (isMounted && res) {
-          setFeedback(res);
-        }
-      } catch (err) {
-        console.warn("Backend feedback API not available, using fallback:", err.message);
-      }
-    }
-    fetchFeedback();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  return (
-    <Workerfeedback
-      navigate={navigate}
-      feedbackData={feedback}
-    />
-  );
+  return <Workerfeedback bookings={bookings} loading={loading} error={error} onOpenBooking={onOpenBooking} />;
 }
 
-function ProfileSection({ startEditing, onEditingHandled, navigate, onProfileUpdated }) {
-  const { customerProfile: prof, loading, error, refetch, setCustomerProfile } = useCustomerProfile();
+function ProfileSection({ startEditing, onEditingHandled, navigate, profile }) {
+  const { customerProfile: prof, loading, error, refetch, setCustomerProfile } = profile;
 
-  if (loading && !prof) {
+  if (!prof && (loading || !error)) {
     return <ProfileSkeleton />;
   }
 
@@ -348,13 +307,6 @@ function ProfileSection({ startEditing, onEditingHandled, navigate, onProfileUpd
     );
   }
 
-  const handleProfileUpdated = (updated) => {
-    setCustomerProfile(updated);
-    if (onProfileUpdated) {
-      onProfileUpdated(updated);
-    }
-  };
-
   return (
     <ProfilePage
       key={prof?.id || "profile"}
@@ -362,7 +314,7 @@ function ProfileSection({ startEditing, onEditingHandled, navigate, onProfileUpd
       onEditingHandled={onEditingHandled}
       navigate={navigate}
       customerProfile={prof}
-      onProfileUpdated={handleProfileUpdated}
+      onProfileUpdated={setCustomerProfile}
     />
   );
 }
@@ -374,24 +326,26 @@ export default function CustomerSections({
   editProfileRequest,
   editProfileRequested,
   userLocation,
-  cityName,
   onEditingHandled,
-  onProfileUpdated,
-  customerProfile,
+  profile,
   initialChatRecipientId,
 }) {
   const [bookingDetail, setBookingDetail] = useState(null);
+  const [bookingUpdates, setBookingUpdates] = useState({});
 
-  const handleSpandingBooking = (bookingId) => {
-    const selectedBooking = demoBookings.find(
-      (booking) => String(booking.id) === String(bookingId)
-    );
+  const openBooking = (booking, startReview = false) => {
+    setBookingDetail({ booking, startReview, reviewable: true });
+  };
 
-    if (selectedBooking) {
-      setBookingDetail(selectedBooking);
-    } else {
-      console.error("Booking not found:", bookingId);
-    }
+  const updateBooking = (bookingId, changes) => {
+    setBookingUpdates((current) => ({
+      ...current,
+      [bookingId]: { ...current[bookingId], ...changes },
+    }));
+  };
+
+  const onBookingCancelled = (bookingId, cancellationReason) => {
+    updateBooking(bookingId, { status: "CANCELLED", cancellationReason });
   };
 
   const isEditing = editProfileRequested ?? editProfileRequest;
@@ -404,9 +358,10 @@ export default function CustomerSections({
           <DashboardSection
             navigate={navigate}
             onOpenWorker={onOpenWorker}
-            onOpenBooking={setBookingDetail}
-            cityName={cityName}
-            customerProfile={customerProfile}
+            onOpenBooking={openBooking}
+            bookingUpdates={bookingUpdates}
+            profile={profile}
+            userLocation={userLocation}
           />
         );
       case "map":
@@ -414,11 +369,10 @@ export default function CustomerSections({
           <MapSection
             onOpenWorker={onOpenWorker}
             userLocation={userLocation}
-            cityName={cityName}
           />
         );
       case "bookings":
-        return <BookingsSection navigate={navigate} />;
+        return <BookingsSection onOpenBooking={openBooking} bookingUpdates={bookingUpdates} />;
       case "messages":
         return (
           <ChatPanel
@@ -432,16 +386,16 @@ export default function CustomerSections({
       case "reviews":
         return <ReviewsSection onOpenWorker={onOpenWorker} />;
       case "spending":
-        return <SpendingSection onOpenBooking={handleSpandingBooking} />;
+        return <SpendingSection onOpenBooking={openBooking} bookingUpdates={bookingUpdates} />;
       case "feedback":
-        return <FeedbackSection navigate={navigate} />;
+        return <FeedbackSection onOpenBooking={openBooking} />;
       case "profile":
         return (
           <ProfileSection
             startEditing={isEditing}
             onEditingHandled={onEditingHandled}
             navigate={navigate}
-            onProfileUpdated={onProfileUpdated}
+            profile={profile}
           />
         );
       default:
@@ -449,8 +403,10 @@ export default function CustomerSections({
            <DashboardSection
              navigate={navigate}
              onOpenWorker={onOpenWorker}
-             onOpenBooking={setBookingDetail}
-             cityName={cityName}
+             onOpenBooking={openBooking}
+             bookingUpdates={bookingUpdates}
+             profile={profile}
+             userLocation={userLocation}
            />
         );
     }
@@ -461,7 +417,11 @@ export default function CustomerSections({
       {renderSection()}
       {bookingDetail && (
         <BookingDetail
-          booking={bookingDetail}
+          key={bookingDetail.booking.id}
+          booking={{ ...bookingDetail.booking, ...bookingUpdates[bookingDetail.booking.id] }}
+          startReview={bookingDetail.startReview}
+          onReviewSubmitted={bookingDetail.reviewable ? updateBooking : undefined}
+          onBookingCancelled={bookingDetail.reviewable ? onBookingCancelled : undefined}
           onClose={() => setBookingDetail(null)}
           navigate={navigate}
         />

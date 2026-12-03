@@ -91,6 +91,7 @@ public class CustomerInitializationController {
         return ResponseEntity.ok("Customer initialized successfully");
     }
 
+    @Transactional
     @PostMapping("/initialize/addresses")
     public ResponseEntity<String> initializeAddresses(@Valid @RequestBody  InitializeAddressesRequest request, HttpServletRequest req, HttpServletResponse response) {
 
@@ -101,7 +102,7 @@ public class CustomerInitializationController {
             return ResponseEntity.status(401).body("Not authenticated");
         }
 
-        Customer customer = customerRepository.findById(id).orElseThrow(() -> new CustomerNotFoundException("Customer was not found"));
+        Customer customer = customerRepository.findByIdForUpdate(id).orElseThrow(() -> new CustomerNotFoundException("Customer was not found"));
         
         long addressCount = customerAddressesRepository.countByCustomer_CustomerId(id);
 

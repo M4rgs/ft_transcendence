@@ -30,6 +30,7 @@ export function meApi () {
                     profession: data.profession,
                     primarySkills: data.primarySkills,
                     location: data.location,
+                    available: data.avaiable === true,
                     experience: data.experience,
                     completedJobs: data.completedJobs,
                     rating: data.rating,

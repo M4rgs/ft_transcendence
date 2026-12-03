@@ -27,7 +27,7 @@ public class WorkerRequest {
     @Email(message = "Wrong email format")
     private String email;
 
-    @Pattern(regexp = ".*[!@#$%^&*()_+\\-=].*", message = "Wrong password format")
+    @Pattern(regexp = ".*[!@#$%^&*()_+\\-/=].*", message = "Wrong password format")
     @Size(min = 8, max = 15, message = "Password must be 8-15 chars")
     private String password;
 
