@@ -1,6 +1,7 @@
 
 package app.controller;
 
+import app.model.ChangePasswordRequest;
 import app.model.CompanyRequest;
 import app.model.User;
 import app.repository.UserRepository;
@@ -22,6 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
+@RequestMapping("/api/auth")
 public class CompanyAuthController {
 
     private final UserRepository userRepository;
@@ -38,7 +40,7 @@ public class CompanyAuthController {
         this.restClientBuilder = restClientBuilder;
     }
 
-    @PostMapping("/api/auth/company/register")
+    @PostMapping("/company/register")
     public ResponseEntity<String> register(
             @Valid @RequestBody CompanyRequest req,
             HttpServletRequest request) {
@@ -119,5 +121,34 @@ public class CompanyAuthController {
         return ResponseEntity.ok()
                 .header("Set-Cookie", cookie.toString())
                 .body("Registration completed!");
+    }
+
+    @PutMapping("/company/change-password")
+    public ResponseEntity<?> changePassword(
+            @CookieValue(value = "SESSION", required = false) String token,
+            @Valid @RequestBody ChangePasswordRequest req) {
+
+        if (token == null || !jwtService.isValidateJwt(token)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+
+        if (!"company".equals(jwtService.getRole(token))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden: Company access required");
+        }
+
+        Long userId = Long.parseLong(jwtService.getUserId(token));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Verify current password
+        if (!encoder.matches(req.getCurrentPassword(), user.getPassword())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect current password");
+        }
+
+        // Update password
+        user.setPassword(encoder.encode(req.getNewPassword()));
+        userRepository.save(user);
+
+        return ResponseEntity.ok("Password changed successfully");
     }
 }

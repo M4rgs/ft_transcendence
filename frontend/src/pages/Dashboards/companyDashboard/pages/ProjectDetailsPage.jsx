@@ -441,29 +441,29 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
   // -----------------------------------------
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
+      <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <button
             onClick={onBack}
-            className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-violet-600"
+            className="flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-violet-600"
           >
             <ArrowLeft size={18} />
             Back to Projects
           </button>
-
-          <h1 className="text-2xl font-bold text-slate-900">
-            Project Details
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            View and manage your project information.
-          </p>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">
+              Project Details
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              View and manage your project information.
+            </p>
+          </div>
         </div>
 
         {!isEditing && (
-          <div className="flex gap-3">
+          <div className="flex gap-3 w-full sm:w-auto justify-end">
             <button
               onClick={handleEdit}
               className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -482,7 +482,7 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
             </button>
           </div>
         )}
-      </div>
+      </header>
 
       {error && (
         <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">

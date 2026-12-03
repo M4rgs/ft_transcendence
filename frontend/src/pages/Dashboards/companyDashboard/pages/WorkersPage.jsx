@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   getPlatformWorkers,
@@ -6,11 +5,11 @@ import {
   assignWorkerToProject,
 } from "../services/companyService";
 import {
-  Bell,
   Check,
   Search,
   SlidersHorizontal,
   Star,
+  X,
 } from "lucide-react";
 
 const professions = [
@@ -37,7 +36,7 @@ function getWorkerInitials(name) {
 
 function WorkerCard({ worker, onViewProfile, onAssign }) {
   return (
-    <article className="rounded-xl border border-slate-100 bg-white p-3 shadow-sm transition hover:border-violet-200">
+    <article className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm transition hover:border-violet-200">
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-violet-100 text-sm font-semibold text-violet-700">
           {worker.avatar ? (
@@ -92,7 +91,7 @@ function WorkerCard({ worker, onViewProfile, onAssign }) {
         <button
           type="button"
           onClick={() => onViewProfile(worker)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+          className="rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
         >
           View Profile
         </button>
@@ -100,7 +99,7 @@ function WorkerCard({ worker, onViewProfile, onAssign }) {
         <button
           type="button"
           onClick={() => onAssign(worker)}
-          className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-violet-700"
+          className="rounded-lg bg-violet-600 px-3 py-2.5 text-xs font-medium text-white transition hover:bg-violet-700"
         >
           + Add to Project
         </button>
@@ -188,6 +187,11 @@ function WorkerProfileModal({ worker, onClose }) {
     </div>
   );
 }
+
+const inputClass =
+  "w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500";
+
+const labelClass = "mb-2 block text-sm font-medium text-slate-700";
 
 export default function WorkersPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -309,60 +313,52 @@ export default function WorkersPage() {
   });
 
   return (
-    <div className="min-h-full bg-slate-50">
-      <header className="mb-5 flex items-start justify-between">
+    <div className="min-h-full bg-slate-50 pb-20">
+      <header className="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Workers</h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <h1 className="text-xl font-bold text-slate-900">
+            Workers
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
             Search and manage your workforce
           </p>
         </div>
-
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-slate-500 hover:bg-white"
-        >
-          <Bell size={18} />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-red-500" />
-        </button>
       </header>
 
-      <section className="mb-4 rounded-xl border border-slate-100 bg-white p-3">
-        <div className="flex gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3">
-            <Search size={15} className="shrink-0 text-slate-400" />
+      <section className="mb-4 rounded-xl border border-slate-100 bg-white p-4">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-4">
+            <Search size={18} className="shrink-0 text-slate-400" />
             <input
               type="search"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search by profession or name..."
-              className="w-full min-w-0 py-2 text-xs outline-none"
+              className="w-full min-w-0 py-3 text-sm outline-none"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setShowFilters((previous) => !previous)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 w-full sm:w-auto"
           >
-            <SlidersHorizontal size={14} />
+            <SlidersHorizontal size={16} />
             Filters
           </button>
         </div>
 
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-2">
           {professions.map((profession) => (
             <button
               key={profession}
               type="button"
               onClick={() => setActiveFilter(profession)}
-              className={`rounded-full px-2.5 py-1 text-[10px] font-medium transition ${
+              className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
                 activeFilter === profession
                   ? "bg-violet-100 text-violet-700"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
+              }`}>
               {profession}
             </button>
           ))}
@@ -380,7 +376,7 @@ export default function WorkersPage() {
                 setActiveFilter("All");
                 setSearchTerm("");
               }}
-              className="mt-2 text-xs font-medium text-violet-600 hover:text-violet-700"
+              className="mt-2 text-sm font-medium text-violet-600 hover:text-violet-700"
             >
               Clear filters
             </button>
@@ -388,7 +384,7 @@ export default function WorkersPage() {
         )}
       </section>
 
-      <p className="mb-3 text-xs text-slate-500">
+      <p className="mb-3 text-sm text-slate-500">
         {loading
           ? "Loading workers..."
           : `Showing ${filteredWorkers.length} of ${workers.length} workers`}
@@ -410,7 +406,7 @@ export default function WorkersPage() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-4 text-xs font-semibold text-red-700 underline"
+            className="mt-4 text-sm font-semibold text-red-700 underline"
           >
             Retry
           </button>
@@ -418,7 +414,7 @@ export default function WorkersPage() {
       )}
 
       {!loading && !error && filteredWorkers.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {filteredWorkers.map((worker) => (
             <WorkerCard
               key={worker.id}
@@ -481,7 +477,7 @@ export default function WorkersPage() {
               value={selectedProjectId}
               onChange={(event) => setSelectedProjectId(event.target.value)}
               required
-              className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+              className={`${inputClass} mt-2`}
             >
               <option value="">Select a project</option>
               {projects.map((project) => (
@@ -497,14 +493,14 @@ export default function WorkersPage() {
               </p>
             )}
 
-            <div className="mt-6 flex justify-end gap-2">
+            <div className="mt-6 flex flex-col sm:flex-row justify-end gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setWorkerToAssign(null);
                   setAssignmentError("");
                 }}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600"
+                className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 w-full sm:w-auto"
               >
                 Cancel
               </button>
@@ -514,7 +510,7 @@ export default function WorkersPage() {
                 disabled={
                   assigning || !selectedProjectId || projects.length === 0
                 }
-                className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-medium text-white disabled:opacity-50 w-full sm:w-auto"
               >
                 {assigning ? "Adding..." : "Add to Project"}
               </button>

@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { getCompanyBookings, createCompanyBooking, getPlatformWorkers, getMyProjects } from "../services/companyService";
 import {
-  Bell,
   CalendarDays,
-   Eye,
+  Eye,
   Plus,
   X,
 } from "lucide-react";
@@ -23,6 +22,11 @@ function getStatusDot(status) {
   if (status === "Accepted") return "bg-blue-500";
   return "bg-amber-500";
 }
+
+const inputClass =
+  "w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500";
+
+const labelClass = "mb-2 block text-sm font-medium text-slate-700";
 
 function BookingModal({ booking, onClose, onSave }) {
   const [workerName, setWorkerName] = useState(booking?.worker || "");
@@ -154,9 +158,9 @@ function BookingModal({ booking, onClose, onSave }) {
             </div>
           </div>
         ) : (
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
           <div>
-            <label htmlFor="booking-worker" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="booking-worker" className={labelClass}>
               Worker *
             </label>
             <select
@@ -167,7 +171,7 @@ function BookingModal({ booking, onClose, onSave }) {
                 setWorkerId(e.target.value);
                 setWorkerName(w?.name || "");
               }}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+              className={inputClass}
               required
             >
               <option value="">Select a worker</option>
@@ -178,7 +182,7 @@ function BookingModal({ booking, onClose, onSave }) {
           </div>
 
           <div>
-            <label htmlFor="booking-service" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="booking-service" className={labelClass}>
               Service *
             </label>
             <input
@@ -186,13 +190,13 @@ function BookingModal({ booking, onClose, onSave }) {
               value={service}
               onChange={(e) => setService(e.target.value)}
               placeholder="e.g. Electrical installation"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+              className={inputClass}
               required
             />
           </div>
 
           <div>
-            <label htmlFor="booking-project" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="booking-project" className={labelClass}>
               Project *
             </label>
             <select
@@ -207,7 +211,7 @@ function BookingModal({ booking, onClose, onSave }) {
                 setProjectId(selectedId);
                 setProject(selectedProject?.name || "");
               }}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+              className={inputClass}
               required
             >
               <option value="">Select a project</option>
@@ -221,7 +225,7 @@ function BookingModal({ booking, onClose, onSave }) {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="booking-date" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="booking-date" className={labelClass}>
                 Date *
               </label>
               <input
@@ -229,12 +233,12 @@ function BookingModal({ booking, onClose, onSave }) {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+                className={inputClass}
                 required
               />
             </div>
             <div>
-              <label htmlFor="booking-time" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="booking-time" className={labelClass}>
                 Time
               </label>
               <input
@@ -242,13 +246,13 @@ function BookingModal({ booking, onClose, onSave }) {
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="booking-amount" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="booking-amount" className={labelClass}>
               Amount (DH) *
             </label>
             <input
@@ -259,24 +263,24 @@ function BookingModal({ booking, onClose, onSave }) {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="e.g. 850"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500"
+              className={inputClass}
               required
             />
           </div>
 
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+          <div className="flex flex-col sm:flex-row justify-end gap-3 border-t border-slate-100 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 w-full sm:w-auto"
             >
               Close
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
+              className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-medium text-white hover:bg-violet-700 w-full sm:w-auto"
             >
               <span className="text-white">{booking ? "Save Changes" : "Create Booking"}</span>
             </button>
@@ -498,23 +502,15 @@ export default function BookingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50">
-      <header className="mb-6 flex items-center justify-between gap-3">
+    <div className="min-h-full bg-slate-50 pb-20">
+      <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Bookings</h1>
-          <p className="mt-1 text-xs text-slate-500">Track all worker bookings across projects</p>
+          <p className="mt-1 text-sm text-slate-500">Track all worker bookings across projects</p>
         </div>
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-slate-500 hover:bg-white"
-        >
-          <Bell size={18} />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-red-500" />
-        </button>
       </header>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryCard label="Total Bookings" value={bookings.length} color="text-slate-900" />
         <SummaryCard label="Active" value={activeCount} color="text-orange-500" />
         <SummaryCard label="Completed" value={completedCount} color="text-green-600" />
@@ -557,7 +553,7 @@ export default function BookingsPage() {
         <button
           type="button"
           onClick={() => { setMessage(""); setShowNewBooking(true); }}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-violet-700"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 w-full sm:w-auto"
         >
           <Plus size={15} color="#fff" />
           <span className="text-[#fff]">New Booking</span>
