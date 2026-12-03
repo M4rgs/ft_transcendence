@@ -1,21 +1,30 @@
 package app.service;
 
 import app.entity.Booking;
+import app.client.BookingClient;
 import app.repository.BookingRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+
+import app.dto.CancelBookingReason;
 
 @Service
 public class BookingLifecycleService {
 
     private final JwtService jwtService;
     private final BookingRepository bookingRepository;
+    private final BookingClient bookingClient;
 
-    public BookingLifecycleService( JwtService jwtService,BookingRepository bookingRepository) {
+    public BookingLifecycleService(
+        JwtService jwtService,
+        BookingRepository bookingRepository,
+        BookingClient bookingClient
+    ) {
         
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
+        this.bookingClient = bookingClient;
     }
 
     public BookingResult<String> reject(String token, Long id) {
@@ -71,9 +80,11 @@ public class BookingLifecycleService {
         return BookingResult.ok("Booking accepted successfully");
     }
 
-    public BookingResult<String> cancelByCustomer(String token, Long id, String reason) {
+    public BookingResult<String> cancelByCustomer(String token, Long id, CancelBookingReason rquest) {
+
         if (token == null || !jwtService.isValidateJwt(token))
             return BookingResult.unauthorized("Not authenticated");
+
         if (!"customer".equals(jwtService.getRole(token)))
             return BookingResult.forbidden("Only customers can cancel bookings");
 
@@ -82,15 +93,18 @@ public class BookingLifecycleService {
 
         if (booking == null)
             return BookingResult.notFound("Booking not found");
+        
         if (!customerId.equals(booking.getCustomerId()))
             return BookingResult.forbidden("You are not authorized to modify this booking");
-        if (!"NEW-REQUEST".equals(booking.getStatus())
-                && !"IN-PROGRESS".equals(booking.getStatus()))
+        
+        if (!"NEW-REQUEST".equals(booking.getStatus()) && !"IN-PROGRESS".equals(booking.getStatus()))
             return BookingResult.badRequest("Booking cannot be cancelled");
-
+        
+        if (rquest.reason() == null || ( rquest.reason() != null &&  rquest.reason().length() > 255)) 
+            return BookingResult.badRequest("Cancellation reason is invalid or too long");
+        
         booking.setStatus("CANCELLED");
-        booking.setCancellation_reason(
-            reason == null || reason.isBlank() ? "Cancelled by customer" : reason);
+        booking.setCancellation_reason(rquest.reason());
         booking.setCancelled_at(LocalDateTime.now());
         bookingRepository.save(booking);
 
@@ -120,6 +134,7 @@ public class BookingLifecycleService {
         booking.setStatus("COMPLETED");
         booking.setCompleted_at(LocalDateTime.now());
         bookingRepository.save(booking);
+        bookingClient.addWorkerEarnings(workerId, booking.getPrice());
 
         return BookingResult.ok("Booking completed successfully");
     }

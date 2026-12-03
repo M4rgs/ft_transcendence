@@ -68,45 +68,44 @@ public class BookingMapper {
         );
     }
 
-    public BookingWorkerResponse toWorkerResponse(Booking booking) {
-        CustomerInfo customer = null;
+   public BookingWorkerResponse toWorkerResponse(Booking booking) {
+    CustomerInfo customer = null;
 
-        if (booking.getCustomerId() != null) {
-            List<CustomerInfo> customers =
-                bookingClient.getCustomerInfo(List.of(booking.getCustomerId()));
+    if (booking.getCustomerId() != null) {
+        List<CustomerInfo> customers =
+            bookingClient.getCustomerInfo(List.of(booking.getCustomerId()));
 
-            if (customers != null && !customers.isEmpty()) {
-                customer = customers.get(0);
-            }
+        if (customers != null && !customers.isEmpty()) {
+            customer = customers.get(0);
         }
-
-        return new BookingWorkerResponse(
-            booking.getId(),
-            booking.getWorkerId(),
-            customer,
-            booking.getProjectId(),
-            booking.getCompanyId(),
-            booking.getScheduledAt(),
-            booking.getScheduledAt().toLocalDate(),
-            booking.getScheduledAt().toLocalTime(),
-            booking.getCreatedAt(),
-            booking.getCompleted_at(),
-            booking.getAccepted_at(),
-            booking.getCancelled_at(),
-            booking.getService(),
-            booking.getUrgency(),
-            booking.getSelectedService(),
-            booking.getDescription(),
-            booking.getAddressType(),
-            booking.getLocation(),
-            booking.getCancellation_reason(),
-            booking.getPrice(),
-            booking.getCurrency(),
-            booking.getStatus(),
-            booking.getReviewRating(),
-            booking.getReviewText(),
-            booking.getReviewTextCustomer(),
-            booking.getPhotos()
-        );
     }
+    return new BookingWorkerResponse(
+        booking.getId(),
+        booking.getWorkerId(),
+        customer,
+        booking.getProjectId(),
+        booking.getCompanyId(),
+        booking.getScheduledAt(),
+        booking.getScheduledAt().toLocalDate(),
+        booking.getScheduledAt().toLocalTime(),
+        booking.getCreatedAt(),
+        booking.getCompleted_at(),
+        booking.getAccepted_at(),
+        booking.getCancelled_at(),
+        booking.getService(),
+        booking.getUrgency(),
+        booking.getSelectedService(),
+        booking.getDescription(),
+        booking.getAddressType(),
+        booking.getLocation(),
+        booking.getCancellation_reason(),
+        booking.getPrice(),
+        booking.getCurrency(),
+        booking.getStatus(),
+        booking.getReviewRating(),
+        booking.getReviewText(),
+        booking.getReviewTextCustomer(),
+        booking.getPhotos()
+    );
+}
 }
