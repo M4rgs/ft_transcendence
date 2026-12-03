@@ -281,3 +281,65 @@ export const updateProjectExpense = (expenseId, expenseData) =>
 
 export const deleteProjectExpense = (expenseId) =>
   expenseRequest(`/api/company/expenses/${expenseId}`, { method: "DELETE" });
+
+// Company booking: assign a worker to a project via the booking service.
+// Booking status mapping shown in the project: NEW-REQUEST -> PENDING, IN-PROGRESS -> APPROVED
+export const createCompanyBooking = async (bookingData) => {
+  const response = await fetch("/api/booking/create", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(bookingData),
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    console.log("test test" + message);
+    if (response.status === 401) throw new Error("Your session has expired. Please log in again.");
+    if (response.status === 403) throw new Error("You are not authorized to create this booking.");
+    if (response.status === 404) throw new Error("Worker not found.");
+    if (response.status === 409) throw new Error(message || "Booking conflict.");
+    throw new Error(message || `Failed to create booking: ${response.status}`);
+  }
+
+  // endpoint returns a text message on success
+  const text = await response.text();
+  return text;
+};
+
+export const getCompanyBookings = async () => {
+  const response = await fetch("/api/booking/get/company", {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || `Failed to fetch company bookings: ${response.status}`);
+  }
+
+  return response.json();
+};
+
+// Analytics
+export const getCompanyAnalytics = async () => {
+  const response = await fetch("/api/company/analytics", {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error("Your session has expired. Please log in again.");
+    }
+
+    if (response.status === 403) {
+      throw new Error("You are not authorized to access analytics.");
+    }
+
+    const message = await response.text();
+    throw new Error(message || `Failed to fetch analytics: ${response.status}`);
+  }
+
+  return response.json();
+};

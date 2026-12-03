@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 
 import {
@@ -23,6 +22,8 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import SettingsPage from "./pages/SettingsPage";
 import MessagesPage from "./pages/MessagesPage";
 
+import { Menu, X } from "lucide-react";
+
 export default function CompanyDashboard() {
   const [activePage, setActivePage] = useState("Dashboard");
 
@@ -34,6 +35,8 @@ export default function CompanyDashboard() {
   const [statsError, setStatsError] = useState("");
 
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Load company profile once.
   useEffect(() => {
@@ -81,6 +84,11 @@ export default function CompanyDashboard() {
     };
   }, [activePage]);
 
+  const handleNavigate = (page) => {
+    setActivePage(page);
+    setIsSidebarOpen(false);
+  };
+
   if (loading) {
     return <div className="p-6">Loading company dashboard...</div>;
   }
@@ -91,15 +99,41 @@ export default function CompanyDashboard() {
 
   return (
     <div className="flex h-screen bg-slate-50">
+      {/* Mobile backdrop */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/40 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <Sidebar
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={handleNavigate}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
+        {/* Mobile hamburger header */}
+        <div className="mb-4 flex items-center gap-3 md:hidden">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(true)}
+            className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
+            aria-label="Open sidebar"
+          >
+            <Menu size={20} />
+          </button>
+          <h1 className="text-lg font-bold text-slate-900">
+            {activePage}
+          </h1>
+        </div>
+
         {activePage === "Dashboard" && (
           <>
-            <DashboardHeader company={company} />
+            <DashboardHeader company={company} onNewBooking={() => setActivePage("Bookings")} />
 
             {statsError && (
               <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
@@ -148,8 +182,8 @@ export default function CompanyDashboard() {
         {activePage === "Workers" && <WorkersPage />}
         {activePage === "Bookings" && <BookingsPage />}
         {activePage === "Reports" && <ReportsPage />}
-        {activePage === "Analytics" && <AnalyticsPage />}
         {activePage === "Messages" && <MessagesPage />}
+        {activePage === "Analytics" && <AnalyticsPage />}
 
         {activePage === "Settings" && (
           <SettingsPage
@@ -165,8 +199,8 @@ export default function CompanyDashboard() {
           "Bookings",
           "Reports",
           "Analytics",
-          "Settings",
-          "Messages"
+          "Messages",
+          "Settings"
         ].includes(activePage) && (
           <h1 className="text-2xl font-bold text-slate-900">
             {activePage}
