@@ -1,3 +1,4 @@
+import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
 import { useEffect, useState } from "react";
 import { getCompanyBookings, createCompanyBooking, getPlatformWorkers, getMyProjects } from "../services/companyService";
 import {
@@ -503,12 +504,7 @@ export default function BookingsPage() {
 
   return (
     <div className="min-h-full bg-slate-50 pb-20">
-      <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Bookings</h1>
-          <p className="mt-1 text-sm text-slate-500">Track all worker bookings across projects</p>
-        </div>
-      </header>
+      <CompanyPageHeader title="Bookings" subtitle="Track worker bookings across your projects." icon={CalendarDays} className="mb-6" />
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryCard label="Total Bookings" value={bookings.length} color="text-slate-900" />

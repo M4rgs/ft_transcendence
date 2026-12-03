@@ -1,3 +1,4 @@
+import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -15,6 +16,9 @@ import {
 import {
   getProjectById,
   updateProject,
+  MAX_PROJECT_DESCRIPTION_LENGTH,
+  MAX_PROJECT_BUDGET,
+  MAX_PROJECT_BUDGET_MESSAGE,
   deleteProject,
   getProjectWorkers,
   removeWorkerFromProject,
@@ -24,6 +28,8 @@ import {
   updateProjectExpense,
   deleteProjectExpense,
 } from "../services/companyService";
+
+const backButtonClass = "inline-flex w-fit items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600";
 
 const statusLabels = {
   PLANNING: "Planning",
@@ -344,6 +350,14 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
         throw new Error("Budget must be a valid non-negative number.");
       }
 
+      if (projectData.budget > MAX_PROJECT_BUDGET) {
+        throw new Error(MAX_PROJECT_BUDGET_MESSAGE);
+      }
+
+      if (projectData.description.length > MAX_PROJECT_DESCRIPTION_LENGTH) {
+        throw new Error(`Description cannot exceed ${MAX_PROJECT_DESCRIPTION_LENGTH} characters.`);
+      }
+
       if (
         !Number.isInteger(projectData.progress) ||
         projectData.progress < 0 ||
@@ -417,8 +431,9 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
     return (
       <div className="p-6">
         <button
+          type="button"
           onClick={onBack}
-          className="mb-6 flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-violet-600"
+          className={`mb-4 ${backButtonClass}`}
         >
           <ArrowLeft size={18} />
           Back to Projects
@@ -443,46 +458,37 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
   return (
     <div className="space-y-6 pb-20">
       {/* Header */}
-      <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-violet-600"
-          >
-            <ArrowLeft size={18} />
-            Back to Projects
-          </button>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">
-              Project Details
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              View and manage your project information.
-            </p>
-          </div>
-        </div>
+      <div className="space-y-3">
+        <button type="button" onClick={onBack} className={backButtonClass}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to Projects
+        </button>
 
-        {!isEditing && (
-          <div className="flex gap-3 w-full sm:w-auto justify-end">
-            <button
-              onClick={handleEdit}
-              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <Pencil size={16} />
-              Edit Project
-            </button>
+        <CompanyPageHeader title="Project Details" subtitle="View and manage your project information." icon={FolderKanban}>
+          {!isEditing && (
+            <>
+              <button
+                type="button"
+                onClick={handleEdit}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+              >
+                <Pencil size={15} aria-hidden="true" />
+                Edit Project
+              </button>
 
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
-            >
-              <Trash2 size={16} />
-              {deleting ? "Deleting..." : "Delete"}
-            </button>
-          </div>
-        )}
-      </header>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
+              >
+                <Trash2 size={15} aria-hidden="true" />
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </>
+          )}
+        </CompanyPageHeader>
+      </div>
 
       {error && (
         <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
@@ -609,17 +615,23 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-medium text-slate-700">
+              <label htmlFor="project-edit-description" className="mb-2 block text-sm font-medium text-slate-700">
                 Description
               </label>
 
               <textarea
+                id="project-edit-description"
                 name="description"
+                maxLength={MAX_PROJECT_DESCRIPTION_LENGTH}
+                aria-describedby="project-edit-description-count"
                 value={formData.description}
                 onChange={handleChange}
                 rows={4}
                 className="w-full resize-y rounded-lg border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
               />
+              <p id="project-edit-description-count" className="mt-1 text-right text-xs tabular-nums text-slate-500">
+                {formData.description.length} / {MAX_PROJECT_DESCRIPTION_LENGTH} characters
+              </p>
             </div>
           </div>
 
