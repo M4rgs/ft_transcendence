@@ -13,11 +13,12 @@ export function calculatePercentage(lastRaw, thisRaw) {
     return Math.trunc(((thisRaw - lastRaw) / lastRaw) * 100);
 }
 
-export function  DashboardSection ({profile, dataEarning, jobsData }) {
+export function DashboardSection ({profile, dataEarning, jobsData, selectedEarningsYear, setSelectedEarningsYear}) {
 
     
     const [allJobs, setAllJobs] = useState([]);
     const [loadingJobs, setLoadingJobs] = useState(true);
+    const earningsYears = Array.from({ length: 10 }, (_, index) => new Date().getFullYear() - index);
     
     useEffect(() => {
         const fetchJobs = async () => {
@@ -156,6 +157,19 @@ export function  DashboardSection ({profile, dataEarning, jobsData }) {
                 <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 p-5">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-bold text-slate-900">Earnings over time</h3>
+                    <label className="flex items-center gap-2 text-xs text-slate-500" htmlFor="dashboard-earnings-year">
+                      Year
+                      <select
+                        id="dashboard-earnings-year"
+                        value={selectedEarningsYear}
+                        onChange={event => setSelectedEarningsYear(Number(event.target.value))}
+                        className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm font-medium text-slate-700 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100"
+                      >
+                        {earningsYears.map(year => (
+                          <option key={year} value={year}>{year}</option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
                   <ResponsiveContainer width="100%" height={160}>
                     <BarChart data={dataEarning?.monthlyEarnings || []}>

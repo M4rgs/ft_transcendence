@@ -38,27 +38,26 @@ export default function Workersignup() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    async function getCity() {
-      try {
-        const response = await fetch(
-          `https://api.ipgeolocation.io/v3/ipgeo?apiKey=90770b993dd04b3fb95b4aa007f9fd0c&include=*`
-        );
+      async function getCity() {
+          try {
+              const response = await fetch("/api/auth/worker/getCity");
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
+              if (!response.ok) {
+                  throw new Error(`HTTP ${response.status}`);
+              }
 
-        const data = await response.json();
+              const data = await response.json();
 
-        setLocation(data.location?.city || "");
-        setLatitude(Number(data.location?.latitude) || 0);
-        setLongitude(Number(data.location?.longitude) || 0);
-      } catch (error) {
-        console.error("Failed to fetch city:", error);
+              setLocation(data.city);
+              setLatitude(data.latitude);
+              setLongitude(data.longitude);
+
+          } catch (error) {
+              console.error("Failed to fetch city:", error);
+          }
       }
-    }
 
-    getCity();
+      getCity();
   }, []);
 
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { Wrench, Check, Info } from "lucide-react";
-import { SectionTitle } from "../components/SectionTitle";
+import SectionTitle from "../../../components/common/SectionTitle";
 import { services } from "../constants/bookingData";
 
 export function ServiceStep({ profile, form, update }) {

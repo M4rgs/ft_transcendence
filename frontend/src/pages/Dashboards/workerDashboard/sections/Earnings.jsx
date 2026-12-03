@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import {ArrowUp, DollarSign, ArrowDown, Icon, Briefcase, Calendar, Check, Star, Shield, XIcon} from "lucide-react";
-import {Metric} from "../components/profileComponents/publicPreview"
+import { Download, ChevronDown } from "lucide-react";
+import Metric from "../../../../components/common/Metric";
 import {calculatePercentage} from "./Dashboard"
 import {getFormattedJobs} from "../apis/allJobsApi";
-
+import Button from "../../../../components/common/Button";
 import {
   ResponsiveContainer,
   Area,
@@ -13,8 +13,53 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
+function getEarningsExportRows(monthlyEarnings) {
+    return [
+        ["Month", "Earnings (DH)"],
+        ...monthlyEarnings.map(({ month, amount }) => [month, amount]),
+        ["Total", monthlyEarnings.reduce((total, month) => total + month.amount, 0)]
+    ];
+}
 
-export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
+async function downloadEarningsPDF(monthlyEarnings, year) {
+    const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+        import("jspdf"),
+        import("jspdf-autotable")
+    ]);
+    const doc = new jsPDF();
+    const rows = getEarningsExportRows(monthlyEarnings);
+
+    doc.setFontSize(16);
+    doc.text("Earnings report", 14, 16);
+    doc.setFontSize(10);
+    doc.text(`Year: ${year}`, 14, 24);
+    autoTable(doc, {
+        startY: 30,
+        head: [rows[0]],
+        body: rows.slice(1).map(row => row.map(String)),
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [180, 83, 9] },
+    });
+    doc.save(`earnings-${year}.pdf`);
+}
+
+function downloadEarningsCSV(monthlyEarnings, year) {
+    const escapeCSV = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const rows = getEarningsExportRows(monthlyEarnings);
+    const content = "\uFEFF" + rows.map(row => row.map(escapeCSV).join(",")).join("\r\n");
+    const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `earnings-${year}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function EarningSection ({dataEarning, setTab, setCurrenteNav, selectedEarningsYear, setSelectedEarningsYear}) {
     
 
     const [allJobs, setAllJobs] = useState([]);
@@ -61,7 +106,7 @@ export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
     
     return (
          <div className="space-y-6">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="text-xl font-bold text-slate-900">
                         Earnings
@@ -69,6 +114,40 @@ export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
                     <p className="text-sm text-slate-400 mt-1">
                         Track completed work, payments and financial progress.
                     </p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <label htmlFor="earnings-year" className="text-sm font-medium text-slate-600">
+                        
+                    </label>
+                    <div className="relative">
+                    <select
+                        id="earnings-year"
+                        value={selectedEarningsYear}
+                        onChange={event => setSelectedEarningsYear(Number(event.target.value))}
+                        className="appearance-none cursor-pointer rounded-xl border border-slate-200 bg-white py-2.5 pl-4 pr-10 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-amber-300 hover:shadow-md focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-100"
+                    >
+                        {Array.from({ length: 10 }, (_, index) => new Date().getFullYear() - index).map(year => (
+                            <option key={year} value={year}>{year}</option>
+                        ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                </div>
+                    <Button
+                        onClick={() => downloadEarningsCSV(dataEarning.monthlyEarnings, selectedEarningsYear)}
+                        disabled={!dataEarning?.monthlyEarnings}
+                        className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-700 shadow-sm transition-all hover:border-amber-300 hover:bg-amber-100 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-sm"
+                    >
+                        <Download size={16} />
+                        Export CSV
+                    </Button>
+                    <Button
+                        onClick={() => downloadEarningsPDF(dataEarning.monthlyEarnings, selectedEarningsYear)}
+                        disabled={!dataEarning?.monthlyEarnings}
+                        className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-700 shadow-sm transition-all hover:border-amber-300 hover:bg-amber-100 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-sm"
+                    >
+                        <Download size={16} />
+                        Export PDF
+                    </Button>
                 </div>
             </div>
 
@@ -161,7 +240,7 @@ export function  EarningSection ({dataEarning, setTab, setCurrenteNav}) {
                       </p>
                             
                       <p className="text-[10px] text-amber-200 mt-2">
-                          Since January 2026
+                          Since January {selectedEarningsYear}
                       </p>
                   </div>
               </div>

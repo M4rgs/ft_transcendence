@@ -1,4 +1,4 @@
-export function SectionTitle({ icon: Icon, title, subtitle }) {
+export default function SectionTitle({ icon: Icon, title, subtitle }) {
   return (
     <div className="flex items-start gap-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">

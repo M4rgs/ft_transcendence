@@ -1,14 +1,17 @@
 
 import { useState, useEffect } from "react";
 
-export function earningsApi() {
+export function earningsApi(year) {
 
-    const [dataEarning, setDataEarning] = useState(null);
+    const [earnings, setEarnings] = useState(null);
     
     useEffect(() => {
-        fetch("/api/worker/profile/earnings?year=2026", {
+        const controller = new AbortController();
+
+        fetch(`/api/worker/profile/earnings?year=${year}`, {
             method: "GET",
-            credentials: "include"
+            credentials: "include",
+            signal: controller.signal
         })
             .then(response => {
                 if (!response.ok) {
@@ -17,13 +20,17 @@ export function earningsApi() {
                 return response.json();
             })
             .then(data => {
-                setDataEarning(data);
+                setEarnings({ year, data });
             })
             .catch(error => {
-                console.error("Request failed:", error);
+                if (error.name !== "AbortError") {
+                    console.error("Request failed:", error);
+                }
             });
-    }, []);
+
+        return () => controller.abort();
+    }, [year]);
     
-    return dataEarning;
+    return earnings?.year === year ? earnings.data : null;
 
 }

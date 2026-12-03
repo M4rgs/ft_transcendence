@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import { CalendarDays, CreditCard, User, AlertCircle, ChevronDown, LifeBuoy, CheckCircle2 } from "lucide-react";
 
-import { PageHeader, Button } from "../Customer/DashboardPage";
-import { Field } from "../profile/ProfilePage";
+import PageHeader from "../../../../components/common/PageHeader";
+import Button from "../../../../components/common/Button";
+import Field from "../../../../components/common/Field";
  
 
 export const supportRequests = [

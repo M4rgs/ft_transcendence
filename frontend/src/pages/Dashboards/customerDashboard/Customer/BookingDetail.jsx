@@ -1,5 +1,5 @@
 import { X, Check, MessageSquare, MapPin, Star } from "lucide-react";
-import { Button } from "./DashboardPage";
+import Button from "../../../../components/common/Button";
 
 
 export default function BookingDetail({ booking, onClose, navigate }) {

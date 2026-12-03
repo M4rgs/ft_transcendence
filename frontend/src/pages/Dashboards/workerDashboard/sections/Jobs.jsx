@@ -3,6 +3,9 @@ import defaultAvatar from "../../../../assets/images/default.jpg";
 import { Check, Phone, MessageSquare, Calendar, MapPin, Navigation, Wallet, CheckCircle, X } from "lucide-react";
 import {getFormattedJobs} from "../apis/allJobsApi";
 import {AcceptBooking} from "../apis/bookingApi"
+import {CompleteBooking} from "../apis/bookingApi"
+import Pill from "../../../../components/common/Pill";
+
 
 
 function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelectedClientId }) {
@@ -36,8 +39,7 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
     
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [onClose]);
-    console.log("companyId:", job.companyId);
-console.log("job:", job);
+
     return (
         <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex justify-end">
             <div className="w-full sm:max-w-[560px] h-full bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
@@ -224,7 +226,7 @@ console.log("job:", job);
                             <Button
                                 green
                                 onClick={() => {
-                                    CompleteBooking(job.clientId, setAllJobs);
+                                    CompleteBooking(job.id, setAllJobs);
                                     onClose();
                                 }}
                             >
@@ -252,24 +254,6 @@ const Button = ({children,primary,onClick,danger,green}) => (
   </button>
   
 );
-export const Pill = ({ children }) => {
-
-    const GOOD_STATUSES = ['completed', 'paid', 'confirmed', 'available'];
-    const ACTIVE_STATUSES = ['new request', 'in progress'];
-
-    const label = typeof children === 'string' ? children.trim().toLowerCase() : '';
-    
-    const isGood = GOOD_STATUSES.includes(label);
-    const isActive = ACTIVE_STATUSES.includes(label);
-    
-    const colorClasses = isGood ? 'bg-emerald-50 text-emerald-700' : isActive ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600';
-    
-    return (
-      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold ${colorClasses}`}>
-        {children}
-      </span>
-    );
-};
 
 
 

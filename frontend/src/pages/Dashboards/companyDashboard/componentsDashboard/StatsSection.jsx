@@ -6,7 +6,7 @@ import {
   Users,
 } from "lucide-react";
 
-import StatCard from "./StatCard";
+import StatCard from "../../../../components/common/StatCard";
 
 export default function StatsSection({ stats }) {
   const spending = Number(stats?.totalSpending || 0);

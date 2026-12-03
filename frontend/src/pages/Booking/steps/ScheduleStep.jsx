@@ -1,5 +1,5 @@
 import { CalendarDays, Clock3 } from "lucide-react";
-import { SectionTitle } from "../components/SectionTitle";
+import SectionTitle from "../../../components/common/SectionTitle";
 import { groupTimes } from "../utils/slots";
 
 export function ScheduleStep({ profile, form, update, schedule, activeDay }) {

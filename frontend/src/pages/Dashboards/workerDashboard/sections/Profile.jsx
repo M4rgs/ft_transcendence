@@ -2,7 +2,7 @@ import { useState, useRef, useEffect} from "react";
 import {ShieldCheck, Check, Upload, Pencil, Trash2, X, ChevronLeft, ChevronRight} from "lucide-react";
 import { handleAvatarChange } from "../apis/uploadApi";
 import {ProfileForm} from "../components/profileComponents/profileForm";
-import {Button} from "../components/profileComponents/profileForm";
+import Button from "../../../../components/common/Button";
 import {PublicPreview} from "../components/profileComponents/publicPreview"
 import defaultAvatar from "../../../../assets/images/default.jpg";
 import {handlePortfolioUpload} from "../apis/portfolioApi"
@@ -10,7 +10,6 @@ import {getPortfolio} from "../apis/portfolioApi";
 import {handlePortfolioDelete} from "../apis/portfolioApi";
 
 
-const email = "itstaha0000@gmail.com" //profile
 const Reliability = 46;
 
 

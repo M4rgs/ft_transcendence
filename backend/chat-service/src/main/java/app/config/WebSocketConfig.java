@@ -42,6 +42,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer
             .addEndpoint("/ws-chat")
             .addInterceptors(handshakeInterceptor)
             .setHandshakeHandler(handshakeHandler)
-            .setAllowedOrigins("http://localhost:5173");
+            .setAllowedOrigins("*");
     }
 }

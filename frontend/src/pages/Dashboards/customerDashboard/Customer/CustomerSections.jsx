@@ -10,7 +10,8 @@ import ReviewsPage from "../Reviews/ReviewsPage";
 import SpendingPage from "../Spending/SpendingPage";
 import Workerfeedback from "../Feedback/Workerfeedback";
 import ProfilePage from "../profile/ProfilePage";
-import ProfileSkeleton from "../profile/ProfileSkeleton";
+import ProfileSkeleton from "../../../../components/common/ProfileSkeleton";
+import SupportPage from "../Support/SupportPage";
 import { ChatPanel } from "../../../../components/chat/ChatPanel";
 
 import useCustomerDashboard from "../hooks/useCustomerDashboard";

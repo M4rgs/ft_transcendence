@@ -16,7 +16,7 @@ export const handleAvatarChange = async (e, setProfile) => {
             throw new Error(await res.text());
 
         const filename = await res.text();
-        setProfile(prev => ({ ...prev, avatar: filename }));
+        setProfile(prev => ({ ...prev, avatar: `/api/worker/profile/avatar/${filename}` }));
 
     }
     catch (err) {

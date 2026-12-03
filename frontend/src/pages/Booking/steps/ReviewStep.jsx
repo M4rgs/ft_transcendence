@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { SectionTitle } from "../components/SectionTitle";
+import SectionTitle from "../../../components/common/SectionTitle";
 
 export function ReviewStep({ profile, form, update }) {
   return (

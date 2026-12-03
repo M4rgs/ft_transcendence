@@ -21,8 +21,7 @@ public class BookingStatisticsService {
 
         LocalDateTime now = LocalDateTime.now();
     
-        LocalDateTime thisMonthStart = now.withDayOfMonth(1)
-            .toLocalDate().atStartOfDay();
+        LocalDateTime thisMonthStart = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
     
         LocalDateTime nextMonthStart = thisMonthStart.plusMonths(1);
         LocalDateTime previousMonthStart = thisMonthStart.minusMonths(1);
@@ -43,9 +42,8 @@ public class BookingStatisticsService {
     
         BigDecimal platformRevenue = bookingEarningsRepository.getCompletedRevenue();
     
-        if (platformRevenue == null) {
+        if (platformRevenue == null) 
             platformRevenue = BigDecimal.ZERO;
-        }
     
         BigDecimal averageBookingValue = BigDecimal.ZERO;
     
@@ -66,10 +64,8 @@ public class BookingStatisticsService {
             cancellationRate = cancelledBookings * 100.0 / totalBookings;
         }
     
-        if (previousMonth > 0) {
-            monthlyGrowthPercentage =
-                (thisMonth - previousMonth) * 100.0 / previousMonth;
-        }
+        if (previousMonth > 0)
+            monthlyGrowthPercentage =(thisMonth - previousMonth) * 100.0 / previousMonth;
     
         Map<String, Object> response = new LinkedHashMap<>();
     
@@ -82,8 +78,7 @@ public class BookingStatisticsService {
         response.put("currency", "MAD");
         response.put("thisMonth", thisMonth);
         response.put("previousMonth", previousMonth);
-        response.put("monthlyGrowthPercentage",
-            Math.round(monthlyGrowthPercentage * 100.0) / 100.0);
+        response.put("monthlyGrowthPercentage", Math.round(monthlyGrowthPercentage * 100.0) / 100.0);
     
         return response;
     }
