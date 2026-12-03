@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Building, Rows3, Search } from 'lucide-react';
+import { getApiErrorMessage } from '../../services/apiError';
 
 const StatCard = ({ label, value, loading, change }) => (
   <div className="w-full rounded-2xl border border-slate-100/80 bg-white p-6 shadow-[0_2px_8px_-3px_rgba(0,0,0,0.05)] transition-shadow hover:shadow-md">
@@ -18,15 +19,6 @@ const StatCard = ({ label, value, loading, change }) => (
     )}
   </div>
 );
-
-const readError = async (response) => {
-  const contentType = response.headers.get('content-type') ?? '';
-  if (contentType.includes('application/json')) {
-    const body = await response.json();
-    return body.message ?? body.detail ?? `Request failed (${response.status})`;
-  }
-  return (await response.text()) || `Request failed (${response.status})`;
-};
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -76,7 +68,7 @@ const AdminCompanies = () => {
           `/api/admin/companies?${params.toString()}`,
           { credentials: 'include' }
         );
-        if (!response.ok) throw new Error(await readError(response));
+        if (!response.ok) throw new Error(await getApiErrorMessage(response, 'Could not load companies.'));
 
         const data = await response.json();
         if (cancelled) return;
@@ -106,7 +98,7 @@ const AdminCompanies = () => {
         const response = await fetch('/api/admin/companies/stats', {
           credentials: 'include'
         });
-        if (!response.ok) throw new Error(await readError(response));
+        if (!response.ok) throw new Error(await getApiErrorMessage(response, 'Could not load company statistics.'));
 
         const data = await response.json();
         if (!cancelled) setStats(data);
@@ -225,7 +217,7 @@ const AdminCompanies = () => {
                         </div>
                         <div>
                           <p className="font-bold text-slate-800">{company.name || 'Unnamed company'}</p>
-                          <p className="mt-0.5 text-[10px] text-slate-400">ID #{company.id}</p>
+                          <p className="mt-0.5 text-[10px] text-slate-400">{company.phone || '—'}</p>
                         </div>
                       </div>
                     </td>

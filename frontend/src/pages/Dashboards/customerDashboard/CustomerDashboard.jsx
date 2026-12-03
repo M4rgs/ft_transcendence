@@ -7,7 +7,6 @@ import { Logo } from "../../../Home/LandingPage"
 import LocationButton from "./Customer/LocationButton";
 import CustomerSections from "./Customer/CustomerSections";
 import Header from "./Customer/Header";
-import { useNotifications } from "./Notifications/hooks/useNotifications";
 import useCustomerProfile from "./hooks/useCustomerProfile";
 import { BarChart3, Bell, BookOpen, Heart, HelpCircle, LayoutDashboard, LogOut, Map, MessageSquare, Star, User, UsersRound, X, } from "lucide-react";
 import defaultAvatar from "../../../assets/images/default.jpg";
@@ -16,12 +15,11 @@ const navIthem = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "map", label: "Find Workers / Map", icon: Map },
     { id: "bookings", label: "My Bookings", icon: BookOpen },
-    { id: "messages", label: "Messages", icon: MessageSquare }, // badge if notifiction tag
+    { id: "messages", label: "Messages", icon: MessageSquare }, 
     { id: "favorites", label: "Favorite Workers", icon: Heart },
     { id: "reviews", label: "My Reviews", icon: Star },
     { id: "spending", label: "Spending & Activity", icon: BarChart3 },
     { id: "feedback", label: "Worker Feedback", icon: UsersRound },
-    { id: "notifications", label: "Notifications", icon: Bell },
     { id: "profile", label: "My Profile", icon: User },
     { id: "support", label: "Help & Support", icon: HelpCircle },
 ]
@@ -44,6 +42,7 @@ export default function CustomerDashboard (){
     const [searchParams] = useSearchParams();
     const initialChatRecipientId =
         searchParams.get("recipientId");
+
     const [active, setActive] = useState(
         searchParams.get("section") === "messages"
             ? "messages"
@@ -69,19 +68,7 @@ export default function CustomerDashboard (){
         : defaultAvatar;
 
 
-    const {
-        notifications,
-        loading: notificationsLoading,
-        unreadCount,
-        markAsRead,
-        markAllAsRead,
-    } = useNotifications();
-
-    const unreadMessageCount = notifications.filter(
-        (notification) =>
-        notification.type === "MESSAGE" && !notification.isRead
-    ).length;
-
+    
 
     const go = (page) => {
         setActive(page);
@@ -109,8 +96,6 @@ export default function CustomerDashboard (){
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-700"> <LocationButton  onUserLocation={setUserLocation} onCityName={setCityName}  /></div>
                 <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1 text-[#62748E]" >
                     {navIthem.map(({id, label, icon: Icon}) => {
-                        const badge =
-                        id === "messages" ?  unreadMessageCount == 0 ? "" : unreadMessageCount : id === "notifications" ? unreadCount == 0 ? "" : unreadCount  : "";
                         return (
                             <button
                                 key={id}
@@ -127,11 +112,6 @@ export default function CustomerDashboard (){
 
                                 <Icon size={16} />
                                 <span> {label} </span>
-                                { badge && (
-                                    <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-                                    {badge}
-                                    </span>
-                                )}
                             </button>
                         );
                     })}
@@ -157,7 +137,7 @@ export default function CustomerDashboard (){
                 </div>
             </aside>
             <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                <Header go={go} unreadCount={unreadCount} customerProfile={customerProfile} />
+                <Header go={go} customerProfile={customerProfile} />
 
                 <div className="flex-1 overflow-y-auto p-4 md:p-6">
                     <CustomerSections 
@@ -171,11 +151,6 @@ export default function CustomerDashboard (){
                         onProfileUpdated={refetchProfile}
                         customerProfile={customerProfile}
                         initialChatRecipientId={initialChatRecipientId}
-
-                        notifications={notifications}
-                        notificationsLoading={notificationsLoading}
-                        markAsRead={markAsRead}
-                        markAllAsRead={markAllAsRead}
                     />
                 </div>
                 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
-import { Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, Bell, LayoutDashboard, AlertTriangle, BarChart, Globe, ChevronDown, LogOut } from "lucide-react";
+import { Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, LayoutDashboard, BarChart, Globe, ChevronDown, LogOut } from "lucide-react";
 import moqafLogo from "../../assets/images/moqaf-logo.svg";
+import { getApiErrorMessage } from '../../services/apiError';
 
 const adminNavigation = [
     { path: "/admin/overview", label: "Overview", title: "Platform Overview", Icon: LayoutDashboard },
@@ -83,7 +84,7 @@ const AdminLayout = () => {
             });
 
             if (!response.ok) {
-                throw new Error("Logout failed. Please try again.");
+                throw new Error(await getApiErrorMessage(response, "Logout failed. Please try again."));
             }
 
             window.location.href = "/AuthPage/login";
@@ -188,14 +189,6 @@ const AdminLayout = () => {
                         </p>
                     </div>
                     <div className="flex items-center gap-4">
-                        <button
-                            type="button"
-                            aria-label="Notifications"
-                            className="relative rounded-lg p-2 transition-colors hover:bg-slate-100"
-                        >
-                            <Bell size={20} className="text-slate-500" />
-                        </button>
-
                         <div ref={mobileMenuRef} className="relative lg:hidden">
                             <button
                                 type="button"

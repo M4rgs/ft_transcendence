@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Download, FileText, TrendingUp} from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell} from 'recharts';
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
+import { getApiErrorMessage } from '../../services/apiError';
 
 const reportTabs = [
   'User Growth',
@@ -32,13 +33,6 @@ const ReportTabNav = ({ active, setActive }) => (
 );
 
 
-const kpis = [
-  { label: 'Completion Rate', value: '91.8%', delta: '+2.4%', positive: true },
-  { label: 'Cancellation Rate', value: '6.2%', delta: null },
-  { label: 'Avg. booking', value: '386 DH', delta: null },
-  { label: 'Dispute rate', value: '0.7%', delta: null },
-];
-
 const AdminReports = () => {
   const [activeTab, setActiveTab] = useState('User Growth');
   const [growthMonths, setGrowthMonths] = useState(6);
@@ -48,6 +42,9 @@ const AdminReports = () => {
   const [verificationData, setVerificationData] = useState([]);
   const [loadingVerification, setLoadingVerification] = useState(true);
   const [verificationError, setVerificationError] = useState(null);
+  const [bookingKpis, setBookingKpis] = useState(null);
+  const [loadingBookingKpis, setLoadingBookingKpis] = useState(true);
+  const [bookingKpisError, setBookingKpisError] = useState(null);
   const growthSeries =
     activeTab === 'User Growth'
       ? {
@@ -60,6 +57,50 @@ const AdminReports = () => {
           label: 'Total Workers',
           color: '#f97316',
         };
+
+  const currency = bookingKpis?.currency || 'MAD';
+  const kpis = [
+    {
+      label: 'Completion Rate',
+      value: bookingKpis ? `${Number(bookingKpis.completionRate ?? 0).toLocaleString()}%` : '—',
+    },
+    {
+      label: 'Cancellation Rate',
+      value: bookingKpis ? `${Number(bookingKpis.cancellationRate ?? 0).toLocaleString()}%` : '—',
+    },
+    {
+      label: 'Avg. completed booking',
+      value: bookingKpis
+        ? `${Number(bookingKpis.averageBookingValue ?? 0).toLocaleString()} ${currency}`
+        : '—',
+    },
+    {
+      label: 'Total Bookings',
+      value: bookingKpis ? Number(bookingKpis.totalBookings ?? 0).toLocaleString() : '—',
+    },
+  ];
+
+  useEffect(() => {
+    const loadBookingKpis = async () => {
+      setLoadingBookingKpis(true);
+      setBookingKpisError(null);
+      try {
+        const response = await fetch('/api/admin/bookings/kpis', {
+          credentials: 'include',
+        });
+        if (!response.ok) {
+          throw new Error(await getApiErrorMessage(response, 'Could not load booking KPIs.'));
+        }
+        setBookingKpis(await response.json());
+      } catch (error) {
+        setBookingKpisError(error.message);
+      } finally {
+        setLoadingBookingKpis(false);
+      }
+    };
+
+    loadBookingKpis();
+  }, []);
 
   useEffect(() => {
   const loadGrowth = async () => {
@@ -75,9 +116,7 @@ const AdminReports = () => {
       );
 
       if (!response.ok) {
-        throw new Error(
-          `Failed to load growth report (${response.status})`
-        );
+        throw new Error(await getApiErrorMessage(response, 'Could not load growth report.'));
       }
 
       const data = await response.json();
@@ -118,9 +157,7 @@ const AdminReports = () => {
         );
 
         if (!response.ok) {
-          throw new Error(
-            `Failed to load verification report (${response.status})`
-          );
+          throw new Error(await getApiErrorMessage(response, 'Could not load verification report.'));
         }
 
         const data = await response.json();
@@ -551,6 +588,11 @@ const AdminReports = () => {
       </div>
 
       {/* KPIs row */}
+      {bookingKpisError && (
+        <p role="alert" className="text-xs text-red-600">
+          Booking KPIs unavailable: {bookingKpisError}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {kpis.map((k) => (
           <div
@@ -558,13 +600,9 @@ const AdminReports = () => {
             className="rounded-2xl border border-slate-100 bg-white p-4 sm:p-5"
           >
             <p className="text-xs text-slate-400 mb-1">{k.label}</p>
-            <p className="text-2xl font-bold text-slate-900">{k.value}</p>
-            {k.delta && (
-              <p className="text-xs font-semibold text-emerald-600 mt-1 inline-flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" />
-                {k.delta}
-              </p>
-            )}
+            <p className="text-2xl font-bold text-slate-900">
+              {loadingBookingKpis ? '—' : k.value}
+            </p>
           </div>
         ))}
       </div>

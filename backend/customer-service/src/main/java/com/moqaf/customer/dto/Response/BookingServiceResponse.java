@@ -2,8 +2,12 @@ package com.moqaf.customer.dto.Response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
+
+// WorkerInfo worker, add the worker object data for the detils
 
 public record BookingServiceResponse(
 
@@ -13,7 +17,11 @@ public record BookingServiceResponse(
 
         Long customerId,
 
-        LocalDateTime scheduledAt,
+        LocalDate date,
+        
+        LocalTime time,
+
+        String address,
 
         LocalDateTime createdAt,
 
@@ -35,8 +43,6 @@ public record BookingServiceResponse(
         String description,
 
         String addressType,
-
-        String location,
 
         @JsonProperty("cancellation_reason")
         String cancellationReason,

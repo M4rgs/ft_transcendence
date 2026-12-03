@@ -22,6 +22,7 @@ public class BookingController {
     private final BookingEarningsService bookingEarningsService;
     private final BookingStatisticsService bookingStatisticsService;
 
+        
     public BookingController(BookingService bookingService, BookingStatisticsService bookingStatisticsService, BookingEarningsService bookingEarningsService) {
         this.bookingService = bookingService;
         this.bookingEarningsService = bookingEarningsService;

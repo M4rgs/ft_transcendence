@@ -49,7 +49,6 @@ export default function WorkerProfilePage() {
     if (!worker || !worker.isVerified) {
         return <Wunavailable />;
     }
-
     const handleBack = () => {
         navigate(-1);
     };
