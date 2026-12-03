@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import app.model.WorkerRequest;
+import app.model.WorkerContactRequest;
 import org.springframework.http.ResponseEntity;
 import app.model.User;
 import app.model.LocationResponse;
@@ -49,6 +50,21 @@ public class WorkerAuthController {
         this.jwtService = jwtService;
         this.restClientBuilder = restClientBuilder;
 
+    }
+
+    @PostMapping("/api/auth/worker/check-contact")
+    public ResponseEntity<String> checkContact(@Valid @RequestBody WorkerContactRequest req) {
+        StringBuilder conflicts = new StringBuilder();
+
+        if (userRepository.findByPhone(req.phone()) != null)
+            conflicts.append("Phone already in use. ");
+        if (userRepository.existsByEmailIgnoreCase(req.email().trim()))
+            conflicts.append("Email already in use.");
+
+        if (conflicts.length() > 0)
+            return ResponseEntity.status(409).body(conflicts.toString().trim());
+
+        return ResponseEntity.ok("Contact details are available.");
     }
 
     @SuppressWarnings("unchecked")
