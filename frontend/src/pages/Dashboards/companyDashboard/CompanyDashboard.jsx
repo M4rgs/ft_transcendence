@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   getMyCompany,
@@ -24,6 +25,7 @@ import MessagesPage from "./pages/MessagesPage";
 import { getCompanyBookings } from "./services/companyService";
 
 export default function CompanyDashboard() {
+  const navigate = useNavigate();
   const [activePage, setActivePage] = useState("Dashboard");
 
   const [company, setCompany] = useState(null);
@@ -57,29 +59,43 @@ export default function CompanyDashboard() {
       }
     };
 
-    if (activePage === "Dashboard") {
+    if (company && activePage === "Dashboard") {
       fetchBookings();
     }
-  }, [activePage]);
+  }, [activePage, company]);
   // Load company profile once.
   useEffect(() => {
+    let active = true;
+
     const fetchCompany = async () => {
       try {
         const companyData = await getMyCompany();
-        setCompany(companyData);
+        if (active) setCompany(companyData);
       } catch (err) {
+        if (!active) return;
+
+        if (err.status === 404) {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "include",
+          }).catch(() => {});
+          if (active) navigate("/AuthPage/Welcome", { replace: true });
+          return;
+        }
+
         setError(err.message || "Failed to load company profile.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchCompany();
-  }, []);
+    return () => { active = false; };
+  }, [navigate]);
 
   // Refresh statistics whenever the Dashboard becomes active.
   useEffect(() => {
-    if (activePage !== "Dashboard") return;
+    if (!company || activePage !== "Dashboard") return;
 
     let cancelled = false;
 
@@ -105,7 +121,7 @@ export default function CompanyDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [activePage]);
+  }, [activePage, company]);
 
   const handleNavigate = (page) => {
     // Refresh dashboard data when navigating to Dashboard (including logo click)
@@ -134,7 +150,7 @@ export default function CompanyDashboard() {
         company={company}
       />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 pt-14 pb-14 md:pt-0 md:pb-0">
+      <main className="min-w-0 flex-1 overflow-y-auto px-4 pb-14 pt-20 sm:px-6 md:pb-6 md:pt-8">
 
         {activePage === "Dashboard" && (
           <>

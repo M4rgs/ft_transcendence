@@ -10,6 +10,7 @@ public class ProjectRequest {
     @Size(max = 100, message = "Project name cannot exceed 100 characters")
     private String name;
 
+    @Size(max = 500, message = "Description cannot exceed 500 characters.")
     private String description;
 
     private String location;
@@ -26,6 +27,7 @@ public class ProjectRequest {
 
     @NotNull(message = "Project budget is required")
     @DecimalMin(value = "0.00", message = "Budget cannot be negative")
+    @DecimalMax(value = "9999999999.99", message = "Maximum budget is 9,999,999,999.99 MAD.")
     private BigDecimal budget;
 
     @NotNull(message = "Project progress is required")

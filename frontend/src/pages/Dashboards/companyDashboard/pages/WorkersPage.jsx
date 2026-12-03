@@ -1,3 +1,4 @@
+import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
 import { useEffect, useState } from "react";
 import {
   getPlatformWorkers,
@@ -10,6 +11,7 @@ import {
   SlidersHorizontal,
   Star,
   X,
+  Users,
 } from "lucide-react";
 
 const professions = [
@@ -314,16 +316,7 @@ export default function WorkersPage() {
 
   return (
     <div className="min-h-full bg-slate-50 pb-20">
-      <header className="mb-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">
-            Workers
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Search and manage your workforce
-          </p>
-        </div>
-      </header>
+      <CompanyPageHeader title="Workers" subtitle="Search and manage your workforce." icon={Users} className="mb-6" />
 
       <section className="mb-4 rounded-xl border border-slate-100 bg-white p-4">
         <div className="flex flex-col gap-3 sm:flex-row">

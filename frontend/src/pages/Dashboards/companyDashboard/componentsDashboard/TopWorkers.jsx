@@ -73,7 +73,7 @@ export default function TopWorkers() {
                     <div className="flex items-center gap-3">
                       {worker.avatar ? (
                         <img
-                          src={`/api/worker/profile/avatar/${encodeURIComponent(worker.avatar)}`}
+                          src={worker.avatar}
                           alt={`${worker.firstName} ${worker.lastName}`}
                           className="h-9 w-9 shrink-0 rounded-full object-cover"
                         />

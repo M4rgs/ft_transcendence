@@ -1,3 +1,8 @@
+import { getApiErrorMessage } from "../../../../services/apiError";
+
+export const MAX_PROJECT_DESCRIPTION_LENGTH = 500;
+export const MAX_PROJECT_BUDGET = 9_999_999_999.99;
+export const MAX_PROJECT_BUDGET_MESSAGE = "Maximum budget is 9,999,999,999.99 MAD.";
 
 export const getMyCompany = async () => {
   const response = await fetch("/api/company/profile/me", {
@@ -6,7 +11,9 @@ export const getMyCompany = async () => {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch company profile: ${response.status}`);
+    const error = new Error(`Failed to fetch company profile: ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
 
   return response.json();
@@ -134,7 +141,7 @@ export const createProject = async (projectData) => {
 
   if (!response.ok) {
     if (response.status === 400) {
-      throw new Error("Invalid project information. Please check your fields.");
+      throw new Error(await getApiErrorMessage(response, "Invalid project information. Please check your fields."));
     }
 
     if (response.status === 401) {
@@ -164,7 +171,7 @@ export const updateProject = async (projectId, projectData) => {
 
   if (!response.ok) {
     if (response.status === 400) {
-      throw new Error("Invalid project information. Please check your fields.");
+      throw new Error(await getApiErrorMessage(response, "Invalid project information. Please check your fields."));
     }
 
     if (response.status === 401) {

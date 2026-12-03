@@ -1,3 +1,4 @@
+import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
 import { useEffect, useState } from "react";
 import {
   Building2,
@@ -6,6 +7,7 @@ import {
   X,
   Eye,
   EyeOff,
+  Settings,
 } from "lucide-react";
 
 import { updateMyCompany } from "../../companyDashboard/services/companyService";
@@ -209,17 +211,7 @@ export default function SettingsPage({ company, setCompany }) {
   return (
     <div className="min-h-full pb-20">
       {/* Settings header */}
-      <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">
-            Settings
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your company account and preferences.
-          </p>
-        </div>
-      </header>
+      <CompanyPageHeader title="Settings" subtitle="Manage your company account and preferences." icon={Settings} className="mb-6" />
 
       <div className="flex flex-col gap-6 lg:flex-row">
         {/* Settings navigation */}

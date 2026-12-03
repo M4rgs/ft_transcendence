@@ -1,10 +1,14 @@
+import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
 import { useEffect, useMemo, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { FolderKanban, Plus, X } from "lucide-react";
 import ProjectCard from "../componentsDashboard/ProjectCard";
 
 import {
   getMyProjects,
   createProject,
+  MAX_PROJECT_DESCRIPTION_LENGTH,
+  MAX_PROJECT_BUDGET,
+  MAX_PROJECT_BUDGET_MESSAGE,
   getProjectWorkers,
   getProjectExpenseTotal,
 } from "../services/companyService";
@@ -169,6 +173,16 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
       return;
     }
 
+    if (budget > MAX_PROJECT_BUDGET) {
+      setError(MAX_PROJECT_BUDGET_MESSAGE);
+      return;
+    }
+
+    if (description.length > MAX_PROJECT_DESCRIPTION_LENGTH) {
+      setError(`Description cannot exceed ${MAX_PROJECT_DESCRIPTION_LENGTH} characters.`);
+      return;
+    }
+
     const projectData = {
       name,
       location,
@@ -198,16 +212,7 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
   return (
     <div className="space-y-6 pb-20">
       {/* Page heading */}
-      <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">
-            Projects
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage and track your company projects.
-          </p>
-        </div>
-
+      <CompanyPageHeader title="Projects" subtitle="Manage and track your company projects." icon={FolderKanban} className="mb-6">
         <button
           type="button"
           onClick={() => {
@@ -215,12 +220,12 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
             setSuccess("");
             setShowForm(true);
           }}
-          className="flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-3 text-sm font-medium text-white hover:bg-violet-700 w-full sm:w-auto"
+          className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
         >
           <Plus size={17} />
           <span>New Project</span>
         </button>
-      </header>
+      </CompanyPageHeader>
 
       {/* Create project form */}
       {showForm && (
@@ -337,12 +342,17 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
                 <textarea
                   id="description"
                   name="description"
+                  maxLength={MAX_PROJECT_DESCRIPTION_LENGTH}
+                  aria-describedby="project-description-count"
                   rows={3}
                   value={formData.description}
                   onChange={handleInputChange}
                   placeholder="Describe your project..."
                   className={`${inputClass} resize-y`}
                 />
+                <p id="project-description-count" className="mt-1 text-right text-xs tabular-nums text-slate-500">
+                  {formData.description.length} / {MAX_PROJECT_DESCRIPTION_LENGTH} characters
+                </p>
               </div>
 
               {error && (
