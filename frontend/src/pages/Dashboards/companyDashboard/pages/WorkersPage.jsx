@@ -460,7 +460,7 @@ export default function WorkersPage() {
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4">
           <form
             onSubmit={handleAssignWorker}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6"
           >
             <h2 className="text-lg font-bold text-slate-900">
               Add worker to project

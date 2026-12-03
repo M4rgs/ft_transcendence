@@ -1,307 +1,65 @@
-
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { FolderKanban, Users, CircleCheck, Wallet, TrendingUp, Star, AlertCircle, ArrowUpDown } from "lucide-react";
 import {
-  FolderKanban,
-  Users,
-  CircleCheck,
-  Wallet,
-  TrendingUp,
-  Star,
-  CalendarDays,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
+  ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis,
+  CartesianGrid, Tooltip, RadarChart, Radar, PolarGrid, PolarAngleAxis,
+  PolarRadiusAxis, Cell,
 } from "recharts";
+import { getCompanyAnalytics } from "../services/companyService";
 
 const periods = ["7 Days", "30 Days", "3 Months", "1 Year", "Custom"];
-
-const periodData = {
-  "7 Days": {
-    spending: [
-      { label: "Mon", value: 4200 },
-      { label: "Tue", value: 5800 },
-      { label: "Wed", value: 5100 },
-      { label: "Thu", value: 7200 },
-      { label: "Fri", value: 6800 },
-      { label: "Sat", value: 8500 },
-      { label: "Sun", value: 9100 },
-    ],
-    jobs: [
-      { label: "Mon", completed: 8, pending: 3 },
-      { label: "Tue", completed: 12, pending: 2 },
-      { label: "Wed", completed: 10, pending: 4 },
-      { label: "Thu", completed: 15, pending: 2 },
-      { label: "Fri", completed: 13, pending: 3 },
-      { label: "Sat", completed: 17, pending: 2 },
-      { label: "Sun", completed: 19, pending: 3 },
-    ],
-  },
-  "30 Days": {
-    spending: [
-      { label: "W1 May", value: 18000 },
-      { label: "W2 May", value: 22000 },
-      { label: "W3 May", value: 19500 },
-      { label: "W4 May", value: 26500 },
-      { label: "W5 May", value: 31000 },
-    ],
-    jobs: [
-      { label: "Jan", completed: 28, pending: 3 },
-      { label: "Feb", completed: 34, pending: 2 },
-      { label: "Mar", completed: 41, pending: 4 },
-      { label: "Apr", completed: 38, pending: 2 },
-      { label: "May", completed: 48, pending: 3 },
-    ],
-  },
-  "3 Months": {
-    spending: [
-      { label: "Mar", value: 68000 },
-      { label: "Apr", value: 74000 },
-      { label: "May", value: 92000 },
-    ],
-    jobs: [
-      { label: "Mar", completed: 41, pending: 4 },
-      { label: "Apr", completed: 38, pending: 2 },
-      { label: "May", completed: 48, pending: 3 },
-    ],
-  },
-  "1 Year": {
-    spending: [
-      { label: "Jan", value: 52000 },
-      { label: "Feb", value: 61000 },
-      { label: "Mar", value: 68000 },
-      { label: "Apr", value: 74000 },
-      { label: "May", value: 92000 },
-    ],
-    jobs: [
-      { label: "Jan", completed: 28, pending: 3 },
-      { label: "Feb", completed: 34, pending: 2 },
-      { label: "Mar", completed: 41, pending: 4 },
-      { label: "Apr", completed: 38, pending: 2 },
-      { label: "May", completed: 48, pending: 3 },
-    ],
-  },
-};
-
-const initialProjects = [
-  {
-    name: "Residential Bldg",
-    budget: 120000,
-    completion: 75,
-    target: 80,
-  },
-  {
-    name: "Office Renovation",
-    budget: 75000,
-    completion: 45,
-    target: 50,
-  },
-  {
-    name: "Villa Electrical",
-    budget: 28000,
-    completion: 100,
-    target: 100,
-  },
-  {
-    name: "Warehouse",
-    budget: 250000,
-    completion: 5,
-    target: 10,
-  },
-];
-
-const professions = [
-  { name: "Masons", count: 15, color: "#78716c" },
-  { name: "Electricians", count: 12, color: "#f59e0b" },
-  { name: "Plumbers", count: 8, color: "#3b82f6" },
-  { name: "Painters", count: 7, color: "#8b5cf6" },
-  { name: "Carpenters", count: 6, color: "#92400e" },
-];
-
-const workers = [
-  {
-    id: 1,
-    name: "Ahmed El Armani",
-    profession: "Electrician",
-    jobs: 26,
-    completion: 97,
-    rating: 4.9,
-    reliability: 97,
-    paid: 12500,
-    project: "Residential Bldg",
-  },
-  {
-    id: 2,
-    name: "Hassan Mouhib",
-    profession: "Carpenter",
-    jobs: 18,
-    completion: 100,
-    rating: 4.9,
-    reliability: 98,
-    paid: 9200,
-    project: "Office Renovation",
-  },
-  {
-    id: 3,
-    name: "Omar Benchrif",
-    profession: "Painter",
-    jobs: 14,
-    completion: 93,
-    rating: 4.8,
-    reliability: 94,
-    paid: 6800,
-    project: "Villa Electrical",
-  },
-  {
-    id: 4,
-    name: "Khalid Tazi",
-    profession: "Mason",
-    jobs: 11,
-    completion: 89,
-    rating: 4.6,
-    reliability: 89,
-    paid: 8100,
-    project: "Residential Bldg",
-  },
-  {
-    id: 5,
-    name: "Rachid Alaoui",
-    profession: "AC Tech",
-    jobs: 9,
-    completion: 91,
-    rating: 4.7,
-    reliability: 93,
-    paid: 4200,
-    project: "Warehouse",
-  },
-  {
-    id: 6,
-    name: "Youssef Rahimi",
-    profession: "Plumber",
-    jobs: 7,
-    completion: 85,
-    rating: 4.7,
-    reliability: 91,
-    paid: 3150,
-    project: "Office Renovation",
-  },
-];
-
-const performance = [
-  { metric: "Completion", value: 94 },
-  { metric: "Rating", value: 88 },
-  { metric: "Reliability", value: 92 },
-  { metric: "Punctuality", value: 85 },
-  { metric: "Communication", value: 78 },
-];
-
-const money = (amount) =>
-  `${Number(amount).toLocaleString("en-US")} DH`;
+const professionColors = ["#64748b", "#f59e0b", "#3b82f6", "#8b5cf6", "#ec4899", "#06b6d4", "#84cc16", "#14b8a6"];
+const toNumber = (value) => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+const money = (value) => `${toNumber(value).toLocaleString("en-US")} MAD`;
 
 function SectionCard({ title, subtitle, children, className = "" }) {
-  return (
-    <section
-      className={`min-w-0 rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 ${className}`}
-    >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900">{title}</h2>
-          {subtitle && (
-            <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
-          )}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
+  return <section className={`min-w-0 rounded-xl border border-slate-200 bg-white ${className}`}>
+    <div className="px-5 pt-5"><h2 className="text-sm font-bold text-slate-900">{title}</h2>{subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}</div>
+    <div className="p-5 pt-4">{children}</div>
+  </section>;
 }
 
-function MetricCard({ title, value, change, icon: Icon, color, note }) {
-  const positive = change.startsWith("+");
-
-  return (
-    <article className="min-w-0 rounded-xl border border-slate-200/80 bg-white p-3 sm:p-4">
-      <div className="flex items-start justify-between gap-1">
-        <span className={`rounded-lg p-2 ${color}`}>
-          <Icon size={17} />
-        </span>
-        <span
-          className={`flex items-center gap-0.5 text-[10px] font-semibold ${
-            positive ? "text-emerald-600" : "text-red-600"
-          }`}
-        >
-          {positive ? (
-            <ArrowUpRight size={12} />
-          ) : (
-            <ArrowDownRight size={12} />
-          )}
-          {change}
-        </span>
-      </div>
-      <p className="mt-3 truncate text-lg font-bold text-slate-900 sm:text-xl">
-        {value}
-      </p>
-      <p className="mt-0.5 text-[11px] text-slate-400">{title}</p>
-      {note && <p className="mt-1 text-[9px] text-slate-400">{note}</p>}
-    </article>
-  );
+function MetricCard({ title, value, icon: Icon, color, note }) {
+  return <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+    <span className={`inline-flex rounded-lg p-2 ${color}`}><Icon size={17} /></span>
+    <p className="mt-3 truncate text-xl font-bold text-slate-900">{value}</p>
+    <p className="mt-1 text-xs text-slate-400">{title}</p>{note && <p className="mt-1 text-[10px] text-slate-400">{note}</p>}
+  </article>;
 }
 
-function ProgressBar({ value, color = "bg-teal-500" }) {
-  const safeValue = Math.min(100, Math.max(0, value));
+function LoadingSkeleton() {
+  return <div className="animate-pulse rounded-xl border border-slate-200 bg-white p-5"><div className="mb-4 h-4 w-1/3 rounded bg-slate-200" /><div className="h-48 rounded bg-slate-100" /></div>;
+}
 
-  return (
-    <div
-      className="h-2 overflow-hidden rounded-full bg-slate-100"
-      role="progressbar"
-      aria-valuenow={safeValue}
-      aria-valuemin={0}
-      aria-valuemax={100}
-    >
-      <div
-        className={`h-full rounded-full ${color}`}
-        style={{ width: `${safeValue}%` }}
-      />
-    </div>
-  );
+function ErrorState({ message, onRetry }) {
+  return <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-14 text-center">
+    <AlertCircle className="mb-3 text-red-400" size={38} /><p className="mb-4 text-sm text-slate-600">{message}</p>
+    <button onClick={onRetry} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-700">Try Again</button>
+  </div>;
+}
+
+function ProjectProgress({ project }) {
+  const completion = Math.min(100, Math.max(0, toNumber(project.completion)));
+  const target = Math.min(100, Math.max(0, toNumber(project.target)));
+  const onTarget = completion >= target;
+  return <div className="space-y-2">
+    <div className="flex items-center justify-between gap-3 text-xs"><span className="truncate font-semibold text-slate-700">{project.name || "Unnamed project"}</span>
+      <span className="shrink-0 text-slate-400">Budget: {money(project.budget)} <b className={`ml-2 ${onTarget ? "text-emerald-600" : "text-amber-600"}`}>{completion.toFixed(0)}%</b></span></div>
+    <div className="relative pt-0.5"><div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${onTarget ? "bg-emerald-500" : "bg-teal-600"}`} style={{ width: `${completion}%` }} /></div>
+      <span className="absolute -top-0.5 h-3.5 w-0.5 bg-slate-500" style={{ left: `${target}%` }} title={`Target ${target}%`} /></div>
+    <div className="flex justify-between text-[10px] text-slate-400"><span>0%</span><span>Target: {target}%</span><span>100%</span></div>
+  </div>;
 }
 
 function WorkforceRing({ name, count, percentage, color }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center text-center">
-      <div
-        className="flex h-14 w-14 items-center justify-center rounded-full"
-        style={{
-          background: `conic-gradient(${color} ${percentage}%, #f1f5f9 ${percentage}% 100%)`,
-        }}
-      >
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-sm font-bold text-slate-800">
-          {count}
-        </div>
-      </div>
-      <p className="mt-3 text-xs font-semibold text-slate-800">{name}</p>
-      <p className="mt-1 text-[10px] text-slate-400">
-        {percentage}% of workforce
-      </p>
-      <span
-        className="mt-2 h-2 w-2 rounded-full"
-        style={{ backgroundColor: color }}
-      />
+  const pct = Math.min(100, Math.max(0, toNumber(percentage)));
+  return <div className="flex min-w-0 flex-col items-center text-center">
+    <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(${color} ${pct}%, #f1f5f9 ${pct}% 100%)` }}>
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-sm font-bold text-slate-800">{count}</div>
     </div>
-  );
+    <p className="mt-3 max-w-full truncate text-xs font-semibold text-slate-700">{name}</p><p className="mt-1 text-[10px] text-slate-400">{pct}% of workforce</p>
+    <span className="mt-2 h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+  </div>;
 }
 
 export default function AnalyticsPage() {
@@ -312,516 +70,152 @@ export default function AnalyticsPage() {
   const [projectFilter, setProjectFilter] = useState("All Projects");
   const [sortBy, setSortBy] = useState("jobs");
   const [sortDirection, setSortDirection] = useState("desc");
+  const [analytics, setAnalytics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const chartData = periodData[selectedPeriod] ?? periodData["30 Days"];
+  // Existing endpoint and response fields are intentionally unchanged.
+  useEffect(() => {
+    let cancelled = false;
+    const fetchAnalytics = async () => {
+      setLoading(true); setError("");
+      try {
+        const data = await getCompanyAnalytics();
+        if (!cancelled) setAnalytics(data && typeof data === "object" ? data : {});
+      } catch (err) {
+        if (!cancelled) setError(err?.message || "Failed to load analytics data.");
+      } finally { if (!cancelled) setLoading(false); }
+    };
+    fetchAnalytics();
+    return () => { cancelled = true; };
+  }, [refreshKey]);
 
-  const totalWorkers = professions.reduce(
-    (total, profession) => total + profession.count,
-    0
-  );
-
-  const filteredWorkers = useMemo(() => {
-    const result = workers.filter((worker) => {
-      const matchesProfession =
-        professionFilter === "All Professions" ||
-        worker.profession === professionFilter;
-
-      const matchesProject =
-        projectFilter === "All Projects" ||
-        worker.project === projectFilter;
-
-      return matchesProfession && matchesProject;
-    });
-
+  const availableProfessions = useMemo(() => [...new Set((Array.isArray(analytics?.topWorkers) ? analytics.topWorkers : []).map(w => w.profession).filter(Boolean))], [analytics?.topWorkers]);
+  const availableProjects = useMemo(() => [...new Set((Array.isArray(analytics?.topWorkers) ? analytics.topWorkers : []).map(w => w.project).filter(Boolean))], [analytics?.topWorkers]);
+  const filteredTopWorkers = useMemo(() => {
+    const result = (Array.isArray(analytics?.topWorkers) ? analytics.topWorkers : []).filter(worker =>
+      (professionFilter === "All Professions" || worker.profession === professionFilter) &&
+      (projectFilter === "All Projects" || worker.project === projectFilter));
     result.sort((a, b) => {
-      const comparison = b[sortBy] - a[sortBy];
-      return sortDirection === "desc" ? comparison : -comparison;
+      const diff = toNumber(b?.[sortBy]) - toNumber(a?.[sortBy]);
+      return sortDirection === "desc" ? diff : -diff;
     });
-
     return result;
-  }, [professionFilter, projectFilter, sortBy, sortDirection]);
+  }, [analytics?.topWorkers, professionFilter, projectFilter, sortBy, sortDirection]);
 
-  function handleSort(field) {
-    if (sortBy === field) {
-      setSortDirection((previous) =>
-        previous === "desc" ? "asc" : "desc"
-      );
-    } else {
-      setSortBy(field);
-      setSortDirection("desc");
-    }
-  }
+  const monthlySpending = Array.isArray(analytics?.monthlySpending) ? analytics.monthlySpending : [];
+  const jobsByPeriod = Array.isArray(analytics?.jobsByPeriod) ? analytics.jobsByPeriod : [];
+  const projectPerformance = Array.isArray(analytics?.projectPerformance) ? analytics.projectPerformance : [];
+  const professionDistribution = Array.isArray(analytics?.professionDistribution) ? analytics.professionDistribution : [];
+  const performanceMetrics = Array.isArray(analytics?.performanceMetrics) ? analytics.performanceMetrics : [];
+  const totalWorkers = professionDistribution.reduce((sum, item) => sum + toNumber(item?.count), 0);
+  const dateRangeLabel = selectedPeriod === "Custom" && startDate && endDate ? `${startDate} – ${endDate}` : selectedPeriod;
 
-  function handlePeriodChange(period) {
-    setSelectedPeriod(period);
-  }
+  if (loading) return <div className="w-full min-w-0 space-y-5">
+    <div><h1 className="text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />)}</div>
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2"><LoadingSkeleton /><LoadingSkeleton /></div><LoadingSkeleton />
+  </div>;
 
-  const dateRangeLabel =
-    selectedPeriod === "Custom" && startDate && endDate
-      ? `${startDate} – ${endDate}`
-      : selectedPeriod;
+  if (error) return <div className="w-full"><div className="mb-5"><h1 className="text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div><ErrorState message={error} onRetry={() => setRefreshKey(k => k + 1)} /></div>;
 
-  return (
-    <div className="w-full min-w-0 space-y-5">
-      {/* Page header */}
-      <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Analytics</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Overview of your performance metrics. 
-          </p>
-        </div>
+  return <div className="w-full min-w-0 space-y-5 pb-6">
+    <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+      <div><h1 className="text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div>
+      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">{periods.map(period => <button key={period} type="button" onClick={() => setSelectedPeriod(period)} aria-pressed={selectedPeriod === period} className={`rounded-lg px-3 py-2 text-xs font-medium transition ${selectedPeriod === period ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>{period}</button>)}</div>
+    </header>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">
-          {periods.map((period) => (
-            <button
-              key={period}
-              type="button"
-              onClick={() => handlePeriodChange(period)}
-              aria-pressed={selectedPeriod === period}
-              className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
-                selectedPeriod === period
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {period}
-            </button>
-          ))}
-        </div>
-      </header>
+    {selectedPeriod === "Custom" && <section className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Start date<input type="date" value={startDate} max={endDate || undefined} onChange={e => setStartDate(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" /></label>
+      <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">End date<input type="date" value={endDate} min={startDate || undefined} onChange={e => setEndDate(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" /></label>
+      <p className="pb-2 text-xs text-slate-400">Date selection is visual only until supported by the analytics API.</p>
+    </section>}
 
-      {selectedPeriod === "Custom" && (
-        <section className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-            Start date
-            <input
-              type="date"
-              value={startDate}
-              max={endDate || undefined}
-              onChange={(event) => setStartDate(event.target.value)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-            End date
-            <input
-              type="date"
-              value={endDate}
-              min={startDate || undefined}
-              onChange={(event) => setEndDate(event.target.value)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
-            />
-          </label>
-          <p className="pb-2 text-xs text-slate-400">
-            Choose a date range for your report.
-          </p>
-        </section>
-      )}
-
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <MetricCard
-          title="Active Projects"
-          value="12"
-          change="+2"
-          icon={FolderKanban}
-          color="bg-blue-50 text-blue-600"
-        />
-        <MetricCard
-          title="Active Workers"
-          value="48"
-          change="+5"
-          icon={Users}
-          color="bg-teal-50 text-teal-600"
-        />
-        <MetricCard
-          title="Completed Jobs"
-          value="326"
-          change="+34"
-          icon={CircleCheck}
-          color="bg-emerald-50 text-emerald-600"
-        />
-        <MetricCard
-          title="Total Spending"
-          value="245.8k DH"
-          change="+18%"
-          icon={Wallet}
-          color="bg-amber-50 text-amber-600"
-        />
-        <MetricCard
-          title="Completion Rate"
-          value="94%"
-          change="+2%"
-          icon={TrendingUp}
-          color="bg-purple-50 text-purple-600"
-        />
-        <MetricCard
-          title="Avg Worker Rating"
-          value="4.7 ★"
-          change="+0.2"
-          icon={Star}
-          color="bg-indigo-50 text-indigo-600"
-          note="Across all workers"
-        />
-      </div>
-
-      {/* Spending and jobs charts */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <SectionCard title="Spending Over Time" subtitle={`DH · ${dateRangeLabel}`}>
-          <div className="h-52 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={chartData.spending}
-                margin={{ top: 5, right: 8, left: 0, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="spendingFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  stroke="#eef2f7"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  width={42}
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(value) => `${value / 1000}k`}
-                />
-                <Tooltip
-                  formatter={(value) => [money(value), "Spending"]}
-                  contentStyle={{
-                    borderRadius: 10,
-                    border: "1px solid #e2e8f0",
-                    fontSize: 12,
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke="#6366f1"
-                  strokeWidth={2}
-                  fill="url(#spendingFill)"
-                  activeDot={{ r: 4 }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </SectionCard>
-
-        <SectionCard title="Jobs Completed Over Time" subtitle={dateRangeLabel}>
-          <div className="h-52 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData.jobs}
-                margin={{ top: 5, right: 4, left: 0, bottom: 0 }}
-                barGap={3}
-              >
-                <CartesianGrid
-                  stroke="#eef2f7"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  width={30}
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: 10,
-                    border: "1px solid #e2e8f0",
-                    fontSize: 12,
-                  }}
-                />
-                <Bar
-                  dataKey="completed"
-                  name="Completed"
-                  fill="#0f766e"
-                  radius={[3, 3, 0, 0]}
-                />
-                <Bar
-                  dataKey="pending"
-                  name="Pending"
-                  fill="#fda4af"
-                  radius={[3, 3, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-2 flex justify-center gap-4 text-[11px] text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-teal-700" />
-              Completed
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-rose-300" />
-              Pending
-            </span>
-          </div>
-        </SectionCard>
-      </div>
-
-      {/* Project progress and worker performance */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.7fr_1fr]">
-        <SectionCard title="Project Progress">
-          <div className="space-y-5">
-            {initialProjects.map((project) => {
-              const color =
-                project.completion >= project.target
-                  ? "bg-emerald-500"
-                  : project.completion >= project.target * 0.7
-                    ? "bg-teal-600"
-                    : "bg-amber-500";
-
-              return (
-                <div key={project.name}>
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-slate-800">
-                      {project.name}
-                    </span>
-                    <span className="text-slate-400">
-                      Budget: {money(project.budget)}
-                      <strong className="ml-3 text-slate-900">
-                        {project.completion}%
-                      </strong>
-                    </span>
-                  </div>
-
-                  <ProgressBar value={project.completion} color={color} />
-
-                  <div className="mt-1 flex justify-between text-[9px] text-slate-400">
-                    <span>0%</span>
-                    <span>Target: {project.target}%</span>
-                    <span>100%</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </SectionCard>
-
-        <SectionCard
-          title="Worker Performance"
-          subtitle="Average scores across all workers"
-        >
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart
-                data={performance}
-                outerRadius="70%"
-                margin={{ top: 5, right: 12, bottom: 5, left: 12 }}
-              >
-                <PolarGrid stroke="#e2e8f0" />
-                <PolarAngleAxis
-                  dataKey="metric"
-                  tick={{ fontSize: 9, fill: "#94a3b8" }}
-                />
-                <Radar
-                  dataKey="value"
-                  stroke="#0f766e"
-                  fill="#0d9488"
-                  fillOpacity={0.16}
-                  strokeWidth={2}
-                />
-                <Tooltip />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="mt-2 space-y-3">
-            {performance.map((item) => (
-              <div
-                key={item.metric}
-                className="grid grid-cols-[78px_1fr_34px] items-center gap-2"
-              >
-                <span className="text-[11px] text-slate-500">
-                  {item.metric}
-                </span>
-                <ProgressBar value={item.value} color="bg-teal-500" />
-                <span className="text-right text-[11px] font-semibold text-slate-800">
-                  {item.value}%
-                </span>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
-      </div>
-
-      {/* Workforce overview */}
-      <SectionCard title="Workforce Overview">
-        <div className="grid grid-cols-2 gap-6 py-2 sm:grid-cols-3 lg:grid-cols-5">
-          {professions.map((profession) => (
-            <WorkforceRing
-              key={profession.name}
-              name={profession.name}
-              count={profession.count}
-              percentage={Math.round(
-                (profession.count / totalWorkers) * 100
-              )}
-              color={profession.color}
-            />
-          ))}
-        </div>
-        <p className="mt-3 text-center text-xs text-slate-400">
-          {totalWorkers} workers across {professions.length} professions
-        </p>
-      </SectionCard>
-
-      {/* Worker performance table */}
-      <SectionCard title="Worker Performance Table">
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-400">
-            {filteredWorkers.length} workers
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <select
-              aria-label="Filter by profession"
-              value={professionFilter}
-              onChange={(event) => setProfessionFilter(event.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"
-            >
-              <option>All Professions</option>
-              <option>Electrician</option>
-              <option>Carpenter</option>
-              <option>Painter</option>
-              <option>Mason</option>
-              <option>Plumber</option>
-              <option>AC Tech</option>
-            </select>
-
-            <select
-              aria-label="Filter by project"
-              value={projectFilter}
-              onChange={(event) => setProjectFilter(event.target.value)}
-              className="max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"
-            >
-              <option>All Projects</option>
-              {initialProjects.map((project) => (
-                <option key={project.name}>{project.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left">
-            <thead>
-              <tr className="border-y border-slate-100 bg-slate-50/70 text-[10px] text-slate-400">
-                <th className="px-3 py-3 font-medium">Worker</th>
-                {[
-                  ["jobs", "Jobs"],
-                  ["completion", "Completion"],
-                  ["rating", "Rating"],
-                  ["reliability", "Reliability"],
-                  ["paid", "Total Paid"],
-                ].map(([field, label]) => (
-                  <th key={field} className="px-3 py-3 font-medium">
-                    <button
-                      type="button"
-                      onClick={() => handleSort(field)}
-                      className="inline-flex items-center gap-1 hover:text-slate-800"
-                    >
-                      {label}
-                      <span>
-                        {sortBy === field
-                          ? sortDirection === "desc"
-                            ? "↓"
-                            : "↑"
-                          : "↕"}
-                      </span>
-                    </button>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredWorkers.map((worker, index) => (
-                <tr
-                  key={worker.id}
-                  className="border-b border-slate-100 text-xs last:border-0 hover:bg-slate-50/70"
-                >
-                  <td className="px-3 py-4">
-                    <div className="flex items-center gap-3">
-                      <span className="text-[10px] text-slate-300">
-                        {index + 1}
-                      </span>
-                      <div>
-                        <p className="font-semibold text-slate-800">
-                          {worker.name}
-                        </p>
-                        <p className="mt-1 text-[10px] text-teal-700">
-                          {worker.profession}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-3 py-4 font-semibold text-slate-800">
-                    {worker.jobs}
-                  </td>
-                  <td className="px-3 py-4">
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full bg-emerald-500"
-                          style={{ width: `${worker.completion}%` }}
-                        />
-                      </div>
-                      <span className="font-semibold text-emerald-600">
-                        {worker.completion}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-4 font-semibold text-slate-800">
-                    <span className="text-amber-500">★</span> {worker.rating}
-                  </td>
-                  <td className="px-3 py-4 font-semibold text-teal-700">
-                    {worker.reliability}%
-                  </td>
-                  <td className="px-3 py-4 font-semibold text-slate-800">
-                    {money(worker.paid)}
-                  </td>
-                </tr>
-              ))}
-
-              {filteredWorkers.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-3 py-10 text-center text-sm text-slate-400"
-                  >
-                    No workers match these filters.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </SectionCard>
-
-      <p className="flex items-center justify-center gap-2 pb-2 text-center text-[10px] text-slate-400">
-        <CalendarDays size={12} />
-        Analytics preview · Demonstration data, not live company records
-      </p>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <MetricCard title="Active Projects" value={analytics?.activeProjects ?? 0} icon={FolderKanban} color="bg-blue-50 text-blue-600" />
+      <MetricCard title="Active Workers" value={analytics?.activeWorkers ?? 0} icon={Users} color="bg-teal-50 text-teal-600" />
+      <MetricCard title="Completed Jobs" value={analytics?.completedJobs ?? 0} icon={CircleCheck} color="bg-emerald-50 text-emerald-600" />
+      <MetricCard title="Total Spending" value={money(analytics?.totalSpending)} icon={Wallet} color="bg-amber-50 text-amber-600" />
+      <MetricCard title="Completion Rate" value={`${toNumber(analytics?.completionRate).toFixed(0)}%`} icon={TrendingUp} color="bg-purple-50 text-purple-600" />
+      <MetricCard title="Avg Worker Rating" value={`${toNumber(analytics?.avgWorkerRating).toFixed(1)} ★`} icon={Star} color="bg-indigo-50 text-indigo-600" note="Across all workers" />
     </div>
-  );
+
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <SectionCard title="Spending Over Time" subtitle={`MAD · ${dateRangeLabel}`}>
+        {monthlySpending.length ? <div className="h-56 w-full"><ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={monthlySpending} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
+            <defs><linearGradient id="analyticsSpendingFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6366f1" stopOpacity={0.2} /><stop offset="95%" stopColor="#6366f1" stopOpacity={0} /></linearGradient></defs>
+            <CartesianGrid stroke="#eef2f7" strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+            <YAxis width={42} tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} tickFormatter={v => `${v / 1000}k`} />
+            <Tooltip formatter={v => [`${toNumber(v).toLocaleString("en-US")} MAD`, "Spending"]} contentStyle={{ border: "1px solid #e2e8f0", borderRadius: 8 }} />
+            <Area type="monotone" dataKey="amount" stroke="#6366f1" strokeWidth={2} fill="url(#analyticsSpendingFill)" />
+          </AreaChart>
+        </ResponsiveContainer></div> : <p className="py-20 text-center text-sm text-slate-400">No spending data available</p>}
+      </SectionCard>
+
+      <SectionCard title="Jobs Completed vs Pending" subtitle={dateRangeLabel}>
+        {jobsByPeriod.length ? <div className="h-56 w-full"><ResponsiveContainer width="100%" height="100%">
+          <BarChart data={jobsByPeriod} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke="#eef2f7" strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+            <YAxis width={34} tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={{ border: "1px solid #e2e8f0", borderRadius: 8 }} />
+            <Bar dataKey="completed" fill="#0f766e" radius={[4, 4, 0, 0]} name="Completed" /><Bar dataKey="pending" fill="#fda4af" radius={[4, 4, 0, 0]} name="Pending" />
+          </BarChart>
+        </ResponsiveContainer></div> : <p className="py-20 text-center text-sm text-slate-400">No job data available</p>}
+      </SectionCard>
+    </div>
+
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <SectionCard title="Project Progress" subtitle="Completion against target" className="xl:col-span-2">
+        {projectPerformance.length ? <div className="space-y-6">{projectPerformance.map((project, i) => <ProjectProgress key={project.id ?? project.name ?? i} project={project} />)}</div> : <p className="py-12 text-center text-sm text-slate-400">No project data available</p>}
+      </SectionCard>
+      <SectionCard title="Worker Performance" subtitle="Average across all workers">
+        {performanceMetrics.length ? <>
+          <div className="h-44 w-full"><ResponsiveContainer width="100%" height="100%"><RadarChart data={performanceMetrics} cx="50%" cy="50%" outerRadius="78%">
+            <PolarGrid gridType="polygon" stroke="#e8eef2" /><PolarAngleAxis dataKey="metric" tick={{ fontSize: 9, fill: "#94a3b8" }} /><PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+            <Radar dataKey="value" stroke="#0f766e" fill="#0f766e" fillOpacity={0.16} strokeWidth={2} /><Tooltip contentStyle={{ border: "1px solid #e2e8f0", borderRadius: 8 }} />
+          </RadarChart></ResponsiveContainer></div>
+          <div className="mt-2 space-y-3">{performanceMetrics.map((metric, i) => <div key={metric.metric || i} className="flex items-center gap-3 text-xs">
+            <span className="w-20 shrink-0 text-slate-500">{metric.metric}</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-teal-500" style={{ width: `${Math.min(100, Math.max(0, toNumber(metric.value)))}%` }} /></div><span className="w-8 text-right font-semibold text-slate-700">{toNumber(metric.value)}%</span>
+          </div>)}</div>
+        </> : <p className="py-16 text-center text-sm text-slate-400">No performance metrics available</p>}
+      </SectionCard>
+    </div>
+
+    <SectionCard title="Workforce Overview" subtitle={`${totalWorkers} total workers`}>
+      {professionDistribution.length ? <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+        {professionDistribution.map((profession, i) => {
+          const count = toNumber(profession.count);
+          const pct = totalWorkers ? Math.round(count / totalWorkers * 100) : 0;
+          const color = profession.color || professionColors[i % professionColors.length];
+          return <WorkforceRing key={profession.name || i} name={profession.name || "Other"} count={count} percentage={pct} color={color} />;
+        })}
+      </div> : <p className="py-10 text-center text-sm text-slate-400">No workforce data available</p>}
+    </SectionCard>
+
+    <SectionCard title="Worker Performance Table" subtitle="Worker statistics and project assignment">
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+        <select value={professionFilter} onChange={e => setProfessionFilter(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"><option value="All Professions">All Professions</option>{availableProfessions.map(p => <option key={p} value={p}>{p}</option>)}</select>
+        <select value={projectFilter} onChange={e => setProjectFilter(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"><option value="All Projects">All Projects</option>{availableProjects.map(p => <option key={p} value={p}>{p}</option>)}</select>
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"><option value="jobs">Jobs</option><option value="completion">Completion</option><option value="rating">Rating</option><option value="reliability">Reliability</option><option value="paid">Total Paid</option></select>
+        <button type="button" onClick={() => setSortDirection(d => d === "desc" ? "asc" : "desc")} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50" title={sortDirection === "desc" ? "Highest first" : "Lowest first"} aria-label="Toggle sort direction"><ArrowUpDown size={15} /></button>
+      </div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-xs">
+        <thead><tr className="border-y border-slate-100 text-[10px] font-semibold uppercase tracking-wide text-slate-400"><th className="px-3 py-3">Worker</th><th className="px-3 py-3">Jobs</th><th className="px-3 py-3">Completion</th><th className="px-3 py-3">Rating</th><th className="px-3 py-3">Reliability</th><th className="px-3 py-3 text-right">Total Paid</th><th className="px-3 py-3">Project</th></tr></thead>
+        <tbody className="divide-y divide-slate-100">
+          {filteredTopWorkers.length ? filteredTopWorkers.map((worker, i) => <tr key={worker.id ?? `${worker.name}-${i}`} className="hover:bg-slate-50/80">
+            <td className="px-3 py-4"><div className="font-semibold text-slate-800">{worker.name || "Unknown worker"}</div><div className="mt-0.5 text-[10px] text-teal-700">{worker.profession || "Worker"}</div></td>
+            <td className="px-3 py-4 font-semibold text-slate-700">{toNumber(worker.jobs)}</td>
+            <td className="px-3 py-4"><div className="flex min-w-28 items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Math.max(0, toNumber(worker.completion)))}%` }} /></div><span className="font-semibold text-emerald-600">{toNumber(worker.completion).toFixed(0)}%</span></div></td>
+            <td className="px-3 py-4"><span className="inline-flex items-center gap-1 font-semibold text-amber-500"><Star size={12} fill="currentColor" />{toNumber(worker.rating).toFixed(1)}</span></td>
+            <td className="px-3 py-4"><span className={`font-semibold ${toNumber(worker.reliability) >= 90 ? "text-emerald-600" : toNumber(worker.reliability) >= 70 ? "text-amber-600" : "text-rose-600"}`}>{toNumber(worker.reliability)}%</span></td>
+            <td className="px-3 py-4 text-right font-semibold text-slate-700">{money(worker.paid)}</td><td className="px-3 py-4 text-slate-500">{worker.project || "N/A"}</td>
+          </tr>) : <tr><td colSpan={7} className="px-3 py-12 text-center text-slate-400">No workers match these filters.</td></tr>}
+        </tbody>
+      </table></div>
+    </SectionCard>
+  </div>;
 }

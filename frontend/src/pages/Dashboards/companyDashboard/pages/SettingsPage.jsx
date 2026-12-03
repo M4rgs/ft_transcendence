@@ -137,19 +137,6 @@ export default function SettingsPage({ company, setCompany }) {
               );
             })}
           </nav>
-
-          <div className="mt-8 border-t border-slate-200 pt-5">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Danger Zone
-            </p>
-
-            <button
-              type="button"
-              className="text-xs font-medium text-red-500 hover:text-red-700"
-            >
-              Deactivate Account
-            </button>
-          </div>
         </aside>
 
         {/* Settings content */}
