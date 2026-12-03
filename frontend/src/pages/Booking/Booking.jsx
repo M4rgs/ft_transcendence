@@ -7,6 +7,7 @@ import { BookingSummary } from "./components/BookingSummary";
 import { stepComponents } from "./steps";
 import { buildSchedule } from "./utils/slots";
 import { createBooking } from "./apis/bookApi";
+import customerService from "../Dashboards/customerDashboard/services/customerService";
 import { useSearchParams } from "react-router-dom";
 
 
@@ -23,8 +24,8 @@ const initialForm = {
   customService: "",
   selectedDateKey: null, // defaults to the first available day
   selectedTime: null, // ISO string of the chosen slot
-  addressType: "Home",
-  location: "23 Rue Abdelkrim El Khattabi, Maarif",
+  addressSelection: undefined,
+  manualAddress: "",
   description:
     "",
   urgency: "Normal",
@@ -46,11 +47,13 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
 
   const update = (patch) => setForm((current) => ({ ...current, ...patch }));
 
-  const [profile, setProfile, isLoading] = useWorkerInfos({ id: workerId });
+  const [profile, , isLoading] = useWorkerInfos({ id: workerId });
 
   const service = profile?.profession;
 
   const [role, setRole] = useState(null);
+  const [savedAddresses, setSavedAddresses] = useState(null);
+  const [addressLoadError, setAddressLoadError] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/me", {
@@ -59,13 +62,46 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
       .then(async (res) => {
         if (res.ok) {
           const userRole = await res.text();
-          setRole(userRole);
+          setRole(userRole.trim().toLowerCase());
         }
       })
       .catch(() => {
         setRole(null);
       });
   }, []);
+
+  useEffect(() => {
+    if (role !== "customer") return;
+
+    let active = true;
+    customerService.getProfile()
+      .then((customerProfile) => {
+        if (!active) return;
+
+        const addresses = (customerProfile.addresses ?? [])
+          .map((address) => ({
+            id: address.id,
+            label: address.label?.trim() || "Saved address",
+            isDefault: address.isDefault,
+            location: [address.street, address.neighborhood, address.city]
+              .map((part) => part?.trim())
+              .filter(Boolean)
+              .join(", "),
+          }))
+          .filter((address) => address.id != null && address.location);
+        setSavedAddresses(addresses);
+      })
+      .catch(() => {
+        if (active) setAddressLoadError(true);
+      });
+
+    return () => { active = false; };
+  }, [role]);
+
+  const selectedAddress = form.addressSelection === undefined
+    ? savedAddresses?.find((address) => address.isDefault) ?? savedAddresses?.[0]
+    : savedAddresses?.find((address) => address.id === form.addressSelection);
+  const location = (selectedAddress?.location ?? form.manualAddress).trim();
 
   // Schedule built only from the worker's available slots
   const schedule = useMemo(
@@ -84,12 +120,12 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
     if (step === 0) return Boolean(selectedSlot);
     if (step === 1)
       return Boolean(
-        form.location.trim()
+        location
         && form.description.trim().length >= 20
         && form.photos.every((photo) => photo.uploadId)
       );
     return form.termsAccepted && form.photos.every((photo) => photo.uploadId);
-  }, [step, service, selectedSlot, form]);
+  }, [step, selectedSlot, form, location]);
 
   const next = async () => {
     if (!canContinue) {
@@ -111,10 +147,10 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
         service,
         selectedService: service,
         scheduledAt: selectedSlot.iso,
-        location: form.location,
+        location,
         description: form.description,
         urgency: form.urgency,
-        addressType: form.addressType,
+        addressType: selectedAddress?.label ?? "Other",
         price: form.urgency === "Urgent" && profile.emergencyPrice > 0
           ? profile.emergencyPrice
           : profile.minimumRate,
@@ -223,6 +259,10 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
               schedule={schedule}
               activeDay={activeDay}
               role={role}
+              location={location}
+              savedAddresses={savedAddresses}
+              selectedAddress={selectedAddress}
+              addressLoadError={addressLoadError}
             />
 
             <div className="mt-7 flex flex-col-reverse gap-2 border-t border-slate-100 pt-5 sm:flex-row sm:justify-between">
@@ -257,7 +297,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
               step={step}
               service={profile.profession}
               scheduleText={scheduleText}
-              location={form.location}
+              location={location}
               minimumRate={profile.minimumRate}
               maximumRate={profile.maximumRate}
             />

@@ -39,6 +39,7 @@ public class Booking {
 
     private Double reviewRating;
     private String reviewText;
+    private LocalDateTime reviewedAt;
     private String reviewTextCustomer;
 
     private Long projectId;
@@ -226,6 +227,10 @@ public class Booking {
 
     public void setReviewText(String reviewText) {
         this.reviewText = reviewText;
+    }
+
+    public LocalDateTime getReviewedAt() {
+        return reviewedAt;
     }
 
     public String getReviewTextCustomer() {

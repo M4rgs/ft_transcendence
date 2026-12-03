@@ -1,13 +1,19 @@
 
 package com.moqaf.customer.service.Client;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class WorkerServiceClient {
@@ -16,6 +22,26 @@ public class WorkerServiceClient {
 
     public WorkerServiceClient( @Qualifier("workerRestClient") RestClient workerClient) {
         this.workerClient = workerClient;
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record WorkerAvailability(Boolean avaiable) {}
+
+    public Long countAvailableWorkers(List<Long> workerIds) {
+        if (workerIds.isEmpty()) return 0L;
+
+        try {
+            var workers = workerClient.post()
+                    .uri("/api/worker/getWorkersByIds")
+                    .body(Map.of("userIds", workerIds))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<List<WorkerAvailability>>() {});
+            return workers == null ? null : workers.stream()
+                    .filter(worker -> Boolean.TRUE.equals(worker.avaiable()))
+                    .count();
+        } catch (RestClientException error) {
+            return null;
+        }
     }
 
     public Object getWorkers(String status, int page, int size) {

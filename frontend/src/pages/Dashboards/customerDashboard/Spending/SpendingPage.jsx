@@ -1,68 +1,48 @@
 import { useState } from "react";
-import { WalletCards, CheckCircle2, CircleDollarSign, CalendarDays, Download, Filter, } from "lucide-react";
+import { WalletCards, CheckCircle2, CircleDollarSign, CalendarDays } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip, PieChart, Pie, Cell, BarChart, Bar, } from "recharts";
 import PageHeader from "../../../../components/common/PageHeader";
-import Button from "../../../../components/common/Button";
 import Metric from "../../../../components/common/Metric";
-import  DateRangeFilter  from "../Bookings/DateRangeFilter";
+import DateRangeFilter from "../Bookings/DateRangeFilter";
+import { buildSpendingData } from "./spendingData";
 
 
-export default function SpendingPage({ onOpenBooking, spendingData }) {
-
-  const { summary, spendingOverTime, spendingByProfession, transactions, totalTransactions } = spendingData;
-
-  const [dateRange, setDateRange] = useState({
-    startDate: null,
-    endDate: null,
+function formatDate(date) {
+  if (!date) return "—";
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   });
+}
 
-  const formatAmount = (amount) =>
-    `${Number(amount).toLocaleString()} ${summary.currency}`;
+function formatBookingDate(date, time) {
+  if (!date) return "—";
+  return time ? `${formatDate(date)} · ${time.slice(0, 5)}` : formatDate(date);
+}
 
-  const formatDate = (date) => {
-    if (!date) return "—";
+export default function SpendingPage({ onOpenBooking, bookings, loading, error }) {
+  const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
+  const { summary, spendingOverTime, spendingByProfession, rows } = buildSpendingData(bookings, dateRange);
+  const formatAmount = (amount) => `${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${summary.currency}`;
 
-    return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  };
-
-    const filteredTransactions = transactions.filter((transaction) => {
-        const paymentDate = transaction.paymentDate;
-
-        if (!paymentDate) {
-        return !dateRange.startDate && !dateRange.endDate;
-        }
-
-        const matchesStart =
-        !dateRange.startDate || paymentDate >= dateRange.startDate;
-
-        const matchesEnd =
-        !dateRange.endDate || paymentDate <= dateRange.endDate;
-
-        return matchesStart && matchesEnd;
-    });
-
-    const totalFilteredSpent = filteredTransactions
-        .filter((transaction) => transaction.paymentStatus === "paid")
-        .reduce((total, transaction) => total + transaction.amount, 0);
+  if (loading || error) {
+    return (
+      <div className="space-y-5">
+        <PageHeader title="Spending & Activity" />
+        <p role="status" className="rounded-2xl border border-slate-100 bg-white p-5 text-sm text-slate-600">
+          {loading ? "Loading your spending and activity…" : "Couldn’t load your spending and activity. Please try again."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="Spending & Activity"
-        subtitle="Understand your completed service value, collected payments and usage over time."
-        action={
-          <div className="flex gap-2">
-            <DateRangeFilter compact onApply={setDateRange} />
-
-            <Button>
-              <Download size={13} /> Export
-            </Button>
-          </div>
-        }
+        subtitle="See completed service costs and booking activity over time."
+        action={<DateRangeFilter compact defaultPreset="All Time" onApply={setDateRange} />}
       />
 
       <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-xs text-blue-700">
@@ -75,7 +55,7 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
           ? formatDate(dateRange.endDate)
           : "Present"}
         {" · "}
-        Demo data. Cancelled and unpaid bookings are excluded from completed spending.
+        Spending uses completed booking prices and their scheduled booking dates.
       </div>
 
       {/* Summary metrics */}
@@ -84,14 +64,14 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
           label="Total Spent"
           value={formatAmount(summary.totalSpent)}
           icon={WalletCards}
-          note="Verified collected payments"
+          note="Completed booking prices"
         />
 
         <Metric
-          label="Paid Bookings"
-          value={summary.paidBookings}
+          label="Completed Bookings"
+          value={summary.completedBookings}
           icon={CheckCircle2}
-          note="+3 vs previous period" // mock data
+          note="In the selected date range"
           tone="blue"
         />
 
@@ -99,7 +79,7 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
           label="Average Completed Job"
           value={formatAmount(summary.averageCompletedJob)}
           icon={CircleDollarSign}
-          note="-4% vs previous period" // mock data
+          note="Completed bookings with a price"
           tone="amber"
         />
 
@@ -107,7 +87,7 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
           label="Spending This Month"
           value={formatAmount(summary.spendingThisMonth)}
           icon={CalendarDays}
-          note="+12% vs last month" // mock data 
+          note="In the selected date range"
           tone="purple"
         />
       </div>
@@ -118,7 +98,7 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
           <div className="text-sm font-bold">Spending Over Time</div>
 
           <p className="text-[10px] text-slate-400">
-            Collected payments in {summary.currency}
+            Completed service costs in {summary.currency}
           </p>
 
           <ResponsiveContainer width="100%" height={240}>
@@ -153,13 +133,14 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
 
               <Tooltip
                 formatter={(value) => [
-                  `${value} ${summary.currency}`,
-                  "Paid",
+                  formatAmount(value),
+                  "Spending",
                 ]}
               />
 
               <Area
                 dataKey="spent"
+                dot={{ r: 3 }}
                 stroke="#0f766e"
                 strokeWidth={2.5}
                 fill="url(#customerSpend)"
@@ -186,7 +167,7 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
               </Pie>
 
               <Tooltip
-                formatter={(value) => `${value} ${summary.currency}`}
+                formatter={formatAmount}
               />
             </PieChart>
           </ResponsiveContainer>
@@ -227,12 +208,13 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
                 axisLine={false}
               />
 
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 10 }} axisLine={false} />
 
               <Tooltip />
 
               <Bar
                 dataKey="bookings"
+                maxBarSize={44}
                 fill="#0f766e"
                 radius={[5, 5, 0, 0]}
               />
@@ -242,6 +224,7 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
 
         <div className="rounded-2xl border border-slate-100 bg-white p-5">
           <div className="text-sm font-bold">Average Service Cost</div>
+          <p className="text-[10px] text-slate-400">Months without priced, completed jobs show 0 DH</p>
 
           <ResponsiveContainer width="100%" height={190}>
             <AreaChart data={spendingOverTime}>
@@ -256,11 +239,12 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
               <YAxis tick={{ fontSize: 10 }} axisLine={false} />
 
               <Tooltip
-                formatter={(value) => `${value} ${summary.currency}`}
+                formatter={formatAmount}
               />
 
               <Area
                 dataKey="average"
+                dot={{ r: 3 }}
                 stroke="#3b82f6"
                 fill="#dbeafe"
                 strokeWidth={2}
@@ -275,17 +259,14 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
         <div className="flex items-center justify-between p-4">
           <div>
             <div className="text-sm font-bold">
-              Transaction & Payment History
+              Booking & Spending History
             </div>
 
             <p className="text-[10px] text-slate-400">
-              Showing {filteredTransactions.length} of {totalTransactions} transactions.
+              Showing {rows.length} of {bookings.length} bookings.
             </p>
           </div>
 
-          <Button>
-            <Filter size={13} /> Filters
-          </Button>
         </div>
 
         <div className="overflow-x-auto">
@@ -297,69 +278,48 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
                 <th>Booking date</th>
                 <th>Payment date</th>
                 <th>Amount</th>
-                <th>Method</th>
                 <th>Status</th>
                 <th />
               </tr>
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-              {filteredTransactions.length > 0 ? (
-                filteredTransactions.map((transaction) => (
-                  <tr key={transaction.id}>
-                    <td className="p-3 font-mono text-[10px]">
-                      {transaction.id}
-                    </td>
+              {rows.length ? rows.map(({ booking, date, completed, amountInCents }) => {
+                const worker = booking.worker;
+                const workerName = worker?.name
+                  || [worker?.firstName, worker?.lastName].filter(Boolean).join(" ")
+                  || "Worker";
+                const bookingDate = formatBookingDate(date, booking.time);
+                const status = booking.status?.toLowerCase().replaceAll("-", " ") || "Unknown";
 
+                return (
+                  <tr key={booking.id}>
+                    <td className="p-3 font-mono text-[10px]">#{booking.id}</td>
                     <td>
-                      <b>{transaction.worker.name}</b>
-
-                      <div className="text-[10px] !text-slate-400">
-                        {transaction.service}
-                      </div>
+                      <b>{workerName}</b>
+                      <div className="text-[10px] !text-slate-400">{booking.service}</div>
                     </td>
-
-                    <td>{formatDate(transaction.bookingDate)}</td>
-
-                    <td>{formatDate(transaction.paymentDate)}</td>
-
-                    <td className="font-bold">
-                      {formatAmount(transaction.amount)}
-                    </td>
-
-                    <td>{transaction.paymentMethod ?? "—"}</td>
-
+                    <td>{bookingDate}</td>
+                    <td>{completed ? bookingDate : "—"}</td>
+                    <td className="font-bold">{amountInCents == null ? "—" : formatAmount(amountInCents / 100)}</td>
                     <td>
-                      <span
-                        className={`rounded-full px-2 py-1 text-[9px] font-bold ${
-                          transaction.paymentStatus === "paid"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
-                      >
-                        {transaction.paymentStatus === "paid"
-                          ? "Paid"
-                          : "Pending"}
+                      <span className={`rounded-full px-2 py-1 text-[9px] font-bold capitalize ${
+                        completed ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+                      }`}>
+                        {status}
                       </span>
                     </td>
-
                     <td>
-                      <button
-                        onClick={() => onOpenBooking(transaction.bookingId)}
-                        className="font-bold !text-teal-700"
-                      >
+                      <button type="button" onClick={() => onOpenBooking(booking)} className="font-bold !text-teal-700">
                         Open
                       </button>
                     </td>
                   </tr>
-                ))
-              ) : (
+                );
+              }) : (
                 <tr>
-                  <td
-                    colSpan={8}
-                    className="p-8 text-center text-slate-400"
-                  >
-                    No transactions found for this date range.
+                  <td colSpan={7} className="p-8 text-center text-slate-400">
+                    No bookings found for this date range.
                   </td>
                 </tr>
               )}
@@ -368,8 +328,8 @@ export default function SpendingPage({ onOpenBooking, spendingData }) {
         </div>
 
         <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-          Paid transactions in this displayed list:{" "}
-          <b>{formatAmount(totalFilteredSpent)}</b>
+          Completed service value in this date range{" "}
+          <b>{formatAmount(summary.totalSpent)}</b>
         </div>
       </div>
     </div>

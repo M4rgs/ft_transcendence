@@ -218,12 +218,6 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                     </div>
                     <div className="ml-auto flex items-center gap-2">
                         <button
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-                            aria-label="Share worker profile"
-                        >
-                            <Share2 size={16} />
-                        </button>
-                        <button
                             onClick={handleFavorite}
                             disabled={favoriteLoading}
                             className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${

@@ -13,6 +13,14 @@ export const customerService = {
     return response.data;
   },
 
+  getProfileSummary: async (signal) => {
+    const response = await apiClient.get(API_ENDPOINTS.CUSTOMER.PROFILE_SUMMARY, { signal });
+    return response.data;
+  },
+
+  saveFirstGpsAddress: (latitude, longitude) =>
+    apiClient.post(API_ENDPOINTS.CUSTOMER.FIRST_GPS_ADDRESS, { latitude, longitude }),
+
   updateProfile: async (data) => {
     const response = await apiClient.put(API_ENDPOINTS.CUSTOMER.PROFILE, data);
     return response.data;
@@ -45,10 +53,6 @@ export const customerService = {
     return response.data;
   },
 
-  getFeedback: async () => {
-    const response = await apiClient.get(API_ENDPOINTS.CUSTOMER.FEEDBACK);
-    return response.data;
-  },
 };
 
 export const CustomerService = customerService;

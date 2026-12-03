@@ -8,13 +8,11 @@ import LocationButton from "./LocationButton";
 
 
 
-export default function Header ({ go, customerProfile }){
+export default function Header ({ go, customerProfile, locationStatus, retryLocation }){
 
     const [ search, setSearch ] = useState("");
     const [ profileOpen, setProfileOpen ] = useState(null);
     const [ LogoutOpen ,setLogoutOpen ] = useState(false);
-    const [cityName, setCityName] = useState(null);
-    const [userLocation, setUserLocation] = useState(null);
     const [ Result, setResult ] = useState("");
     const [ Error , setError ] = useState("");
     const [EditProfileRequested, setEditProfileRequested] = useState(false);
@@ -83,8 +81,8 @@ export default function Header ({ go, customerProfile }){
             <div className="flex min-w-0 flex-1 md:hidden">
                 <LocationButton
                     compact
-                    onUserLocation={setUserLocation}
-                    onCityName={setCityName}
+                    locationStatus={locationStatus}
+                    retryLocation={retryLocation}
                 />
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-2">

@@ -42,7 +42,11 @@ public class BookingMapper {
             booking.getAccepted_at(),
             booking.getCompleted_at(),
             booking.getCancelled_at(),
-            booking.getCancellation_reason()
+            booking.getCancellation_reason(),
+            booking.getReviewRating(),
+            booking.getReviewText(),
+            booking.getReviewedAt(),
+            booking.getReviewTextCustomer()
         );
     }
 

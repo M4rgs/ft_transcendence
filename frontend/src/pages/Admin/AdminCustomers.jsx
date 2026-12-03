@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react';
 import { ChevronDown, Eye, Rows3, Search, UserCog, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getApiErrorMessage } from '../../services/apiError';
+import defaultAvatar from '../../assets/images/default.jpg';
+
+function showDefaultAvatar(event) {
+  const image = event.currentTarget;
+  if (image.getAttribute('src') !== defaultAvatar) image.src = defaultAvatar;
+}
 
 const mapCustomer = (customer) => {
   const personalInfo = customer.personalInfo ?? {};
@@ -28,9 +34,7 @@ const mapCustomer = (customer) => {
 
     status: personalInfo.verified ? 'Verified' : 'Unverified',
 
-    avatar:
-      personalInfo.photo
-      || `https://api.dicebear.com/7.x/avataaars/svg?seed=${customer.userId}`,
+    avatar: personalInfo.photoAdmin || defaultAvatar,
 
     personalInfo,
     addresses,
@@ -305,7 +309,7 @@ const AdminCustomers = () => {
                 <tr key={customer.id} className="text-xs text-slate-600 hover:bg-slate-50/40 transition-colors">
                   <td className="p-4 pl-6">
                     <div className="flex items-center gap-3">
-                      <img src={customer.avatar} className="w-9 h-9 rounded-xl object-cover bg-slate-100" alt="" />
+                      <img src={customer.avatar} onError={showDefaultAvatar} className="w-9 h-9 rounded-xl object-cover bg-slate-100" alt="" />
                       <div>
                         <p className="font-bold text-slate-800">{customer.name}</p>
                         <p className="mt-0.5 text-[10px] text-slate-400">{customer.email}</p>
@@ -406,6 +410,7 @@ const AdminCustomers = () => {
               <div className="flex items-center gap-4">
                 <img
                   src={selectedCustomer.avatar}
+                  onError={showDefaultAvatar}
                   alt={selectedCustomer.name}
                   className="h-14 w-14 rounded-2xl bg-slate-100 object-cover"
                 />

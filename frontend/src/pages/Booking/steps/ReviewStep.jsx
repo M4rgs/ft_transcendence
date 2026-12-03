@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import SectionTitle from "../../../components/common/SectionTitle";
 
-export function ReviewStep({ profile, form, update }) {
+export function ReviewStep({ profile, form, update, location }) {
   return (
     <div className="space-y-6">
       <SectionTitle
@@ -11,7 +11,9 @@ export function ReviewStep({ profile, form, update }) {
       />
 
       <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-xs leading-6 text-slate-700">
-        <p className="font-bold">Job description</p>
+        <p className="font-bold">Service address</p>
+        <p>{location}</p>
+        <p className="mt-2 font-bold">Job description</p>
         <p>{form.description}</p>
         <p className="mt-2">
           <b>Urgency:</b> {form.urgency} · <b>Photos:</b> {form.photos.length}

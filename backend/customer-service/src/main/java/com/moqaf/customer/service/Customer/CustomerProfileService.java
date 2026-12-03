@@ -1,6 +1,8 @@
 package com.moqaf.customer.service.Customer;
 
+import com.moqaf.customer.dto.Response.CustomerAccountSummary;
 import com.moqaf.customer.dto.Response.CustomerProfileResponse;
+import com.moqaf.customer.service.Client.BookingServiceClient;
 
 import com.moqaf.customer.entity.Customer.Customer;
 import com.moqaf.customer.entity.Customer.CustomerAddresses;
@@ -8,6 +10,7 @@ import com.moqaf.customer.entity.Customer.CustomerPreferences;
 import com.moqaf.customer.entity.Customer.CustomerStatus;
 
 import com.moqaf.customer.repository.CustomerRepository;
+import com.moqaf.customer.repository.CustomerFavoriteRepository;
 import com.moqaf.customer.repository.CustomerAddressesRepository;
 import com.moqaf.customer.repository.CustomerPreferencesRepository;
 import com.moqaf.customer.repository.CustomerStatusRepository;
@@ -20,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 
@@ -27,10 +31,42 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomerProfileService {
 
+    private static final int MAX_COMPLETION_POINTS = 90;
+    private static final int REQUIRED_COMPLETE_ADDRESSES = 3;
+
     private final CustomerRepository customerRepository;
     private final CustomerAddressesRepository customerAddressesRepository;
     private final CustomerPreferencesRepository customerPreferencesRepository;
     private final CustomerStatusRepository customerStatusRepository;
+
+    private final BookingServiceClient bookingServiceClient;
+    private final CustomerFavoriteRepository customerFavoriteRepository;
+
+    public CustomerAccountSummary getAccountSummary(Long customerId, String sessionToken) {
+        var bookings = bookingServiceClient.getCustomerBookings(sessionToken);
+        long completed = 0;
+        long cancelled = 0;
+        long reviews = 0;
+        BigDecimal spending = BigDecimal.ZERO;
+
+        for (var booking : bookings) {
+            if ("COMPLETED".equalsIgnoreCase(booking.status())) {
+                completed++;
+                if (booking.price() != null) {
+                    spending = spending.add(BigDecimal.valueOf(booking.price()));
+                }
+            } else if ("CANCELLED".equalsIgnoreCase(booking.status())) {
+                cancelled++;
+            }
+
+            if (booking.reviewRating() != null || (booking.reviewText() != null && !booking.reviewText().isBlank())) {
+                reviews++;
+            }
+        }
+
+        return new CustomerAccountSummary(bookings.size(), completed, cancelled, spending,
+                customerFavoriteRepository.countByCustomer_CustomerId(customerId), reviews, "DH");
+    }
 
     @Transactional
     public CustomerProfileResponse getProfile(Long customerId) {
@@ -140,7 +176,7 @@ public class CustomerProfileService {
         
         int completion = 0;
 
-        // Personal information: 40%
+        // Personal information: 40 points
         if (customer.getFirstName() != null &&
             !customer.getFirstName().isBlank()) {
             completion += 10;
@@ -161,22 +197,25 @@ public class CustomerProfileService {
             completion += 5;
         }
 
-        // Profile photo: 15%
+        // Profile photo: 15 points
         if (customer.getPhoto() != null &&
             !customer.getPhoto().isBlank()) {
             completion += 15;
         }
 
-        // Addresses: 20%
-        if (addresses != null && !addresses.isEmpty()) {
+        // Addresses: 20 points
+        if (addresses != null && addresses.stream()
+                .filter(address -> address.getCity() != null && !address.getCity().isBlank()
+                        && address.getStreet() != null && !address.getStreet().isBlank())
+                .count() >= REQUIRED_COMPLETE_ADDRESSES) {
             completion += 20;
         }
 
-        // Preferences: 15%
+        // Preferences: 15 points
         if (preferences != null) {
             completion += 15;
         }
 
-        return completion;
+        return Math.round(completion * 100f / MAX_COMPLETION_POINTS);
     }
 }

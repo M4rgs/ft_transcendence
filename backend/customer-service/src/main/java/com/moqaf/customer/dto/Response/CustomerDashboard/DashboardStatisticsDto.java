@@ -8,7 +8,8 @@ public record DashboardStatisticsDto(
     long completedBookings,
     double completionRate,
     BigDecimal totalSpent,
-    double spendingChange,
+    BigDecimal spendingDelta,
+    BigDecimal spendingChange,
     long favoriteWorkers,
-    long availableFavoriteWorkers
+    Long availableFavoriteWorkers
 ) {}

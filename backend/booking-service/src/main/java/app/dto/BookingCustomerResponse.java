@@ -24,5 +24,9 @@ public record BookingCustomerResponse(
     LocalDateTime acceptedAt,
     LocalDateTime completedAt,
     LocalDateTime cancelledAt,
-    String cancellationReason
+    String cancellationReason,
+    Double reviewRating,
+    String reviewText,
+    LocalDateTime reviewedAt,
+    String workerFeedback
 ) {}
