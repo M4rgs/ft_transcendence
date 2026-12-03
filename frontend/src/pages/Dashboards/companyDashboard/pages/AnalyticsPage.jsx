@@ -112,17 +112,20 @@ export default function AnalyticsPage() {
   const totalWorkers = professionDistribution.reduce((sum, item) => sum + toNumber(item?.count), 0);
   const dateRangeLabel = selectedPeriod === "Custom" && startDate && endDate ? `${startDate} – ${endDate}` : selectedPeriod;
 
-  if (loading) return <div className="w-full min-w-0 space-y-5">
-    <div><h1 className="text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div>
+  if (loading) return <div className="w-full min-w-0 space-y-5 pb-20">
+    <div><h1 className="text-xl sm:text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />)}</div>
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2"><LoadingSkeleton /><LoadingSkeleton /></div><LoadingSkeleton />
   </div>;
 
-  if (error) return <div className="w-full"><div className="mb-5"><h1 className="text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div><ErrorState message={error} onRetry={() => setRefreshKey(k => k + 1)} /></div>;
+  if (error) return <div className="w-full pb-20"><div className="mb-5"><h1 className="text-xl sm:text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div><ErrorState message={error} onRetry={() => setRefreshKey(k => k + 1)} /></div>;
 
-  return <div className="w-full min-w-0 space-y-5 pb-6">
-    <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-      <div><h1 className="text-2xl font-bold text-slate-900">Analytics</h1><p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p></div>
+  return <div className="w-full min-w-0 space-y-5 pb-20">
+    <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">Analytics</h1>
+        <p className="mt-1 text-sm text-slate-500">Overview of your performance metrics.</p>
+      </div>
       <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">{periods.map(period => <button key={period} type="button" onClick={() => setSelectedPeriod(period)} aria-pressed={selectedPeriod === period} className={`rounded-lg px-3 py-2 text-xs font-medium transition ${selectedPeriod === period ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>{period}</button>)}</div>
     </header>
 
