@@ -79,6 +79,26 @@ public class BookingClient {
         }
     }
 
+    public void updateWorkerReliability(Long workerId, List<String> bookingStatuses) {
+        String url = "http://worker-service:8889/api/worker/profile/internal/reliability?workerId="
+            + workerId;
+
+        try {
+            restTemplate.postForObject(url, bookingStatuses, Void.class);
+
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Worker Service is currently unavailable", e
+            );
+        }
+    }
+
     public WorkerInfo getWorkerInfo(Long workerId) {
         String url = "http://worker-service:8889/api/worker/profile/fullinfos/" + workerId;
 

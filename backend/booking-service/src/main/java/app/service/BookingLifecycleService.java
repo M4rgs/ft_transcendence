@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 @Service
@@ -52,6 +53,7 @@ public class BookingLifecycleService {
         booking.setCancellation_reason("Rejected by worker");
         booking.setCancelled_at(LocalDateTime.now());
         bookingRepository.save(booking);
+        updateWorkerReliability(workerId);
 
         return BookingResult.ok("Booking rejected successfully");
     }
@@ -109,6 +111,7 @@ public class BookingLifecycleService {
         booking.setCancellation_reason(reason);
         booking.setCancelled_at(LocalDateTime.now());
         bookingRepository.save(booking);
+        updateWorkerReliability(booking.getWorkerId());
 
         return BookingResult.ok("Booking cancelled successfully");
     }
@@ -138,7 +141,16 @@ public class BookingLifecycleService {
         booking.setCompleted_at(LocalDateTime.now());
         bookingRepository.save(booking);
         bookingClient.addWorkerEarnings(workerId, booking.getPrice());
+        updateWorkerReliability(workerId);
 
         return BookingResult.ok("Booking completed successfully");
+    }
+
+    private void updateWorkerReliability(Long workerId) {
+        List<String> bookingStatuses = bookingRepository.findByWorkerId(workerId)
+            .stream()
+            .map(Booking::getStatus)
+            .toList();
+        bookingClient.updateWorkerReliability(workerId, bookingStatuses);
     }
 }
