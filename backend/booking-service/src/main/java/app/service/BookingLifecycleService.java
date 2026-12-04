@@ -8,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
-import app.dto.CancelBookingReason;
 
 @Service
 public class BookingLifecycleService {
@@ -83,7 +82,8 @@ public class BookingLifecycleService {
         return BookingResult.ok("Booking accepted successfully");
     }
 
-    public BookingResult<String> cancelByCustomer(String token, Long id, CancelBookingReason rquest) {
+    @Transactional
+    public BookingResult<String> cancelByCustomer(String token, Long id, String reason) {
         if (token == null || !jwtService.isValidateJwt(token))
             return BookingResult.unauthorized("Not authenticated");
 
@@ -102,11 +102,11 @@ public class BookingLifecycleService {
         if (!"NEW-REQUEST".equals(booking.getStatus()) && !"IN-PROGRESS".equals(booking.getStatus()))
             return BookingResult.badRequest("Booking cannot be cancelled");
       
-        if (rquest.reason() == null || ( rquest.reason() != null &&  rquest.reason().length() > 255)) 
+        if (reason == null || ( reason != null &&  reason.length() > 255)) 
             return BookingResult.badRequest("Cancellation reason is invalid or too long");
-        
+
         booking.setStatus("CANCELLED");
-        booking.setCancellation_reason(rquest.reason());
+        booking.setCancellation_reason(reason);
         booking.setCancelled_at(LocalDateTime.now());
         bookingRepository.save(booking);
 
