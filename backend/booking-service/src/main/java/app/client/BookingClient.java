@@ -60,7 +60,7 @@ public class BookingClient {
     }
 
     public void addWorkerEarnings(Long workerId, double amount) {
-        String url = "http://worker-service:8889/api/worker/internal/addEarnings?workerId="
+        String url = "http://worker-service:8889/api/worker/profile/internal/addEarnings?workerId="
             + workerId + "&amount=" + amount;
 
         try {
