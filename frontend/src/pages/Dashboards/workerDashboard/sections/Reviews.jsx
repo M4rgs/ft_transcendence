@@ -1,5 +1,6 @@
 
 import Metric from "../../../../components/common/Metric";
+import defaultAvatar from "../../../../assets/images/default.jpg";
 import { getFormattedJobs } from "../apis/allJobsApi";
 import { workerReply } from "../../../Booking/apis/bookApi";
 import { useState, useEffect } from "react";
@@ -57,6 +58,7 @@ export function ReviewsSection({ profile }) {
     const reviews = completedReviews.map(job => ({
         id: job.id,
         customer: job.customer,
+        customerPhoto: job.customerPhoto,
         rating: Number(job.reviewRating),
         text: job.reviewText || "",
         reviewTextCustomer: job.reviewTextCustomer,
@@ -252,11 +254,12 @@ export function ReviewsSection({ profile }) {
                             key={review.id}
                             className="bg-white border border-slate-100 rounded-2xl p-4 flex flex-col sm:flex-row gap-4"
                         >
-                            <div className="w-10 h-10 shrink-0 rounded-xl bg-slate-100 flex items-center justify-center">
-                                <span className="font-bold text-slate-500">
-                                    {review.customer?.slice(-1) || "?"}
-                                </span>
-                            </div>
+                            <img
+                                src={review.customerPhoto || defaultAvatar}
+                                alt={`${review.customer}'s profile`}
+                                loading="lazy"
+                                className="w-10 h-10 shrink-0 rounded-xl object-cover"
+                            />
 
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
