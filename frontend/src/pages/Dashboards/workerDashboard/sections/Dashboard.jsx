@@ -37,7 +37,7 @@ export function DashboardSection ({profile, dataEarning, jobsData, selectedEarni
 
     const thisMonth = new Date().getMonth();
 
-    const reliability = 46; //from profile
+    const reliability = Number(profile?.reliability ?? 0);
 
     const lastMonth = (thisMonth + 11) % 12;
 
@@ -100,7 +100,7 @@ export function DashboardSection ({profile, dataEarning, jobsData, selectedEarni
                   { label: "Today's Jobs", value: todayJobs, icon: Briefcase, color: 'bg-teal-50 text-teal-700', trend: '+1' },
                   { label: 'Completed', value: jobStats.completed, icon: Check, color: 'bg-green-50 text-green-700', trend: '+3' },
                   { label: 'Rating', value: profile?.rating, icon: Star, color: 'bg-amber-50 text-amber-600', trend: '' },
-                  { label: 'Reliability', value: reliability + '%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '+2%' },
+                  { label: 'Reliability', value: reliability + '%', icon: Shield, color: 'bg-purple-50 text-purple-700', trend: '' },
                 ].map(({ label, value, icon: Icon, color, trend }) => (
                   <div key={label} className="bg-white rounded-2xl border border-slate-100 p-4">
                     <div className={`w-9 h-9 rounded-xl ${color} flex items-center justify-center mb-3`}>

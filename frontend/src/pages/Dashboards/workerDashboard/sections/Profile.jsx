@@ -10,9 +10,6 @@ import {getPortfolio} from "../apis/portfolioApi";
 import {handlePortfolioDelete} from "../apis/portfolioApi";
 
 
-const Reliability = 46;
-
-
 const emailVerified = true;
 const identityVerified = true;
 const professionalVerified = true;
@@ -122,7 +119,7 @@ export function ProfileSection({profile, setProfile, jobsData}) {
 
                     <div className="flex gap-5 mt-3 text-xs">
                         <span>★ {profile.rating} Rating</span>
-                        <span>{Reliability}% Reliability</span>
+                        <span>{profile.reliability ?? 0}% Reliability</span>
                         <span>{jobStats.completed} Jobs</span>
                     </div>
 

@@ -33,6 +33,7 @@ export function meApi () {
                     available: data.avaiable === true,
                     experience: data.experience,
                     completedJobs: data.completedJobs,
+                    reliability: data.reliability,
                     rating: data.rating,
                     minimumRate: data.minimumRate,
                     maximumRate: data.maximumRate,
