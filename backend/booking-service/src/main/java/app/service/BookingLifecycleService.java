@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
-import app.dto.CancelBookingReason;
 
 @Service
 public class BookingLifecycleService {
@@ -53,6 +53,7 @@ public class BookingLifecycleService {
         booking.setCancellation_reason("Rejected by worker");
         booking.setCancelled_at(LocalDateTime.now());
         bookingRepository.save(booking);
+        updateWorkerReliability(workerId);
 
         return BookingResult.ok("Booking rejected successfully");
     }
@@ -83,7 +84,8 @@ public class BookingLifecycleService {
         return BookingResult.ok("Booking accepted successfully");
     }
 
-    public BookingResult<String> cancelByCustomer(String token, Long id, CancelBookingReason rquest) {
+    @Transactional
+    public BookingResult<String> cancelByCustomer(String token, Long id, String reason) {
         if (token == null || !jwtService.isValidateJwt(token))
             return BookingResult.unauthorized("Not authenticated");
 
@@ -102,13 +104,14 @@ public class BookingLifecycleService {
         if (!"NEW-REQUEST".equals(booking.getStatus()) && !"IN-PROGRESS".equals(booking.getStatus()))
             return BookingResult.badRequest("Booking cannot be cancelled");
       
-        if (rquest.reason() == null || ( rquest.reason() != null &&  rquest.reason().length() > 255)) 
+        if (reason == null || ( reason != null &&  reason.length() > 255)) 
             return BookingResult.badRequest("Cancellation reason is invalid or too long");
-        
+
         booking.setStatus("CANCELLED");
-        booking.setCancellation_reason(rquest.reason());
+        booking.setCancellation_reason(reason);
         booking.setCancelled_at(LocalDateTime.now());
         bookingRepository.save(booking);
+        updateWorkerReliability(booking.getWorkerId());
 
         return BookingResult.ok("Booking cancelled successfully");
     }
@@ -138,7 +141,16 @@ public class BookingLifecycleService {
         booking.setCompleted_at(LocalDateTime.now());
         bookingRepository.save(booking);
         bookingClient.addWorkerEarnings(workerId, booking.getPrice());
+        updateWorkerReliability(workerId);
 
         return BookingResult.ok("Booking completed successfully");
+    }
+
+    private void updateWorkerReliability(Long workerId) {
+        List<String> bookingStatuses = bookingRepository.findByWorkerId(workerId)
+            .stream()
+            .map(Booking::getStatus)
+            .toList();
+        bookingClient.updateWorkerReliability(workerId, bookingStatuses);
     }
 }

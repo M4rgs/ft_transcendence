@@ -14,6 +14,40 @@ public class JobsService {
         this.bookingClient = bookingClient;
     }
 
+    public int getReliability(String token) {
+        List<BookingResponse> bookings = bookingClient.getBookingsByWorker(token);
+        if (bookings == null)
+            throw new IllegalStateException("Booking service returned no job list");
+
+        return calculateReliability(bookings.stream()
+            .filter(booking -> booking != null)
+            .map(BookingResponse::status)
+            .toList());
+    }
+
+    public int calculateReliability(List<String> bookingStatuses) {
+        long resolvedJobs = 0;
+        long completedJobs = 0;
+
+        for (String status : bookingStatuses) {
+            if (status == null)
+                continue;
+
+            switch (status) {
+                case "COMPLETED" -> {
+                    resolvedJobs++;
+                    completedJobs++;
+                }
+                case "CANCELLED", "NO-SHOW" -> resolvedJobs++;
+                default -> { }
+            }
+        }
+
+        return resolvedJobs == 0
+            ? 0
+            : (int) Math.round(completedJobs * 100.0 / resolvedJobs);
+    }
+
     public Map<String, Object> getYearlyJobs(Long workerId, String token, int year) {
 
         List<BookingResponse> bookings = bookingClient.getBookingsByWorker(token);

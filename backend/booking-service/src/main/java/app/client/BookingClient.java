@@ -60,11 +60,31 @@ public class BookingClient {
     }
 
     public void addWorkerEarnings(Long workerId, double amount) {
-        String url = "http://worker-service:8889/api/worker/internal/addEarnings?workerId="
+        String url = "http://worker-service:8889/api/worker/profile/internal/addEarnings?workerId="
             + workerId + "&amount=" + amount;
 
         try {
             restTemplate.postForObject(url, null, Void.class);
+
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(
+                e.getStatusCode(), e.getResponseBodyAsString(), e
+            );
+
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Worker Service is currently unavailable", e
+            );
+        }
+    }
+
+    public void updateWorkerReliability(Long workerId, List<String> bookingStatuses) {
+        String url = "http://worker-service:8889/api/worker/profile/internal/reliability?workerId="
+            + workerId;
+
+        try {
+            restTemplate.postForObject(url, bookingStatuses, Void.class);
 
         } catch (RestClientResponseException e) {
             throw new ResponseStatusException(

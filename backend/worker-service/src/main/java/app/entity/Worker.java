@@ -26,6 +26,7 @@ public class Worker {
 
     private int experience;
     private int completedJobs;
+    private Integer reliability;
     private double rating = 0;
     private LocalDate createdAt;
     private String primarySkills;
@@ -161,6 +162,14 @@ public class Worker {
 
     public void setCompletedJobs(int completedJobs) {
         this.completedJobs = completedJobs;
+    }
+
+    public Integer getReliability() {
+        return reliability;
+    }
+
+    public void setReliability(Integer reliability) {
+        this.reliability = reliability;
     }
 
     public double getRating() {
