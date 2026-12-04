@@ -1,11 +1,15 @@
 package app.controller;
 
-import app.dto.AnalyticsResponse;
 import app.service.AnalyticsService;
 import app.service.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 
 @RestController
 @RequestMapping("/api/company/analytics")
@@ -33,16 +37,25 @@ public class AnalyticsController {
 
     @GetMapping
     public ResponseEntity<?> getAnalytics(
-            @CookieValue(value = "SESSION", required = false) String token) {
+            @CookieValue(value = "SESSION", required = false) String token,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate) {
         ResponseEntity<Void> authError = validateCompany(token);
         if (authError != null) return authError;
 
+        if (startDate == null && endDate == null) {
+            endDate = LocalDate.now(ZoneId.of("Africa/Casablanca"));
+            startDate = endDate.minusDays(29);
+        }
+        if (startDate == null || endDate == null || endDate.isBefore(startDate)
+                || ChronoUnit.DAYS.between(startDate, endDate) >= 366) {
+            return ResponseEntity.badRequest().body("Choose a valid date range of up to 366 days.");
+        }
+
         try {
-            AnalyticsResponse response = analyticsService.getAnalytics(getCompanyId(token), token);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Failed to fetch analytics: " + e.getMessage());
+            return ResponseEntity.ok(analyticsService.getAnalytics(getCompanyId(token), token, startDate, endDate));
+        } catch (ResponseStatusException exception) {
+            return ResponseEntity.status(exception.getStatusCode()).body(exception.getReason());
         }
     }
 }

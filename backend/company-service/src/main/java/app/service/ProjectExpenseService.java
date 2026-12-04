@@ -7,6 +7,9 @@ import app.repository.ProjectExpenseRepository;
 import app.repository.ProjectRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,20 +28,13 @@ public class ProjectExpenseService {
         this.projectRepository = projectRepository;
     }
 
+    @Transactional
     public ProjectExpense createExpense(
             Long projectId,
             Long companyId,
             ProjectExpenseRequest request) {
 
-        boolean projectExists =
-                projectRepository.findByIdAndCompanyId(
-                        projectId,
-                        companyId
-                ).isPresent();
-
-        if (!projectExists) {
-            throw new IllegalArgumentException("Project not found");
-        }
+        requireEditableProject(projectId, companyId);
 
         ProjectExpense expense = new ProjectExpense();
 
@@ -76,6 +72,7 @@ public class ProjectExpenseService {
         );
     }
 
+    @Transactional
     public Optional<ProjectExpense> updateExpense(
             Long expenseId,
             Long companyId,
@@ -85,6 +82,7 @@ public class ProjectExpenseService {
                 expenseId,
                 companyId
         ).map(expense -> {
+            requireEditableProject(expense.getProjectId(), companyId);
             expense.setAmount(request.getAmount());
             expense.setDescription(request.getDescription());
             expense.setExpenseDate(request.getExpenseDate());
@@ -93,6 +91,7 @@ public class ProjectExpenseService {
         });
     }
 
+    @Transactional
     public boolean deleteExpense(
             Long expenseId,
             Long companyId) {
@@ -101,6 +100,7 @@ public class ProjectExpenseService {
                 expenseId,
                 companyId
         ).map(expense -> {
+            requireEditableProject(expense.getProjectId(), companyId);
             expenseRepository.delete(expense);
             return true;
         }).orElse(false);
@@ -123,5 +123,12 @@ public class ProjectExpenseService {
 
     public BigDecimal getCompanySpending(Long companyId) {
         return expenseRepository.calculateCompanySpending(companyId);
+    }
+    private void requireEditableProject(Long projectId, Long companyId) {
+        var project = projectRepository.findOwnedProjectForUpdate(projectId, companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found."));
+        if (project.getArchivedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Archived project expenses are read-only.");
+        }
     }
 }

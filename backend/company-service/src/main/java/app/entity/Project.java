@@ -38,6 +38,7 @@ public class Project {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+    private LocalDateTime archivedAt;
 
     public Project() {
     }
@@ -65,6 +66,9 @@ public class Project {
     public Integer getProgress() { return progress; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public LocalDateTime getArchivedAt() { return archivedAt; }
+
+    public void archive() { archivedAt = LocalDateTime.now(); }
 
     public void setCompanyId(Long companyId) { this.companyId = companyId; }
     public void setName(String name) { this.name = name; }

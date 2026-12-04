@@ -17,6 +17,7 @@ public class ProjectResponse {
     private Integer progress;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private LocalDateTime archivedAt;
 
     public ProjectResponse(Project project) {
         this.id = project.getId();
@@ -29,6 +30,7 @@ public class ProjectResponse {
         this.progress = project.getProgress();
         this.createdAt = project.getCreatedAt();
         this.updatedAt = project.getUpdatedAt();
+        this.archivedAt = project.getArchivedAt();
     }
 
     public Long getId() { return id; }
@@ -41,4 +43,5 @@ public class ProjectResponse {
     public Integer getProgress() { return progress; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public LocalDateTime getArchivedAt() { return archivedAt; }
 }

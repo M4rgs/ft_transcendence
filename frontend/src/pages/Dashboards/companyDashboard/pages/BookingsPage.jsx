@@ -1,676 +1,411 @@
+import { useEffect, useRef, useState } from "react";
+import { CalendarDays, Eye, Plus, X } from "lucide-react";
+import BookingCalendar from "../componentsDashboard/BookingCalendar";
 import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
-import { useEffect, useState } from "react";
-import { getCompanyBookings, createCompanyBooking, getPlatformWorkers, getMyProjects } from "../services/companyService";
-import {
-  CalendarDays,
-  Eye,
-  Plus,
-  X,
-} from "lucide-react";
+import { cancelCompanyBooking, getCompanyBookings, getMyProjects } from "../services/companyService";
 
 const filters = ["All", "Active", "Completed", "Cancelled"];
+const columns = ["Booking", "Worker", "Service", "Project", "Date & Time", "Amount", "Status", "Actions"];
+const statuses = {
+  "NEW-REQUEST": "Pending",
+  "IN-PROGRESS": "Accepted",
+  ACCEPTED: "Accepted",
+  PENDING: "Pending",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+  "NO-SHOW": "No show",
+  REJECTED: "Rejected",
+};
+const statusStyles = {
+  Pending: "bg-amber-50 text-amber-800",
+  Accepted: "bg-blue-50 text-blue-700",
+  Completed: "bg-emerald-50 text-emerald-700",
+  Cancelled: "bg-red-50 text-red-700",
+  Rejected: "bg-red-50 text-red-700",
+  "No show": "bg-red-50 text-red-700",
+};
+const secondary = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold !text-slate-700 hover:border-violet-200 hover:bg-violet-50 hover:!text-violet-700";
 
-function getStatusClass(status) {
-  if (status === "Completed") return "bg-green-50 text-green-700";
-  if (status === "Cancelled") return "bg-red-50 text-red-600";
-  if (status === "Accepted") return "bg-blue-50 text-blue-600";
-  return "bg-amber-50 text-amber-700";
+function labelFor(value) {
+  if (!value) return "—";
+  return value.toLowerCase().replace(/[-_]+/g, " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
-function getStatusDot(status) {
-  if (status === "Completed") return "bg-green-500";
-  if (status === "Cancelled") return "bg-red-500";
-  if (status === "Accepted") return "bg-blue-500";
-  return "bg-amber-500";
+function formatSchedule(value) {
+  if (!value) return { date: "—", time: "" };
+
+  // Preserve wall-clock values from the API's LocalDateTime fields.
+  const local = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value);
+  const parsed = new Date(local ? `${value}Z` : value);
+  if (Number.isNaN(parsed.getTime())) return { date: "—", time: "" };
+
+  const timeZone = local ? "UTC" : "Africa/Casablanca";
+  return {
+    date: parsed.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone }),
+    time: parsed.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone }),
+  };
 }
 
-const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500";
+function normalizeBooking(booking, projectsById) {
+  const { worker, workerId, projectId } = booking;
+  const project = projectId == null ? null : projectsById.get(String(projectId));
+  const currency = /^[A-Z]{3}$/.test(booking.currency ?? "") ? booking.currency : "MAD";
+  const amount = booking.price == null || !Number.isFinite(Number(booking.price))
+    ? "—"
+    : Number(booking.price).toLocaleString("en-GB", { style: "currency", currency, currencyDisplay: "code" });
 
-const labelClass = "mb-2 block text-sm font-medium text-slate-700";
+  return {
+    ...booking,
+    reference: `CBK-${booking.id}`,
+    workerName: [worker?.firstName, worker?.lastName].filter(Boolean).join(" ").trim()
+      || worker?.name || (workerId == null ? "Unknown worker" : `Worker #${workerId}`),
+    avatar: worker?.avatar,
+    profession: worker?.profession,
+    projectName: project?.name || (projectId == null ? "—" : `Project #${projectId}`),
+    projectLocation: project?.location,
+    service: booking.service || booking.selectedService || "—",
+    amount,
+    status: statuses[booking.status] || labelFor(booking.status),
+    ...formatSchedule(booking.scheduledAt),
+  };
+}
 
-function BookingModal({ booking, onClose, onSave }) {
-  const [workerName, setWorkerName] = useState(booking?.worker || "");
-  const [service, setService] = useState(booking?.service || "");
-  const [project, setProject] = useState(booking?.project || "");
-  const [projectId, setProjectId] = useState(
-    booking?.raw?.projectId ? String(booking.raw.projectId) : ""
+function WorkerIdentity({ booking }) {
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const initials = booking.workerName.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-violet-100 text-xs font-bold text-violet-800">
+        {booking.avatar && !avatarFailed ? (
+          <img src={booking.avatar} alt="" loading="lazy" onError={() => setAvatarFailed(true)} className="h-full w-full object-cover" />
+        ) : <span aria-hidden="true">{initials}</span>}
+      </span>
+      <div className="min-w-0">
+        <p className="break-words font-semibold text-slate-900">{booking.workerName}</p>
+        {booking.profession && <p className="mt-0.5 break-words text-xs text-slate-500">{booking.profession}</p>}
+      </div>
+    </div>
   );
-  const [workerId, setWorkerId] = useState(
-    booking?.raw?.workerId ? String(booking.raw.workerId) : ""
-  );
-  const [date, setDate] = useState(booking?.raw?.scheduledAt?.slice(0, 10) || "");
-  const [time, setTime] = useState(booking?.time || "09:00");
-  const [amount, setAmount] = useState(booking ? String(booking.amount) : "");
-  const [error, setError] = useState("");
+}
 
-  const [workers, setWorkers] = useState([]);
-  const [projects, setProjects] = useState([]);
+function StatusBadge({ status }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[status] ?? "bg-slate-100 text-slate-700"}`}>
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+      {status}
+    </span>
+  );
+}
+
+function ViewBookingButton({ booking, onView }) {
+  return (
+    <button type="button" onClick={() => onView(booking)} aria-label={`View booking ${booking.reference}`} className={secondary}>
+      <Eye size={15} aria-hidden="true" />
+      View
+    </button>
+  );
+}
+
+function BookingDetails({ booking, onClose, onCancelled }) {
+  const dialogRef = useRef(null);
+  const submitting = useRef(false);
+  const [confirmCancellation, setConfirmCancellation] = useState(false);
+  const [reason, setReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  const canCancel = booking.status === "Pending" || booking.status === "Accepted";
+  const cancelledAt = formatSchedule(booking.cancelledAt);
+  const fields = [
+    ["Booking", booking.reference],
+    ["Service", booking.service],
+    ["Project", booking.projectName],
+    ["Date & Time", [booking.date, booking.time].filter(Boolean).join(" · ")],
+    ["Amount", booking.amount],
+    ["Location", booking.location || booking.projectLocation],
+    ["Urgency", booking.urgency && labelFor(booking.urgency)],
+    ["Address type", booking.addressType && labelFor(booking.addressType)],
+    ["Cancelled at", booking.cancelledAt && [cancelledAt.date, cancelledAt.time].filter(Boolean).join(" · ")],
+    ["Cancellation reason", booking.cancellationReason],
+  ];
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const wPage = await getPlatformWorkers(0, 100);
-        if (!cancelled) {
-          const all = (wPage?.content || []).map((w) => ({
-            id: w.id,
-            name: `${w.firstName ?? ""} ${w.lastName ?? ""}`.trim(),
-            profession: w.profession,
-          }));
-          setWorkers(all);
-        }
-      } catch {}
-      try {
-        const ps = await getMyProjects();
-        if (!cancelled && Array.isArray(ps)) setProjects(ps);
-      } catch {}
-    })();
-    return () => { cancelled = true; };
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
 
-  const selectedWorker = workers.find(
-    (w) => String(w.id) === String(workerId)
-  );
-
-  function handleSubmit(event) {
+  async function handleCancellation(event) {
     event.preventDefault();
-    if (!workerId || !projectId || !service.trim() || !date || !amount) {
-      setError("Please complete all required fields.");
-      return;
+    if (!canCancel || !reason.trim() || submitting.current) return;
+    submitting.current = true;
+    setCancelling(true);
+    setCancelError("");
+    try {
+      await cancelCompanyBooking(booking.id, reason.trim());
+      onCancelled();
+    } catch (cause) {
+      setCancelError(cause.message || "Unable to cancel this booking.");
+    } finally {
+      submitting.current = false;
+      setCancelling(false);
     }
-    if (!Number.isFinite(Number(workerId)) || !Number.isFinite(Number(projectId))) {
-      setError("Please select a valid worker and project.");
-      return;
-    }
-    if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-      setError("Amount must be greater than zero.");
-      return;
-    }
-    const formattedDate = new Date(`${date}T12:00:00`)
-      .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-      .replace(/ /g, " ");
-
-    onSave({
-      ...(booking || {}),
-      id: booking?.id || `CBK-${String(Date.now()).slice(-4)}`,
-      workerId: Number(workerId),
-      projectId: Number(projectId),
-      worker: workerName,
-      profession: selectedWorker?.profession || "Worker",
-      service: service.trim(),
-      project,
-      date: formattedDate,
-      rawDate: date,
-      scheduledAt: `${date}T${time || "09:00"}:00`,
-      time,
-      amount: Number(amount),
-      status: booking?.status || "Pending",
-    });
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
-      onClick={onClose}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="booking-modal-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 id="booking-modal-title" className="text-lg font-bold text-slate-900">
-              {booking ? "Booking Details" : "New Booking"}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {booking ? `Booking ${booking.id}` : "Schedule a worker for a project."}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
-          >
-            <X size={18} />
-          </button>
+    <dialog ref={dialogRef} aria-labelledby="booking-details-title" onCancel={(event) => { event.preventDefault(); if (!submitting.current) onClose(); }} className="fixed inset-0 m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-xl overflow-auto rounded-3xl border-0 bg-white p-0 shadow-2xl backdrop:bg-slate-950/55">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="rounded-xl bg-violet-100 p-2.5 text-violet-700"><CalendarDays size={21} aria-hidden="true" /></span>
+          <h2 id="booking-details-title" className="text-lg font-bold text-slate-900">Booking details</h2>
         </div>
-
-        {booking ? (
-          <div className="mt-5 space-y-3 text-sm">
-            <p><span className="font-medium text-slate-500">Worker:</span> {booking.worker}</p>
-            <p><span className="font-medium text-slate-500">Service:</span> {booking.service}</p>
-            <p><span className="font-medium text-slate-500">Project:</span> {booking.project}</p>
-            <p><span className="font-medium text-slate-500">Date:</span> {booking.date} at {booking.time}</p>
-            <p><span className="font-medium text-slate-500">Amount:</span> {booking.amount} DH</p>
-            <p><span className="font-medium text-slate-500">Status:</span> {booking.status}</p>
-            <div className="flex justify-end border-t border-slate-100 pt-4">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
-              >
-                Close
-              </button>
+        <button type="button" onClick={onClose} disabled={cancelling} aria-label="Close booking details" className={secondary}><X size={18} /></button>
+      </header>
+      <div className="space-y-4 bg-slate-50/70 p-4 text-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+          <WorkerIdentity key={booking.avatar} booking={booking} />
+          <StatusBadge status={booking.status} />
+        </div>
+        <dl className="grid gap-x-4 gap-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+          {fields.filter(([, value]) => value).map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-xs font-medium text-slate-500">{label}</dt>
+              <dd className="mt-1 break-words font-semibold text-slate-900">{value}</dd>
             </div>
-          </div>
-        ) : (
-        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-          <div>
-            <label htmlFor="booking-worker" className={labelClass}>
-              Worker *
-            </label>
-            <select
-              id="booking-worker"
-              value={workerId}
-              onChange={(e) => {
-                const w = workers.find((x) => String(x.id) === String(e.target.value));
-                setWorkerId(e.target.value);
-                setWorkerName(w?.name || "");
-              }}
-              className={inputClass}
-              required
-            >
-              <option value="">Select a worker</option>
-              {workers.map((w) => (
-                <option key={w.id} value={w.id}>{w.name} — {w.profession}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="booking-service" className={labelClass}>
-              Service *
-            </label>
-            <input
-              id="booking-service"
-              value={service}
-              onChange={(e) => setService(e.target.value)}
-              placeholder="e.g. Electrical installation"
-              className={inputClass}
-              required
-            />
-          </div>
-
-          <div>
-            <label htmlFor="booking-project" className={labelClass}>
-              Project *
-            </label>
-            <select
-              id="booking-project"
-              value={projectId}
-              onChange={(e) => {
-                const selectedId = e.target.value;
-                const selectedProject = projects.find(
-                  (item) => String(item.id) === selectedId
-                );
-
-                setProjectId(selectedId);
-                setProject(selectedProject?.name || "");
-              }}
-              className={inputClass}
-              required
-            >
-              <option value="">Select a project</option>
-              {projects.map((item) => (
-                <option key={item.id} value={String(item.id)}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="booking-date" className={labelClass}>
-                Date *
-              </label>
-              <input
-                id="booking-date"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className={inputClass}
+          ))}
+          {booking.description && (
+            <div className="min-w-0 sm:col-span-2">
+              <dt className="text-xs font-medium text-slate-500">Description</dt>
+              <dd className="mt-1 whitespace-pre-wrap break-words text-slate-900">{booking.description}</dd>
+            </div>
+          )}
+        </dl>
+        {canCancel && (
+          confirmCancellation ? (
+            <form onSubmit={handleCancellation} className="space-y-3 rounded-2xl border border-red-200 bg-white p-4">
+              <label htmlFor="booking-cancellation-reason" className="block text-sm font-semibold text-slate-900">Cancellation reason</label>
+              <textarea
+                id="booking-cancellation-reason"
+                value={reason}
+                onChange={(event) => { setReason(event.target.value); setCancelError(""); }}
+                rows={3}
+                maxLength={255}
                 required
+                disabled={cancelling}
+                className="w-full resize-y rounded-xl border border-slate-200 p-3 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-100"
               />
+              {cancelError && <p role="alert" className="text-sm text-red-700">{cancelError}</p>}
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" className={secondary} disabled={cancelling} onClick={() => { setConfirmCancellation(false); setCancelError(""); }}>Keep booking</button>
+                <button type="submit" disabled={cancelling || !reason.trim()} className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-red-800 disabled:opacity-45">
+                  {cancelling ? "Cancelling…" : "Confirm cancellation"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex justify-end">
+              <button type="button" onClick={() => setConfirmCancellation(true)} className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold !text-white hover:bg-red-800">Cancel booking</button>
             </div>
-            <div>
-              <label htmlFor="booking-time" className={labelClass}>
-                Time
-              </label>
-              <input
-                id="booking-time"
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="booking-amount" className={labelClass}>
-              Amount (DH) *
-            </label>
-            <input
-              id="booking-amount"
-              type="number"
-              min="1"
-              step="0.01"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="e.g. 850"
-              className={inputClass}
-              required
-            />
-          </div>
-
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-
-          <div className="flex flex-col sm:flex-row justify-end gap-3 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 w-full sm:w-auto"
-            >
-              Close
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-medium text-white hover:bg-violet-700 w-full sm:w-auto"
-            >
-              <span className="text-white">{booking ? "Save Changes" : "Create Booking"}</span>
-            </button>
-          </div>
-        </form>
+          )
         )}
-      </section>
-    </div>
+      </div>
+    </dialog>
   );
 }
 
 function SummaryCard({ label, value, color }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-white px-4 py-4 text-center shadow-sm">
-      <p className={`text-2xl font-bold ${color}`}>{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{label}</p>
+    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className={`mt-1 text-2xl font-bold tabular-nums ${color}`}>{value}</p>
     </div>
   );
 }
 
 function BookingCard({ booking, onView }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-400">{booking.id}</p>
-          <div className="mt-1 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-xs font-semibold text-violet-700">
-              {booking.worker.split(" ").map((p) => p[0]).join("").slice(0, 2)}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-slate-800">{booking.worker}</p>
-              <p className="text-[10px] text-teal-600">{booking.profession}</p>
-            </div>
+    <article className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold text-violet-800">{booking.reference}</p>
+        <StatusBadge status={booking.status} />
+      </div>
+      <WorkerIdentity key={booking.avatar} booking={booking} />
+      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+        {[
+          ["Service", booking.service],
+          ["Project", booking.projectName],
+          ["Date & Time", [booking.date, booking.time].filter(Boolean).join(" · ")],
+          ["Amount", booking.amount],
+        ].map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-xs text-slate-500">{label}</dt>
+            <dd className="mt-0.5 break-words font-medium text-slate-900">{value}</dd>
           </div>
-        </div>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${getStatusClass(booking.status)}`}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${getStatusDot(booking.status)}`} />
-          {booking.status}
-        </span>
-      </div>
+        ))}
+      </dl>
+      <div className="mt-3 flex justify-end"><ViewBookingButton booking={booking} onView={onView} /></div>
+    </article>
+  );
+}
 
-      <div className="mt-3 space-y-2 text-xs">
-        <div className="flex justify-between">
-          <span className="text-slate-400">Service</span>
-          <span className="max-w-[60%] truncate text-right text-slate-600">{booking.service}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-slate-400">Project</span>
-          <span className="text-slate-600">{booking.project}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-slate-400">Date & Time</span>
-          <span className="text-slate-600">{booking.date} · {booking.time}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-slate-400">Amount</span>
-          <span className="font-semibold text-slate-700">{booking.amount.toLocaleString("en-US")} DH</span>
-        </div>
-      </div>
-
-      <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
-        <button
-          type="button"
-          onClick={() => onView(booking)}
-          aria-label={`View booking ${booking.id}`}
-          title="View booking details"
-          className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-violet-200 hover:text-violet-600"
-        >
-          <Eye size={14} />
-        </button>
-      </div>
+function BookingTable({ bookings, onView }) {
+  return (
+    <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white lg:block">
+      <table className="w-full min-w-[850px] text-left text-sm">
+        <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
+          <tr>
+            {columns.map((heading) => <th key={heading} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{heading}</th>)}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {bookings.map((booking) => (
+            <tr key={booking.id} className="align-middle transition-colors hover:bg-slate-50/80">
+              <th scope="row" className="whitespace-nowrap px-4 py-4 font-semibold text-violet-800">{booking.reference}</th>
+              <td className="min-w-40 px-4 py-4"><WorkerIdentity key={booking.avatar} booking={booking} /></td>
+              <td className="min-w-28 max-w-56 break-words px-4 py-4 text-slate-700">{booking.service}</td>
+              <td className="min-w-32 max-w-56 break-words px-4 py-4">
+                <p className="font-medium text-slate-900">{booking.projectName}</p>
+                {booking.projectLocation && <p className="mt-0.5 text-xs text-slate-500">{booking.projectLocation}</p>}
+              </td>
+              <td className="whitespace-nowrap px-4 py-4">
+                <p className="font-medium text-slate-900">{booking.date}</p>
+                {booking.time && <p className="mt-0.5 text-xs tabular-nums text-slate-500">{booking.time}</p>}
+              </td>
+              <td className="whitespace-nowrap px-4 py-4 font-semibold tabular-nums text-slate-900">{booking.amount}</td>
+              <td className="px-4 py-4"><StatusBadge status={booking.status} /></td>
+              <td className="px-4 py-4"><ViewBookingButton booking={booking} onView={onView} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-export default function BookingsPage() {
+export default function BookingsPage({ bookingCreated = false }) {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [projectNamesUnavailable, setProjectNamesUnavailable] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All");
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [showNewBooking, setShowNewBooking] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(bookingCreated ? "Booking created successfully." : "");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoading(true);
-        setLoadError("");
-        const data = await getCompanyBookings();
-        if (!cancelled) {
-          const mapped = (Array.isArray(data) ? data : []).map((b) => {
-            const scheduled = b.scheduledAt ? new Date(b.scheduledAt) : null;
-            const dateStr = scheduled
-              ? scheduled.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, " ")
-              : "";
-            const timeStr = scheduled
-              ? scheduled.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-              : "";
-            // Status mapping per Taha: NEW-REQUEST -> PENDING, IN-PROGRESS -> APPROVED
-            const uiStatus =
-              b.status === "NEW-REQUEST"
-                ? "Pending"
-                : b.status === "IN-PROGRESS"
-                ? "Accepted"
-                : b.status === "COMPLETED"
-                ? "Completed"
-                : b.status === "CANCELLED"
-                ? "Cancelled"
-                : b.status;
-            return {
-              id: b.id ? `CBK-${b.id}` : "CBK-0000",
-              worker: b.worker?.name || (b.workerId ? `Worker #${b.workerId}` : "Unknown"),
-              profession: b.worker?.profession || "",
-              service: b.service || "",
-              project: b.projectId ? `Project #${b.projectId}` : "",
-              date: dateStr,
-              time: timeStr,
-              amount: Number(b.price) || 0,
-              status: uiStatus,
-              raw: b,
-            };
-          });
-          setBookings(mapped);
-        }
-      } catch (err) {
-        if (!cancelled) setLoadError(err.message || "Failed to load bookings.");
-      } finally {
-        if (!cancelled) setLoading(false);
+    let active = true;
+    Promise.allSettled([getCompanyBookings(), getMyProjects()]).then(([bookingResult, projectResult]) => {
+      if (!active) return;
+      setLoading(false);
+      if (bookingResult.status === "rejected" || !Array.isArray(bookingResult.value)) {
+        setLoadError(bookingResult.reason?.message || "Failed to load bookings.");
+        return;
       }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
-  const activeCount = bookings.filter(
-    (b) => b.status === "Pending" || b.status === "Accepted" || b.status === "In Progress"
-  ).length;
+      const projects = Array.isArray(projectResult.value) ? projectResult.value : [];
+      const projectsById = new Map(projects.map((project) => [String(project.id), project]));
+      setBookings(bookingResult.value.map((booking) => normalizeBooking(booking, projectsById)));
+      setProjectNamesUnavailable(!Array.isArray(projectResult.value) && bookingResult.value.some((booking) => booking.projectId != null));
+    });
+    return () => { active = false; };
+  }, [refreshKey]);
 
-  const completedCount = bookings.filter((b) => b.status === "Completed").length;
-  const cancelledCount = bookings.filter((b) => b.status === "Cancelled").length;
+  function reloadBookings() {
+    setLoadError("");
+    setProjectNamesUnavailable(false);
+    setLoading(true);
+    setRefreshKey((previous) => previous + 1);
+  }
 
+  const isActive = (booking) => booking.status === "Pending" || booking.status === "Accepted";
   const filteredBookings = bookings.filter((booking) => {
-    if (activeFilter === "Active") {
-      return ["Pending", "Accepted", "In Progress"].includes(booking.status);
-    }
+    if (activeFilter === "Active") return isActive(booking);
     return activeFilter === "All" || booking.status === activeFilter;
   });
-
-  async function handleSaveBooking(booking) {
-    const isNew = !bookings.some((item) => item.id === booking.id);
-    if (isNew) {
-      try {
-        // IDs are selected from the API-backed dropdowns in BookingModal.
-        const payload = {
-          workerId: Number(booking.workerId),
-          projectId: Number(booking.projectId),
-          service: booking.service,
-          selectedService: booking.service,
-          urgency: "NORMAL",
-          description: booking.service,
-          addressType: "SITE",
-          price: Number(booking.amount) || 0,
-          location: "",
-          scheduledAt: booking.scheduledAt || null,
-          photoIds: [],
-        };
-        if (
-          !Number.isFinite(payload.workerId) ||
-          !Number.isFinite(payload.projectId) ||
-          !payload.scheduledAt
-        ) {
-          throw new Error("Please select a valid worker, project, date, and time.");
-        }
-
-        await createCompanyBooking(payload);
-        // reload real data
-        const data = await getCompanyBookings();
-        const mapped = (Array.isArray(data) ? data : []).map((b) => {
-          const scheduled = b.scheduledAt ? new Date(b.scheduledAt) : null;
-          const dateStr = scheduled
-            ? scheduled.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, " ")
-            : "";
-          const timeStr = scheduled
-            ? scheduled.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-            : "";
-          const uiStatus =
-            b.status === "NEW-REQUEST" ? "Pending"
-            : b.status === "IN-PROGRESS" ? "Accepted"
-            : b.status === "COMPLETED" ? "Completed"
-            : b.status === "CANCELLED" ? "Cancelled"
-            : b.status;
-          return {
-            id: b.id ? `CBK-${b.id}` : "CBK-0000",
-            worker: b.worker?.name || (b.workerId ? `Worker #${b.workerId}` : "Unknown"),
-            profession: b.worker?.profession || "",
-            service: b.service || "",
-            project: b.projectId ? `Project #${b.projectId}` : "",
-            date: dateStr,
-            time: timeStr,
-            amount: Number(b.price) || 0,
-            status: uiStatus,
-            raw: b,
-          };
-        });
-        setBookings(mapped);
-        setMessage(`Booking created successfully.`);
-      } catch (err) {
-        setMessage(err.message || "Failed to create booking.");
-      }
-    } else {
-      setMessage(`Editing is not supported yet.`);
-    }
-    setShowNewBooking(false);
-    setSelectedBooking(null);
-  }
 
   return (
     <div className="min-h-full bg-slate-50 pb-20">
       <CompanyPageHeader title="Bookings" subtitle="Track worker bookings across your projects." icon={CalendarDays} className="mb-6" />
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <SummaryCard label="Total Bookings" value={bookings.length} color="text-slate-900" />
-        <SummaryCard label="Active" value={activeCount} color="text-orange-500" />
-        <SummaryCard label="Completed" value={completedCount} color="text-green-600" />
-        <SummaryCard label="Cancelled" value={cancelledCount} color="text-red-500" />
+        <SummaryCard label="Total bookings" value={bookings.length} color="text-slate-900" />
+        <SummaryCard label="Active" value={bookings.filter(isActive).length} color="text-violet-700" />
+        <SummaryCard label="Completed" value={bookings.filter((booking) => booking.status === "Completed").length} color="text-emerald-700" />
+        <SummaryCard label="Cancelled" value={bookings.filter((booking) => booking.status === "Cancelled").length} color="text-red-700" />
       </div>
 
       {message && (
-        <div
-          role="status"
-          className={`mb-4 flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${
-            message.toLowerCase().includes("success")
-              ? "border-green-200 bg-green-50 text-green-700"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
+        <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm text-violet-800">
           <span>{message}</span>
           <button type="button" onClick={() => setMessage("")} className="font-semibold">Dismiss</button>
         </div>
       )}
 
-      {/* Filter bar + New Booking button */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
           {filters.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              onClick={() => setActiveFilter(filter)}
-              className={`rounded-md px-3 py-2 text-xs font-medium transition ${
-                activeFilter === filter
-                  ? "bg-white text-violet-700 shadow-sm"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
+            <button key={filter} type="button" aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)} className="rounded-lg px-3 py-2 text-sm font-medium !text-slate-600 hover:bg-white/60 aria-pressed:bg-white aria-pressed:!text-violet-800 aria-pressed:shadow-sm">
               {filter}
             </button>
           ))}
         </div>
-
-        <button
-          type="button"
-          onClick={() => { setMessage(""); setShowNewBooking(true); }}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 w-full sm:w-auto"
-        >
-          <Plus size={15} color="#fff" />
-          <span className="text-[#fff]">New Booking</span>
+        <button type="button" onClick={() => { setMessage(""); setShowNewBooking(true); }} className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold !text-white hover:bg-violet-800">
+          <Plus size={16} aria-hidden="true" /> New Booking
         </button>
       </div>
 
-      {loading && (
-        <div className="rounded-xl border border-slate-100 bg-white px-4 py-10 text-center text-sm text-slate-500">
-          Loading bookings...
-        </div>
-      )}
-
+      {loading && <p role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Loading bookings…</p>}
       {loadError && (
-        <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {loadError}
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {loadError}<button type="button" className={secondary} onClick={reloadBookings}>Retry</button>
         </div>
       )}
-
-      {/* Desktop table (hidden on mobile) */}
       {!loading && !loadError && (
-      <section className="hidden overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm lg:block">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-left">
-            <thead className="bg-slate-50">
-              <tr className="text-[11px] font-medium text-slate-500">
-                {["Booking", "Worker", "Service", "Project", "Date & Time", "Amount", "Status", "Actions"].map((h) => (
-                  <th key={h} className="px-4 py-3 font-medium">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredBookings.map((booking) => (
-                <tr key={booking.id} className="text-xs transition hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-400">{booking.id}</td>
-                  <td className="px-4 py-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-xs font-semibold text-violet-700">
-                        {booking.worker.split(" ").map((p) => p[0]).join("").slice(0, 2)}
-                      </div>
-                      <div>
-                        <p className="whitespace-nowrap font-semibold text-slate-800">{booking.worker}</p>
-                        <p className="mt-1 text-[10px] text-teal-600">{booking.profession}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="max-w-48 px-4 py-4 text-slate-600">{booking.service}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-slate-500">{booking.project}</td>
-                  <td className="whitespace-nowrap px-4 py-4">
-                    <p className="font-medium text-slate-700">{booking.date}</p>
-                    <p className="mt-1 text-[10px] text-slate-400">{booking.time}</p>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-4 font-semibold text-slate-700">
-                    {booking.amount.toLocaleString("en-US")} DH
-                  </td>
-                  <td className="px-4 py-4">
-                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${getStatusClass(booking.status)}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${getStatusDot(booking.status)}`} />
-                      {booking.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedBooking(booking)}
-                      aria-label={`View booking ${booking.id}`}
-                      title="View booking details"
-                      className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:border-violet-200 hover:text-violet-600"
-                    >
-                      <Eye size={14} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {filteredBookings.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center">
-                    <CalendarDays size={28} className="mx-auto text-slate-300" />
-                    <p className="mt-3 text-sm font-semibold text-slate-700">No bookings found</p>
-                    <p className="mt-1 text-xs text-slate-500">Choose another status or create a new booking.</p>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-          Showing {filteredBookings.length} of {bookings.length} bookings
-        </div>
-      </section>
-
+        <>
+          {projectNamesUnavailable && (
+            <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+              Project names are unavailable. Showing project IDs.
+              <button type="button" className={secondary} onClick={reloadBookings}>Retry</button>
+            </div>
+          )}
+          {filteredBookings.length ? (
+            <>
+              <BookingTable bookings={filteredBookings} onView={setSelectedBooking} />
+              <div className="space-y-3 lg:hidden">
+                {filteredBookings.map((booking) => <BookingCard key={booking.id} booking={booking} onView={setSelectedBooking} />)}
+              </div>
+              <p className="mt-3 px-1 text-xs text-slate-500">Showing {filteredBookings.length} of {bookings.length} bookings</p>
+            </>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center">
+              <CalendarDays size={26} className="mx-auto text-slate-400" aria-hidden="true" />
+              <p className="mt-3 text-sm font-semibold text-slate-700">No bookings found</p>
+              <p className="mt-1 text-xs text-slate-500">Choose another status or create a new booking.</p>
+            </div>
+          )}
+        </>
       )}
 
-      {/* Mobile card layout (hidden on desktop) */}
-      {!loading && !loadError && (
-      <div className="space-y-3 lg:hidden">
-        {filteredBookings.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
-            <CalendarDays size={28} className="mx-auto text-slate-300" />
-            <p className="mt-3 text-sm font-semibold text-slate-700">No bookings found</p>
-            <p className="mt-1 text-xs text-slate-500">Choose another status or create a new booking.</p>
-          </div>
-        ) : (
-          filteredBookings.map((booking) => (
-            <BookingCard key={booking.id} booking={booking} onView={setSelectedBooking} />
-          ))
-        )}
-        {filteredBookings.length > 0 && (
-          <div className="text-center text-xs text-slate-500">
-            Showing {filteredBookings.length} of {bookings.length} bookings
-          </div>
-        )}
-      </div>
-
-      )}
-
-      {(showNewBooking || selectedBooking) && (
-        <BookingModal
-          key={selectedBooking?.id || "new-booking"}
+      {selectedBooking && (
+        <BookingDetails
           booking={selectedBooking}
-          onClose={() => { setShowNewBooking(false); setSelectedBooking(null); }}
-          onSave={handleSaveBooking}
+          onClose={() => setSelectedBooking(null)}
+          onCancelled={() => {
+            setSelectedBooking(null);
+            setMessage("Booking cancelled successfully.");
+            reloadBookings();
+          }}
+        />
+      )}
+      {showNewBooking && (
+        <BookingCalendar
+          onClose={() => setShowNewBooking(false)}
+          onCreated={() => {
+            setShowNewBooking(false);
+            setMessage("Booking created successfully.");
+            reloadBookings();
+          }}
         />
       )}
     </div>

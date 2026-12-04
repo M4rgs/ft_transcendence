@@ -4,6 +4,7 @@ import app.entity.Booking;
 import app.client.BookingClient;
 import app.repository.BookingRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -117,6 +118,37 @@ public class BookingLifecycleService {
     }
 
     @Transactional
+    public BookingResult<String> cancelByCompany(String token, Long id, String reason) {
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+
+        if (!"company".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only companies can cancel company bookings");
+
+        Long companyId = Long.parseLong(jwtService.getUserId(token));
+        Booking booking = bookingRepository.findByIdForUpdate(id).orElse(null);
+        if (booking == null || !companyId.equals(booking.getCompanyId()))
+            return BookingResult.notFound("Booking not found");
+
+        if ("CANCELLED".equals(booking.getStatus()) && booking.wasCancelledByCompany())
+            return BookingResult.ok("Booking cancelled successfully");
+
+        if (!"NEW-REQUEST".equals(booking.getStatus()) && !"IN-PROGRESS".equals(booking.getStatus()))
+            return BookingResult.of(HttpStatus.CONFLICT, "Only pending or accepted bookings can be cancelled.");
+
+        if (reason == null || (reason != null && reason.length() > 255))
+            return BookingResult.badRequest("Enter a cancellation reason of up to 255 characters.");
+
+        booking.setStatus("CANCELLED");
+        booking.setCancellation_reason(reason);
+        booking.setCancelled_at(LocalDateTime.now());
+        booking.markCancelledByCompany();
+        bookingRepository.save(booking);
+
+        return BookingResult.ok("Booking cancelled successfully");
+    }
+
+    @Transactional
     public BookingResult<String> complete(String token, Long id) {
 
         if (token == null || !jwtService.isValidateJwt(token))
@@ -149,6 +181,7 @@ public class BookingLifecycleService {
     private void updateWorkerReliability(Long workerId) {
         List<String> bookingStatuses = bookingRepository.findByWorkerId(workerId)
             .stream()
+            .filter(booking -> !booking.wasCancelledByCompany())
             .map(Booking::getStatus)
             .toList();
         bookingClient.updateWorkerReliability(workerId, bookingStatuses);

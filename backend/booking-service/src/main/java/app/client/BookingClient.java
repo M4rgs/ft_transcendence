@@ -1,6 +1,8 @@
 
 package app.client;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.RestClientResponseException;
@@ -10,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import app.dto.WorkerInfo;
 import app.dto.CustomerInfo;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.core.ParameterizedTypeReference;
@@ -19,6 +22,31 @@ import org.springframework.http.*;
 public class BookingClient {
 
     private final RestTemplate restTemplate = new RestTemplate();
+
+    @Value("${company.service.url:http://company-service:8892}")
+    private String companyServiceUrl;
+
+    public CompanyProject getCompanyProject(Long projectId, String token) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.COOKIE, "SESSION=" + token);
+        try {
+            return restTemplate.exchange(
+                companyServiceUrl + "/api/company/projects/{id}",
+                HttpMethod.GET,
+                new HttpEntity<>(headers),
+                CompanyProject.class,
+                projectId
+            ).getBody();
+        } catch (RestClientResponseException exception) {
+            if (exception.getStatusCode() == HttpStatus.NOT_FOUND) return null;
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Project verification is temporarily unavailable.", exception);
+        } catch (ResourceAccessException exception) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Project verification is temporarily unavailable.", exception);
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record CompanyProject(String status, LocalDateTime archivedAt) {}
 
     public Boolean checkWorkerExists(Long workerId) {
         String url = "http://worker-service:8889/api/worker/check/exists?workerId=" + workerId;

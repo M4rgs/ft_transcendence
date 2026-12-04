@@ -1,11 +1,13 @@
 import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
+import ProjectFormDialog from "../componentsDashboard/ProjectFormDialog";
 import { useEffect, useState } from "react";
 import {
+  Archive,
   ArrowLeft,
   Pencil,
+  Plus,
   Trash2,
   Save,
-  X,
   MapPin,
   CalendarDays,
   Wallet,
@@ -19,9 +21,9 @@ import {
   MAX_PROJECT_DESCRIPTION_LENGTH,
   MAX_PROJECT_BUDGET,
   MAX_PROJECT_BUDGET_MESSAGE,
-  deleteProject,
-  getProjectWorkers,
-  removeWorkerFromProject,
+  archiveProject,
+  canBookProject,
+  getBookedWorkersByProject,
   getProjectExpenses,
   getProjectExpenseTotal,
   createProjectExpense,
@@ -31,16 +33,25 @@ import {
 
 const backButtonClass = "inline-flex w-fit items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600";
 
+const projectInputClass =
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100 disabled:bg-slate-50";
+const projectLabelClass = "mb-1.5 block text-sm font-semibold text-slate-700";
+
+const deleteButtonClass =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-3 py-2 text-sm font-semibold !text-white hover:bg-red-800 disabled:opacity-45";
+
 const statusLabels = {
   PLANNING: "Planning",
   IN_PROGRESS: "In Progress",
   COMPLETED: "Completed",
+  ARCHIVED: "Archived",
 };
 
 const statusStyles = {
   PLANNING: "bg-slate-100 text-slate-700",
   IN_PROGRESS: "bg-blue-100 text-blue-700",
   COMPLETED: "bg-green-100 text-green-700",
+  ARCHIVED: "bg-slate-100 text-slate-700",
 };
 
 const formatDate = (value) => {
@@ -74,27 +85,28 @@ const getStatusFromProgress = (progress) => {
   return "IN_PROGRESS";
 };
 
-export default function ProjectDetailsPage({ projectId, onBack }) {
+export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers }) {
   const [project, setProject] = useState(null);
   const [formData, setFormData] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+  const [showArchivedExpenses, setShowArchivedExpenses] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [assignedWorkers, setAssignedWorkers] = useState([]);
-  const [workersLoading, setWorkersLoading] = useState(false);
+  const [bookedWorkers, setBookedWorkers] = useState([]);
+  const [workersLoading, setWorkersLoading] = useState(true);
   const [workersError, setWorkersError] = useState("");
-  const [removingWorkerId, setRemovingWorkerId] = useState(null);
 
   const [expenses, setExpenses] = useState([]);
   const [expenseTotal, setExpenseTotal] = useState(0);
   const [expensesLoading, setExpensesLoading] = useState(false);
   const [expenseError, setExpenseError] = useState("");
+  const [expenseMessage, setExpenseMessage] = useState("");
   const [expenseSaving, setExpenseSaving] = useState(false);
   const [editingExpenseId, setEditingExpenseId] = useState(null);
   const [expenseForm, setExpenseForm] = useState({
@@ -134,53 +146,18 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
     fetchProject();
   }, [projectId]);
 
-  // -----------------------------------------
-  // Load assigned workers
-  // -----------------------------------------
-
-  const fetchAssignedWorkers = async () => {
-    try {
-      setWorkersLoading(true);
-      setWorkersError("");
-
-      const assignments = await getProjectWorkers(projectId);
-
-      setAssignedWorkers(assignments);
-    } catch (err) {
-      setWorkersError(err.message || "Failed to load assigned workers.");
-    } finally {
-      setWorkersLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchAssignedWorkers();
+    let active = true;
+    getBookedWorkersByProject()
+      .then((workersByProject) => {
+        if (active) setBookedWorkers([...workersByProject.get(String(projectId))?.values() ?? []]);
+      })
+      .catch((cause) => {
+        if (active) setWorkersError(cause.message || "Failed to load booked workers.");
+      })
+      .finally(() => { if (active) setWorkersLoading(false); });
+    return () => { active = false; };
   }, [projectId]);
-
-  // -----------------------------------------
-  // Remove assigned worker
-  // -----------------------------------------
-
-  const handleRemoveWorker = async (workerId) => {
-    if (!window.confirm("Remove this worker from the project?")) {
-      return;
-    }
-
-    try {
-      setRemovingWorkerId(workerId);
-      setWorkersError("");
-
-      await removeWorkerFromProject(projectId, workerId);
-
-      setAssignedWorkers((current) =>
-        current.filter((worker) => worker.workerId !== workerId)
-      );
-    } catch (err) {
-      setWorkersError(err.message || "Unable to remove worker.");
-    } finally {
-      setRemovingWorkerId(null);
-    }
-  };
 
   // -----------------------------------------
   // Edit project
@@ -217,15 +194,15 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
     setExpenseForm({ description: "", amount: "", expenseDate: new Date().toISOString().slice(0, 10) });
   };
 
-  const handleExpenseSubmit = async (event) => {
-  event?.preventDefault();
+  const handleExpenseSubmit = async () => {
+    if (expenseSaving) return;
 
-  try {
-    setExpenseSaving(true);
-    setExpenseError("");
-    setSuccess("");
+    try {
+      setExpenseSaving(true);
+      setExpenseError("");
+      setExpenseMessage("");
 
-    const payload = {
+      const payload = {
         description: expenseForm.description.trim(),
         amount: Number(expenseForm.amount),
         expenseDate: expenseForm.expenseDate,
@@ -254,7 +231,7 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
       resetExpenseForm();
       await fetchExpenses();
 
-      setSuccess(
+      setExpenseMessage(
         wasEditing
           ? "Expense updated successfully."
           : "Expense added successfully."
@@ -267,6 +244,8 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
   };
 
   const handleEditExpense = (expense) => {
+    setExpenseError("");
+    setExpenseMessage("");
     setEditingExpenseId(expense.id);
     setExpenseForm({
       description: expense.description || "",
@@ -279,10 +258,11 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
     if (!window.confirm("Delete this expense?")) return;
     try {
       setExpenseError("");
+      setExpenseMessage("");
       await deleteProjectExpense(expenseId);
       if (editingExpenseId === expenseId) resetExpenseForm();
       await fetchExpenses();
-      setSuccess("Expense deleted successfully.");
+      setExpenseMessage("Expense deleted successfully.");
     } catch (err) {
       setExpenseError(err.message || "Unable to delete expense.");
     }
@@ -303,10 +283,12 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
     });
 
     setIsEditing(true);
+    setExpenseMessage("");
     fetchExpenses();
   };
 
   const handleCancelEdit = () => {
+    if (saving) return;
     setIsEditing(false);
     setError("");
 
@@ -323,6 +305,7 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
 
   const handleSave = async (event) => {
     event.preventDefault();
+    if (saving) return;
 
     try {
       setSaving(true);
@@ -392,26 +375,27 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
   };
 
   // -----------------------------------------
-  // Delete project
+  // Archive project
   // -----------------------------------------
 
-  const handleDelete = async () => {
+  const handleArchive = async () => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this project? This action cannot be undone."
+      "Archive this project? Expenses and booking history will be kept. Existing bookings can still be completed or cancelled."
     );
 
     if (!confirmed) return;
 
     try {
-      setDeleting(true);
+      setArchiving(true);
       setError("");
 
-      await deleteProject(projectId);
-
-      onBack();
+      await archiveProject(projectId);
+      setProject((current) => ({ ...current, archivedAt: new Date().toISOString() }));
+      setSuccess("Project archived. Existing bookings are still available in Bookings.");
     } catch (err) {
-      setError(err.message || "Failed to delete project.");
-      setDeleting(false);
+      setError(err.message || "Failed to archive project.");
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -448,7 +432,8 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
 
   if (!project || !formData) return null;
 
-  const status = project.status ?? "PLANNING";
+  const archived = Boolean(project.archivedAt);
+  const status = archived ? "ARCHIVED" : project.status ?? "PLANNING";
   const progress = Number(project.progress) || 0;
 
   // -----------------------------------------
@@ -465,32 +450,32 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
         </button>
 
         <CompanyPageHeader title="Project Details" subtitle="View and manage your project information." icon={FolderKanban}>
-          {!isEditing && (
+          {canBookProject(project) && (
+            <button
+              type="button"
+              onClick={onBookWorkers}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-semibold !text-violet-800 hover:bg-violet-100"
+            >
+              <CalendarDays size={15} aria-hidden="true" />
+              Book Workers
+            </button>
+          )}
+          {!archived && (
             <>
-              <button
-                type="button"
-                onClick={handleEdit}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
-              >
+              <button type="button" onClick={handleEdit} disabled={archiving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold !text-white hover:bg-violet-700 disabled:opacity-45">
                 <Pencil size={15} aria-hidden="true" />
                 Edit Project
               </button>
-
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={deleting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                {deleting ? "Deleting..." : "Delete"}
+              <button type="button" onClick={handleArchive} disabled={archiving} className={`${deleteButtonClass} px-4 py-2.5`}>
+                <Archive size={15} aria-hidden="true" />
+                {archiving ? "Archiving…" : "Archive Project"}
               </button>
             </>
           )}
         </CompanyPageHeader>
       </div>
 
-      {error && (
+      {error && !isEditing && (
         <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
           {error}
         </div>
@@ -502,76 +487,76 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
         </div>
       )}
 
-      {isEditing ? (
-        /* Edit Form */
-        <form
+      {isEditing && (
+        <ProjectFormDialog
+          title="Edit Project"
+          subtitle={project.name}
+          error={error}
+          saving={saving}
+          onClose={handleCancelEdit}
           onSubmit={handleSave}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          submitLabel="Save Changes"
+          pendingLabel="Saving…"
+          submitIcon={Save}
         >
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-slate-900">
-              Edit Project
-            </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Update the information below.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Project Name *
+              <label htmlFor="project-edit-name" className={projectLabelClass}>
+                Project name *
               </label>
 
               <input
+                id="project-edit-name"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
                 required
                 maxLength={100}
-                className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
+                className={projectInputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
+              <label htmlFor="project-edit-location" className={projectLabelClass}>
                 Location
               </label>
 
               <input
+                id="project-edit-location"
                 name="location"
                 value={formData.location}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
+                className={projectInputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
+              <label htmlFor="project-edit-category" className={projectLabelClass}>
                 Category *
               </label>
 
               <input
+                id="project-edit-category"
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
+                className={projectInputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
+              <label htmlFor="project-edit-status" className={projectLabelClass}>
                 Status *
               </label>
 
               <select
+                id="project-edit-status"
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 outline-none focus:border-violet-500"
+                className={projectInputClass}
               >
                 <option value="PLANNING">Planning</option>
                 <option value="IN_PROGRESS">In Progress</option>
@@ -580,28 +565,31 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
+              <label htmlFor="project-edit-budget" className={projectLabelClass}>
                 Budget (MAD) *
               </label>
 
               <input
+                id="project-edit-budget"
                 name="budget"
                 type="number"
                 min="0"
+                max={MAX_PROJECT_BUDGET}
                 step="0.01"
                 value={formData.budget}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
+                className={projectInputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700">
-                Progress (%)
+              <label htmlFor="project-edit-progress" className={projectLabelClass}>
+                Progress (%) *
               </label>
 
               <input
+                id="project-edit-progress"
                 name="progress"
                 type="number"
                 min="0"
@@ -610,12 +598,12 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
                 value={formData.progress}
                 onChange={handleChange}
                 required
-                className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
+                className={projectInputClass}
               />
             </div>
 
-            <div className="md:col-span-2">
-              <label htmlFor="project-edit-description" className="mb-2 block text-sm font-medium text-slate-700">
+            <div className="sm:col-span-2">
+              <label htmlFor="project-edit-description" className={projectLabelClass}>
                 Description
               </label>
 
@@ -627,7 +615,7 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
                 value={formData.description}
                 onChange={handleChange}
                 rows={4}
-                className="w-full resize-y rounded-lg border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
+                className={`${projectInputClass} resize-y`}
               />
               <p id="project-edit-description-count" className="mt-1 text-right text-xs tabular-nums text-slate-500">
                 {formData.description.length} / {MAX_PROJECT_DESCRIPTION_LENGTH} characters
@@ -635,358 +623,319 @@ export default function ProjectDetailsPage({ projectId, onBack }) {
             </div>
           </div>
 
-          {/* Project Expenses */}
-          <section className="mt-8 border-t border-slate-100 pt-6">
-            <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-              <div>
-                <h3 className="text-lg font-semibold text-slate-900">
-                  Project Expenses
-                </h3>
-                <p className="mt-1 text-sm text-slate-500">
-                  Record and manage expenses for this project.
-                </p>
+          <section aria-labelledby="project-expenses-title" className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-5">
+              <div className="flex items-center gap-3">
+                <span className="rounded-xl bg-violet-100 p-2.5 text-violet-700">
+                  <Wallet size={18} aria-hidden="true" />
+                </span>
+                <h3 id="project-expenses-title" className="text-base font-bold text-slate-900">Project Expenses</h3>
               </div>
-
-              <div className="rounded-xl bg-violet-50 px-4 py-3">
-                <p className="text-xs text-violet-600">Total spent</p>
-                <p className="text-lg font-bold text-violet-700">
-                  {formatMoney(expenseTotal)}
-                </p>
-              </div>
+              <dl className="rounded-xl bg-violet-50 px-3 py-2 text-violet-800">
+                <dt className="text-xs font-medium">Total spent</dt>
+                <dd className="text-sm font-bold tabular-nums">{formatMoney(expenseTotal)}</dd>
+              </dl>
             </div>
 
-            {expenseError && (
-              <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                {expenseError}
-              </p>
-            )}
-
-            {/* Expense inputs — div, NOT a nested form */}
-            <div className="mb-5 grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-4 md:grid-cols-4">
-              <input
-                value={expenseForm.description}
-                onChange={(e) =>
-                  setExpenseForm((v) => ({ ...v, description: e.target.value }))
-                }
-                placeholder="Expense description"
-                maxLength={255}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500 md:col-span-2"
-              />
-
-              <input
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={expenseForm.amount}
-                onChange={(e) =>
-                  setExpenseForm((v) => ({ ...v, amount: e.target.value }))
-                }
-                placeholder="Amount (MAD)"
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
-              />
-
-              <input
-                type="date"
-                max={new Date().toISOString().slice(0, 10)}
-                value={expenseForm.expenseDate}
-                onChange={(e) =>
-                  setExpenseForm((v) => ({ ...v, expenseDate: e.target.value }))
-                }
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-violet-500"
-              />
-
-              <div className="flex gap-2 md:col-span-4 md:justify-end">
-                {editingExpenseId !== null && (
+            <div className="space-y-4 p-4 sm:p-5">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+                <h4 className="mb-3 text-sm font-semibold text-slate-900">
+                  {editingExpenseId === null ? "Add an expense" : "Edit expense"}
+                </h4>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="min-w-0 sm:col-span-2">
+                    <span className={projectLabelClass}>Description</span>
+                    <input
+                      value={expenseForm.description}
+                      onChange={(event) => setExpenseForm((current) => ({ ...current, description: event.target.value }))}
+                      placeholder="e.g. Site materials"
+                      maxLength={255}
+                      className={projectInputClass}
+                    />
+                  </label>
+                  <label className="min-w-0">
+                    <span className={projectLabelClass}>Amount (MAD)</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min="0.01"
+                      step="0.01"
+                      value={expenseForm.amount}
+                      onChange={(event) => setExpenseForm((current) => ({ ...current, amount: event.target.value }))}
+                      placeholder="0.00"
+                      className={projectInputClass}
+                    />
+                  </label>
+                  <label className="min-w-0">
+                    <span className={projectLabelClass}>Expense date</span>
+                    <input
+                      type="date"
+                      max={new Date().toISOString().slice(0, 10)}
+                      value={expenseForm.expenseDate}
+                      onChange={(event) => setExpenseForm((current) => ({ ...current, expenseDate: event.target.value }))}
+                      className={projectInputClass}
+                    />
+                  </label>
+                </div>
+                <div className="mt-3 flex flex-wrap justify-end gap-2">
+                  {editingExpenseId !== null && (
+                    <button
+                      type="button"
+                      onClick={resetExpenseForm}
+                      disabled={expenseSaving}
+                      className={deleteButtonClass}
+                    >
+                      Cancel edit
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={resetExpenseForm}
-                    className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600"
+                    onClick={handleExpenseSubmit}
+                    disabled={expenseSaving}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-3 py-2 text-sm font-semibold !text-white hover:bg-violet-800 disabled:opacity-45"
                   >
-                    Cancel edit
+                    {editingExpenseId === null ? <Plus size={15} aria-hidden="true" /> : <Save size={15} aria-hidden="true" />}
+                    {expenseSaving ? "Saving…" : editingExpenseId === null ? "Add Expense" : "Update Expense"}
                   </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => handleExpenseSubmit()}
-                  disabled={expenseSaving}
-                  className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
-                >
-                  {expenseSaving
-                    ? "Saving..."
-                    : editingExpenseId !== null
-                      ? "Update Expense"
-                      : "+ Add Expense"}
-                </button>
-              </div>
-            </div>
-                  
-            {expensesLoading ? (
-              <p className="py-4 text-sm text-slate-500">
-                Loading expenses...
-              </p>
-            ) : expenses.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
-                No expenses recorded for this project yet.
-              </p>
-            ) : (
-              <div className="overflow-hidden rounded-xl border border-slate-200">
-                {expenses.map((expense) => (
-                  <div
-                    key={expense.id}
-                    className="flex flex-col justify-between gap-3 border-b border-slate-100 p-4 last:border-b-0 sm:flex-row sm:items-center"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-800">
-                        {expense.description}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {formatDate(expense.expenseDate)}
-                      </p>
-                    </div>
-                
-                    <div className="flex items-center justify-between gap-4 sm:justify-end">
-                      <span className="text-sm font-bold text-slate-900">
-                        {formatMoney(expense.amount)}
-                      </span>
-                
-                      <button
-                        type="button"
-                        onClick={() => handleEditExpense(expense)}
-                        className="text-sm font-medium text-violet-600 hover:text-violet-800"
-                      >
-                        Edit
-                      </button>
-                
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteExpense(expense.id)}
-                        className="text-sm font-medium text-red-600 hover:text-red-800"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <div className="mt-6 flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              disabled={saving}
-              className="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <X size={16} />
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50"
-            >
-              <Save size={16} />
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
-          </div>
-        </form>
-      ) : (
-        <>
-          {/* Project Information */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-              <div>
-                <div className="mb-3 flex flex-wrap items-center gap-3">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      statusStyles[status] ?? statusStyles.PLANNING
-                    }`}
-                  >
-                    {statusLabels[status] ?? status}
-                  </span>
-
-                  <span className="text-xs text-slate-400">
-                    Project #{project.id}
-                  </span>
                 </div>
+              </div>
 
-                <h2 className="text-2xl font-bold text-slate-900">
-                  {project.name}
-                </h2>
+              {expenseError && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{expenseError}</p>}
+              {expenseMessage && <p role="status" className="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{expenseMessage}</p>}
 
-                <p className="mt-2 text-sm text-slate-500">
-                  {project.category}
+              {expensesLoading ? (
+                <p role="status" className="py-2 text-sm text-slate-500">Loading expenses…</p>
+              ) : expenses.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-sm text-slate-500">
+                  No expenses recorded for this project yet.
                 </p>
-              </div>
-
-              <div className="rounded-xl bg-violet-50 p-4">
-                <FolderKanban className="text-violet-600" size={26} />
-              </div>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-1 text-slate-400" size={18} />
-
-                <div>
-                  <p className="text-xs text-slate-400">Location</p>
-                  <p className="mt-1 text-sm font-medium text-slate-800">
-                    {project.location || "Not specified"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Wallet className="mt-1 text-slate-400" size={18} />
-
-                <div>
-                  <p className="text-xs text-slate-400">Budget</p>
-                  <p className="mt-1 text-sm font-medium text-slate-800">
-                    {formatMoney(project.budget)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <CalendarDays className="mt-1 text-slate-400" size={18} />
-
-                <div>
-                  <p className="text-xs text-slate-400">Created</p>
-                  <p className="mt-1 text-sm font-medium text-slate-800">
-                    {formatDate(project.createdAt)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Progress */}
-            <div className="mt-8">
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-800">
-                  Project Progress
-                </h3>
-
-                <span className="text-sm font-semibold text-violet-600">
-                  {progress}%
-                </span>
-              </div>
-
-              <p className="mb-3 text-sm text-slate-500">
-                Project status:{" "}
-                <span className="font-semibold text-violet-600">
-                  {statusLabels[status] ?? status}
-                </span>
-              </p>
-
-              <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-violet-600 transition-all"
-                  style={{
-                    width: `${Math.min(100, Math.max(0, progress))}%`,
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Assigned Workers */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-semibold text-slate-900">
-                  Assigned Workers
-                </h3>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Workers assigned to this project
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 text-sm font-semibold text-violet-700">
-                <Users size={17} />
-                {assignedWorkers.length}
-              </div>
-            </div>
-
-            {workersLoading ? (
-              <p className="py-5 text-sm text-slate-500">
-                Loading assigned workers...
-              </p>
-            ) : workersError ? (
-              <p role="alert" className="py-3 text-sm text-red-600">
-                {workersError}
-              </p>
-            ) : assignedWorkers.length === 0 ? (
-              <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">
-                No workers assigned to this project yet.
-              </p>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {assignedWorkers.map((worker) => {
-                  const workerId = worker.workerId;
-
-                  return (
-                    <div
-                      key={workerId}
-                      className="flex items-center justify-between gap-3 py-3"
+              ) : (
+                <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
+                  {expenses.map((expense) => (
+                    <li
+                      key={expense.id}
+                      className={`flex flex-wrap items-center justify-between gap-3 p-3 ${editingExpenseId === expense.id ? "bg-violet-50/60" : "bg-white"}`}
                     >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-violet-700">
-                          {`${worker.firstName?.[0] ?? "W"}${
-                            worker.lastName?.[0] ?? ""
-                          }`.toUpperCase()}
-                        </div>
-
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-slate-800">
-                            {worker.firstName ?? "Worker"}{" "}
-                            {worker.lastName ?? `#${workerId}`}
-                          </p>
-
-                          <p className="text-xs text-slate-500">
-                            {worker.profession || "Worker"} ·{" "}
-                            {worker.rating ?? "—"} ★ ·{" "}
-                            {worker.completedJobs ?? 0} jobs
-                          </p>
-                        </div>
+                      <div className="min-w-0 flex-1 basis-36">
+                        <p className="break-words text-sm font-semibold text-slate-900">{expense.description}</p>
+                        <p className="mt-1 text-xs text-slate-500">{formatDate(expense.expenseDate)}</p>
                       </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="mr-1 text-sm font-bold tabular-nums text-slate-900">{formatMoney(expense.amount)}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleEditExpense(expense)}
+                          disabled={expenseSaving}
+                          aria-label={`Edit expense ${expense.description}`}
+                          className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-3 py-2 text-sm font-semibold !text-violet-700 hover:bg-violet-50 disabled:opacity-45"
+                        >
+                          <Pencil size={14} aria-hidden="true" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteExpense(expense.id)}
+                          disabled={expenseSaving}
+                          aria-label={`Delete expense ${expense.description}`}
+                          className={deleteButtonClass}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                          Delete
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        </ProjectFormDialog>
+      )}
 
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveWorker(workerId)}
-                        disabled={removingWorkerId === workerId}
-                        className="shrink-0 text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
-                      >
-                        {removingWorkerId === workerId
-                          ? "Removing..."
-                          : "Remove"}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+      {/* Project Information */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div>
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  statusStyles[status] ?? statusStyles.PLANNING
+                }`}
+              >
+                {statusLabels[status] ?? status}
+              </span>
 
-          {/* Description */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="text-lg font-semibold text-slate-900">
-              Description
-            </h3>
+              <span className="text-xs text-slate-400">
+                Project #{project.id}
+              </span>
+            </div>
 
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">
-              {project.description || "No description provided."}
+            <h2 className="text-2xl font-bold text-slate-900">
+              {project.name}
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              {project.category}
             </p>
           </div>
 
-          <div className="text-xs text-slate-400">
-            Last updated: {formatDate(project.updatedAt)}
+          <div className="rounded-xl bg-violet-50 p-4">
+            <FolderKanban className="text-violet-600" size={26} />
           </div>
-        </>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex items-start gap-3">
+            <MapPin className="mt-1 text-slate-400" size={18} />
+
+            <div>
+              <p className="text-xs text-slate-400">Location</p>
+              <p className="mt-1 text-sm font-medium text-slate-800">
+                {project.location || "Not specified"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <Wallet className="mt-1 text-slate-400" size={18} />
+
+            <div>
+              <p className="text-xs text-slate-400">Budget</p>
+              <p className="mt-1 text-sm font-medium text-slate-800">
+                {formatMoney(project.budget)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <CalendarDays className="mt-1 text-slate-400" size={18} />
+
+            <div>
+              <p className="text-xs text-slate-400">Created</p>
+              <p className="mt-1 text-sm font-medium text-slate-800">
+                {formatDate(project.createdAt)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Progress */}
+        <div className="mt-8">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-800">
+              Project Progress
+            </h3>
+
+            <span className="text-sm font-semibold text-violet-600">
+              {progress}%
+            </span>
+          </div>
+
+          <p className="mb-3 text-sm text-slate-500">
+            Project status:{" "}
+            <span className="font-semibold text-violet-600">
+              {statusLabels[status] ?? status}
+            </span>
+          </p>
+
+          <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-violet-600 transition-all"
+              style={{
+                width: `${Math.min(100, Math.max(0, progress))}%`,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <section aria-labelledby="project-booked-workers-title" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 id="project-booked-workers-title" className="text-lg font-semibold text-slate-900">Booked Workers</h3>
+          {!workersLoading && !workersError && (
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-violet-700">
+              <Users size={17} aria-hidden="true" />
+              {bookedWorkers.length}
+            </span>
+          )}
+        </div>
+
+        {workersLoading ? (
+          <p role="status" className="py-4 text-sm text-slate-500">Loading booked workers…</p>
+        ) : workersError ? (
+          <p role="alert" className="text-sm text-red-700">{workersError}</p>
+        ) : bookedWorkers.length === 0 ? (
+          <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No workers booked for this project yet.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {bookedWorkers.map((worker) => (
+              <li key={worker.id} className="flex items-center gap-3 py-3">
+                {worker.avatar ? (
+                  <img src={worker.avatar} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
+                ) : (
+                  <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-xs font-semibold text-violet-700">
+                    {`${worker.firstName?.[0] ?? "W"}${worker.lastName?.[0] ?? ""}`.toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-semibold text-slate-900">
+                    {[worker.firstName, worker.lastName].filter(Boolean).join(" ") || `Worker #${worker.id}`}
+                  </p>
+                  {worker.profession && <p className="text-xs text-slate-500">{worker.profession}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {archived && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-6" aria-labelledby="archived-expenses-title">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 id="archived-expenses-title" className="text-lg font-semibold text-slate-900">Project Expenses</h3>
+            <button type="button" className={backButtonClass} aria-expanded={showArchivedExpenses} onClick={() => {
+              setShowArchivedExpenses(!showArchivedExpenses);
+              if (!showArchivedExpenses) fetchExpenses();
+            }}>
+              {showArchivedExpenses ? "Hide expenses" : "View expenses"}
+            </button>
+          </div>
+          {showArchivedExpenses && (
+            <div className="mt-3 text-sm">
+              {expensesLoading ? <p role="status" className="text-slate-500">Loading expenses…</p>
+                : expenseError ? <p role="alert" className="text-red-700">{expenseError}</p>
+                : <>
+                    <p className="mb-2 font-semibold text-violet-800">Total spent {formatMoney(expenseTotal)}</p>
+                    {expenses.length ? (
+                      <ul className="divide-y divide-slate-100">
+                        {expenses.map((expense) => (
+                          <li key={expense.id} className="flex flex-wrap justify-between gap-2 py-2 text-slate-700">
+                            <span>{expense.description} · {formatDate(expense.expenseDate)}</span>
+                            <span className="font-medium">{formatMoney(expense.amount)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <p className="text-slate-500">No expenses were recorded.</p>}
+                  </>}
+            </div>
+          )}
+        </section>
       )}
+
+      {/* Description */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 className="text-lg font-semibold text-slate-900">
+          Description
+        </h3>
+
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">
+          {project.description || "No description provided."}
+        </p>
+      </div>
+
+      <div className="text-xs text-slate-400">
+        Last updated: {formatDate(project.updatedAt)}
+      </div>
     </div>
   );
 }

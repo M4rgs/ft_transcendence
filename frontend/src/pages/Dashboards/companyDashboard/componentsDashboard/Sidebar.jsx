@@ -1,5 +1,4 @@
 import {
-  Building2,
   LayoutDashboard,
   FolderKanban,
   Users,
@@ -9,10 +8,11 @@ import {
   MessageCircle,
   LogOut,
   ChevronDown,
-  X,
 } from "lucide-react";
 
 import { useState, useRef, useEffect } from "react";
+import { Logo } from "../../../../Home/LandingPage";
+import CompanyLogo from "./CompanyLogo";
 
 const navigation = [
   {
@@ -72,6 +72,12 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
     setShowProfileMenu(false);
   };
 
+  const handleBrandClick = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    handleNavigate("Dashboard");
+  };
+
   const handleLogout = async () => {
     try {
       const res = await fetch("/api/auth/logout", {
@@ -110,36 +116,21 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
 
   return (
     <>
-      {/* Mobile Top Header - Fixed top, shows company logo left, profile right */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-50 h-14 bg-white border-b border-slate-100 px-4 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => handleNavigate("Dashboard")}
-          className="flex items-center gap-2 hover:opacity-70 transition-opacity"
-          aria-label="Go to Dashboard"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white">
-            <Building2 size={18} />
-          </div>
-          <h2 className="truncate text-sm font-bold text-slate-900">
-            {company?.name || "Company"}
-          </h2>
-        </button>
+      <header className="fixed top-0 right-0 left-0 z-50 flex h-14 items-center justify-between border-b border-slate-100 bg-white px-4 md:hidden">
+        <Logo href="/CompanyDashboard" onClick={handleBrandClick} label="MOQAF company dashboard" />
 
         {/* Profile avatar on top right - click to show dropdown */}
         <div className="relative" ref={profileMenuRef}>
           <button
             type="button"
             onClick={() => setShowProfileMenu(!showProfileMenu)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[10px] font-bold text-violet-700"
+            className="inline-flex items-center gap-1 rounded-xl p-1 hover:bg-slate-50"
             aria-label="Profile menu"
             aria-expanded={showProfileMenu}
             aria-haspopup="true"
           >
-            <div className="flex items-center gap-1">
-              {company?.name?.charAt(0)?.toUpperCase() || "C"}
-              <ChevronDown size={12} className="text-violet-600" />
-            </div>
+            <CompanyLogo className="h-8 w-8" />
+            <ChevronDown size={12} className="text-violet-600" />
           </button>
 
           {/* Profile Dropdown Menu */}
@@ -169,34 +160,14 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
 
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden md:flex fixed md:static inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-100 bg-white transition-transform duration-300 ease-in-out md:z-auto md:w-40 md:translate-x-0`}
+        className={`hidden md:flex fixed md:static inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-100 bg-white transition-transform duration-300 ease-in-out md:z-auto md:w-56 xl:w-60 md:translate-x-0`}
       >
-        {/* Company branding - Desktop only */}
-        <button
-          type="button"
-          onClick={() => handleNavigate("Dashboard")}
-          className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-3 hover:bg-slate-50 transition-colors"
-          aria-label="Go to Dashboard"
-        >
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white">
-              <Building2 size={17} />
-            </div>
-
-            <div className="min-w-0">
-              <h2 className="truncate text-xs font-bold text-slate-900">
-                {company?.name || "Company"}
-              </h2>
-
-              <p className="text-[10px] text-slate-400">
-                Company Account
-              </p>
-            </div>
-          </div>
-        </button>
+        <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
+          <Logo href="/CompanyDashboard" onClick={handleBrandClick} label="MOQAF company dashboard" />
+        </div>
 
         {/* Navigation - Desktop */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-1.5 py-3">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {navigation.map((item) => {
             const Icon = item.icon;
 
@@ -205,13 +176,13 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
                 key={item.id}
                 type="button"
                 onClick={() => handleNavigate(item.id)}
-                className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs transition-colors ${
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
                   activePage === item.id
                     ? "bg-violet-50 font-medium text-violet-700"
                     : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <Icon size={15} className="shrink-0" />
+                <Icon size={17} className="shrink-0" />
 
                 <span className="min-w-0 flex-1 truncate text-left">
                   {item.label}
@@ -228,17 +199,15 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
         </nav>
 
         {/* Company profile - Desktop bottom */}
-        <div className="flex shrink-0 items-center gap-2 border-t border-slate-100 px-2 py-3">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[10px] font-bold text-violet-700">
-            {company?.name?.charAt(0)?.toUpperCase() || "C"}
-          </div>
+        <div className="flex shrink-0 items-center gap-3 border-t border-slate-100 px-3 py-4">
+          <CompanyLogo className="h-9 w-9" />
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[10px] font-semibold text-slate-800">
+            <p className="truncate text-sm font-semibold text-slate-800">
               {company?.name || "Company"}
             </p>
 
-            <p className="text-[9px] leading-tight text-slate-400">
+            <p className="text-xs leading-tight text-slate-500">
               {company?.type || "Construction"} · {company?.location || "Casablanca"}
             </p>
           </div>

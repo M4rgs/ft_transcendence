@@ -31,9 +31,9 @@ export default function StatsSection({ stats, activeBookings}) {
       icon: Wallet,
     },
     {
-      title: "Workers Hired",
+      title: "Booked Workers",
       value: stats?.workersHired ?? 0,
-      subtitle: "Unique workers assigned to your projects",
+      subtitle: "Unique workers booked for your projects",
       icon: Users,
     },
   ];

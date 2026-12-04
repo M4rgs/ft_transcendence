@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Award, CalendarDays, Check, ChevronRight, Heart, Languages, MapPin, MessageSquare, Share2, ShieldCheck, Star, Wrench } from "lucide-react";
+import { ArrowLeft, Award, CalendarDays, Check, ChevronRight, Heart, Languages, MapPin, MessageSquare, ShieldCheck, Star, Wrench } from "lucide-react";
 import { Logo } from "../../../../Home/LandingPage";
 import customerService from "../services/customerService";
-import defaultAvatar from "../../../../assets/images/default.jpg";
 
 
 
@@ -52,18 +51,41 @@ const reviews = [
 ]
 
 
+const profileThemes = {
+  customer: {
+    primary: "bg-teal-700 hover:bg-teal-800",
+    surface: "bg-teal-50",
+    accent: "text-teal-700",
+    secondaryAccent: "text-teal-600",
+    strongAccent: "text-teal-800",
+    availableDot: "bg-emerald-500",
+    availableBadge: "bg-emerald-50 text-emerald-700",
+  },
+  company: {
+    primary: "bg-violet-700 hover:bg-violet-800",
+    surface: "bg-violet-50",
+    accent: "text-violet-700",
+    secondaryAccent: "text-violet-600",
+    strongAccent: "text-violet-800",
+    availableDot: "bg-violet-500",
+    availableBadge: "bg-violet-50 text-violet-700",
+  },
+};
+
 function ActionButton({
   children,
   onClick,
   primary,
+  theme,
   className = "",
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors ${
         primary
-          ? "bg-teal-700 !text-white hover:bg-teal-800"
+          ? `${theme.primary} !text-white`
           : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
       } ${className}`}
     >
@@ -78,10 +100,11 @@ function TrustMetric({
   value,
   label,
   note,
+  theme,
 }) {
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+      <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${theme.surface} ${theme.accent}`}>
         <Icon size={17} />
       </div>
       <div className="mt-3 text-xl font-bold text-slate-900">{value}</div>
@@ -91,7 +114,7 @@ function TrustMetric({
   );
 }
 
-export default function WorkerProfile({worker, onBack,  onBook, onChat}){
+export default function WorkerProfile({ worker, onBack, onBook, onChat, companyView = false }) {
     
     // send the favorite worker to backend !!! the icon heart is the one that will add the favorite to the table of favorites 
 
@@ -105,7 +128,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
 
     useEffect(() => {
         let isMounted = true;
-        if (worker && worker.id) {
+        if (!companyView && worker?.id) {
             customerService.getFavorites()
                 .then((data) => {
                     if (isMounted && data && Array.isArray(data.favorites)) {
@@ -120,7 +143,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
         return () => {
             isMounted = false;
         };
-    }, [worker?.id]);
+    }, [companyView, worker?.id]);
 
     const handleFavorite = async () => {
         if (favoriteLoading) 
@@ -144,7 +167,10 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
     };
 
 
+    const theme = companyView ? profileThemes.company : profileThemes.customer;
     const ratingStats = worker.ratingStats;
+    const portfolioItems = companyView ? worker.portfolio ?? [] : portfolio;
+    const profileTabs = companyView ? ["Overview", "Portfolio"] : ["Overview", "Portfolio", "Reviews"];
 
     const ratingBars = [5, 4, 3, 2, 1].map((star) => {
 
@@ -197,47 +223,54 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
 
     return (
         <div
-            className="min-h-screen bg-slate-50"
+            className={companyView ? "bg-slate-50" : "min-h-screen bg-slate-50"}
         >
             <header className="sticky top-0 z-30 border-b border-slate-100 bg-white">
                 <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
                     <button
                         onClick={onBack}
                         className="flex h-9 w-9 items-center justify-center rounded-xl !text-slate-500 hover:bg-slate-50"
-                        aria-label="Back to worker discovery"
+                        aria-label={companyView ? "Back from worker profile" : "Back to worker discovery"}
+                        type="button"
                     >
                         <ArrowLeft size={17} />
                     </button>
-                    <div className="border-b border-slate-50">
-                        <div className="flex items-center gap-2.5">
-                            <Logo />
-                        </div>
-                        <div>
-                            <div className="ml-0.5 mt-1 text-xs text-slate-400">Trusted worker profile</div>
-                        </div>
-                    </div>
-                    <div className="ml-auto flex items-center gap-2">
-                        <button
-                            onClick={handleFavorite}
-                            disabled={favoriteLoading}
-                            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
-                            favorite
-                            ? "border-red-100 bg-red-50 text-red-500"
-                            : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-                        }`}
-                            aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
-                        >
-                            <Heart size={16} fill={favorite ? "currentColor" : "none"} />
-                        </button>
-                    </div>
+                    {companyView ? (
+                        <h2 id="company-worker-profile-title" className="text-lg font-bold text-slate-900">Worker profile</h2>
+                    ) : (
+                        <>
+                            <div className="border-b border-slate-50">
+                                <div className="flex items-center gap-2.5">
+                                    <Logo />
+                                </div>
+                                <div>
+                                    <div className="ml-0.5 mt-1 text-xs text-slate-400">Trusted worker profile</div>
+                                </div>
+                            </div>
+                            <div className="ml-auto flex items-center gap-2">
+                                <button
+                                    onClick={handleFavorite}
+                                    disabled={favoriteLoading}
+                                    className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                                    favorite
+                                    ? "border-red-100 bg-red-50 text-red-500"
+                                    : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                                }`}
+                                    aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+                                >
+                                    <Heart size={16} fill={favorite ? "currentColor" : "none"} />
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </header> 
 
             <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
                 <section className="overflow-hidden rounded-3xl border border-slate-100 bg-white">
-                    <div className="h-28 bg-gradient-to-r from-teal-800 via-teal-700 to-teal-600 sm:h-36" />
+                    {!companyView && <div className="h-28 bg-gradient-to-r from-teal-800 via-teal-700 to-teal-600 sm:h-36" />}
                     <div className="px-5 pb-6 sm:px-7">
-                        <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end">
+                        <div className={`flex flex-col gap-5 sm:flex-row sm:items-end ${companyView ? "pt-5" : "-mt-12 sm:-mt-14"}`}>
                             <div className="relative w-fit">
                                 <img
                                     src={worker.avatar}
@@ -246,7 +279,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                 />
                                 <span
                                     className={`absolute -bottom-1 -right-1 h-5 w-5 rounded-full border-4 border-white ${
-                                    worker.available ? "bg-emerald-500" : "bg-slate-400"
+                                    worker.available ? theme.availableDot : "bg-slate-400"
                                     }`}
                                 />
                             </div>
@@ -254,13 +287,13 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                 <div className="flex flex-wrap items-center gap-2">
                                     <div className="text-2xl font-bold text-slate-900">{worker.name}</div>
                                     {worker.isVerified && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700">
+                                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${theme.surface} ${theme.accent}`}>
                                         <ShieldCheck size={12} />
                                         Verified Professional
                                     </span>
                                     )}
                                 </div>
-                                <div className="mt-1 text-sm font-semibold text-teal-700">
+                                <div className={`mt-1 text-sm font-semibold ${theme.accent}`}>
                                     {worker.profession}
                                 </div>
                                 <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-500">
@@ -272,39 +305,48 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                         <Wrench size={13} />
                                         {worker.experience} years experience
                                     </span>
-                                    <span className="flex items-center gap-1">
-                                        <Languages size={13} />
-                                        Arabic, French, English
-                                    </span>
+                                    {!companyView && (
+                                        <span className="flex items-center gap-1">
+                                            <Languages size={13} />
+                                            Arabic, French, English
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                <ActionButton onClick={onChat}>
-                                    <MessageSquare size={14} />
-                                    Message
-                                </ActionButton>
-                                <ActionButton primary onClick={onBook}>
-                                    <CalendarDays size={14} />
-                                    Book Now
-                                </ActionButton>
+                                {onChat && (
+                                    <ActionButton onClick={onChat}>
+                                        <MessageSquare size={14} />
+                                        Message
+                                    </ActionButton>
+                                )}
+                                {onBook && (
+                                    <ActionButton primary theme={theme} onClick={onBook}>
+                                        <CalendarDays size={14} />
+                                        {companyView ? "Back to booking" : "Book Now"}
+                                    </ActionButton>
+                                )}
                             </div>
                         </div>
                     </div>
                 </section>
                 <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
                     <TrustMetric
+                        theme={theme}
                         icon={Star}
                         value={`${worker.rating} / 5`}
                         label="Customer Rating"
-                        note={`Based on ${worker.reviews} reviews`}
+                        note={companyView ? undefined : `Based on ${worker.reviews} reviews`}
                     />
                     <TrustMetric
+                        theme={theme}
                         icon={ShieldCheck}
-                        value={`${worker.reliability}%`}
+                        value={worker.reliability == null ? "Unavailable" : `${worker.reliability}%`}
                         label="Reliability"
                         note="Completion, punctuality and no-shows"
                     />
                     <TrustMetric
+                        theme={theme}
                         icon={Check}
                         value={String(worker.jobsCompleted)}
                         label="Jobs Completed"
@@ -314,13 +356,13 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                 <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
                     <div className="space-y-5">
                         <div className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
-                            {["Overview", "Portfolio", "Reviews"].map((tab) => (
+                            {profileTabs.map((tab) => (
                                 <button
                                     key={tab}
                                     onClick={() => setActiveTab(tab)}
                                     className={`min-w-28 flex-1 rounded-lg px-4 py-2.5 text-xs font-bold transition ${
                                         activeTab === tab
-                                        ? "bg-white text-teal-700 shadow-sm"
+                                        ? `bg-white ${theme.accent} shadow-sm`
                                         : "text-slate-500"
                                     }`}
                                 >
@@ -343,7 +385,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                                 key={id}
                                                 className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-600"
                                             >
-                                                <Check size={13} className="text-teal-600" />
+                                                <Check size={13} className={theme.secondaryAccent} />
                                                 {skill}
                                             </div>
                                         ))}
@@ -359,16 +401,17 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                         </div>
                                         <button
                                             onClick={() => setActiveTab("Portfolio")}
-                                            className="flex items-center gap-1 text-xs font-bold text-teal-700"
+                                            className={`flex items-center gap-1 text-xs font-bold ${theme.accent}`}
                                         >
                                             View portfolio
                                             <ChevronRight size={13} />
                                         </button>
                                     </div>
+                                    {portfolioItems.length === 0 && <p className="mt-3 text-sm text-slate-500">No portfolio images yet.</p>}
                                     <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                                        {portfolio.map((project) => (
+                                        {portfolioItems.slice(0, 3).map((project) => (
                                         <button
-                                            key={project.title}
+                                            key={project.id ?? project.title}
                                             onClick={() => setActiveTab("Portfolio")}
                                             className="overflow-hidden rounded-xl border border-slate-100 text-left"
                                         >
@@ -392,11 +435,10 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                         {activeTab === "Portfolio" && (
                             <section className="rounded-2xl border border-slate-100 bg-white p-5">
                                 <div className="text-base font-bold">Project Portfolio</div>
-                                    <p className="mt-1 text-xs text-slate-400">
-                                        Illustrative examples of this professional’s recent work.
-                                    </p>
+                                {!companyView && <p className="mt-1 text-xs text-slate-400">Illustrative examples of this professional’s recent work.</p>}
+                                {portfolioItems.length === 0 && <p className="mt-3 text-sm text-slate-500">No portfolio images yet.</p>}
                                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                                    {[...portfolio, ...portfolio.slice(0, 1)].map((project, index) => (
+                                    {(companyView ? portfolioItems : [...portfolioItems, ...portfolioItems.slice(0, 1)]).map((project, index) => (
                                         <div
                                             key={`${project.title}-${index}`}
                                             className="overflow-hidden rounded-2xl border border-slate-100"
@@ -430,7 +472,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                     </p>
                                     </div>
                                     <div className="flex-1 space-y-2">
-                                    {ratingBars.map(({star, count,  percentage}) => (
+                                    {ratingBars.map(({star, percentage}) => (
                                         <div key={star} className="flex items-center gap-2">
                                         <span className="w-7 text-[10px] text-slate-500">
                                             {star} star
@@ -490,7 +532,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                 </div>
                                 <span
                                     className={`rounded-full px-2.5 py-1 text-[10px] font-bold
-                                        ${worker.available ? "bg-emerald-50 text-emerald-700" : 
+                                        ${worker.available ? theme.availableBadge :
                                             "bg-slate-100 text-slate-600"
                                         }
                                     `}
@@ -514,20 +556,22 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                     </div>
                                 ))}
                             </div>
-                            <ActionButton primary onClick={onBook} className="mt-4 w-full">
-                                Check Availability
-                            </ActionButton>
+                            {onBook && (
+                                <ActionButton primary theme={theme} onClick={onBook} className="mt-4 w-full">
+                                    Check Availability
+                                </ActionButton>
+                            )}
                         </section>
                         <section className="rounded-2xl border border-slate-100 bg-white p-5">
                             <div className="text-sm font-bold">Pricing</div>
-                            <div className="mt-4 rounded-xl bg-teal-50 p-4">
-                                <div className="text-[10px] font-semibold uppercase tracking-wide text-teal-600">
+                            <div className={`mt-4 rounded-xl p-4 ${theme.surface}`}>
+                                <div className={`text-[10px] font-semibold uppercase tracking-wide ${theme.secondaryAccent}`}>
                                     Typical price range
                                 </div>
-                                <div className="mt-1 text-2xl font-bold text-teal-800">
+                                <div className={`mt-1 text-2xl font-bold ${theme.strongAccent}`}>
                                     {worker.Minimumprice}-{worker.Maximumprice}
                                 </div>
-                                <p className="mt-1 text-[10px] text-teal-600">
+                                <p className={`mt-1 text-[10px] ${theme.secondaryAccent}`}>
                                     Final price depends on the job scope and materials.
                                 </p>
                             </div>
@@ -542,7 +586,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                 </div>
                             </div>
                         </section>
-                         <section className="rounded-2xl border border-slate-100 bg-white p-5">
+                        {!companyView && <section className="rounded-2xl border border-slate-100 bg-white p-5">
                             <div className="flex items-center gap-2 text-sm font-bold">
                             <Award size={16} className="text-teal-700" />
                             Verification
@@ -560,8 +604,8 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                 </div>
                             ))}
                             </div>
-                        </section>
-                        <section className="rounded-2xl bg-slate-900 p-5 text-white">
+                        </section>}
+                        {onChat && <section className="rounded-2xl bg-slate-900 p-5 text-white">
                             <div className="text-sm font-bold">Need to ask a question?</div>
                             <p className="mt-2 text-xs leading-5 text-slate-400">
                                 Message {worker.name.split(" ")[0]} before booking to confirm service details.
@@ -575,7 +619,7 @@ export default function WorkerProfile({worker, onBack,  onBook, onChat}){
                                     Message
                                 </button>
                             </div>
-                        </section>
+                        </section>}
                     </aside>
                 </div>
             </main>

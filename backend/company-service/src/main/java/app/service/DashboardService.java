@@ -1,10 +1,10 @@
 package app.service;
 
+import app.client.BookingClient;
 import app.dto.DashboardStatsResponse;
 import app.dto.MonthlySpendingResponse;
 import app.repository.ProjectExpenseRepository;
 import app.repository.ProjectRepository;
-import app.repository.ProjectWorkerRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -19,23 +19,23 @@ public class DashboardService {
 
     private final ProjectRepository projectRepository;
     private final ProjectExpenseRepository expenseRepository;
-    private final ProjectWorkerRepository projectWorkerRepository;
+    private final BookingClient bookingClient;
 
     public DashboardService(
             ProjectRepository projectRepository,
             ProjectExpenseRepository expenseRepository,
-            ProjectWorkerRepository projectWorkerRepository) {
+            BookingClient bookingClient) {
 
         this.projectRepository = projectRepository;
         this.expenseRepository = expenseRepository;
-        this.projectWorkerRepository = projectWorkerRepository;
+        this.bookingClient = bookingClient;
     }
 
-    public DashboardStatsResponse getDashboardStats(Long companyId) {
+    public DashboardStatsResponse getDashboardStats(Long companyId, String token) {
 
         // 1. Count projects belonging to this company
         long totalProjects =
-                projectRepository.countByCompanyId(companyId);
+                projectRepository.countByCompanyIdAndArchivedAtIsNull(companyId);
 
         // 2. Calculate actual recorded spending
         BigDecimal totalSpending =
@@ -88,7 +88,7 @@ public class DashboardService {
                 totalProjects,
                 totalSpending,
                 monthlySpending,
-                projectWorkerRepository.countDistinctWorkersByCompanyId(companyId)
+                BookingClient.countBookedWorkers(bookingClient.getCompanyBookings(token))
         );
     }
 }

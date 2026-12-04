@@ -6,7 +6,6 @@ import tools.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,19 +18,6 @@ public class WorkerClient {
             @Value("${worker.service.url:http://worker-service:8889}")
             String workerServiceUrl) {
         this.restClient = RestClient.create(workerServiceUrl);
-    }
-
-    public boolean isVerifiedWorker(Long workerId) {
-        try {
-            Boolean result = restClient.get()
-                    .uri("/api/worker/check/exists?workerId={workerId}", workerId)
-                    .retrieve()
-                    .body(Boolean.class);
-
-            return Boolean.TRUE.equals(result);
-        } catch (RestClientException exception) {
-            return false;
-        }
     }
 
     public PlatformWorkerPageResponse getVerifiedWorkers(int page, int size) {
