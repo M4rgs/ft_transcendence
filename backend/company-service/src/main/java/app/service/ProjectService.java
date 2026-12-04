@@ -5,8 +5,10 @@ import app.dto.ProjectRequest;
 import app.entity.Project;
 import app.repository.CompanyRepository;
 import app.repository.ProjectRepository;
-import app.repository.ProjectWorkerRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,15 +18,12 @@ public class ProjectService {
 
     private final ProjectRepository projectRepository;
     private final CompanyRepository companyRepository;
-    private final ProjectWorkerRepository projectWorkerRepository;
 
     public ProjectService(
             ProjectRepository projectRepository,
-            CompanyRepository companyRepository,
-            ProjectWorkerRepository projectWorkerRepository) {
+            CompanyRepository companyRepository) {
         this.projectRepository = projectRepository;
         this.companyRepository = companyRepository;
-        this.projectWorkerRepository = projectWorkerRepository;
     }
 
     public Project createProject(Long companyId, ProjectRequest request) {
@@ -60,14 +59,18 @@ public class ProjectService {
         return projectRepository.findByIdAndCompanyId(projectId, companyId);
     }
 
+    @Transactional
     public Optional<Project> updateProject(
             Long projectId,
             Long companyId,
             ProjectRequest request) {
 
         return projectRepository
-                .findByIdAndCompanyId(projectId, companyId)
+                .findOwnedProjectForUpdate(projectId, companyId)
                 .map(project -> {
+                    if (project.getArchivedAt() != null) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT, "Archived projects cannot be edited.");
+                    }
                     project.setName(request.getName());
                     project.setDescription(request.getDescription());
                     project.setLocation(request.getLocation());
@@ -85,18 +88,13 @@ public class ProjectService {
                 });
     }
 
-    public boolean deleteProject(Long projectId, Long companyId) {
-        return projectRepository
-                .findByIdAndCompanyId(projectId, companyId)
+    @Transactional
+    public boolean archiveProject(Long projectId, Long companyId) {
+        return projectRepository.findOwnedProjectForUpdate(projectId, companyId)
                 .map(project -> {
-                    projectWorkerRepository.deleteByProjectIdAndCompanyId(projectId, companyId);
-                    projectRepository.delete(project);
+                    if (project.getArchivedAt() == null) project.archive();
                     return true;
                 })
                 .orElse(false);
-    }
-
-    public long countCompanyProjects(Long companyId) {
-        return projectRepository.countByCompanyId(companyId);
     }
 }

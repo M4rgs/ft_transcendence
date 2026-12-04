@@ -26,7 +26,7 @@ public class Worker {
 
     private int experience;
     private int completedJobs;
-    private Integer reliability;
+    private Integer reliability = 0;
     private double rating = 0;
     private LocalDate createdAt;
     private String primarySkills;

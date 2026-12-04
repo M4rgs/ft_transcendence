@@ -21,6 +21,7 @@ import BookingsPage from "./pages/BookingsPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import SettingsPage from "./pages/SettingsPage";
 import MessagesPage from "./pages/MessagesPage";
+import BookingCalendar from "./componentsDashboard/BookingCalendar";
 
 import { getCompanyBookings } from "./services/companyService";
 
@@ -36,6 +37,9 @@ export default function CompanyDashboard() {
   const [statsError, setStatsError] = useState("");
 
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [bookingDraft, setBookingDraft] = useState(null);
+  const [bookingCreated, setBookingCreated] = useState(false);
+  const [chatWorkerId, setChatWorkerId] = useState(null);
 
 
 // Inside CompanyDashboard:
@@ -124,6 +128,8 @@ export default function CompanyDashboard() {
   }, [activePage, company]);
 
   const handleNavigate = (page) => {
+    if (page !== "Bookings") setBookingCreated(false);
+    if (page !== "Messages") setChatWorkerId(null);
     // Refresh dashboard data when navigating to Dashboard (including logo click)
     if (page === "Dashboard") {
       setActivePage("Dashboard");
@@ -132,6 +138,12 @@ export default function CompanyDashboard() {
     } else {
       setActivePage(page);
     }
+  };
+
+  const handleMessageWorker = (workerId) => {
+    setBookingDraft(null);
+    setChatWorkerId(workerId);
+    setActivePage("Messages");
   };
 
   if (loading) {
@@ -154,7 +166,7 @@ export default function CompanyDashboard() {
 
         {activePage === "Dashboard" && (
           <>
-            <DashboardHeader company={company} onNewBooking={() => setActivePage("Bookings")} />
+            <DashboardHeader company={company} onNewBooking={() => setBookingDraft({})} />
 
             {statsError && (
               <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
@@ -189,22 +201,29 @@ export default function CompanyDashboard() {
         {activePage === "Projects" && (
           selectedProjectId ? (
             <ProjectDetailsPage
+              key={selectedProjectId}
               projectId={selectedProjectId}
               onBack={() => setSelectedProjectId(null)}
+              onBookWorkers={() => setBookingDraft({ projectId: selectedProjectId })}
             />
           ) : (
             <ProjectsPage
               onOpenProject={(projectId) =>
                 setSelectedProjectId(projectId)
               }
-              onBookWorkers={() => setActivePage("Bookings")}
+              onBookWorkers={(project) => setBookingDraft({ projectId: project.id })}
             />
           )
         )}
 
-        {activePage === "Workers" && <WorkersPage />}
-        {activePage === "Bookings" && <BookingsPage />}
-        {activePage === "Messages" && <MessagesPage />}
+        {activePage === "Workers" && (
+          <WorkersPage
+            onBookWorker={(workerId) => setBookingDraft({ workerId })}
+            onMessageWorker={handleMessageWorker}
+          />
+        )}
+        {activePage === "Bookings" && <BookingsPage bookingCreated={bookingCreated} />}
+        {activePage === "Messages" && <MessagesPage initialWorkerId={chatWorkerId} />}
         {activePage === "Analytics" && <AnalyticsPage />}
 
         {activePage === "Settings" && (
@@ -228,6 +247,18 @@ export default function CompanyDashboard() {
           </h1>
         )}
       </main>
+      {bookingDraft && (
+        <BookingCalendar
+          initialProjectId={bookingDraft.projectId}
+          initialWorkerId={bookingDraft.workerId}
+          onClose={() => setBookingDraft(null)}
+          onCreated={() => {
+            setBookingDraft(null);
+            setBookingCreated(true);
+            setActivePage("Bookings");
+          }}
+        />
+      )}
     </div>
   );
 }

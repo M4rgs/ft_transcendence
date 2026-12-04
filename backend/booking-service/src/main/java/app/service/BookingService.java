@@ -11,6 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -57,6 +59,19 @@ public class BookingService {
 
         if ("customer".equals(role) && req.projectId() != null)
             return BookingResult.badRequest("Customers cannot provide a project ID");
+
+        if ("company".equals(role)) {
+            BookingClient.CompanyProject project;
+            try {
+                project = bookingClient.getCompanyProject(req.projectId(), token);
+            } catch (ResponseStatusException exception) {
+                return BookingResult.of(HttpStatus.SERVICE_UNAVAILABLE, exception.getReason());
+            }
+            if (project == null)
+                return BookingResult.notFound("Project not found.");
+            if (project.archivedAt() != null || "COMPLETED".equals(project.status()))
+                return BookingResult.of(HttpStatus.CONFLICT, "Archived or completed projects cannot receive new bookings.");
+        }
 
         Long userId = Long.parseLong(jwtService.getUserId(token));
         List<Long> photoIds = req.photoIds() == null ? List.of() : req.photoIds();

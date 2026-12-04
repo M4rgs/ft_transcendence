@@ -8,13 +8,14 @@ import LocalDiscovery from "./LocalDiscovery";
 import Reputation from "./Reputation";
 import Audience from "./Audience";
 
-export function Logo ({light = false }){
+export function Logo({ light = false, href = "/", onClick, label = "MOQAF home" }) {
 
     return (
         <a 
             className={`logo ${light ? "logo--light" : ""}`}
-            href="/"
-            aria-label="MOQAF home"
+            href={href}
+            onClick={onClick}
+            aria-label={label}
         >
             <span className="logo-mark">
                 <span className="logo-pin">

@@ -40,7 +40,7 @@ public class DashboardController {
             @CookieValue(value = "SESSION", required = false) String token) {
         ResponseEntity<Void> authError = validateCompany(token);
         if (authError != null) return authError;
-        DashboardStatsResponse response = dashboardService.getDashboardStats(getCompanyId(token));
+        DashboardStatsResponse response = dashboardService.getDashboardStats(getCompanyId(token), token);
         return ResponseEntity.ok(response);
     }
 

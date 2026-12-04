@@ -128,7 +128,7 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProject(
+    public ResponseEntity<Void> archiveProject(
             @CookieValue(value = "SESSION", required = false) String token,
             @PathVariable Long id) {
 
@@ -137,7 +137,7 @@ public class ProjectController {
 
         Long companyId = getCompanyId(token);
 
-        if (!projectService.deleteProject(id, companyId)) {
+        if (!projectService.archiveProject(id, companyId)) {
             return ResponseEntity.notFound().build();
         }
 

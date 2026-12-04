@@ -1,7 +1,8 @@
 import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
 import { useEffect, useMemo, useState } from "react";
-import { FolderKanban, Plus, X } from "lucide-react";
+import { FolderKanban, Plus } from "lucide-react";
 import ProjectCard from "../componentsDashboard/ProjectCard";
+import ProjectFormDialog from "../componentsDashboard/ProjectFormDialog";
 
 import {
   getMyProjects,
@@ -9,7 +10,7 @@ import {
   MAX_PROJECT_DESCRIPTION_LENGTH,
   MAX_PROJECT_BUDGET,
   MAX_PROJECT_BUDGET_MESSAGE,
-  getProjectWorkers,
+  getBookedWorkersByProject,
   getProjectExpenseTotal,
 } from "../services/companyService";
 
@@ -29,17 +30,17 @@ const statusLabels = {
 
 const normalizeProject = (project) => ({
   ...project,
-  status: statusLabels[project.status] ?? project.status,
+  status: project.archivedAt ? "Archived" : statusLabels[project.status] ?? project.status,
   completion: Number(project.progress) || 0,
   budget: Number(project.budget) || 0,
-  workers: 0,
+  workers: null,
   spent: 0,
 });
 
 const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-500";
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100 disabled:bg-slate-50";
 
-const labelClass = "mb-2 block text-sm font-medium text-slate-700";
+const labelClass = "mb-1.5 block text-sm font-semibold text-slate-700";
 
 export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
   const [projects, setProjects] = useState([]);
@@ -53,13 +54,17 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [formError, setFormError] = useState("");
 
-  // Fetch projects, assigned workers, and actual project expenses.
+  // Fetch projects, booked workers, and actual project expenses.
   const fetchProjects = async () => {
     try {
       setError("");
 
-      const data = await getMyProjects();
+      const [data, workersByProject] = await Promise.all([
+        getMyProjects(),
+        getBookedWorkersByProject().catch(() => null),
+      ]);
 
       if (!Array.isArray(data)) {
         throw new Error("Unexpected projects response.");
@@ -67,39 +72,15 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
 
       const projectsWithDetails = await Promise.all(
         data.map(async (project) => {
-          const [workersResult, spendingResult] =
-            await Promise.allSettled([
-              getProjectWorkers(project.id),
-              getProjectExpenseTotal(project.id),
-            ]);
-
-          let assignedWorkers = [];
-          let spent = 0;
-
-          if (workersResult.status === "fulfilled") {
-            assignedWorkers = Array.isArray(workersResult.value)
-              ? workersResult.value
-              : [];
-          } else {
-            console.error(
-              `Failed to load workers for project ${project.id}:`,
-              workersResult.reason
-            );
-          }
-
-          if (spendingResult.status === "fulfilled") {
-            spent = Number(spendingResult.value) || 0;
-          } else {
-            console.error(
-              `Failed to load expenses for project ${project.id}:`,
-              spendingResult.reason
-            );
-          }
+          const spent = await getProjectExpenseTotal(project.id).catch((error) => {
+            console.error(`Failed to load expenses for project ${project.id}:`, error);
+            return 0;
+          });
 
           return {
             ...normalizeProject(project),
-            workers: assignedWorkers.length,
-            spent,
+            workers: workersByProject ? workersByProject.get(String(project.id))?.size ?? 0 : null,
+            spent: Number(spent) || 0,
           };
         })
       );
@@ -127,7 +108,7 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
         project.location?.toLowerCase().includes(search);
 
       const matchesStatus =
-        statusFilter === "All" || project.status === statusFilter;
+        statusFilter === "All" ? !project.archivedAt : project.status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -148,13 +129,14 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
 
     setShowForm(false);
     setFormData(emptyForm);
-    setError("");
+    setFormError("");
   };
 
   const handleCreateProject = async (event) => {
     event.preventDefault();
+    if (submitting) return;
 
-    setError("");
+    setFormError("");
     setSuccess("");
 
     const name = formData.name.trim();
@@ -164,22 +146,22 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
     const description = formData.description.trim();
 
     if (!name || !location || !category || !formData.budget) {
-      setError("Please fill in all required fields.");
+      setFormError("Please fill in all required fields.");
       return;
     }
 
     if (!Number.isFinite(budget) || budget < 0) {
-      setError("Budget must be a valid non-negative number.");
+      setFormError("Budget must be a valid non-negative number.");
       return;
     }
 
     if (budget > MAX_PROJECT_BUDGET) {
-      setError(MAX_PROJECT_BUDGET_MESSAGE);
+      setFormError(MAX_PROJECT_BUDGET_MESSAGE);
       return;
     }
 
     if (description.length > MAX_PROJECT_DESCRIPTION_LENGTH) {
-      setError(`Description cannot exceed ${MAX_PROJECT_DESCRIPTION_LENGTH} characters.`);
+      setFormError(`Description cannot exceed ${MAX_PROJECT_DESCRIPTION_LENGTH} characters.`);
       return;
     }
 
@@ -203,7 +185,7 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
       setShowForm(false);
       setSuccess("Project created successfully.");
     } catch (err) {
-      setError(err.message || "Failed to create project.");
+      setFormError(err.message || "Failed to create project.");
     } finally {
       setSubmitting(false);
     }
@@ -216,7 +198,7 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
         <button
           type="button"
           onClick={() => {
-            setError("");
+            setFormError("");
             setSuccess("");
             setShowForm(true);
           }}
@@ -227,161 +209,113 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
         </button>
       </CompanyPageHeader>
 
-      {/* Create project form */}
       {showForm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 md:relative md:inset-auto md:z-auto md:bg-transparent md:p-0 md:flex-col md:items-stretch"
-          onClick={closeForm}
+        <ProjectFormDialog
+          title="Create New Project"
+          error={formError}
+          saving={submitting}
+          onClose={closeForm}
+          onSubmit={handleCreateProject}
+          submitLabel="Create Project"
+          pendingLabel="Creating…"
+          submitIcon={Plus}
         >
-          <form
-            onSubmit={handleCreateProject}
-            onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-xl md:shadow-none md:rounded-xl md:border md:border-slate-200"
-          >
-            <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4 md:border-0 md:pb-0">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900">
-                  Create New Project
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Enter the information for your new project.
-                </p>
-              </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="name" className={labelClass}>
+                Project name *
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                value={formData.name}
+                onChange={handleInputChange}
+                maxLength={100}
+                required
+                placeholder="e.g. Residential Building"
+                className={inputClass}
+              />
+            </div>
 
-              <button
-                type="button"
-                onClick={closeForm}
-                disabled={submitting}
-                className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 md:hidden"
-                aria-label="Close form"
+            <div>
+              <label htmlFor="location" className={labelClass}>
+                Location *
+              </label>
+              <input
+                id="location"
+                name="location"
+                type="text"
+                value={formData.location}
+                onChange={handleInputChange}
+                required
+                placeholder="e.g. Casablanca"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="category" className={labelClass}>
+                Category *
+              </label>
+              <select
+                id="category"
+                name="category"
+                value={formData.category}
+                onChange={handleInputChange}
+                required
+                className={inputClass}
               >
-                <X size={20} />
-              </button>
+                <option value="">Select category</option>
+                <option value="CONSTRUCTION">Construction</option>
+                <option value="PLUMBING">Plumbing</option>
+                <option value="ELECTRICITY">Electricity</option>
+                <option value="PAINTING">Painting</option>
+                <option value="RENOVATION">Renovation</option>
+                <option value="OTHER">Other</option>
+              </select>
             </div>
 
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="name" className={labelClass}>
-                    Project Name *
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    maxLength={100}
-                    required
-                    placeholder="e.g. Residential Building"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="location" className={labelClass}>
-                    Location *
-                  </label>
-                  <input
-                    id="location"
-                    name="location"
-                    type="text"
-                    value={formData.location}
-                    onChange={handleInputChange}
-                    required
-                    placeholder="e.g. Casablanca"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="category" className={labelClass}>
-                    Category *
-                  </label>
-                  <select
-                    id="category"
-                    name="category"
-                    value={formData.category}
-                    onChange={handleInputChange}
-                    required
-                    className={inputClass}
-                  >
-                    <option value="">Select category</option>
-                    <option value="CONSTRUCTION">Construction</option>
-                    <option value="PLUMBING">Plumbing</option>
-                    <option value="ELECTRICITY">Electricity</option>
-                    <option value="PAINTING">Painting</option>
-                    <option value="RENOVATION">Renovation</option>
-                    <option value="OTHER">Other</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="budget" className={labelClass}>
-                    Budget (MAD) *
-                  </label>
-                  <input
-                    id="budget"
-                    name="budget"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={formData.budget}
-                    onChange={handleInputChange}
-                    required
-                    placeholder="e.g. 300000"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="description" className={labelClass}>
-                  Description
-                </label>
-                <textarea
-                  id="description"
-                  name="description"
-                  maxLength={MAX_PROJECT_DESCRIPTION_LENGTH}
-                  aria-describedby="project-description-count"
-                  rows={3}
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  placeholder="Describe your project..."
-                  className={`${inputClass} resize-y`}
-                />
-                <p id="project-description-count" className="mt-1 text-right text-xs tabular-nums text-slate-500">
-                  {formData.description.length} / {MAX_PROJECT_DESCRIPTION_LENGTH} characters
-                </p>
-              </div>
-
-              {error && (
-                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                  {error}
-                </p>
-              )}
-
-              <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={closeForm}
-                  disabled={submitting}
-                  className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50 w-full sm:w-auto"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-medium text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50 w-full sm:w-auto"
-                >
-                  {submitting ? "Creating..." : "Create Project"}
-                </button>
-              </div>
+            <div>
+              <label htmlFor="budget" className={labelClass}>
+                Budget (MAD) *
+              </label>
+              <input
+                id="budget"
+                name="budget"
+                type="number"
+                max={MAX_PROJECT_BUDGET}
+                min="0"
+                step="0.01"
+                value={formData.budget}
+                onChange={handleInputChange}
+                required
+                placeholder="e.g. 300000"
+                className={inputClass}
+              />
             </div>
-          </form>
-        </div>
+          </div>
+
+          <div>
+            <label htmlFor="description" className={labelClass}>
+              Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              maxLength={MAX_PROJECT_DESCRIPTION_LENGTH}
+              aria-describedby="project-description-count"
+              rows={3}
+              value={formData.description}
+              onChange={handleInputChange}
+              placeholder="Describe your project..."
+              className={`${inputClass} resize-y`}
+            />
+            <p id="project-description-count" className="mt-1 text-right text-xs tabular-nums text-slate-500">
+              {formData.description.length} / {MAX_PROJECT_DESCRIPTION_LENGTH} characters
+            </p>
+          </div>
+        </ProjectFormDialog>
       )}
 
       {/* Success message */}
@@ -413,12 +347,13 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
           <option value="Planning">Planning</option>
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
+          <option value="Archived">Archived</option>
         </select>
       </div>
 
       {/* Project count */}
       <p className="text-sm text-slate-500">
-        Showing {filteredProjects.length} of {projects.length} projects
+        Showing {filteredProjects.length} of {projects.filter((project) => Boolean(project.archivedAt) === (statusFilter === "Archived")).length} projects
       </p>
 
       {/* Loading */}

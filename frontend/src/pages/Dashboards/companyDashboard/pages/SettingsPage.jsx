@@ -1,5 +1,6 @@
 import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import CompanyLogo from "../componentsDashboard/CompanyLogo";
 import {
   Building2,
   Lock,
@@ -17,13 +18,15 @@ const settingsItems = [
   { name: "Change Password", icon: Lock },
 ];
 
-const emptyForm = {
-  name: "",
-  type: "",
-  phone: "",
-  location: "",
-  size: "",
-};
+function getProfileForm(company) {
+  return {
+    name: company?.name ?? "",
+    type: company?.type ?? "",
+    phone: company?.phone ?? "",
+    location: company?.location ?? "",
+    size: company?.size ?? "",
+  };
+}
 
 const emptyPasswordForm = {
   currentPassword: "",
@@ -33,7 +36,7 @@ const emptyPasswordForm = {
 
 export default function SettingsPage({ company, setCompany }) {
   const [activeSection, setActiveSection] = useState("Company Information");
-  const [formData, setFormData] = useState(emptyForm);
+  const [draft, setDraft] = useState(null);
   const [passwordForm, setPasswordForm] = useState(emptyPasswordForm);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -42,28 +45,19 @@ export default function SettingsPage({ company, setCompany }) {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  useEffect(() => {
-    if (company) {
-      setFormData({
-        name: company.name || "",
-        type: company.type || "",
-        phone: company.phone || "",
-        location: company.location || "",
-        size: company.size || "",
-      });
-    }
-  }, [company]);
+  const savedProfile = getProfileForm(company);
+  const formData = draft ?? savedProfile;
+  const hasChanges = Object.keys(savedProfile).some((field) => formData[field] !== savedProfile[field]);
+
+  const updateField = (name, value) => {
+    setDraft((previous) => ({ ...(previous ?? savedProfile), [name]: value }));
+    setError("");
+    setSuccess("");
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-
-    setError("");
-    setSuccess("");
+    updateField(name, value);
   };
 
   const handlePasswordChange = (event) => {
@@ -79,14 +73,7 @@ export default function SettingsPage({ company, setCompany }) {
   };
 
   const handleCancel = () => {
-    setFormData({
-      name: company?.name || "",
-      type: company?.type || "",
-      phone: company?.phone || "",
-      location: company?.location || "",
-      size: company?.size || "",
-    });
-
+    setDraft(null);
     setError("");
     setSuccess("");
   };
@@ -102,6 +89,7 @@ export default function SettingsPage({ company, setCompany }) {
 
   const handleSave = async (event) => {
     event.preventDefault();
+    if (!hasChanges || saving) return;
 
     setSaving(true);
     setError("");
@@ -111,6 +99,7 @@ export default function SettingsPage({ company, setCompany }) {
       const updatedCompany = await updateMyCompany(formData);
 
       setCompany(updatedCompany);
+      setDraft(null);
       setSuccess("Company information updated successfully.");
     } catch (err) {
       setError(err.message || "Failed to update company information.");
@@ -261,24 +250,13 @@ export default function SettingsPage({ company, setCompany }) {
               </div>
 
               <div className="p-5">
-                {/* Company logo placeholder */}
-                <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-100 text-xl font-bold text-indigo-600">
-                    {formData.name?.charAt(0)?.toUpperCase() || "C"}
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-medium text-slate-800">
-                      Company Logo
-                    </p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Logo upload will be implemented separately.
-                    </p>
-                  </div>
+                <div className="mb-6 flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <CompanyLogo className="h-16 w-16" />
+                  <p className="text-sm font-semibold text-slate-900">Company Logo</p>
                 </div>
 
                 {/* Form fields */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <fieldset disabled={saving} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
                     <label className={labelClass}>
                       Company Name
@@ -375,7 +353,7 @@ export default function SettingsPage({ company, setCompany }) {
                       ))}
                     </select>
                   </div>
-                </div>
+                </fieldset>
 
                 {/* Feedback */}
                 {error && (
@@ -394,8 +372,8 @@ export default function SettingsPage({ company, setCompany }) {
                 <div className="mt-6 flex flex-col sm:flex-row items-center gap-3 border-t border-slate-100 pt-5">
                   <button
                     type="submit"
-                    disabled={saving}
-                    className="flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-3 text-sm font-medium text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 w-full sm:w-auto"
+                    disabled={saving || !hasChanges}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold !text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
                   >
                     <Check size={16} />
                     {saving ? "Saving..." : "Save Changes"}

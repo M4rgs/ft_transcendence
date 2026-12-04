@@ -13,7 +13,7 @@ export default function ProjectsProgress() {
         const data = await getMyProjects();
 
         const ongoingProjects = data.filter(
-          (project) => project.status !== "COMPLETED"
+          (project) => !project.archivedAt && project.status !== "COMPLETED"
         );
 
         setProjects(ongoingProjects);

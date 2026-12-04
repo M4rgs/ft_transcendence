@@ -3,12 +3,15 @@ import { useEffect, useMemo, useState } from "react";
 import { FolderKanban, Users, CircleCheck, Wallet, TrendingUp, Star, AlertCircle, ArrowUpDown } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis,
-  CartesianGrid, Tooltip, RadarChart, Radar, PolarGrid, PolarAngleAxis,
-  PolarRadiusAxis, Cell,
+  CartesianGrid, Tooltip, Legend,
 } from "recharts";
 import { getCompanyAnalytics } from "../services/companyService";
 
-const periods = ["7 Days", "30 Days", "3 Months", "1 Year", "Custom"];
+const periodDays = { "7 Days": 7, "30 Days": 30, "3 Months": 90, "1 Year": 365 };
+const periods = [...Object.keys(periodDays), "Custom"];
+const dayMs = 86_400_000;
+const todayInMorocco = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Casablanca" }).format(new Date());
+const percentage = (value) => value == null ? "—" : `${Number(value).toFixed(0)}%`;
 const professionColors = ["#64748b", "#f59e0b", "#3b82f6", "#8b5cf6", "#ec4899", "#06b6d4", "#84cc16", "#14b8a6"];
 const toNumber = (value) => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
 const money = (value) => `${toNumber(value).toLocaleString("en-US")} MAD`;
@@ -40,16 +43,20 @@ function ErrorState({ message, onRetry }) {
 }
 
 function ProjectProgress({ project }) {
-  const completion = Math.min(100, Math.max(0, toNumber(project.completion)));
-  const target = Math.min(100, Math.max(0, toNumber(project.target)));
-  const onTarget = completion >= target;
-  return <div className="space-y-2">
-    <div className="flex items-center justify-between gap-3 text-xs"><span className="truncate font-semibold text-slate-700">{project.name || "Unnamed project"}</span>
-      <span className="shrink-0 text-slate-400">Budget: {money(project.budget)} <b className={`ml-2 ${onTarget ? "text-emerald-600" : "text-amber-600"}`}>{completion.toFixed(0)}%</b></span></div>
-    <div className="relative pt-0.5"><div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${onTarget ? "bg-emerald-500" : "bg-teal-600"}`} style={{ width: `${completion}%` }} /></div>
-      <span className="absolute -top-0.5 h-3.5 w-0.5 bg-slate-500" style={{ left: `${target}%` }} title={`Target ${target}%`} /></div>
-    <div className="flex justify-between text-[10px] text-slate-400"><span>0%</span><span>Target: {target}%</span><span>100%</span></div>
-  </div>;
+  const completion = project.completion == null ? null : Math.min(100, Math.max(0, project.completion));
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-slate-700">{project.name}</span>
+        <span className="text-slate-500">Budget {money(project.budget)} <b className="ml-2 text-violet-700">{percentage(completion)}</b></span>
+      </div>
+      {completion != null && (
+        <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full rounded-full bg-violet-600" style={{ width: `${completion}%` }} />
+        </div>
+      )}
+    </div>
+  );
 }
 
 function WorkforceRing({ name, count, percentage, color }) {
@@ -71,74 +78,80 @@ export default function AnalyticsPage() {
   const [projectFilter, setProjectFilter] = useState("All Projects");
   const [sortBy, setSortBy] = useState("jobs");
   const [sortDirection, setSortDirection] = useState("desc");
-  const [analytics, setAnalytics] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [result, setResult] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [today] = useState(todayInMorocco);
+  const custom = selectedPeriod === "Custom";
+  const from = custom ? startDate : new Date(Date.parse(today) - (periodDays[selectedPeriod] - 1) * dayMs).toISOString().slice(0, 10);
+  const to = custom ? endDate : today;
+  const dateSpan = (Date.parse(to) - Date.parse(from)) / dayMs;
+  const validRange = !!from && !!to && dateSpan >= 0 && dateSpan < 366;
+  const requestKey = `${from}:${to}:${refreshKey}`;
+  const currentResult = result?.key === requestKey ? result : null;
+  const analytics = currentResult?.data;
 
-  // Existing endpoint and response fields are intentionally unchanged.
   useEffect(() => {
-    let cancelled = false;
-    const fetchAnalytics = async () => {
-      setLoading(true); setError("");
-      try {
-        const data = await getCompanyAnalytics();
-        if (!cancelled) setAnalytics(data && typeof data === "object" ? data : {});
-      } catch (err) {
-        if (!cancelled) setError(err?.message || "Failed to load analytics data.");
-      } finally { if (!cancelled) setLoading(false); }
-    };
-    fetchAnalytics();
-    return () => { cancelled = true; };
-  }, [refreshKey]);
+    if (!validRange) return;
+    let active = true;
+    getCompanyAnalytics(from, to)
+      .then((data) => { if (active) setResult({ key: requestKey, data }); })
+      .catch((error) => { if (active) setResult({ key: requestKey, error: error.message || "Failed to load analytics data." }); });
+    return () => { active = false; };
+  }, [from, to, requestKey, validRange]);
 
-  const availableProfessions = useMemo(() => [...new Set((Array.isArray(analytics?.topWorkers) ? analytics.topWorkers : []).map(w => w.profession).filter(Boolean))], [analytics?.topWorkers]);
-  const availableProjects = useMemo(() => [...new Set((Array.isArray(analytics?.topWorkers) ? analytics.topWorkers : []).map(w => w.project).filter(Boolean))], [analytics?.topWorkers]);
+  const availableProfessions = [...new Set((analytics?.topWorkers ?? []).map((worker) => worker.profession))];
+  const availableProjects = [...new Set((analytics?.topWorkers ?? []).flatMap((worker) => worker.projects ?? []))].sort();
   const filteredTopWorkers = useMemo(() => {
-    const result = (Array.isArray(analytics?.topWorkers) ? analytics.topWorkers : []).filter(worker =>
+    const workers = (analytics?.topWorkers ?? []).filter((worker) =>
       (professionFilter === "All Professions" || worker.profession === professionFilter) &&
-      (projectFilter === "All Projects" || worker.project === projectFilter));
-    result.sort((a, b) => {
-      const diff = toNumber(b?.[sortBy]) - toNumber(a?.[sortBy]);
-      return sortDirection === "desc" ? diff : -diff;
+      (projectFilter === "All Projects" || worker.projects?.includes(projectFilter)));
+    workers.sort((a, b) => {
+      const first = a[sortBy];
+      const second = b[sortBy];
+      if (first == null) return second == null ? 0 : 1;
+      if (second == null) return -1;
+      return sortDirection === "desc" ? second - first : first - second;
     });
-    return result;
+    return workers;
   }, [analytics?.topWorkers, professionFilter, projectFilter, sortBy, sortDirection]);
 
-  const monthlySpending = Array.isArray(analytics?.monthlySpending) ? analytics.monthlySpending : [];
-  const jobsByPeriod = Array.isArray(analytics?.jobsByPeriod) ? analytics.jobsByPeriod : [];
-  const projectPerformance = Array.isArray(analytics?.projectPerformance) ? analytics.projectPerformance : [];
-  const professionDistribution = Array.isArray(analytics?.professionDistribution) ? analytics.professionDistribution : [];
-  const performanceMetrics = Array.isArray(analytics?.performanceMetrics) ? analytics.performanceMetrics : [];
-  const totalWorkers = professionDistribution.reduce((sum, item) => sum + toNumber(item?.count), 0);
-  const dateRangeLabel = selectedPeriod === "Custom" && startDate && endDate ? `${startDate} – ${endDate}` : selectedPeriod;
-
-  if (loading) return <div className="w-full min-w-0 space-y-5 pb-20">
-    <CompanyPageHeader title="Analytics" subtitle="Overview of your performance metrics." icon={TrendingUp} />
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />)}</div>
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2"><LoadingSkeleton /><LoadingSkeleton /></div><LoadingSkeleton />
-  </div>;
-
-  if (error) return <div className="w-full pb-20"><CompanyPageHeader title="Analytics" subtitle="Overview of your performance metrics." icon={TrendingUp} className="mb-5" /><ErrorState message={error} onRetry={() => setRefreshKey(k => k + 1)} /></div>;
+  const monthlySpending = analytics?.spendingByPeriod ?? [];
+  const jobsByPeriod = analytics?.jobsByPeriod ?? [];
+  const projectPerformance = analytics?.projectPerformance ?? [];
+  const professionDistribution = analytics?.professionDistribution ?? [];
+  const performanceMetrics = analytics?.performanceMetrics ?? [];
+  const totalWorkers = professionDistribution.reduce((sum, item) => sum + item.count, 0);
+  const dateRangeLabel = custom ? `${from} – ${to}` : selectedPeriod;
 
   return <div className="w-full min-w-0 space-y-5 pb-20">
     <CompanyPageHeader title="Analytics" subtitle="Overview of your performance metrics." icon={TrendingUp}>
-      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">{periods.map(period => <button key={period} type="button" onClick={() => setSelectedPeriod(period)} aria-pressed={selectedPeriod === period} className={`rounded-lg px-3 py-2 text-xs font-medium transition ${selectedPeriod === period ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>{period}</button>)}</div>
+      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">{periods.map(period => <button key={period} type="button" onClick={() => {
+        if (period !== selectedPeriod) setRefreshKey((value) => value + 1);
+        setSelectedPeriod(period);
+        setProfessionFilter("All Professions");
+        setProjectFilter("All Projects");
+      }} aria-pressed={selectedPeriod === period} className={`rounded-lg px-3 py-2 text-xs font-medium transition ${selectedPeriod === period ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>{period}</button>)}</div>
     </CompanyPageHeader>
 
     {selectedPeriod === "Custom" && <section className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
-      <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Start date<input type="date" value={startDate} max={endDate || undefined} onChange={e => setStartDate(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" /></label>
-      <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">End date<input type="date" value={endDate} min={startDate || undefined} onChange={e => setEndDate(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" /></label>
-      <p className="pb-2 text-xs text-slate-400">Date selection is visual only until supported by the analytics API.</p>
+      <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Start date<input type="date" value={startDate} max={endDate || undefined} onChange={e => { setStartDate(e.target.value); setRefreshKey((value) => value + 1); }} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" /></label>
+      <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">End date<input type="date" value={endDate} min={startDate || undefined} onChange={e => { setEndDate(e.target.value); setRefreshKey((value) => value + 1); }} className="rounded-lg border border-slate-200 px-3 py-2 text-sm" /></label>
+      {!validRange && <p className="pb-2 text-xs text-slate-500">Choose a start and end date within a 366-day range.</p>}
     </section>}
 
+    {validRange && !currentResult && (
+      <div role="status" aria-label="Loading analytics" className="grid grid-cols-1 gap-4 xl:grid-cols-2"><LoadingSkeleton /><LoadingSkeleton /></div>
+    )}
+    {currentResult?.error && <ErrorState message={currentResult.error} onRetry={() => setRefreshKey((value) => value + 1)} />}
+
+    {analytics && <>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-      <MetricCard title="Active Projects" value={analytics?.activeProjects ?? 0} icon={FolderKanban} color="bg-blue-50 text-blue-600" />
-      <MetricCard title="Active Workers" value={analytics?.activeWorkers ?? 0} icon={Users} color="bg-teal-50 text-teal-600" />
+      <MetricCard title="Active Projects" value={analytics?.activeProjects ?? 0} icon={FolderKanban} color="bg-blue-50 text-blue-600" note="Current total" />
+      <MetricCard title="Booked Workers" value={analytics?.activeWorkers ?? 0} icon={Users} color="bg-teal-50 text-teal-600" />
       <MetricCard title="Completed Jobs" value={analytics?.completedJobs ?? 0} icon={CircleCheck} color="bg-emerald-50 text-emerald-600" />
       <MetricCard title="Total Spending" value={money(analytics?.totalSpending)} icon={Wallet} color="bg-amber-50 text-amber-600" />
-      <MetricCard title="Completion Rate" value={`${toNumber(analytics?.completionRate).toFixed(0)}%`} icon={TrendingUp} color="bg-purple-50 text-purple-600" />
-      <MetricCard title="Avg Worker Rating" value={`${toNumber(analytics?.avgWorkerRating).toFixed(1)} ★`} icon={Star} color="bg-indigo-50 text-indigo-600" note="Across all workers" />
+      <MetricCard title="Completion Rate" value={analytics.completionRate == null ? "No data yet" : percentage(analytics.completionRate)} icon={TrendingUp} color="bg-purple-50 text-purple-600" />
+      <MetricCard title="Avg Worker Rating" value={analytics.avgWorkerRating == null ? "No data yet" : `${analytics.avgWorkerRating.toFixed(1)} ★`} icon={Star} color="bg-indigo-50 text-indigo-600" note="Platform ratings of booked workers" />
     </div>
 
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -147,7 +160,7 @@ export default function AnalyticsPage() {
           <AreaChart data={monthlySpending} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
             <defs><linearGradient id="analyticsSpendingFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6366f1" stopOpacity={0.2} /><stop offset="95%" stopColor="#6366f1" stopOpacity={0} /></linearGradient></defs>
             <CartesianGrid stroke="#eef2f7" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
             <YAxis width={42} tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} tickFormatter={v => `${v / 1000}k`} />
             <Tooltip formatter={v => [`${toNumber(v).toLocaleString("en-US")} MAD`, "Spending"]} contentStyle={{ border: "1px solid #e2e8f0", borderRadius: 8 }} />
             <Area type="monotone" dataKey="amount" stroke="#6366f1" strokeWidth={2} fill="url(#analyticsSpendingFill)" />
@@ -155,33 +168,44 @@ export default function AnalyticsPage() {
         </ResponsiveContainer></div> : <p className="py-20 text-center text-sm text-slate-400">No spending data available</p>}
       </SectionCard>
 
-      <SectionCard title="Jobs Completed vs Pending" subtitle={dateRangeLabel}>
+      <SectionCard title="Booking Status" subtitle={`By scheduled date · ${dateRangeLabel}`}>
         {jobsByPeriod.length ? <div className="h-56 w-full"><ResponsiveContainer width="100%" height="100%">
           <BarChart data={jobsByPeriod} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="#eef2f7" strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
             <YAxis width={34} tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
             <Tooltip contentStyle={{ border: "1px solid #e2e8f0", borderRadius: 8 }} />
-            <Bar dataKey="completed" fill="#0f766e" radius={[4, 4, 0, 0]} name="Completed" /><Bar dataKey="pending" fill="#fda4af" radius={[4, 4, 0, 0]} name="Pending" />
+            <Legend />
+            <Bar dataKey="completed" stackId="bookings" fill="#0f766e" name="Completed" />
+            <Bar dataKey="pending" stackId="bookings" fill="#b45309" name="Pending" />
+            <Bar dataKey="inProgress" stackId="bookings" fill="#6d28d9" name="In progress" />
+            <Bar dataKey="cancelled" stackId="bookings" fill="#be123c" name="Cancelled" />
+            {jobsByPeriod.some((period) => period.other > 0) && <Bar dataKey="other" stackId="bookings" fill="#64748b" name="Other" />}
           </BarChart>
         </ResponsiveContainer></div> : <p className="py-20 text-center text-sm text-slate-400">No job data available</p>}
       </SectionCard>
     </div>
 
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-      <SectionCard title="Project Progress" subtitle="Completion against target" className="xl:col-span-2">
+      <SectionCard title="Project Progress" subtitle="Current recorded progress" className="xl:col-span-2">
         {projectPerformance.length ? <div className="space-y-6">{projectPerformance.map((project, i) => <ProjectProgress key={project.id ?? project.name ?? i} project={project} />)}</div> : <p className="py-12 text-center text-sm text-slate-400">No project data available</p>}
       </SectionCard>
-      <SectionCard title="Worker Performance" subtitle="Average across all workers">
-        {performanceMetrics.length ? <>
-          <div className="h-44 w-full"><ResponsiveContainer width="100%" height="100%"><RadarChart data={performanceMetrics} cx="50%" cy="50%" outerRadius="78%">
-            <PolarGrid gridType="polygon" stroke="#e8eef2" /><PolarAngleAxis dataKey="metric" tick={{ fontSize: 9, fill: "#94a3b8" }} /><PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-            <Radar dataKey="value" stroke="#0f766e" fill="#0f766e" fillOpacity={0.16} strokeWidth={2} /><Tooltip contentStyle={{ border: "1px solid #e2e8f0", borderRadius: 8 }} />
-          </RadarChart></ResponsiveContainer></div>
-          <div className="mt-2 space-y-3">{performanceMetrics.map((metric, i) => <div key={metric.metric || i} className="flex items-center gap-3 text-xs">
-            <span className="w-20 shrink-0 text-slate-500">{metric.metric}</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-teal-500" style={{ width: `${Math.min(100, Math.max(0, toNumber(metric.value)))}%` }} /></div><span className="w-8 text-right font-semibold text-slate-700">{toNumber(metric.value)}%</span>
-          </div>)}</div>
-        </> : <p className="py-16 text-center text-sm text-slate-400">No performance metrics available</p>}
+      <SectionCard title="Worker Performance" subtitle="From booking outcomes and worker ratings">
+        {performanceMetrics.length ? (
+          <div className="space-y-4">
+            {performanceMetrics.map((metric) => (
+              <div key={metric.metric} className="space-y-1.5">
+                <div className="flex justify-between gap-2 text-sm">
+                  <span className="text-slate-600">{metric.metric}</span>
+                  <span className="font-semibold text-slate-900">{percentage(metric.value)}</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-violet-600" style={{ width: `${metric.value}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : <p className="py-12 text-center text-sm text-slate-500">No performance data yet.</p>}
       </SectionCard>
     </div>
 
@@ -196,26 +220,29 @@ export default function AnalyticsPage() {
       </div> : <p className="py-10 text-center text-sm text-slate-400">No workforce data available</p>}
     </SectionCard>
 
-    <SectionCard title="Worker Performance Table" subtitle="Worker statistics and project assignment">
+    <SectionCard title="Worker Performance Table" subtitle="Workers with bookings in this date range">
       <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
         <select value={professionFilter} onChange={e => setProfessionFilter(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"><option value="All Professions">All Professions</option>{availableProfessions.map(p => <option key={p} value={p}>{p}</option>)}</select>
         <select value={projectFilter} onChange={e => setProjectFilter(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"><option value="All Projects">All Projects</option>{availableProjects.map(p => <option key={p} value={p}>{p}</option>)}</select>
-        <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"><option value="jobs">Jobs</option><option value="completion">Completion</option><option value="rating">Rating</option><option value="reliability">Reliability</option><option value="paid">Total Paid</option></select>
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 outline-none focus:border-teal-500"><option value="jobs">Jobs</option><option value="completion">Completion</option><option value="rating">Rating</option><option value="bookedAmount">Booked amount</option></select>
         <button type="button" onClick={() => setSortDirection(d => d === "desc" ? "asc" : "desc")} className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50" title={sortDirection === "desc" ? "Highest first" : "Lowest first"} aria-label="Toggle sort direction"><ArrowUpDown size={15} /></button>
       </div>
       <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-xs">
-        <thead><tr className="border-y border-slate-100 text-[10px] font-semibold uppercase tracking-wide text-slate-400"><th className="px-3 py-3">Worker</th><th className="px-3 py-3">Jobs</th><th className="px-3 py-3">Completion</th><th className="px-3 py-3">Rating</th><th className="px-3 py-3">Reliability</th><th className="px-3 py-3 text-right">Total Paid</th><th className="px-3 py-3">Project</th></tr></thead>
+        <thead><tr className="border-y border-slate-100 text-[10px] font-semibold uppercase tracking-wide text-slate-400"><th className="px-3 py-3">Worker</th><th className="px-3 py-3">Jobs</th><th className="px-3 py-3">Completion</th><th className="px-3 py-3">Rating</th><th className="px-3 py-3 text-right">Booked amount</th><th className="px-3 py-3">Projects</th></tr></thead>
         <tbody className="divide-y divide-slate-100">
           {filteredTopWorkers.length ? filteredTopWorkers.map((worker, i) => <tr key={worker.id ?? `${worker.name}-${i}`} className="hover:bg-slate-50/80">
             <td className="px-3 py-4"><div className="font-semibold text-slate-800">{worker.name || "Unknown worker"}</div><div className="mt-0.5 text-[10px] text-teal-700">{worker.profession || "Worker"}</div></td>
             <td className="px-3 py-4 font-semibold text-slate-700">{toNumber(worker.jobs)}</td>
-            <td className="px-3 py-4"><div className="flex min-w-28 items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Math.max(0, toNumber(worker.completion)))}%` }} /></div><span className="font-semibold text-emerald-600">{toNumber(worker.completion).toFixed(0)}%</span></div></td>
-            <td className="px-3 py-4"><span className="inline-flex items-center gap-1 font-semibold text-amber-500"><Star size={12} fill="currentColor" />{toNumber(worker.rating).toFixed(1)}</span></td>
-            <td className="px-3 py-4"><span className={`font-semibold ${toNumber(worker.reliability) >= 90 ? "text-emerald-600" : toNumber(worker.reliability) >= 70 ? "text-amber-600" : "text-rose-600"}`}>{toNumber(worker.reliability)}%</span></td>
-            <td className="px-3 py-4 text-right font-semibold text-slate-700">{money(worker.paid)}</td><td className="px-3 py-4 text-slate-500">{worker.project || "N/A"}</td>
-          </tr>) : <tr><td colSpan={7} className="px-3 py-12 text-center text-slate-400">No workers match these filters.</td></tr>}
+            <td className="px-3 py-4 font-semibold text-slate-700">{percentage(worker.completion)}</td>
+            <td className="px-3 py-4">
+              {worker.rating == null ? "—" : <span className="inline-flex items-center gap-1 font-semibold text-amber-700"><Star size={12} fill="currentColor" />{worker.rating.toFixed(1)}</span>}
+            </td>
+            <td className="px-3 py-4 text-right font-semibold text-slate-700">{money(worker.bookedAmount)}</td>
+            <td className="px-3 py-4 text-slate-500">{worker.projects?.join(", ") || "—"}</td>
+          </tr>) : <tr><td colSpan={6} className="px-3 py-12 text-center text-slate-400">{analytics.topWorkers.length ? "No workers match these filters." : "No workers booked in this date range."}</td></tr>}
         </tbody>
       </table></div>
     </SectionCard>
+    </>}
   </div>;
 }
