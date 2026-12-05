@@ -8,7 +8,6 @@ import { Logo } from "../../../Home/LandingPage";
 
 import { CalendarSection } from "./sections/Calendar";
 import { DashboardSection } from "./sections/Dashboard";
-import { SettingSection } from "./sections/Setting";
 import { ProfileSection } from "./sections/Profile";
 import { EarningSection } from "./sections/Earnings";
 import { JobsSection } from "./sections/Jobs";
@@ -41,7 +40,6 @@ export default function WorkerDashboard() {
         calendar: CalendarSection,
         profile: ProfileSection,
         earnings: EarningSection,
-        settings: SettingSection,
         reviews: ReviewsSection,
         messages: MessageSection
     };
