@@ -60,7 +60,7 @@ export default function Resetpassword () {
                             {Error && (
                                 <p className="text-sm text-red-600 mb-4">{Error}</p>
                             )}
-                            <button   type="submit" className="mb-4 w-full button button--primary !font-semibold" >  </button>
+                            <button   type="submit" className="mb-4 w-full button button--primary !font-semibold" > Reset Password  </button>
                         </form>
                         <p className="text-center text-sm text-slate-500 mt-2">
                             <button type="button" onClick={() => navigate("/AuthPage/login") } className="!text-teal-700 font-semibold hover:text-teal-800 hover:underline" > Back to login </button> 
