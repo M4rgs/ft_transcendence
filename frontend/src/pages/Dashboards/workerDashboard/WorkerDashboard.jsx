@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     LayoutDashboard, Settings, Bell, Briefcase, Calendar, User,
     DollarSign, LogOut, Star, ChevronDown, MessageSquare
@@ -8,7 +8,6 @@ import { Logo } from "../../../Home/LandingPage";
 
 import { CalendarSection } from "./sections/Calendar";
 import { DashboardSection } from "./sections/Dashboard";
-import { SettingSection } from "./sections/Setting";
 import { ProfileSection } from "./sections/Profile";
 import { EarningSection } from "./sections/Earnings";
 import { JobsSection } from "./sections/Jobs";
@@ -41,12 +40,12 @@ export default function WorkerDashboard() {
         calendar: CalendarSection,
         profile: ProfileSection,
         earnings: EarningSection,
-        settings: SettingSection,
         reviews: ReviewsSection,
         messages: MessageSection
     };
 
     const [profileOpen, setProfileOpen] = useState(false);
+    const profileMenuRef = useRef(null);
     const [savingAvailability, setSavingAvailability] = useState(false);
     const [availabilityError, setAvailabilityError] = useState("");
     const [currentNav, setCurrenteNav] = useState("dashboard");
@@ -55,6 +54,17 @@ export default function WorkerDashboard() {
     const [selectedClientId, setSelectedClientId] = useState(null);
     const [tab, setTab] = useState("All");
     const [selectedEarningsYear, setSelectedEarningsYear] = useState(() => new Date().getFullYear());
+
+    useEffect(() => {
+        function closeOnOutsideClick(event) {
+            if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+                setProfileOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", closeOnOutsideClick);
+        return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+    }, []);
 
     const navItems = [
         { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -202,7 +212,7 @@ export default function WorkerDashboard() {
 
                         
 
-                        <div className="relative">
+                        <div className="relative" ref={profileMenuRef}>
                             <button
                                 onClick={() => setProfileOpen(!profileOpen)}
                                 className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"
