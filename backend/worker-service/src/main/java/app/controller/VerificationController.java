@@ -18,19 +18,30 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.CookieValue;
+
+import app.service.JwtService;
 
 @RestController
 @RequestMapping("/api/worker")
 public class VerificationController{
 
     private final WorkerRepository workerRepository;
+    private final JwtService jwtService;
 
-    public VerificationController(WorkerRepository workerRepository) {
+    public VerificationController(WorkerRepository workerRepository, JwtService jwtService) {
         this.workerRepository = workerRepository;
+        this.jwtService = jwtService;
     }
 
     @PatchMapping("/verification/verify/{id}")
-    public ResponseEntity<String> setVerifiedWorker(@PathVariable Long id){
+    public ResponseEntity<String> setVerifiedWorker(@PathVariable Long id, @CookieValue(value = "SESSION", required = false) String token){
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if ("admin".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Not authorized");
 
         Worker worker =  workerRepository.findById(id).orElse(null);
 
@@ -45,7 +56,13 @@ public class VerificationController{
     }
 
     @PatchMapping("/verification/reject/{id}")
-    public ResponseEntity<String> setRejecteddWorker(@PathVariable Long id){
+    public ResponseEntity<String> setRejecteddWorker(@PathVariable Long id, @CookieValue(value = "SESSION", required = false) String token){
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        if (!"admin".equals(jwtService.getRole(token)))
+            return ResponseEntity.status(403).body("Not authorized");
 
         Worker worker =  workerRepository.findById(id).orElse(null);
 
