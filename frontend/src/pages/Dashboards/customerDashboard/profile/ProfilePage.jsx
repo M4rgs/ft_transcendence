@@ -5,8 +5,7 @@ import Button from "../../../../components/common/Button";
 import Field from "../../../../components/common/Field";
 import customerService from "../services/customerService";
 import defaultAvatar from "../../../../assets/images/default.jpg";
-
-
+import {ChangePassword} from "./ChangePassword";
 
 
 
@@ -826,6 +825,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
               />
             </div>
           </div>
+          <ChangePassword />
         </div>
       </div>
 

@@ -73,7 +73,10 @@ public class CustomerGpsAddressService {
         String city = firstValue(fields, "city", "town", "village", "municipality", "hamlet");
         String road = firstValue(fields, "road", "pedestrian", "residential", "street");
         if (city.isBlank() || road.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "No street address found");
+            throw new ResponseStatusException(
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                "No street address found"
+            );
         }
 
         var address = new CustomerAddresses();
@@ -88,7 +91,10 @@ public class CustomerGpsAddressService {
 
     private Map<String, String> reverseGeocode(Coordinates coordinates) {
         if (reverseUrl.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Reverse geocoder is not configured");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "GPS address service is unavailable. Please enter your address manually."
+            );
         }
 
         URI uri = UriComponentsBuilder.fromUriString(reverseUrl)
@@ -109,7 +115,10 @@ public class CustomerGpsAddressService {
         } catch (RestClientException error) {
             log.warn("Reverse geocoder request failed ({})", error.getClass().getSimpleName());
         }
-        throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Reverse geocoder unavailable");
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Unable to retrieve address from GPS coordinates. Please enter your address manually."
+        );
     }
 
     private static String firstValue(Map<String, String> fields, String... keys) {
