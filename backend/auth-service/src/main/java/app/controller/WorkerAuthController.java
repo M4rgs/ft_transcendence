@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import org.springframework.web.bind.annotation.CookieValue;
 
 import java.util.Map;
 import java.util.Set;
@@ -211,5 +212,29 @@ public class WorkerAuthController {
     public ResponseEntity<String> handleValidation(MethodArgumentNotValidException e) {
         return ResponseEntity.badRequest()
             .body(e.getBindingResult().getFieldError().getDefaultMessage());
+    }
+
+    @PostMapping("/api/auth/changepass")
+    public ResponseEntity<String> changePassword(@RequestBody Map<String, String> requestBody, @CookieValue(value = "SESSION", required = false) String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        String oldPassword = requestBody.get("oldPassword");
+        String newPassword = requestBody.get("newPassword");
+
+        Long userId = Long.parseLong(jwtService.getUserId(token));
+        User user = userRepository.findById(userId).orElse(null);
+
+        if (user == null)
+            return ResponseEntity.status(404).body("User not found");
+
+        if (!encoder.matches(oldPassword, user.getPassword()))
+            return ResponseEntity.status(400).body("Old password is incorrect");
+
+        user.setPassword(encoder.encode(newPassword));
+        userRepository.save(user);
+
+        return ResponseEntity.ok("Password changed successfully");
     }
 }
