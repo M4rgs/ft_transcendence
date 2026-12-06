@@ -48,7 +48,7 @@ export default function App() {
       <Route path="/email-verification" element={<AuthRoute> <EmailVerification /> </AuthRoute>} />
       <Route path="/terms-of-service" element={<TermsOfService />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route path="/admin" element={<AuthRoute triedRole="admin"> <AdminLayout /> </AuthRoute>}>
         <Route index element={<AdminOverview />} />
         <Route path="overview" element={<AdminOverview />} />
         <Route path="users" element={<AdminUsers />} />
