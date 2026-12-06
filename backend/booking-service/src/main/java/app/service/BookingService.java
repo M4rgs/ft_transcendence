@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,14 +27,8 @@ public class BookingService {
     private final BookingClient bookingClient;
     private final BookingMapper bookingMapper;
 
-    public BookingService(
-            JwtService jwtService,
-            BookingRepository bookingRepository,
-            BookingPhotoUploadRepository bookingPhotoUploadRepository,
-            BookingClient bookingClient,
-            BookingMapper bookingMapper) {
+    public BookingService(JwtService jwtService,BookingRepository bookingRepository,BookingPhotoUploadRepository bookingPhotoUploadRepository,BookingClient bookingClient,BookingMapper bookingMapper) {
 
-                
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
         this.bookingPhotoUploadRepository = bookingPhotoUploadRepository;
@@ -41,6 +36,7 @@ public class BookingService {
         this.bookingMapper = bookingMapper;
     }
 
+    @Transactional
     public BookingResult<?> createBooking(String token, BookingRequest req) {
 
         if (token == null || !jwtService.isValidateJwt(token))
@@ -95,6 +91,11 @@ public class BookingService {
 
         if (!Boolean.TRUE.equals(bookingClient.checkWorkerExists(req.workerId())))
             return BookingResult.notFound("Worker not found");
+
+        bookingRepository.lockWorker(req.workerId());
+
+        if (bookingRepository.existsByWorkerIdAndScheduledAtAndStatusIn(req.workerId(),req.scheduledAt(),List.of("NEW-REQUEST", "IN-PROGRESS")))
+            return BookingResult.of(HttpStatus.CONFLICT, "This time slot is already booked.");
 
         if (!Boolean.TRUE.equals(bookingClient.checkSlotAvailability(
                 req.workerId(),
