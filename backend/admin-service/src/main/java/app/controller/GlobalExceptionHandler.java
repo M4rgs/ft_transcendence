@@ -24,12 +24,12 @@ public class GlobalExceptionHandler
         HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
 
         String message = switch (status) {
-            case BAD_REQUEST -> "Invalid request";
-            case UNAUTHORIZED -> "Authentication required";
-            case FORBIDDEN -> "Operation is forbidden";
-            case NOT_FOUND -> "Requested resource was not found";
-            case CONFLICT -> "Request conflicts with the current state";
-            default -> "Auth-service rejected the request";
+            case BAD_REQUEST -> "A required service could not process the request because some information is invalid";
+            case UNAUTHORIZED -> "A required service could not authorize this request";
+            case FORBIDDEN -> "A required service denied this operation";
+            case NOT_FOUND -> "The requested resource was not found";
+            case CONFLICT -> "The request conflicts with the current service state";
+            default -> "A required service rejected the request";
         };
 
         return buildError(status, message, request);
@@ -38,13 +38,13 @@ public class GlobalExceptionHandler
     @ExceptionHandler(HttpServerErrorException.class)
     public ResponseEntity<ApiErrorResponse> handleServerError(HttpServerErrorException ex, HttpServletRequest request) 
     {
-        return buildError(HttpStatus.BAD_GATEWAY, "Auth-service failed while processing the request", request);
+        return buildError(HttpStatus.BAD_GATEWAY, "A required service failed while processing the request", request);
     }
 
     @ExceptionHandler(ResourceAccessException.class)
     public ResponseEntity<ApiErrorResponse> handleResourceAccess(ResourceAccessException ex, HttpServletRequest request) 
     {
-        return buildError(HttpStatus.SERVICE_UNAVAILABLE, "Auth-service is currently unavailable", request);
+        return buildError(HttpStatus.SERVICE_UNAVAILABLE, "A required service is currently unavailable", request);
     }
 
     @ExceptionHandler(ResponseStatusException.class)

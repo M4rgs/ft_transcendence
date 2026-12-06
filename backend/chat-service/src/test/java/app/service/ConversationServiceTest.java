@@ -51,6 +51,9 @@ class ConversationServiceTest {
     @Mock
     private CustomerServiceClient customerServiceClient;
 
+    @Mock
+    private CompanyServiceClient companyServiceClient;
+
     private ConversationService conversationService;
 
     @BeforeEach
@@ -60,7 +63,8 @@ class ConversationServiceTest {
             messageRepository,
             authServiceClient,
             workerServiceClient,
-            customerServiceClient
+            customerServiceClient,
+            companyServiceClient
         );
     }
 

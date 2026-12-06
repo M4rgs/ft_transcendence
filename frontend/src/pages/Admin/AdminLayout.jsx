@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 import { Users, Wrench, ShoppingBag, Building, Calendar, CheckCircle, LayoutDashboard, BarChart, Globe, ChevronDown, LogOut } from "lucide-react";
-import moqafLogo from "../../assets/images/moqaf-logo.svg";
+import { Logo } from "../../Home/LandingPage";
 import { getApiErrorMessage } from '../../services/apiError';
 
 const adminNavigation = [
@@ -69,6 +69,11 @@ const AdminLayout = () => {
         setIsMobileMenuOpen(false);
     };
 
+    const handleLogoClick = (event) => {
+        event.preventDefault();
+        navigateTo("/admin/overview");
+    };
+
     const handleLogout = async () => {
         if (isLoggingOut) {
             return;
@@ -101,18 +106,13 @@ const AdminLayout = () => {
             {/* SIDEBAR */}
             <aside className="sticky top-0 hidden h-screen w-56 shrink-0 self-start bg-slate-900 text-white lg:flex lg:flex-col">
                 <div className="border-b border-slate-800 p-5">
-                    <button
-                        type="button"
-                        onClick={() => navigateTo("/admin/overview")}
-                        className="flex items-center gap-3 rounded-xl text-left transition-opacity hover:opacity-80"
-                        aria-label="Go to Admin overview"
-                    >
-                        <img src={moqafLogo} alt="MOQAF" className="h-10 w-10" />
-                        <div>
-                            <h1 className="text-lg font-bold leading-tight">MOQAF</h1>
-                            <p className="text-xs text-slate-400">Admin Portal</p>
-                        </div>
-                    </button>
+                    <Logo
+                        light
+                        href="/admin/overview"
+                        onClick={handleLogoClick}
+                        label="Go to Admin overview"
+                    />
+                    <p className="pl-[52px] text-xs text-slate-400">Admin Portal</p>
                 </div>
 
                 <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -139,7 +139,9 @@ const AdminLayout = () => {
 
                 <div className="border-t border-slate-800 p-4">
                     <div className="flex items-center gap-3">
-                        <img src={moqafLogo} alt="Admin" className="h-10 w-10 shrink-0" />
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white" aria-hidden="true">
+                            AD
+                        </div>
                         <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold">Admin</p>
                             <p className="text-xs text-slate-400">Super Admin</p>
@@ -167,18 +169,13 @@ const AdminLayout = () => {
             <main className="flex min-w-0 flex-1 flex-col">
                 {/* STICKY HEADER */}
                 <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-6">
-                    <button
-                        type="button"
-                        onClick={() => navigateTo("/admin/overview")}
-                        className="flex min-w-0 items-center gap-2.5 rounded-xl text-left transition-opacity hover:opacity-80 lg:hidden"
-                        aria-label="Go to Admin overview"
-                    >
-                        <img src={moqafLogo} alt="MOQAF" className="h-9 w-9 shrink-0" />
-                        <div className="min-w-0">
-                            <p className="truncate text-base font-extrabold tracking-tight text-slate-900">MOQAF</p>
-                            <p className="truncate text-[10px] font-medium text-slate-400">Admin Portal</p>
-                        </div>
-                    </button>
+                    <div className="min-w-0 lg:hidden">
+                        <Logo
+                            href="/admin/overview"
+                            onClick={handleLogoClick}
+                            label="Go to Admin overview"
+                        />
+                    </div>
 
                     <div className="hidden min-w-0 lg:block">
                         <h1 className="truncate text-xl font-bold tracking-tight text-slate-900">
