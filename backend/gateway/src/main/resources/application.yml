@@ -29,12 +29,12 @@ spring:
         - id: auth-service
           uri: http://auth-service:8888
           predicates:
-            - Path=/api/auth/**
+            - Path=/api/auth/me,/api/auth/login,/api/auth/login/verify,/api/auth/logout,/api/auth/forgot-pass/**,/api/auth/email/**,/api/auth/register,/api/auth/worker/check-contact,/api/auth/worker/register,/api/auth/worker/getCity,/api/auth/worker/certificate,/api/auth/worker/certificate/**,/api/auth/customer/register,/api/auth/customer/change-password,/api/auth/company/register,/api/auth/company/change-password,/api/auth/changepass,/api/auth/oauth2/**
 
         - id: worker-service
           uri: http://worker-service:8889
           predicates:
-            - Path=/api/worker/**
+            - Path=/api/worker/profile/me,/api/worker/profile/availablity,/api/worker/profile/fullinfos/**,/api/worker/profile/jobs,/api/worker/profile/getAllJobs,/api/worker/profile/portfolio,/api/worker/profile/portfolio/**,/api/worker/profile/changepfp,/api/worker/profile/avatar/**,/api/worker/profile/earnings,/api/worker/profile/personal,/api/worker/profile/profession,/api/worker/profile/pricing,/api/worker/profile/getslots,/api/worker/profile/openslots
 
         - id: admin-service
           uri: http://admin-service:8890
@@ -44,7 +44,7 @@ spring:
         - id: company-service
           uri: http://company-service:8892
           predicates:
-            - Path=/api/company/**
+            - Path=/api/company/profile/me,/api/company/dashboard/stats,/api/company/dashboard/platform-workers,/api/company/projects,/api/company/projects/**,/api/company/projects/*/expenses,/api/company/projects/*/expenses/total,/api/company/expenses/**,/api/company/analytics
 
         - id: customer-service
           uri: http://customer-service:8891
@@ -54,7 +54,7 @@ spring:
         - id: booking-service
           uri: http://booking-service:8893
           predicates:
-            - Path=/api/booking/**
+            - Path=/api/booking/create,/api/booking/photos,/api/booking/photos/**,/api/booking/*/photos,/api/booking/*/photos/**,/api/booking/workerReply,/api/booking/customerReply,/api/booking/cancelByCustomer,/api/booking/company/*/cancel,/api/booking/reject,/api/booking/accept,/api/booking/complete,/api/booking/get/worker,/api/booking/get/customer,/api/booking/get/company,/api/booking/workers/*/reviews
 
         - id: chat-service
           uri: http://chat-service:8894

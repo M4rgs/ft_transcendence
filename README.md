@@ -75,6 +75,7 @@ names below and supply your own local/deployment values. Do not commit the
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | Mail account used for verification and account-recovery email. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_PHONE` | Initial administrator account configuration. |
 | `API_KEY_MANAGEMENT_SECRET` | Server-side secret for gateway API-key management. |
+| `CHAT_ALLOWED_ORIGINS` | Optional comma-separated browser origins allowed to open chat WebSockets. Defaults to local Vite and local Nginx origins; set the exact intranet frontend origin when validating there. |
 | `IPGEOLOCATION_API_KEY` | Geolocation provider credential, if using the configured integration. |
 | `CUSTOMER_REVERSE_GEOCODER_URL` | Optional/configured reverse-geocoding endpoint for the customer map. |
 
@@ -84,15 +85,28 @@ configured in their respective provider consoles.
 
 ### Start the complete application
 
-From the repository root:
+Nginx serves the built frontend over HTTPS and redirects HTTP to HTTPS. Before
+starting Compose, provide a certificate and private key at
+`nginx/certs/fullchain.pem` and `nginx/certs/privkey.pem`. For local evaluation,
+you can create a trusted localhost certificate with `mkcert`:
+
+```sh
+mkdir -p nginx/certs
+mkcert -install
+mkcert -cert-file nginx/certs/fullchain.pem -key-file nginx/certs/privkey.pem localhost 127.0.0.1 ::1
+```
+
+For an intranet deployment, use a certificate valid for the intranet hostname.
+Then, from the repository root, start the application:
 
 ```sh
 docker compose up --build -d
 docker compose ps
 ```
 
-The frontend is available at [http://localhost:5173](http://localhost:5173).
-The gateway is available at [http://localhost:8080](http://localhost:8080).
+The frontend is available at [https://localhost](https://localhost). The
+Gateway's host port is bound to localhost for development and troubleshooting;
+backend services and databases are private to the Docker network.
 The gateway's public API Swagger UI is at
 [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
 
@@ -128,10 +142,10 @@ npm run lint
 npm run build
 ```
 
-The Vite development proxy targets the Compose service hostname `gateway`.
-For host-based frontend development, run the gateway with a resolvable address
-or update the local proxy target for your environment. The Compose setup
-already provides the expected network routing.
+The Compose stack provides backend services and the production-style Nginx
+frontend. For live frontend development, run `npm run dev`; its Vite proxy uses
+the Gateway on `localhost:8080`. Open the development frontend at
+[http://localhost:5173](http://localhost:5173).
 
 ## Features List
 
@@ -199,7 +213,7 @@ Total Points : 30
 | Maps and discovery | Leaflet/React Leaflet, Google Maps-related packages, Morocco map package | Render worker/map discovery experiences and location information. |
 | Realtime client | STOMP.js and WebSockets | Connect the browser chat to the chat service's message broker. |
 | Charts and exports | Recharts, jsPDF, jsPDF AutoTable | Visualize reports and export report data as CSV/PDF. |
-| Backend | Java 21, Spring Boot 3, Spring MVC/WebFlux, Spring Cloud Gateway | REST services, reactive gateway processing, routing, and dependency injection. |
+| Backend | Java 21; Spring Boot 3.5.6 for the Gateway, 4.0.6 for most services, and 4.0.9 for Company; Spring MVC/WebFlux | REST services, reactive gateway processing, routing, and dependency injection. |
 | Authentication | Spring Security OAuth2 Client, JWT/JJWT, HTTP session cookies | OAuth sign-in and signed application session tokens. |
 | Persistence | Spring Data JPA, Hibernate, PostgreSQL 17 | Relational, transactional application data with ORM-managed entities and constraints. Each business service owns a separate database. |
 | Rate limiting | Redis 7 | Shared gateway counters for public API key limits. |

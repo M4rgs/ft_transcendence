@@ -13,11 +13,11 @@ export default defineConfig({
     host: "0.0.0.0",
     proxy: {
       "/api": {
-        target: "http://gateway:8080",
+        target: "http://localhost:8080",
         changeOrigin: true,
       },
       "/ws-chat": {
-      target: "ws://gateway:8080",
+      target: "ws://localhost:8080",
       ws: true,
       changeOrigin: true,
     },
