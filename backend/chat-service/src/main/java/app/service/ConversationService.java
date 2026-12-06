@@ -277,7 +277,7 @@ public class ConversationService {
                     : customer.personalInfo().lastName();
                 String photo = customer.personalInfo() == null
                     ? null
-                    : customer.personalInfo().photo();
+                    : customer.personalInfo().photoAdmin();
 
                 profilesByUserId.put(
                     customer.userId(),

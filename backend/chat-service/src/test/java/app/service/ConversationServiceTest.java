@@ -26,6 +26,9 @@ import org.springframework.web.server.ResponseStatusException;
 import app.dto.AuthUserResponse;
 import app.dto.ConversationPageResponse;
 import app.dto.ConversationResponse;
+import app.dto.CustomerBatchResponse;
+import app.dto.CustomerPersonalInfoResponse;
+import app.dto.CustomerProfileResponse;
 import app.model.Conversation;
 import app.repository.ConversationRepository;
 import app.repository.MessageRepository;
@@ -64,11 +67,16 @@ class ConversationServiceTest {
     @Test
     void findOrCreateReturnsExistingWorkerCustomerConversation() {
         Conversation conversation = conversation(10L, 2L, 50L);
+        String avatar = "/api/customer/profile/avatar/50/avatar.png";
 
         when(authServiceClient.getUser(2L))
             .thenReturn(user(2L, "worker", false));
         when(authServiceClient.getUser(50L))
             .thenReturn(user(50L, "customer", false));
+        when(customerServiceClient.getCustomers(List.of(50L)))
+            .thenReturn(new CustomerBatchResponse(List.of(new CustomerProfileResponse(
+                50L, new CustomerPersonalInfoResponse("Sam", "Taylor", avatar)
+            )), List.of()));
         when(conversationRepository.findByParticipantPairKey("2:50"))
             .thenReturn(Optional.of(conversation));
         when(messageRepository
@@ -83,6 +91,7 @@ class ConversationServiceTest {
 
         assertEquals(10L, response.id());
         assertEquals(50L, response.otherParticipantId());
+        assertEquals(avatar, response.otherParticipantImage());
         assertEquals(3L, response.unreadCount());
         verify(conversationRepository, never()).saveAndFlush(any());
     }

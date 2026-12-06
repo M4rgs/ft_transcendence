@@ -172,7 +172,7 @@ function createWorkerIcon(worker) {
       <div class="worker-map-label">
         ${
           photo
-            ? `<img src="${photo}" alt="" class="worker-map-photo" />`
+            ? `<div class="worker-map-photo"><img src="${photo}" alt="" /></div>`
             : `<div class="worker-map-photo worker-map-placeholder">👷</div>`
         }
 

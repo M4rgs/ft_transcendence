@@ -6,51 +6,6 @@ import customerService from "../services/customerService";
 
 
 
-const portfolio = [
-  {
-    title: "Residential repair",
-    image:
-      "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=640&h=420&fit=crop&auto=format",
-  },
-  {
-    title: "Apartment installation",
-
-    image:
-      "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=640&h=420&fit=crop&auto=format",
-  },
-  {
-    title: "Safety upgrade",
-    image:
-      "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?w=640&h=420&fit=crop&auto=format",
-  },
-];
-
-
-const reviews = [
-  {
-    name: "Salma Bennis",
-    service: "Home repair",
-    date: "18 May 2026",
-    rating: 5,
-    text: "Very professional, punctual and careful. The issue was explained clearly before the repair started.",
-  },
-  {
-    name: "Omar Tazi",
-    service: "New installation",
-    date: "9 May 2026",
-    rating: 5,
-    text: "Excellent communication and clean work. The final price matched the estimate.",
-  },
-  {
-    name: "Nadia Alaoui",
-    service: "Safety inspection",
-    date: "27 April 2026",
-    rating: 4,
-    text: "Arrived on time and provided useful recommendations. I would book this worker again.",
-  },
-]
-
-
 const profileThemes = {
   customer: {
     primary: "bg-teal-700 hover:bg-teal-800",
@@ -114,7 +69,7 @@ function TrustMetric({
   );
 }
 
-export default function WorkerProfile({ worker, onBack, onBook, onChat, companyView = false }) {
+export default function WorkerProfile({ worker, onBack, onBook, onChat, companyView = false, reviewState = null }) {
     
     // send the favorite worker to backend !!! the icon heart is the one that will add the favorite to the table of favorites 
 
@@ -168,19 +123,19 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
 
 
     const theme = companyView ? profileThemes.company : profileThemes.customer;
-    const ratingStats = worker.ratingStats;
-    const portfolioItems = companyView ? worker.portfolio ?? [] : portfolio;
+    const reviews = reviewState?.reviews ?? [];
+    const reviewCount = reviewState?.reviews?.length;
+    const averageRating = reviewCount
+        ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(1)
+        : null;
+    const portfolioItems = worker.portfolio ?? [];
     const profileTabs = companyView ? ["Overview", "Portfolio"] : ["Overview", "Portfolio", "Reviews"];
-
-    const ratingBars = [5, 4, 3, 2, 1].map((star) => {
-
-        const count = ratingStats.distribution[star] ?? 0;
-
-        const percentage = Number(ratingStats.totalReviews) > 0 
-                ? (count / ratingStats.totalReviews ) * 100
-                : 0;
-        return { star, count, percentage };
-    })
+    const ratingBars = [5, 4, 3, 2, 1].map((star) => ({
+        star,
+        percentage: reviewCount
+            ? Math.round(100 * reviews.filter(({ rating }) => Math.round(rating) === star).length / reviewCount)
+            : 0,
+    }));
 
     const availableSlots = worker.availableSlots ?? [];
 
@@ -305,12 +260,6 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
                                         <Wrench size={13} />
                                         {worker.experience} years experience
                                     </span>
-                                    {!companyView && (
-                                        <span className="flex items-center gap-1">
-                                            <Languages size={13} />
-                                            Arabic, French, English
-                                        </span>
-                                    )}
                                 </div>
                             </div>
                             <div className="flex flex-wrap gap-2">
@@ -334,9 +283,9 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
                     <TrustMetric
                         theme={theme}
                         icon={Star}
-                        value={`${worker.rating} / 5`}
+                        value={companyView ? `${worker.rating} / 5` : averageRating ? `${averageRating} / 5` : "—"}
                         label="Customer Rating"
-                        note={companyView ? undefined : `Based on ${worker.reviews} reviews`}
+                        note={reviewCount === undefined ? undefined : `${reviewCount} verified reviews`}
                     />
                     <TrustMetric
                         theme={theme}
@@ -367,7 +316,7 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
                                     }`}
                                 >
                                 {tab}
-                                {tab === "Reviews" ? ` (${worker.reviews})` : ""}
+                                {tab === "Reviews" && reviewCount !== undefined ? ` (${reviewCount})` : ""}
                                 </button>
                             ))}
                         </div>
@@ -422,9 +371,7 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
                                             />
                                             <div className="p-3">
                                                 <div className="text-xs font-bold">{project.title}</div>
-                                                <div className="mt-1 text-[10px] text-slate-400">
-                                                    {project.detail}
-                                                </div>
+                                                {project.detail && <div className="mt-1 text-[10px] text-slate-400">{project.detail}</div>}
                                             </div>
                                         </button>
                                         ))}
@@ -435,12 +382,11 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
                         {activeTab === "Portfolio" && (
                             <section className="rounded-2xl border border-slate-100 bg-white p-5">
                                 <div className="text-base font-bold">Project Portfolio</div>
-                                {!companyView && <p className="mt-1 text-xs text-slate-400">Illustrative examples of this professional’s recent work.</p>}
                                 {portfolioItems.length === 0 && <p className="mt-3 text-sm text-slate-500">No portfolio images yet.</p>}
                                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                                    {(companyView ? portfolioItems : [...portfolioItems, ...portfolioItems.slice(0, 1)]).map((project, index) => (
+                                    {portfolioItems.map((project) => (
                                         <div
-                                            key={`${project.title}-${index}`}
+                                            key={project.id ?? project.image}
                                             className="overflow-hidden rounded-2xl border border-slate-100"
                                         >
                                         <img
@@ -450,7 +396,7 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
                                         />
                                         <div className="p-4">
                                             <div className="text-sm font-bold">{project.title}</div>
-                                            <div className="mt-1 text-xs text-slate-400">{project.detail}</div>
+                                            {project.detail && <div className="mt-1 text-xs text-slate-400">{project.detail}</div>}
                                         </div>
                                         </div>
                                     ))}
@@ -460,15 +406,21 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
 
                         {activeTab === "Reviews" && (
                             <section className="space-y-3">
-                                <div className="rounded-2xl border border-slate-100 bg-white p-5">
+                                {!reviewState && <p role="status">Loading reviews…</p>}
+                                {reviewState?.error && <p role="alert">Couldn’t load reviews. Refresh the page to try again.</p>}
+                                {reviewCount !== undefined && <div className="rounded-2xl border border-slate-100 bg-white p-5">
                                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                                     <div>
                                     <div className="text-4xl font-bold text-slate-900">
-                                        {worker.rating}
+                                        {averageRating ?? "—"}
                                     </div>
-                                    <div className="mt-1 text-sm text-amber-500">★★★★★</div>
+                                    <div className="mt-1 flex gap-1" aria-hidden="true">
+                                        {ratingBars.map(({ star }) => (
+                                            <Star key={star} size={16} className={star <= Math.round(Number(averageRating)) ? "fill-current text-amber-500" : "text-slate-400"} />
+                                        ))}
+                                    </div>
                                     <p className="mt-1 text-[10px] text-slate-400">
-                                        {worker.ratingStats.totalReviews} verified reviews
+                                        {reviewCount} verified reviews
                                     </p>
                                     </div>
                                     <div className="flex-1 space-y-2">
@@ -480,38 +432,38 @@ export default function WorkerProfile({ worker, onBack, onBook, onChat, companyV
                                         <div className="h-2 flex-1 rounded-full bg-slate-100">
                                             <div
                                             className="h-full rounded-full bg-amber-400"
-                                            style={{ width: `${percentage > 100 ? 100: percentage}%` }}
+                                            style={{ width: `${percentage}%` }}
                                             />
                                         </div>
                                         <span className="w-7 text-right text-[10px] text-slate-400">
-                                            {Number(percentage).toFixed(0) > 100 ? 100 : Number(percentage).toFixed(0)}%
+                                            {percentage}%
                                         </span>
                                         </div>
                                     ))}
                                     </div>
                                 </div>
-                                </div>
-                                {reviews.map((review) => (
+                                </div>}
+                                {reviews.slice(0, 3).map((review) => (
                                 <div
-                                    key={review.name}
+                                    key={review.id}
                                     className="rounded-2xl border border-slate-100 bg-white p-5"
                                 >
                                     <div className="flex items-start gap-3">
                                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-700">
-                                        {review.name.charAt(0)}
+                                        C
                                     </div>
                                     <div className="flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                        <div className="text-sm font-bold">{review.name}</div>
+                                        <div className="text-sm font-bold">Customer</div>
                                         <span className="text-xs text-amber-500">
                                             {"★".repeat(review.rating)}
                                         </span>
                                         <span className="text-[10px] text-slate-400">
-                                            {review.date}
+                                            {review.reviewedAt && new Date(review.reviewedAt).toLocaleDateString()}
                                         </span>
                                         </div>
                                         <div className="mt-1 text-[10px] font-semibold text-teal-700">
-                                        {review.service} · Verified booking
+                                        {[review.service, "Verified booking"].filter(Boolean).join(" · ")}
                                         </div>
                                         <p className="mt-3 text-sm leading-6 text-slate-600">
                                         {review.text}

@@ -34,7 +34,10 @@ public class BookingLifecycleController {
     }
 
     @PatchMapping("/cancelByCustomer")
-    public ResponseEntity<String> cancelByCustomer(@RequestParam Long id ,@RequestParam String reason, @CookieValue(value = "SESSION", required = false) String token) {
+    public ResponseEntity<String> cancelByCustomer(
+            @RequestParam Long id,
+            @RequestParam(required = false) String reason,
+            @CookieValue(value = "SESSION", required = false) String token) {
         return toResponse(bookingLifecycleService.cancelByCustomer(token, id, reason));
     }
 

@@ -36,6 +36,7 @@ public class SecurityUtils {
 
     public void requireAdminOrWorker(HttpServletRequest request) {
         String token = getSessionToken(request);
+        
         if (token == null || token.isBlank() || !jwtService.isValidateJwt(token)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or missing session");
         }

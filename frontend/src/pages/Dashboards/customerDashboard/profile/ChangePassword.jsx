@@ -1,248 +1,151 @@
+import { useId, useState } from "react";
+import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
+import { getApiErrorMessage } from "../../../../services/apiError";
 
-import { useState } from "react";
-import { LockKeyhole, Eye, EyeOff, ShieldCheck, KeyRound, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import authService from "../../services/authService";
+const emptyForm = { currentPassword: "", newPassword: "", confirmPassword: "" };
+const fields = [
+  { name: "currentPassword", label: "Current password", autoComplete: "current-password" },
+  { name: "newPassword", label: "New password", autoComplete: "new-password" },
+  { name: "confirmPassword", label: "Confirm new password", autoComplete: "new-password" },
+];
+const specialCharacter = /[!@#$%^&*()_+\-/=]/;
 
 export default function ChangePassword() {
-  const [form, setForm] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-
-  const [showPasswords, setShowPasswords] = useState({
-    current: false,
-    new: false,
-    confirm: false,
-  });
-
-  const [loading, setLoading] = useState(false);
+  const formId = useId();
+  const [form, setForm] = useState(emptyForm);
+  const [visible, setVisible] = useState({});
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
+  function updateField(event) {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => ({
+      ...current,
+      [name]: undefined,
+      ...(name === "newPassword" ? { confirmPassword: undefined } : {}),
     }));
+    setError("");
+    setSuccess(false);
+  }
+
+  async function submitPassword(event) {
+    event.preventDefault();
+    if (saving) return;
 
     setError("");
-    setSuccess("");
-  };
+    setSuccess(false);
 
-  const togglePassword = (field) => {
-    setShowPasswords((prev) => ({
-      ...prev,
-      [field]: !prev[field],
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setError("");
-    setSuccess("");
-
-    if (!form.currentPassword || !form.newPassword || !form.confirmPassword) {
-      setError("Please fill in all password fields.");
-      return;
+    const { currentPassword, newPassword, confirmPassword } = form;
+    const errors = {};
+    if (!currentPassword) errors.currentPassword = "Enter your current password.";
+    if (newPassword.length < 8 || newPassword.length > 15 || !specialCharacter.test(newPassword)) {
+      errors.newPassword = "Use 8 to 15 characters and include a supported special character.";
+    } else if (newPassword === currentPassword) {
+      errors.newPassword = "Choose a password different from your current one.";
     }
-
-    if (form.newPassword.length < 8) {
-      setError("Your new password must contain at least 8 characters.");
-      return;
+    if (newPassword !== confirmPassword || !confirmPassword) {
+      errors.confirmPassword = "Enter the same new password again.";
     }
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
 
-    if (form.newPassword !== form.confirmPassword) {
-      setError("The new passwords do not match.");
-      return;
-    }
-
-    if (form.currentPassword === form.newPassword) {
-      setError("Your new password must be different from your current password.");
-      return;
-    }
-
-    if (typeof onChangePassword !== "function") {
-      setError("Password change service is not configured yet.");
-      return;
-    }
-
+    setSaving(true);
     try {
-      setLoading(true);
-
-      await onChangePassword({
-        currentPassword: form.currentPassword,
-        newPassword: form.newPassword,
+      const response = await fetch("/api/auth/customer/change-password", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
       });
+      if (!response.ok) {
+        const message = await getApiErrorMessage(response, "Couldn’t change your password. Please try again.");
+        if (response.status === 422) {
+          setFieldErrors({ currentPassword: message });
+          return;
+        }
+        setError(message);
+        return;
+      }
 
-      setForm({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-
-      setSuccess("Your password has been changed successfully.");
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-        err?.message ||
-        "Unable to change your password. Please try again."
-      );
+      setForm(emptyForm);
+      setVisible({});
+      setSuccess(true);
+    } catch {
+      setError("Couldn’t reach the server. Please try again.");
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
-  };
-
-  const passwordField = (
-    label,
-    name,
-    visibilityKey,
-    placeholder
-  ) => (
-    <div>
-      <label className="mb-2 block text-sm font-semibold text-slate-700">
-        {label}
-      </label>
-
-      <div className="relative">
-        <LockKeyhole
-          size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-        />
-
-        <input
-          type={showPasswords[visibilityKey] ? "text" : "password"}
-          name={name}
-          value={form[name]}
-          onChange={handleChange}
-          placeholder={placeholder}
-          autoComplete="off"
-          disabled={loading}
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-12 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:opacity-60"
-        />
-
-        <button
-          type="button"
-          onClick={() => togglePassword(visibilityKey)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700"
-          aria-label={showPasswords[visibilityKey] ? "Hide password" : "Show password"}
-        >
-          {showPasswords[visibilityKey] ? (
-            <EyeOff size={18} />
-          ) : (
-            <Eye size={18} />
-          )}
-        </button>
-      </div>
-    </div>
-  );
+  }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-            <ShieldCheck size={22} />
-          </div>
-
-          <div>
-            <h2 className="text-lg font-bold text-slate-800">
-              Security
-            </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
-              Manage your account password
-            </p>
-          </div>
+    <section aria-labelledby={`${formId}-title`} className="rounded-2xl border border-slate-100 bg-white p-5">
+      <header className="flex items-center gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+          <LockKeyhole size={18} aria-hidden="true" />
         </div>
+        <h2 id={`${formId}-title`} className="text-sm font-bold text-slate-900">Change password</h2>
+      </header>
 
-        <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:flex">
-          <ShieldCheck size={14} />
-          Protected
-        </span>
-      </div>
+      <form className="mt-5 grid gap-4 md:grid-cols-3" onSubmit={submitPassword} noValidate>
+        {fields.map(({ name, label, autoComplete }) => {
+          const inputId = `${formId}-${name}`;
+          const fieldError = fieldErrors[name];
+          const hasHint = name === "newPassword";
+          const description = [hasHint && `${inputId}-hint`, fieldError && `${inputId}-error`]
+            .filter(Boolean).join(" ");
 
-      {/* Content */}
-      <form onSubmit={handleSubmit} className="space-y-5 p-6">
-        <div className="flex items-start gap-3 rounded-xl bg-indigo-50/70 p-4">
-          <KeyRound size={19} className="mt-0.5 shrink-0 text-indigo-600" />
+          return (
+            <div key={name}>
+              <label htmlFor={inputId} className="text-xs font-semibold text-slate-700">{label}</label>
+              <div className="relative mt-1.5">
+                <input
+                  id={inputId}
+                  name={name}
+                  type={visible[name] ? "text" : "password"}
+                  value={form[name]}
+                  onChange={updateField}
+                  autoComplete={autoComplete}
+                  aria-invalid={Boolean(fieldError)}
+                  aria-describedby={description || undefined}
+                  disabled={saving}
+                  required
+                  className={`w-full rounded-xl border bg-white py-2.5 pl-3 pr-10 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-teal-600/20 ${
+                    fieldError ? "border-red-300" : "border-slate-200 focus:border-teal-600"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setVisible((current) => ({ ...current, [name]: !current[name] }))}
+                  aria-label={`${visible[name] ? "Hide" : "Show"} ${label.toLowerCase()}`}
+                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-slate-500 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-700"
+                >
+                  {visible[name] ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                </button>
+              </div>
+              {hasHint && (
+                <p id={`${inputId}-hint`} className="mt-1 text-xs leading-5 text-slate-500">
+                  8–15 characters, including one of ! @ # $ % ^ &amp; * ( ) _ + - / =
+                </p>
+              )}
+              {fieldError && <p id={`${inputId}-error`} role="alert" className="mt-1 text-xs text-red-700">{fieldError}</p>}
+            </div>
+          );
+        })}
 
-          <p className="text-sm leading-relaxed text-slate-600">
-            Choose a strong password to keep your account secure.
-            Your current password is required to confirm this change.
-          </p>
-        </div>
+        {error && <p role="alert" className="col-span-full rounded-xl bg-red-50 p-3 text-xs text-red-700">{error}</p>}
+        {success && <p role="status" className="col-span-full rounded-xl bg-teal-50 p-3 text-xs text-teal-800">Your password has been changed.</p>}
 
-        {passwordField(
-          "Current Password",
-          "currentPassword",
-          "current",
-          "Enter your current password"
-        )}
-
-        <div className="border-t border-slate-100 pt-5">
-          <div className="mb-4">
-            <h3 className="text-sm font-bold text-slate-800">
-              Create a new password
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Use at least 8 characters.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {passwordField(
-              "New Password",
-              "newPassword",
-              "new",
-              "Enter your new password"
-            )}
-
-            {passwordField(
-              "Confirm New Password",
-              "confirmPassword",
-              "confirm",
-              "Re-enter your new password"
-            )}
-          </div>
-        </div>
-
-        {/* Feedback */}
-        {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
-            <AlertCircle size={18} className="mt-0.5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {success && (
-          <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-sm text-emerald-700">
-            <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
-            <span>{success}</span>
-          </div>
-        )}
-
-        {/* Submit */}
-        <div className="flex justify-end border-t border-slate-100 pt-5">
+        <div className="col-span-full flex justify-end border-t border-slate-100 pt-4">
           <button
             type="submit"
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={saving}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-60 sm:w-auto"
           >
-            {loading ? (
-              <>
-                <Loader2 size={17} className="animate-spin" />
-                Updating Password...
-              </>
-            ) : (
-              <>
-                <LockKeyhole size={17} />
-                Change Password
-              </>
-            )}
+            {saving && <Loader2 size={15} aria-hidden="true" className="animate-spin" />}
+            {saving ? "Saving…" : "Change password"}
           </button>
         </div>
       </form>

@@ -2,7 +2,9 @@ package app.repository;
 
 import app.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +13,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface UserRepository extends JpaRepository<User, Long> {
+
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE User u SET u.password = :newPassword
+        WHERE u.id = :id AND u.password = :expectedPassword AND u.role = 'customer' AND u.isBanned = false
+    """)
+    int updateCustomerPassword(@Param("id") Long id,
+                               @Param("expectedPassword") String expectedPassword,
+                               @Param("newPassword") String newPassword);
 
     User findByPhone(String phone);
 

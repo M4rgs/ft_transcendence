@@ -41,8 +41,7 @@ const mobileNavItems = [
 export default function CustomerDashboard (){
 
     const [searchParams] = useSearchParams();
-    const initialChatRecipientId =
-        searchParams.get("recipientId");
+    const [chatRecipientId, setChatRecipientId] = useState(() => searchParams.get("recipientId"));
 
     const [active, setActive] = useState(
         searchParams.get("section") === "messages"
@@ -76,7 +75,7 @@ export default function CustomerDashboard (){
         customerService.saveFirstGpsAddress(userLocation.latitude, userLocation.longitude)
             .then(() => refetchProfile())
             .then((profile) => setGpsAddressError(!profile))
-            .catch(() => setGpsAddressError(true));
+            .catch((error) => setGpsAddressError(error.response?.status === 422 ? "no-street" : true));
     }, [customerProfile, gpsAddressAttempt, refetchProfile, userLocation]);
 
     const customerPhoto = customerProfile?.personalInfo?.photo ? customerProfile?.personalInfo?.photo
@@ -85,7 +84,8 @@ export default function CustomerDashboard (){
 
     
 
-    const go = (page) => {
+    const go = (page, recipientId = null) => {
+        setChatRecipientId(recipientId);
         setActive(page);
     };
 
@@ -162,13 +162,24 @@ export default function CustomerDashboard (){
                 <div className="flex-1 overflow-y-auto p-4 md:p-6">
                     {gpsAddressError && customerProfile?.addresses?.length === 0 && (
                         <div role="status" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                            Couldn’t save an address from GPS.{" "}
-                            <button type="button" className="underline" onClick={() => {
-                                setGpsAddressError(false);
-                                setGpsAddressAttempt((previous) => previous + 1);
-                            }}>
-                                Try again
-                            </button>
+                            {gpsAddressError === "no-street" ? (
+                                <>
+                                    GPS couldn’t find a street address for your location.{" "}
+                                    <button type="button" className="underline" onClick={() => go("profile")}>
+                                        Add an address in My Profile
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    Couldn’t save an address from GPS.{" "}
+                                    <button type="button" className="underline" onClick={() => {
+                                        setGpsAddressError(false);
+                                        setGpsAddressAttempt((previous) => previous + 1);
+                                    }}>
+                                        Try again
+                                    </button>
+                                </>
+                            )}
                         </div>
                     )}
                     <CustomerSections 
@@ -179,7 +190,7 @@ export default function CustomerDashboard (){
                         userLocation={userLocation}
                         onEditingHandled={() => setEditProfileRequested(false)}
                         profile={profile}
-                        initialChatRecipientId={initialChatRecipientId}
+                        initialChatRecipientId={chatRecipientId}
                     />
                 </div>
                 
