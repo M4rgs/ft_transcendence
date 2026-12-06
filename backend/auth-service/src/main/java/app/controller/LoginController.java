@@ -83,6 +83,7 @@ public class LoginController {
     @PostMapping("/login/verify")
     public ResponseEntity<Map<String, String>> verifyLogin(@Valid @RequestBody LoginVerification request,
             HttpServletResponse response) {
+                
         User user = emailVerificationService.verifyLoginChallenge(request.challengeId(), request.code());
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
 
