@@ -14,6 +14,10 @@ import org.springframework.beans.factory.annotation.Value;
 
 import java.io.IOException;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.Files;
@@ -27,6 +31,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CustomerAvatarService {
     
+    private static final Logger log = LoggerFactory.getLogger(CustomerAvatarService.class);
+    private static final String AVATAR_URL_PREFIX = "/api/customer/profile/avatar/";
+
     private final CustomerRepository customerRepository;
     @Value("${app.upload.dir}")
     private String uploadDir;
@@ -35,7 +42,7 @@ public class CustomerAvatarService {
     public String uploadAvatar(Long customerId, MultipartFile file) {
 
 
-        var customer = customerRepository.findById(customerId)
+        var customer = customerRepository.findByIdForUpdate(customerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found"));
 
         if (file == null || file.isEmpty()) {
@@ -68,20 +75,32 @@ public class CustomerAvatarService {
             Files.createDirectories(customerDirectory);
             Path destination = customerDirectory.resolve(filename);
 
-            Files.copy(file.getInputStream(), destination);
-
+            try (var input = file.getInputStream()) {
+                Files.copy(input, destination);
+            } catch (IOException error) {
+                deleteAvatarFile(destination);
+                throw error;
+            }
 
             String oldPhoto = customer.getPhoto();
+            String oldFilename = oldPhoto != null && oldPhoto.startsWith(AVATAR_URL_PREFIX)
+                    ? oldPhoto.substring(AVATAR_URL_PREFIX.length()) : "";
+            Path previousAvatar = oldFilename.matches("[0-9a-fA-F-]{36}\\.(jpg|png|webp)")
+                    ? customerDirectory.resolve(oldFilename) : null;
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == STATUS_COMMITTED) {
+                        if (previousAvatar != null) deleteAvatarFile(previousAvatar);
+                    } else if (status == STATUS_ROLLED_BACK) {
+                        deleteAvatarFile(destination);
+                    }
+                }
+            });
 
-            customer.setPhoto("/api/customer/profile/avatar/" + filename);
-            customer.setPhotoAdmin("/api/customer/profile/avatar/" + customerId + "/" + filename);
-
+            customer.setPhoto(AVATAR_URL_PREFIX + filename);
+            customer.setPhotoAdmin(AVATAR_URL_PREFIX + customerId + "/" + filename);
             customerRepository.save(customer);
-
-            if (oldPhoto != null && !oldPhoto.isEmpty()) {
-
-                Files.deleteIfExists(customerDirectory.resolve(oldPhoto));
-            }
 
             return filename;
 
@@ -92,6 +111,14 @@ public class CustomerAvatarService {
             );
         }
 
+    }
+
+    private void deleteAvatarFile(Path path) {
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException error) {
+            log.warn("Could not clean up customer avatar file", error);
+        }
     }
 
     @Transactional 

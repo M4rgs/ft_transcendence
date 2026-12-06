@@ -2,6 +2,7 @@ package app.model.emailVerification.entity;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -35,4 +36,10 @@ public class EmailVerification {
     private LocalDateTime createdAt;
 
     private Integer attempts;
+
+    @Column(unique = true)
+    private String loginChallenge;
+
+    private Long loginUserId;
+    private LocalDateTime registrationConsumedAt;
 }

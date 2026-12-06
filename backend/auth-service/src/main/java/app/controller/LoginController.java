@@ -14,10 +14,12 @@ import jakarta.validation.Valid;
 import app.model.User;
 import app.repository.UserRepository;
 import java.util.Map;
-import java.security.cert.TrustAnchor;
 import java.util.HashMap;
 
 import app.service.JwtService;
+import app.service.emailVerification.EmailVerificationService;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 
 @RestController
@@ -26,18 +28,19 @@ public class LoginController {
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final EmailVerificationService emailVerificationService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     
     
-    public  LoginController(UserRepository userRepository, JwtService jwyService){
+    public LoginController(UserRepository userRepository, JwtService jwtService, EmailVerificationService emailVerificationService) {
         this.userRepository = userRepository;
-        this.jwtService = jwyService;
+        this.jwtService = jwtService;
+        this.emailVerificationService = emailVerificationService;
     }
 
     
-    // handle the logout 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request, HttpServletRequest req, HttpServletResponse response){
+    public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest request, HttpServletRequest req){
 
         Map<String, String> result = new HashMap<>();
         Cookie[] cookies = req.getCookies();
@@ -52,16 +55,10 @@ public class LoginController {
             }
         }
 
-        User user = userRepository.findByEmail(request.getEmail());
+        User user = userRepository.findByEmailIgnoreCase(request.getEmail().trim());
 
-        if (user == null){
+        if (user == null || user.getPassword() == null || !encoder.matches(request.getPassword(), user.getPassword())) {
 
-            Map<String, String> error = new HashMap<>();
-            error.put("message", "Invalid email or password");
-            return ResponseEntity.status(401).body(error);
-        }
-
-        if (!encoder.matches(request.getPassword(), user.getPassword())){
             Map<String, String> error = new HashMap<>();
             error.put("message", "Invalid email or password");
             return ResponseEntity.status(401).body(error);
@@ -73,6 +70,20 @@ public class LoginController {
             return ResponseEntity.status(403).body(error); 
         }
         
+        String challenge = emailVerificationService.startLoginChallenge(user.getId(), user.getPassword());
+        return ResponseEntity.accepted().body(Map.of(
+                "challengeId", challenge,
+                "message", "Check your email for a sign-in code."));
+    }
+
+    public record LoginVerification(
+            @NotBlank @Pattern(regexp = "[0-9a-fA-F-]{36}") String challengeId,
+            @NotBlank @Pattern(regexp = "[0-9]{6}") String code) {}
+
+    @PostMapping("/login/verify")
+    public ResponseEntity<Map<String, String>> verifyLogin(@Valid @RequestBody LoginVerification request,
+            HttpServletResponse response) {
+        User user = emailVerificationService.verifyLoginChallenge(request.challengeId(), request.code());
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
 
         ResponseCookie cookie = ResponseCookie.from("SESSION", token)
@@ -86,10 +97,7 @@ public class LoginController {
         response.addHeader("Set-Cookie", cookie.toString());
 
         
-        result.put("message", "Login successful");
-        result.put("role", user.getRole());
-        
-        return (ResponseEntity.ok(result));
+        return ResponseEntity.ok(Map.of("message", "Login successful", "role", user.getRole()));
     }
 
     @PostMapping("/logout")

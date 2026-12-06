@@ -5,6 +5,7 @@ import app.model.CustomerChangePasswordRequest;
 import app.model.User;
 import app.repository.UserRepository;
 import app.service.JwtService;
+import app.service.emailVerification.RegistrationVerificationTokenService;
 import app.model.InitializeCustomerRequest;
 
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,18 +35,22 @@ public class CustomerAuthController {
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final RegistrationVerificationTokenService registrationTokens;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private final RestClient.Builder restClientBuilder;
 
-    public CustomerAuthController(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
+    public CustomerAuthController(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder, RegistrationVerificationTokenService registrationTokens) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.registrationTokens = registrationTokens;
         this.restClientBuilder = restClientBuilder;
     }
 
 
     @PostMapping("/api/auth/customer/register")
-    public ResponseEntity <String> register(@Valid @RequestBody CustomerRequest req, HttpServletRequest request, HttpServletResponse response) {
+    public ResponseEntity <String> register(@Valid @RequestBody CustomerRequest req,
+            @RequestHeader(value = "X-Registration-Token", required = false) String verificationToken,
+            HttpServletRequest request, HttpServletResponse response) {
         
 
         Cookie[] cookies = request.getCookies();
@@ -64,6 +70,8 @@ public class CustomerAuthController {
 
         if (userRepository.findByEmail(req.getEmail()) != null)
             return ResponseEntity.status(409).body("Email already exists.");
+
+        registrationTokens.consume(verificationToken, req.getEmail());
 
         User user = new User(
                 req.getPhonenumber(),

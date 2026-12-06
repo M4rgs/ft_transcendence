@@ -247,17 +247,24 @@ export default function DashboardPage({
               </div>
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <img
-                  src={upcomingWorker?.avatar || defaultAvatar}
-                  alt={upcomingWorkerName}
-                  onClick={() => window.location.href = `/customer/workers/${upcomingBooking.worker.id}`}
-                  onError={(event) => {
-                    if (event.currentTarget.getAttribute("src") !== defaultAvatar) {
-                      event.currentTarget.src = defaultAvatar;
-                    }
-                  }}
-                  className="h-16 w-16 rounded-2xl object-cover cursor-pointer"
-                />
+                <button
+                  type="button"
+                  aria-label={`View profile for ${upcomingWorkerName}`}
+                  disabled={!workerId}
+                  onClick={() => onOpenWorker?.({ id: workerId })}
+                  className="w-fit shrink-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-default"
+                >
+                  <img
+                    src={upcomingWorker?.avatar || defaultAvatar}
+                    alt=""
+                    onError={(event) => {
+                      if (event.currentTarget.getAttribute("src") !== defaultAvatar) {
+                        event.currentTarget.src = defaultAvatar;
+                      }
+                    }}
+                    className="h-16 w-16 rounded-2xl object-cover"
+                  />
+                </button>
                 <div className="flex-1">
                   <div className="font-bold">
                     {upcomingWorkerName}
@@ -349,34 +356,20 @@ export default function DashboardPage({
         <button
           type="button"
           onClick={() => navigate?.("map")}
-          className="group relative min-h-48 overflow-hidden rounded-2xl border border-slate-100 bg-[#dce8d4] text-left"
+          className="group flex min-h-48 w-full items-center gap-4 rounded-2xl border border-teal-100 bg-teal-50 p-5 text-left hover:bg-teal-100/60 focus-visible:outline-2 focus-visible:outline-teal-700"
         >
-          <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(#c0ccbc_1px,transparent_1px),linear-gradient(90deg,#c0ccbc_1px,transparent_1px)] [background-size:42px_42px]" />
-
-          <div className="absolute left-[38%] top-[48%] h-4 w-4 rounded-full border-4 border-white bg-teal-600 shadow-lg" />
-
-          <div className="absolute left-[37%] top-[33%] rounded-xl p-2">
-            <MapPin size={18} className="text-teal-700" />
-          </div>
-
-          <div className="absolute inset-x-3 bottom-3 rounded-xl bg-white/95 p-3 shadow-sm">
-            <div className="text-sm font-bold text-slate-800">
-              Explore workers nearby
-            </div>
-
-            <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
-              <span>
-                {customerCity && recommendationsStatus === "ready"
-                  ? `${workers.length} available in ${customerCity}`
-                  : "Browse the worker map"}
-              </span>
-
-              <ChevronRight
-                size={14}
-                className="transition group-hover:translate-x-1"
-              />
-            </div>
-          </div>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700">
+            <MapPin size={22} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-slate-800">Explore workers nearby</span>
+            <span className="mt-1 block text-xs text-slate-600">
+              {customerCity && recommendationsStatus === "ready"
+                ? `${workers.length} available in ${customerCity}`
+                : "Browse the worker map"}
+            </span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-teal-700 transition group-hover:translate-x-1" />
         </button>
       </div>
 
