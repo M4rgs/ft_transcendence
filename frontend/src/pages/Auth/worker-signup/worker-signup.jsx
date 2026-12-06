@@ -36,6 +36,7 @@ export default function Workersignup() {
   const [onboardingError, setOnboardingError] = useState("");
   const [showEmailVerification, setShowEmailVerification] = useState(false);
   const [verificationToken, setVerificationToken] = useState(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const navigate = useNavigate();
 
@@ -211,6 +212,7 @@ export default function Workersignup() {
 
   async function completeRegistration(token = null) {
 
+    
       if (!oauthMode && !token) {
           setOnboardingError("Please verify your email first.");
           return;
@@ -239,7 +241,7 @@ export default function Workersignup() {
               return;
           }
 
-          const certificatePath = await uploadCertificate(onboardingData.certificate);
+          const certificatePath = await uploadCertificate(onboardingData.certificate, setUploadProgress);
 
           const workFlow = {
               firstname: firstname.trim(),
@@ -322,6 +324,7 @@ export default function Workersignup() {
                 onBack={handleOnboardingBack}
                 loading={loading}
                 error={onboardingError}
+                uploadProgress={uploadProgress}
               />
             ) : (
               <>

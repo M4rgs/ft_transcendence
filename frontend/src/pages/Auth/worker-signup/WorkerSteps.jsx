@@ -1,17 +1,35 @@
-export const uploadCertificate = async (file) => {
-    const formData = new FormData();
-    formData.append("file", file);
+export const uploadCertificate = (file, onProgress) => {
+    return new Promise((resolve, reject) => {
+        const formData = new FormData();
+        formData.append("file", file);
 
-    const res = await fetch("/api/auth/worker/certificate", {
-        method: "POST",
-        credentials: "include",
-        body: formData
+        const xhr = new XMLHttpRequest();
+
+        xhr.open("POST", "/api/auth/worker/certificate");
+        xhr.withCredentials = true;
+
+        xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) {
+                const progress = Math.round(
+                    (event.loaded / event.total) * 100
+                );
+
+                onProgress(progress);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                resolve(xhr.responseText);
+            } else {
+                reject(new Error(xhr.responseText || "Upload failed"));
+            }
+        };
+
+        xhr.onerror = () => reject(new Error("Upload failed"));
+
+        xhr.send(formData);
     });
-
-    if (!res.ok)
-        throw new Error("Certificate upload failed");
-
-    return await res.text();
 };
 
 export const steps = [
@@ -74,8 +92,8 @@ export const steps = [
   }
 ];
 
-export function WorkerSteps({ step, data, setData, onNext, onBack, loading, error}) {
-  
+export function WorkerSteps({ step, data, setData, onNext, onBack, loading, error, uploadProgress }) {
+
   const current = steps[step];
   
   function updateField(name, value) {
@@ -207,6 +225,21 @@ export function WorkerSteps({ step, data, setData, onNext, onBack, loading, erro
 
         {error && (
           <p className="mb-4 text-sm text-red-500">{error}</p>
+        )}
+        {step === steps.length - 1 && uploadProgress > 0 && (
+            <div className="mb-4">
+                <div className="mb-2 flex justify-between text-sm">
+                    <span className="text-slate-600">Uploading certificate...</span>
+                    <span className="font-semibold text-teal-700">{uploadProgress}%</span>
+                </div>
+                
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                        className="h-full rounded-full bg-teal-600 transition-all duration-200"
+                        style={{ width: `${uploadProgress}%` }}
+                    />
+                </div>
+            </div>
         )}
 
         <div className="flex gap-3">
