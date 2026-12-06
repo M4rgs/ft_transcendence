@@ -60,4 +60,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
      
     @Query("SELECT b FROM Booking b WHERE b.customerId = :userId OR b.companyId = :userId")
     List<Booking> findByCustomerIdOrByCompanyId(Long userId);
+
+    @Query(value = "SELECT pg_advisory_xact_lock(:workerId)", nativeQuery = true)
+    Object lockWorker(@Param("workerId") Long workerId);
+
+    boolean existsByWorkerIdAndScheduledAtAndStatusIn(Long workerId,LocalDateTime scheduledAt, List<String> statuses);
 }

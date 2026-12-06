@@ -35,13 +35,7 @@ public class VerificationController{
     }
 
     @PatchMapping("/verification/verify/{id}")
-    public ResponseEntity<String> setVerifiedWorker(@PathVariable Long id, @CookieValue(value = "SESSION", required = false) String token){
-
-        if (token == null || !jwtService.isValidateJwt(token))
-            return ResponseEntity.status(401).body("Not authenticated");
-
-        if ("admin".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Not authorized");
+    public ResponseEntity<String> setVerifiedWorker(@PathVariable Long id){
 
         Worker worker =  workerRepository.findById(id).orElse(null);
 
@@ -56,13 +50,8 @@ public class VerificationController{
     }
 
     @PatchMapping("/verification/reject/{id}")
-    public ResponseEntity<String> setRejecteddWorker(@PathVariable Long id, @CookieValue(value = "SESSION", required = false) String token){
+    public ResponseEntity<String> setRejecteddWorker(@PathVariable Long id){
 
-        if (token == null || !jwtService.isValidateJwt(token))
-            return ResponseEntity.status(401).body("Not authenticated");
-
-        if (!"admin".equals(jwtService.getRole(token)))
-            return ResponseEntity.status(403).body("Not authorized");
 
         Worker worker =  workerRepository.findById(id).orElse(null);
 
@@ -77,10 +66,7 @@ public class VerificationController{
     }
 
     @GetMapping("/getWorkers")
-    public ResponseEntity<?> getWorkers(
-            @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "50") int size) {
+    public ResponseEntity<?> getWorkers(@RequestParam(required = false) String status, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
 
         if (page < 0 || size <= 0)
             return ResponseEntity.badRequest().body("Invalid page or size parameters");
