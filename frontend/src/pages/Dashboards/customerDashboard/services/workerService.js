@@ -46,10 +46,11 @@ export const normalizeWorker = (w) => {
     completedJobs: Number(w.completedJobs ?? w.jobsCompleted ?? 0),
     skills,
     reliability: Number(w.reliability ?? 95),
-    ratingStats: w.ratingStats ?? {
-      totalReviews: Number(w.completedJobs ?? w.reviews ?? 0),
-      distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
-    },
+    portfolio: (w.portfolio ?? []).filter(({ imagePath }) => imagePath).map((item, index) => ({
+      id: item.id,
+      image: item.imagePath,
+      title: `Portfolio photo ${index + 1}`,
+    })),
     availableSlots: Array.isArray(w.slots)
       ? w.slots
       : Array.isArray(w.availableSlots)
@@ -62,14 +63,14 @@ export const workerService = {
   /**
    * Fetches a paginated slice of workers from backend.
    */
-  getWorkersPage: async ({ page = 0, size = 50, status = "VERIFIED" } = {}) => {
+  getWorkersPage: async ({ page = 0, size = 50, status = "VERIFIED", signal } = {}) => {
     const params = { page, size };
 
 
     if (status) 
       params.status = status;
 
-    const response = await apiClient.get(API_ENDPOINTS.WORKER.GET_WORKERS, { params });
+    const response = await apiClient.get(API_ENDPOINTS.WORKER.GET_WORKERS, { params, signal });
     const data = response.data;
 
     // Handle both Spring Data Page object { content: [...] } and raw array [...]
@@ -100,6 +101,11 @@ export const workerService = {
   getWorkerById: async (id) => {
     const response = await apiClient.get(API_ENDPOINTS.WORKER.BY_ID(id));
     return normalizeWorker(response.data);
+  },
+
+  getWorkerReviews: async (id, signal) => {
+    const response = await apiClient.get(`/api/booking/workers/${encodeURIComponent(id)}/reviews`, { signal });
+    return response.data;
   },
 
   searchWorkers: async (query) => {

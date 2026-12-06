@@ -25,6 +25,8 @@ import Forgotpassword from "./pages/Auth/Login/Forgotpassword";
 import Resetpassword from  "./pages/Auth/Login/Resetpassword";
 import WorkerProfilePage from "./pages/Dashboards/customerDashboard/ViewProfile/WorkerProfilePage";
 import EmailVerification from "./pages/Auth/EmailVerification/EmailVerification";
+import TermsOfService from "./components/common/TermsOfService";
+import PrivacyPolicy from "./components/common/PrivacyPolicy";
 
 export default function App() {
   return (
@@ -36,7 +38,7 @@ export default function App() {
         element={<WorkerProfilePage />}
       />
       <Route path="/CustomerDashboard" element={<AuthRoute triedRole="customer"> < CustomerDashboard /> </ AuthRoute >} />
-      <Route path="/CompanyDashboard" element={<  CompanyDashboard />} />
+      <Route path="/CompanyDashboard" element={< AuthRoute triedRole="company"> <  CompanyDashboard /> </ AuthRoute >} />
       <Route path="/reset-password" element={< Resetpassword />} />
       <Route path="/AuthPage/forgotpassword" element={ < Forgotpassword />} />
       <Route path="/AuthPage/login" element={ <AuthRoute> <Login/> </AuthRoute> } />
@@ -44,7 +46,9 @@ export default function App() {
       <Route path="/signup/worker/" element={<AuthRoute> <Workersignup /> </AuthRoute>} />
       <Route path="/signup/company/" element={<AuthRoute> <CompanySignup /> </AuthRoute>} />
       <Route path="/email-verification" element={<AuthRoute> <EmailVerification /> </AuthRoute>} />
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route path="/terms-of-service" element={<TermsOfService />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/admin" element={<AuthRoute triedRole="admin"> <AdminLayout /> </AuthRoute>}>
         <Route index element={<AdminOverview />} />
         <Route path="overview" element={<AdminOverview />} />
         <Route path="users" element={<AdminUsers />} />

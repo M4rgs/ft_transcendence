@@ -50,7 +50,6 @@ export function Input ( {lable, value, type = "text", placeholder, onChange }) {
 export default function Login(){
 
     const [ password, setPassword ] = useState("");
-    const [ rememberMe, setRememberMe ] = useState(false);
     const [ Email, SetEmail ] = useState("");
     const [ Error,  setError ] = useState("");
 
@@ -108,11 +107,7 @@ export default function Login(){
                             <Input lable="Email" placeholder="tiger@example.com" value={Email} onChange={SetEmail}/>
                             <Input lable="Password" type="password" placeholder="••••••••" value={password} onChange={setPassword} />
                             <div className="flex items-center justify-between">
-                                <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer" > 
-                                    <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe( e.target.checked ) } className="accent-teal-600 rounded" /> 
-                                        Remember me 
-                                </label> 
-                                <button type="button" onClick={() => navigate("/AuthPage/forgotpassword")} className="text-sm !text-teal-700 hover:text-teal-800 hover:underline" > Forgot password? </button> 
+                                <button type="button" onClick={() => navigate("/AuthPage/forgotpassword")} className="text-sm !text-teal-700 hover:text-teal-800 hover:underline" > Forgot password {" "}? </button> 
                             </div>
                             
                             {Error && (

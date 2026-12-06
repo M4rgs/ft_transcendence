@@ -26,6 +26,7 @@ public class Worker {
 
     private int experience;
     private int completedJobs;
+    private Integer reliability = 0;
     private double rating = 0;
     private LocalDate createdAt;
     private String primarySkills;
@@ -37,6 +38,10 @@ public class Worker {
     private String about;
 
     private String avatar;
+
+    private String certificatePath;
+
+    private String nationalId;
 
     public Worker() {}
 
@@ -163,6 +168,14 @@ public class Worker {
         this.completedJobs = completedJobs;
     }
 
+    public Integer getReliability() {
+        return reliability;
+    }
+
+    public void setReliability(Integer reliability) {
+        this.reliability = reliability;
+    }
+
     public double getRating() {
         return rating;
     }
@@ -211,4 +224,19 @@ public class Worker {
         return this.about;
     }
 
+    public String getCertificatePath() {
+        return certificatePath;
+    }
+
+    public void setCertificatePath(String certificatePath) {
+        this.certificatePath = certificatePath;
+    }
+
+    public String getNationalId() {
+        return nationalId;
+    }
+
+    public void setNationalId(String nationalId) {
+        this.nationalId = nationalId;
+    }
 }

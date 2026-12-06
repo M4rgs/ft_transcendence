@@ -24,9 +24,13 @@ public class CustomerRequest {
     @Email(message= "Wrong email format")
     private String email;
 
+    static final int PASSWORD_MIN_LENGTH = 8;
+    static final int PASSWORD_MAX_LENGTH = 15;
+    static final String PASSWORD_SPECIAL_CHARACTER_PATTERN = ".*[!@#$%^&*()_+\\-/=].*";
+
     @NotBlank(message= "Password is missing")
-    @Pattern(regexp= ".*[!@#$%^&*()_+\\-/=].*", message= "Wrong password format")
-    @Size(min = 8, max = 15, message= "Password must be 8-15 chars")
+    @Pattern(regexp = PASSWORD_SPECIAL_CHARACTER_PATTERN, message = "Wrong password format")
+    @Size(min = PASSWORD_MIN_LENGTH, max = PASSWORD_MAX_LENGTH, message = "Password must be 8-15 chars")
     private String password;
 
     @NotBlank(message ="Confirm password is missing")

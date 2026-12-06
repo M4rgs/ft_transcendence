@@ -4,5 +4,6 @@ public record CustomerInfo(
     Long userId,
     String firstname,
     String lastname,
-    String phonenumber
+    String phonenumber,
+    String photo
 ) {}

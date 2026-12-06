@@ -1,6 +1,22 @@
 
 import { useState, useEffect } from "react";
 
+export async function changePassword(oldPassword, newPassword) {
+    const response = await fetch("/api/auth/changepass", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ oldPassword, newPassword }),
+    });
+
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || `Failed to change password: ${response.status}`);
+    }
+}
+
 export function meApi () {
     const [profile, setProfile] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -30,8 +46,10 @@ export function meApi () {
                     profession: data.profession,
                     primarySkills: data.primarySkills,
                     location: data.location,
+                    available: data.avaiable === true,
                     experience: data.experience,
                     completedJobs: data.completedJobs,
+                    reliability: data.reliability,
                     rating: data.rating,
                     minimumRate: data.minimumRate,
                     maximumRate: data.maximumRate,

@@ -10,9 +10,11 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/company/projects")
@@ -26,6 +28,18 @@ public class ProjectController {
             JwtService jwtService) {
         this.projectService = projectService;
         this.jwtService = jwtService;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidProject(MethodArgumentNotValidException error) {
+        var fieldError = error.getBindingResult().getFieldError("budget");
+        if (fieldError == null) {
+            fieldError = error.getBindingResult().getFieldError("description");
+        }
+        String message = fieldError == null
+                ? "Invalid project information. Please check your fields."
+                : fieldError.getDefaultMessage();
+        return ResponseEntity.badRequest().body(Map.of("message", message));
     }
 
     private ResponseEntity<Void> validateCompany(String token) {
@@ -114,7 +128,7 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProject(
+    public ResponseEntity<Void> archiveProject(
             @CookieValue(value = "SESSION", required = false) String token,
             @PathVariable Long id) {
 
@@ -123,7 +137,7 @@ public class ProjectController {
 
         Long companyId = getCompanyId(token);
 
-        if (!projectService.deleteProject(id, companyId)) {
+        if (!projectService.archiveProject(id, companyId)) {
             return ResponseEntity.notFound().build();
         }
 

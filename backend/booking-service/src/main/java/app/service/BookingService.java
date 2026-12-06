@@ -11,6 +11,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,14 +27,8 @@ public class BookingService {
     private final BookingClient bookingClient;
     private final BookingMapper bookingMapper;
 
-    public BookingService(
-            JwtService jwtService,
-            BookingRepository bookingRepository,
-            BookingPhotoUploadRepository bookingPhotoUploadRepository,
-            BookingClient bookingClient,
-            BookingMapper bookingMapper) {
+    public BookingService(JwtService jwtService,BookingRepository bookingRepository,BookingPhotoUploadRepository bookingPhotoUploadRepository,BookingClient bookingClient,BookingMapper bookingMapper) {
 
-                
         this.jwtService = jwtService;
         this.bookingRepository = bookingRepository;
         this.bookingPhotoUploadRepository = bookingPhotoUploadRepository;
@@ -39,6 +36,7 @@ public class BookingService {
         this.bookingMapper = bookingMapper;
     }
 
+    @Transactional
     public BookingResult<?> createBooking(String token, BookingRequest req) {
 
         if (token == null || !jwtService.isValidateJwt(token))
@@ -57,6 +55,19 @@ public class BookingService {
 
         if ("customer".equals(role) && req.projectId() != null)
             return BookingResult.badRequest("Customers cannot provide a project ID");
+
+        if ("company".equals(role)) {
+            BookingClient.CompanyProject project;
+            try {
+                project = bookingClient.getCompanyProject(req.projectId(), token);
+            } catch (ResponseStatusException exception) {
+                return BookingResult.of(HttpStatus.SERVICE_UNAVAILABLE, exception.getReason());
+            }
+            if (project == null)
+                return BookingResult.notFound("Project not found.");
+            if (project.archivedAt() != null || "COMPLETED".equals(project.status()))
+                return BookingResult.of(HttpStatus.CONFLICT, "Archived or completed projects cannot receive new bookings.");
+        }
 
         Long userId = Long.parseLong(jwtService.getUserId(token));
         List<Long> photoIds = req.photoIds() == null ? List.of() : req.photoIds();
@@ -81,19 +92,30 @@ public class BookingService {
         if (!Boolean.TRUE.equals(bookingClient.checkWorkerExists(req.workerId())))
             return BookingResult.notFound("Worker not found");
 
+        bookingRepository.lockWorker(req.workerId());
+
+        if (bookingRepository.existsByWorkerIdAndScheduledAtAndStatusIn(req.workerId(),req.scheduledAt(),List.of("NEW-REQUEST", "IN-PROGRESS")))
+            return BookingResult.of(HttpStatus.CONFLICT, "This time slot is already booked.");
+
         if (!Boolean.TRUE.equals(bookingClient.checkSlotAvailability(
                 req.workerId(),
                 req.scheduledAt().toLocalDate().toString(),
                 req.scheduledAt().toLocalTime().toString())))
             return BookingResult.badRequest("Selected slot is not available");
 
-        List<Booking> bookings =
-            bookingRepository.findByCustomerIdOrByCompanyId(userId);
+        List<Booking> bookings = bookingRepository.findByCustomerIdOrByCompanyId(userId);
 
-        if (bookings != null && bookings.stream().anyMatch(
-                booking -> req.workerId().equals(booking.getWorkerId())
-                    && "IN-PROGRESS".equals(booking.getStatus())))
-            return BookingResult.forbidden("You already booked this worker !");
+        if (bookings != null && bookings.stream().anyMatch(booking -> {
+            
+            if (!req.workerId().equals(booking.getWorkerId()) || !"IN-PROGRESS".equals(booking.getStatus()))
+                return false;
+
+            if ("customer".equals(role))
+                return true;
+
+            return req.projectId().equals(booking.getProjectId());
+        }))
+            return BookingResult.forbidden("You already have an in-progress booking with this worker in this project!");
 
         Booking booking = new Booking();
         booking.setWorkerId(req.workerId());

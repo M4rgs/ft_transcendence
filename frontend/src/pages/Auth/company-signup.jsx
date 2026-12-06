@@ -82,7 +82,7 @@ function CompanySignup() {
             const text = await response.text();
             setResult(text);
             if (response.ok || text === "ALREADY_LOGGED_IN") {
-                navigate("/");
+                window.location.href = "/CompanyDashboard"
             } else {
                 setError(text);
             }
@@ -291,11 +291,11 @@ function CompanySignup() {
                                 />
                                 <span className="text-sm text-slate-600">
                                     I agree to MOQAF's{" "}
-                                    <Link to="https://google.com/">
+                                    <Link to="/terms-of-service" target="_blank" rel="noreferrer">
                                         <span className="text-teal-700 hover:underline cursor-pointer">Terms of Service</span>
                                     </Link>
                                     {" "}and{" "}
-                                    <Link to="https://google.com/">
+                                    <Link to="/privacy-policy" target="_blank" rel="noreferrer">
                                         <span className="text-teal-700 hover:underline cursor-pointer">Privacy Policy</span>
                                     </Link>
                                 </span>
@@ -327,7 +327,7 @@ function CompanySignup() {
                         <p className="mt-6 text-center text-sm text-slate-500">
                             Already have an account?{" "}
                             <Link
-                                to="/login"
+                                onClick={() => navigate("/AuthPage/Welcome") }
                                 className="font-semibold text-[#087f77] hover:text-[#066b65]"
                             >
                                 Sign in

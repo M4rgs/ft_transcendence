@@ -9,7 +9,9 @@ import com.moqaf.customer.service.Client.WorkerServiceClient;
 
 import lombok.AllArgsConstructor;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -32,7 +34,8 @@ public class CustomerBookingService {
                         customer.getFirstName(),
                         customer.getLastName(),
                         customer.getEmail(),
-                        customer.getPhoneNumber()
+                        customer.getPhoneNumber(),
+                        customer.getPhotoAdmin()
                 ))
                 .toList();
     }
@@ -65,10 +68,12 @@ public class CustomerBookingService {
         if (workerId != null) {
 
             if (!workerCache.containsKey(workerId)) {
-                workerCache.put(
-                        workerId,
-                        workerServiceClient.getWorkerById(workerId)
-                );
+                try {
+                    workerCache.put(workerId, workerServiceClient.getWorkerById(workerId));
+                } catch (ResponseStatusException error) {
+                    if (error.getStatusCode() != HttpStatus.NOT_FOUND) throw error;
+                    workerCache.put(workerId, booking.worker());
+                }
             }
 
             worker = workerCache.get(workerId);
@@ -80,14 +85,16 @@ public class CustomerBookingService {
             service = booking.service();
         }
 
+        var scheduledAt = booking.scheduledAt();
+
         return new CustomerBookingResponse(
                 booking.id(),
                 workerId,
                 worker,
                 service,
                 booking.status(),
-                booking.date(),
-                booking.time(),
+                scheduledAt == null ? booking.date() : scheduledAt.toLocalDate(),
+                scheduledAt == null ? booking.time() : scheduledAt.toLocalTime(),
                 booking.price(),
                 booking.currency(),
                 booking.address(),
@@ -97,7 +104,11 @@ public class CustomerBookingService {
                 booking.acceptedAt(),
                 booking.completedAt(),
                 booking.cancelledAt(),
-                booking.cancellationReason()
+                booking.cancellationReason(),
+                booking.reviewRating(),
+                booking.reviewText(),
+                booking.reviewedAt(),
+                booking.workerFeedback()
         );
     }
 }

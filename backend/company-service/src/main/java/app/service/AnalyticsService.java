@@ -1,308 +1,200 @@
 package app.service;
 
 import app.client.BookingClient;
-import app.client.WorkerClient;
+import app.client.BookingClient.BookedWorker;
+import app.client.BookingClient.CompanyBooking;
 import app.dto.AnalyticsResponse;
-import app.dto.MonthlySpendingResponse;
+import app.dto.AnalyticsResponse.BookingPeriod;
+import app.dto.AnalyticsResponse.SpendingPeriod;
 import app.dto.PerformanceMetricResponse;
 import app.dto.ProfessionDistributionResponse;
 import app.dto.ProjectPerformanceResponse;
 import app.dto.TopWorkerResponse;
+import app.entity.Project;
 import app.repository.ProjectExpenseRepository;
 import app.repository.ProjectRepository;
-import app.repository.ProjectWorkerRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Month;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 @Service
 public class AnalyticsService {
 
+    private static final List<String> PROFESSION_COLORS = List.of(
+            "#6d28d9", "#2563eb", "#0f766e", "#b45309", "#be185d", "#475569"
+    );
+
     private final ProjectRepository projectRepository;
     private final ProjectExpenseRepository expenseRepository;
-    private final ProjectWorkerRepository projectWorkerRepository;
     private final BookingClient bookingClient;
-    private final WorkerClient workerClient;
 
-    public AnalyticsService(
-            ProjectRepository projectRepository,
-            ProjectExpenseRepository expenseRepository,
-            ProjectWorkerRepository projectWorkerRepository,
-            BookingClient bookingClient,
-            WorkerClient workerClient) {
+    public AnalyticsService(ProjectRepository projectRepository, ProjectExpenseRepository expenseRepository,
+                            BookingClient bookingClient) {
         this.projectRepository = projectRepository;
         this.expenseRepository = expenseRepository;
-        this.projectWorkerRepository = projectWorkerRepository;
         this.bookingClient = bookingClient;
-        this.workerClient = workerClient;
     }
 
-    public AnalyticsResponse getAnalytics(Long companyId, String token) {
-        // 1. Get projects for this company
-        List<app.entity.Project> projects = projectRepository.findByCompanyId(companyId);
+    public AnalyticsResponse getAnalytics(Long companyId, String token, LocalDate start, LocalDate end) {
+        List<Project> projects = projectRepository.findByCompanyId(companyId);
+        Map<Long, String> projectNames = projects.stream()
+                .collect(Collectors.toMap(Project::getId, Project::getName));
 
-        // 2. Get bookings for this company from booking service
-        List<Map<String, Object>> bookings = bookingClient.getCompanyBookings(token);
+        List<CompanyBooking> bookings = bookingClient.getCompanyBookingsForAnalytics(token).stream()
+                .filter(booking -> booking.scheduledAt() != null)
+                .filter(booking -> {
+                    LocalDate date = booking.scheduledAt().toLocalDate();
+                    return !date.isBefore(start) && !date.isAfter(end);
+                })
+                .toList();
 
-        // 3. Calculate metrics from projects
-        long activeProjects = projects.stream()
-                .filter(p -> "IN_PROGRESS".equals(p.getStatus()) || "PLANNING".equals(p.getStatus()))
-                .count();
-        long completedProjects = projects.stream()
-                .filter(p -> "COMPLETED".equals(p.getStatus()))
-                .count();
+        Map<Long, List<CompanyBooking>> bookingsByWorker = bookings.stream()
+                .filter(booking -> booking.workerId() != null)
+                .collect(Collectors.groupingBy(CompanyBooking::workerId));
+        List<TopWorkerResponse> workers = bookingsByWorker.entrySet().stream()
+                .filter(entry -> entry.getValue().stream().anyMatch(CompanyBooking::isBooked))
+                .map(entry -> summarizeWorker(entry.getKey(), entry.getValue(), projectNames))
+                .sorted(Comparator.comparingLong(TopWorkerResponse::jobs).reversed()
+                        .thenComparing(TopWorkerResponse::name)
+                        .thenComparing(TopWorkerResponse::id))
+                .toList();
 
-        // 4. Calculate total spending from expenses
-        BigDecimal totalSpending = expenseRepository.calculateCompanySpending(companyId);
-        if (totalSpending == null) totalSpending = BigDecimal.ZERO;
+        long completed = bookings.stream().filter(AnalyticsService::isCompleted).count();
+        Double completion = completionRate(bookings, completed);
+        var ratingAverage = workers.stream().map(TopWorkerResponse::rating)
+                .filter(Objects::nonNull).mapToDouble(Double::doubleValue).average();
+        Double rating = ratingAverage.isPresent() ? ratingAverage.getAsDouble() : null;
 
-        // 5. Calculate monthly spending for charts
-        int currentYear = LocalDate.now().getYear();
-        LocalDate startDate = LocalDate.of(currentYear, 1, 1);
-        LocalDate endDate = startDate.plusYears(1);
+        List<PerformanceMetricResponse> performance = new ArrayList<>();
+        if (completion != null) performance.add(new PerformanceMetricResponse("Completion", completion));
+        if (rating != null) performance.add(new PerformanceMetricResponse("Rating", rating * 20));
 
-        List<Object[]> monthlyResults = expenseRepository.calculateMonthlySpending(
-                companyId, startDate, endDate);
-
-        BigDecimal[] monthlyAmounts = new BigDecimal[12];
-        for (int i = 0; i < 12; i++) monthlyAmounts[i] = BigDecimal.ZERO;
-
-        for (Object[] row : monthlyResults) {
-            int monthNumber = ((Number) row[0]).intValue();
-            BigDecimal amount = (BigDecimal) row[1];
-            monthlyAmounts[monthNumber - 1] = amount;
-        }
-
-        List<MonthlySpendingResponse> monthlySpending = new ArrayList<>();
-        for (Month month : Month.values()) {
-            monthlySpending.add(new MonthlySpendingResponse(
-                    month.name(),
-                    monthlyAmounts[month.getValue() - 1]
-            ));
-        }
-
-        // 6. Get workers from project_workers
-        long distinctWorkers = projectWorkerRepository.countDistinctWorkersByCompanyId(companyId);
-
-        // 7. Calculate completed jobs from bookings
-        long completedJobs = bookings.stream()
-                .filter(b -> "COMPLETED".equals(b.get("status")))
-                .count();
-
-        // 8. Calculate completion rate
-        long totalJobs = bookings.size();
-        double completionRate = totalJobs > 0 ? (completedJobs * 100.0 / totalJobs) : 0.0;
-
-        // 9. Average worker rating (from worker service - fallback for now)
-        double avgWorkerRating = 4.7; // Will be calculated from worker data
-
-        // 10. Jobs by period data (for the bar chart)
-        List<Map<String, Object>> jobsByPeriod = generateJobsByPeriod(bookings);
-
-        // 11. Project performance data
-        List<ProjectPerformanceResponse> projectPerformance = projects.stream()
-                .map(p -> new ProjectPerformanceResponse(
-                        p.getName(),
-                        p.getBudget(),
-                        p.getProgress().doubleValue(),
-                        p.getProgress() >= 80 ? 80 : p.getProgress() + 10.0 // target slightly above current
-                ))
-                .collect(Collectors.toList());
-
-        // 12. Profession distribution - we need to get this from worker service
-        // For now, using project workers data
-        List<ProfessionDistributionResponse> professionDistribution = getProfessionDistribution(token);
-
-        // 13. Top workers
-        List<TopWorkerResponse> topWorkers = getTopWorkers(companyId, token, projects, bookings);
-
-        // 14. Performance metrics (radar chart)
-        List<PerformanceMetricResponse> performanceMetrics = List.of(
-                new PerformanceMetricResponse("Completion", completionRate),
-                new PerformanceMetricResponse("Rating", (avgWorkerRating / 5.0) * 100),
-                new PerformanceMetricResponse("Reliability", calculateReliability(bookings)),
-                new PerformanceMetricResponse("Punctuality", calculatePunctuality(bookings)),
-                new PerformanceMetricResponse("Communication", calculateCommunication(bookings))
-        );
+        List<Object[]> expenses = expenseRepository.calculateDailySpending(companyId, start, end.plusDays(1));
+        BigDecimal totalSpending = expenses.stream()
+                .map(row -> (BigDecimal) row[1]).reduce(BigDecimal.ZERO, BigDecimal::add);
+        boolean daily = ChronoUnit.DAYS.between(start, end) < 31;
 
         return new AnalyticsResponse(
-                activeProjects,
-                distinctWorkers,
-                completedJobs,
+                projects.stream().filter(project -> project.getArchivedAt() == null)
+                        .filter(project -> "IN_PROGRESS".equals(project.getStatus())
+                                || "PLANNING".equals(project.getStatus())).count(),
+                workers.size(),
+                completed,
                 totalSpending,
-                completionRate,
-                avgWorkerRating,
-                monthlySpending,
-                jobsByPeriod,
-                projectPerformance,
-                professionDistribution,
-                topWorkers,
-                performanceMetrics
+                completion,
+                rating,
+                spendingPeriods(expenses, start, end, daily),
+                bookingPeriods(bookings, start, end, daily),
+                projects.stream().map(project -> new ProjectPerformanceResponse(
+                        project.getId(), project.getName(), project.getBudget(), project.getProgress())).toList(),
+                professionDistribution(workers),
+                workers,
+                performance
         );
     }
 
-    private List<Map<String, Object>> generateJobsByPeriod(List<Map<String, Object>> bookings) {
-        // Group bookings by month/week
-        Map<String, Map<String, Integer>> periodData = new LinkedHashMap<>();
+    private static boolean isCompleted(CompanyBooking booking) {
+        return "COMPLETED".equals(booking.status());
+    }
 
-        LocalDate now = LocalDate.now();
-        for (int i = 5; i >= 0; i--) {
-            LocalDate date = now.minusMonths(i);
-            String label = date.getMonth().name().substring(0, 3) + " " + date.getYear();
-            periodData.put(label, Map.of("completed", 0, "pending", 0));
+    private static Double completionRate(List<CompanyBooking> bookings, long completed) {
+        long resolved = completed + bookings.stream().filter(booking ->
+                "CANCELLED".equals(booking.status()) || "NO-SHOW".equals(booking.status())).count();
+        return resolved == 0 ? null : completed * 100.0 / resolved;
+    }
+
+    private static TopWorkerResponse summarizeWorker(Long id, List<CompanyBooking> bookings,
+                                                     Map<Long, String> projectNames) {
+        List<CompanyBooking> confirmedOrRequested = bookings.stream().filter(CompanyBooking::isBooked).toList();
+        BookedWorker worker = confirmedOrRequested.stream().map(CompanyBooking::worker)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+        String name = worker == null ? "" : ((worker.firstName() == null ? "" : worker.firstName()) + " "
+                + (worker.lastName() == null ? "" : worker.lastName())).strip();
+        String profession = worker == null || worker.profession() == null || worker.profession().isBlank()
+                ? "Unknown profession" : worker.profession();
+        Double rating = worker == null ? null : worker.rating();
+        if (rating != null && !(rating > 0 && rating <= 5)) rating = null;
+        long completed = bookings.stream().filter(AnalyticsService::isCompleted).count();
+
+        BigDecimal bookedAmount = confirmedOrRequested.stream()
+                .filter(booking -> booking.currency() == null || "MAD".equals(booking.currency()))
+                .map(CompanyBooking::price).filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<String> bookedProjects = confirmedOrRequested.stream().map(CompanyBooking::projectId)
+                .filter(Objects::nonNull).map(projectId -> projectNames.getOrDefault(projectId, "Project #" + projectId))
+                .distinct().sorted().toList();
+
+        return new TopWorkerResponse(id, name.isEmpty() ? "Worker #" + id : name, profession,
+                confirmedOrRequested.size(), completionRate(bookings, completed), rating, bookedAmount, bookedProjects);
+    }
+
+    private static List<ProfessionDistributionResponse> professionDistribution(List<TopWorkerResponse> workers) {
+        Map<String, Long> counts = workers.stream().collect(Collectors.groupingBy(
+                TopWorkerResponse::profession, TreeMap::new, Collectors.counting()));
+        List<ProfessionDistributionResponse> result = new ArrayList<>();
+        counts.forEach((profession, count) -> result.add(new ProfessionDistributionResponse(
+                profession, count, PROFESSION_COLORS.get(result.size() % PROFESSION_COLORS.size()))));
+        return result;
+    }
+
+    private static List<SpendingPeriod> spendingPeriods(List<Object[]> expenses, LocalDate start, LocalDate end,
+                                                       boolean daily) {
+        if (expenses.isEmpty()) return List.of();
+        Map<LocalDate, BigDecimal> amounts = new TreeMap<>();
+        for (Object[] row : expenses) {
+            amounts.merge(periodStart((LocalDate) row[0], daily), (BigDecimal) row[1], BigDecimal::add);
         }
+        return periods(start, end, daily).stream()
+                .map(date -> new SpendingPeriod(label(date, daily), amounts.getOrDefault(date, BigDecimal.ZERO)))
+                .toList();
+    }
 
-        for (Map<String, Object> booking : bookings) {
-            Object scheduledAt = booking.get("scheduledAt");
-            if (scheduledAt != null) {
-                try {
-                    LocalDateTime dateTime = LocalDateTime.parse(scheduledAt.toString().substring(0, 19));
-                    String label = dateTime.getMonth().name().substring(0, 3) + " " + dateTime.getYear();
-                    Map<String, Integer> counts = periodData.getOrDefault(label, Map.of("completed", 0, "pending", 0));
-                    String status = (String) booking.get("status");
-                    if ("COMPLETED".equals(status)) {
-                        counts = new HashMap<>(counts);
-                        counts.put("completed", counts.get("completed") + 1);
-                    } else {
-                        counts = new HashMap<>(counts);
-                        counts.put("pending", counts.get("pending") + 1);
-                    }
-                    periodData.put(label, counts);
-                } catch (Exception e) {
-                    // Ignore parsing errors
+    private static List<BookingPeriod> bookingPeriods(List<CompanyBooking> bookings, LocalDate start, LocalDate end,
+                                                      boolean daily) {
+        if (bookings.isEmpty()) return List.of();
+        Map<LocalDate, List<CompanyBooking>> byPeriod = bookings.stream().collect(Collectors.groupingBy(
+                booking -> periodStart(booking.scheduledAt().toLocalDate(), daily)));
+
+        return periods(start, end, daily).stream().map(date -> {
+            long completed = 0, pending = 0, inProgress = 0, cancelled = 0, other = 0;
+            for (CompanyBooking booking : byPeriod.getOrDefault(date, List.of())) {
+                switch (booking.status()) {
+                    case "COMPLETED" -> completed++;
+                    case "NEW-REQUEST", "PENDING" -> pending++;
+                    case "IN-PROGRESS", "ACCEPTED" -> inProgress++;
+                    case "CANCELLED" -> cancelled++;
+                    case null, default -> other++;
                 }
             }
+            return new BookingPeriod(label(date, daily), completed, pending, inProgress, cancelled, other);
+        }).toList();
+    }
+
+    private static List<LocalDate> periods(LocalDate start, LocalDate end, boolean daily) {
+        List<LocalDate> result = new ArrayList<>();
+        for (LocalDate date = periodStart(start, daily); !date.isAfter(end);
+             date = daily ? date.plusDays(1) : date.plusMonths(1)) {
+            result.add(date);
         }
-
-        return periodData.entrySet().stream()
-                .map(e -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("label", e.getKey());
-                    m.put("completed", e.getValue().get("completed"));
-                    m.put("pending", e.getValue().get("pending"));
-                    return m;
-                })
-                .collect(Collectors.toList());
+        return result;
     }
 
-    private List<ProfessionDistributionResponse> getProfessionDistribution(String token) {
-        // Try to get from worker service
-        try {
-            app.dto.PlatformWorkerPageResponse response = workerClient.getVerifiedWorkers(0, 100);
-            if (response != null && response.getContent() != null) {
-                Map<String, Long> professionCounts = response.getContent().stream()
-                        .collect(Collectors.groupingBy(
-                                w -> w.getProfession(),
-                                Collectors.counting()
-                        ));
-
-                List<String> colors = List.of("#78716c", "#f59e0b", "#3b82f6", "#8b5cf6", "#92400e", "#ec4899", "#06b6d4", "#84cc16");
-
-                List<Map.Entry<String, Long>> entries = new ArrayList<>(professionCounts.entrySet());
-                List<ProfessionDistributionResponse> result = new ArrayList<>();
-                for (int i = 0; i < entries.size(); i++) {
-                    Map.Entry<String, Long> entry = entries.get(i);
-                    result.add(new ProfessionDistributionResponse(
-                            entry.getKey(),
-                            entry.getValue(),
-                            colors.get(i % colors.size())
-                    ));
-                }
-                return result;
-            }
-        } catch (Exception e) {
-            // Fallback
-        }
-
-        // Fallback
-        return List.of(
-                new ProfessionDistributionResponse("Masons", 0, "#78716c"),
-                new ProfessionDistributionResponse("Electricians", 0, "#f59e0b"),
-                new ProfessionDistributionResponse("Plumbers", 0, "#3b82f6"),
-                new ProfessionDistributionResponse("Painters", 0, "#8b5cf6"),
-                new ProfessionDistributionResponse("Carpenters", 0, "#92400e")
-        );
+    private static LocalDate periodStart(LocalDate date, boolean daily) {
+        return daily ? date : date.withDayOfMonth(1);
     }
 
-    private List<TopWorkerResponse> getTopWorkers(Long companyId, String token, List<app.entity.Project> projects, List<Map<String, Object>> bookings) {
-        try {
-            app.dto.PlatformWorkerPageResponse response = workerClient.getVerifiedWorkers(0, 50);
-            if (response != null && response.getContent() != null) {
-                // Create a map of worker bookings
-                Map<Long, List<Map<String, Object>>> workerBookings = bookings.stream()
-                        .filter(b -> b.get("workerId") != null)
-                        .collect(Collectors.groupingBy(
-                                b -> ((Number) b.get("workerId")).longValue()
-                        ));
-
-                return response.getContent().stream()
-                        .map(w -> {
-                            List<Map<String, Object>> wBookings = workerBookings.getOrDefault(w.getId(), List.of());
-                            int jobs = wBookings.size();
-                            long completed = wBookings.stream().filter(b -> "COMPLETED".equals(b.get("status"))).count();
-                            double completion = jobs > 0 ? (completed * 100.0 / jobs) : 0;
-                            double rating = w.getRating();
-                            int reliability = (int) Math.round(completion); // use completion as reliability proxy
-
-                            // Find project for this worker
-                            String projectName = "N/A";
-                            for (app.entity.Project p : projects) {
-                                // Check if worker is assigned to this project
-                                // We'd need project_worker data for this
-                            }
-
-                            BigDecimal paid = BigDecimal.valueOf(wBookings.stream()
-                                    .map(b -> (Number) b.get("price"))
-                                    .filter(Objects::nonNull)
-                                    .map(Number::doubleValue)
-                                    .reduce(0.0, Double::sum))
-                            .setScale(2, RoundingMode.HALF_UP);
-
-                            return new TopWorkerResponse(
-                                    w.getId(),
-                                    w.getFirstName() + " " + w.getLastName(),
-                                    w.getProfession(),
-                                    jobs,
-                                    completion,
-                                    rating,
-                                    reliability,
-                                    paid,
-                                    projectName
-                            );
-                        })
-                        .sorted((a, b) -> Double.compare(b.getCompletion(), a.getCompletion()))
-                        .limit(10)
-                        .collect(Collectors.toList());
-            }
-        } catch (Exception e) {
-            // Fallback
-        }
-
-        return List.of();
-    }
-
-    private double calculateReliability(List<Map<String, Object>> bookings) {
-        long total = bookings.size();
-        if (total == 0) return 0;
-        long completed = bookings.stream().filter(b -> "COMPLETED".equals(b.get("status"))).count();
-        long cancelled = bookings.stream().filter(b -> "CANCELLED".equals(b.get("status"))).count();
-        return ((completed - cancelled) * 100.0 / total);
-    }
-
-    private double calculatePunctuality(List<Map<String, Object>> bookings) {
-        // Simplified - would need actual scheduled vs actual times
-        return 85.0;
-    }
-
-    private double calculateCommunication(List<Map<String, Object>> bookings) {
-        // Simplified
-        return 78.0;
+    private static String label(LocalDate date, boolean daily) {
+        return date.format(DateTimeFormatter.ofPattern(daily ? "d MMM" : "MMM yyyy", Locale.ENGLISH));
     }
 }

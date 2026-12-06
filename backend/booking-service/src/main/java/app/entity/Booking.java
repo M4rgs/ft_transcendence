@@ -31,6 +31,7 @@ public class Booking {
     private String addressType;
     private String location;
     private String cancellation_reason;
+    private Boolean cancelledByCompany;
 
     private Double price;
     private String currency;
@@ -39,6 +40,7 @@ public class Booking {
 
     private Double reviewRating;
     private String reviewText;
+    private LocalDateTime reviewedAt;
     private String reviewTextCustomer;
 
     private Long projectId;
@@ -51,6 +53,14 @@ public class Booking {
     private List<String> photos = new ArrayList<>();
 
     public Booking() {}
+
+    public boolean wasCancelledByCompany() {
+        return Boolean.TRUE.equals(cancelledByCompany);
+    }
+
+    public void markCancelledByCompany() {
+        cancelledByCompany = true;
+    }
 
     public Long getId() {
         return id;
@@ -226,6 +236,10 @@ public class Booking {
 
     public void setReviewText(String reviewText) {
         this.reviewText = reviewText;
+    }
+
+    public LocalDateTime getReviewedAt() {
+        return reviewedAt;
     }
 
     public String getReviewTextCustomer() {

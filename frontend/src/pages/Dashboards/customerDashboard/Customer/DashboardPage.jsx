@@ -1,9 +1,11 @@
+import defaultAvatar from "../../../../assets/images/default.jpg";
 import { useState } from "react";
 import { CalendarDays, CheckCircle2, WalletCards, Heart, Trash2, MapPin, CircleDollarSign, MessageSquare, ChevronRight } from "lucide-react";
 import Metric from "../../../../components/common/Metric";
 import PageHeader from "../../../../components/common/PageHeader";
 import Button from "../../../../components/common/Button";
 import WorkerMiniCard from "../../../../components/common/WorkerMiniCard";
+import { canReviewBooking } from "../services/reviewService";
 
 // --------------------------------------------------
 // Constants and helpers
@@ -20,9 +22,6 @@ export const statusStyles = {
   rejected: "bg-red-50 text-red-600",
   disputed: "bg-purple-50 text-purple-700",
 };
-
-const DEFAULT_AVATAR =
-  "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250";
 
 function normalizeStatus(status) {
   return String(status || "pending")
@@ -104,10 +103,11 @@ export default function DashboardPage({
   navigate,
   onOpenWorker,
   workers = [],
+  customerCity,
+  recommendationsStatus,
   onOpenBooking,
   bookings = [],
   dashboardData,
-  cityName,
   customerProfile,
 }) {
   const [showFullDescription, setShowFullDescription] = useState(false);
@@ -133,16 +133,14 @@ export default function DashboardPage({
     customerProfile?.personalInfo?.firstName ||
     "there";
 
-  const workerId = upcomingBooking?.worker?.id || null;
+  const workerId = upcomingBooking?.workerId ?? upcomingBooking?.worker?.id;
 
-  const customerCity =
-    customer?.city ||
-    (typeof cityName === "string" ? cityName : cityName?.city) ||
-    "your area";
-
-  const availableWorkers = Array.isArray(workers)
-    ? workers
-    : [];
+  const recommendationMessage = {
+    loading: "Finding available workers…",
+    "no-city": "Add a city to your profile to see local recommendations.",
+    error: "Couldn’t load worker recommendations. Try again later.",
+    ready: `No available workers in ${customerCity} right now.`,
+  }[recommendationsStatus];
 
   // Statistics
   const totalBookings = statistics?.totalBookings ?? 0;
@@ -152,11 +150,14 @@ export default function DashboardPage({
   const completionRate = statistics?.completionRate ?? 0;
 
   const totalSpent = statistics?.totalSpent ?? 0;
-  const spendingChange = statistics?.spendingChange ?? 0;
+  const spendingChange = statistics?.spendingChange;
+  const spendingDelta = statistics?.spendingDelta ?? 0;
+  const spendingNote = spendingChange == null
+    ? `${spendingDelta > 0 ? "+" : ""}${formatMoney(spendingDelta)} vs last month`
+    : `${spendingChange > 0 ? "+" : ""}${spendingChange}% vs last month`;
 
   const favoriteWorkers = statistics?.favoriteWorkers ?? 0;
-  const availableFavoriteWorkers =
-    statistics?.availableFavoriteWorkers ?? 0;
+  const availableFavoriteWorkers = statistics?.availableFavoriteWorkers;
 
   const upcomingWorker = upcomingBooking?.worker;
 
@@ -188,6 +189,7 @@ export default function DashboardPage({
           label="Total Bookings"
           value={totalBookings}
           icon={CalendarDays}
+          trend={bookingsChange}
           note={`${bookingsChange > 0 ? "+" : ""}${bookingsChange} vs previous period`}
         />
 
@@ -203,7 +205,8 @@ export default function DashboardPage({
           label="Total Spent"
           value={formatMoney(totalSpent)}
           icon={WalletCards}
-          note={`${spendingChange > 0 ? "+" : ""}${spendingChange}% vs previous period`}
+          trend={spendingDelta}
+          note={spendingNote}
           tone="amber"
         />
 
@@ -211,7 +214,7 @@ export default function DashboardPage({
           label="Favorite Workers"
           value={favoriteWorkers}
           icon={Heart}
-          note={`${availableFavoriteWorkers} available now`}
+          note={availableFavoriteWorkers == null ? "Availability unavailable" : `${availableFavoriteWorkers} available now`}
           tone="purple"
         />
       </div>
@@ -245,11 +248,13 @@ export default function DashboardPage({
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <img
-                  src={upcomingWorker?.avatar || DEFAULT_AVATAR}
+                  src={upcomingWorker?.avatar || defaultAvatar}
                   alt={upcomingWorkerName}
                   onClick={() => window.location.href = `/customer/workers/${upcomingBooking.worker.id}`}
                   onError={(event) => {
-                    event.currentTarget.src = DEFAULT_AVATAR;
+                    if (event.currentTarget.getAttribute("src") !== defaultAvatar) {
+                      event.currentTarget.src = defaultAvatar;
+                    }
                   }}
                   className="h-16 w-16 rounded-2xl object-cover cursor-pointer"
                 />
@@ -309,7 +314,8 @@ export default function DashboardPage({
 
                   <Button
                     primary
-                    onClick={() => navigate?.("messages")}
+                    disabled={!workerId}
+                    onClick={() => navigate?.("messages", workerId)}
                   >
                     <MessageSquare size={13} />
                     Chat
@@ -360,7 +366,9 @@ export default function DashboardPage({
 
             <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
               <span>
-                {availableWorkers.length} workers in {customerCity}
+                {customerCity && recommendationsStatus === "ready"
+                  ? `${workers.length} available in ${customerCity}`
+                  : "Browse the worker map"}
               </span>
 
               <ChevronRight
@@ -407,52 +415,64 @@ export default function DashboardPage({
                 );
 
                 return (
-                  <button
-                    type="button"
-                    key={booking.id}
-                    className="flex w-full items-center gap-3 py-3 text-left"
-                    onClick={() => onOpenBooking?.(booking)}
-                  >
-                    <img
-                      src={worker?.avatar || DEFAULT_AVATAR}
-                      alt={workerName}
-                      onError={(event) => {
-                        event.currentTarget.src = DEFAULT_AVATAR;
-                      }}
-                      className="h-9 w-9 rounded-xl object-cover"
-                    />
+                  <div key={booking.id} className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left"
+                      onClick={() => onOpenBooking?.(booking)}
+                    >
+                      <img
+                        src={worker?.avatar || defaultAvatar}
+                        alt={workerName}
+                        onError={(event) => {
+                          if (event.currentTarget.getAttribute("src") !== defaultAvatar) {
+                            event.currentTarget.src = defaultAvatar;
+                          }
+                        }}
+                        className="h-9 w-9 rounded-xl object-cover"
+                      />
 
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-slate-800">
-                        {booking.service || "Booking"}
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-bold text-slate-800">
+                          {booking.service || "Booking"}
+                        </div>
+
+                        <div className="mt-0.5 text-[10px] text-slate-400">
+                          {workerName}
+                          {booking.scheduledAt
+                            ? ` · ${formatDate(booking.scheduledAt)}`
+                            : ""}
+                        </div>
                       </div>
 
-                      <div className="mt-0.5 text-[10px] text-slate-400">
-                        {workerName}
-                        {booking.scheduledAt
-                          ? ` · ${formatDate(booking.scheduledAt)}`
-                          : ""}
-                      </div>
-                    </div>
+                      <div className="text-right">
+                        <div className="text-xs font-bold text-slate-800">
+                          {formatMoney(
+                            booking.price,
+                            booking.currency
+                          )}
+                        </div>
 
-                    <div className="text-right">
-                      <div className="text-xs font-bold text-slate-800">
-                        {formatMoney(
-                          booking.price,
-                          booking.currency
-                        )}
+                        <span
+                          className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                            statusStyles[normalizedStatus] ||
+                            "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {getStatusLabel(booking.status)}
+                        </span>
                       </div>
-
-                      <span
-                        className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                          statusStyles[normalizedStatus] ||
-                          "bg-slate-100 text-slate-600"
-                        }`}
+                    </button>
+                    {canReviewBooking(booking) && (
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-lg bg-amber-50 px-2 py-1.5 text-[10px] font-semibold text-amber-800 hover:bg-amber-100"
+                        onClick={() => onOpenBooking?.(booking, true)}
                       >
-                        {getStatusLabel(booking.status)}
-                      </span>
-                    </div>
-                  </button>
+                        Needs review
+                      </button>
+                    )}
+                  </div>
                 );
               })
             ) : (
@@ -474,7 +494,7 @@ export default function DashboardPage({
             {recentActivity.length > 0 ? (
               recentActivity.slice(0, 5).map((activity, index) => (
                 <div
-                  key={activity.id ?? index}
+                  key={`${activity.id}:${activity.type}`}
                   className="flex gap-3"
                 >
                   <div
@@ -516,13 +536,13 @@ export default function DashboardPage({
           </div>
 
           <span className="text-right text-[10px] text-slate-400">
-            Based on location and availability
+            {customerCity ? `Available workers in ${customerCity}` : "Based on location and availability"}
           </span>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {availableWorkers.length > 0 ? (
-            availableWorkers.slice(0, 3).map((worker) => (
+          {workers.length > 0 ? (
+            workers.slice(0, 3).map((worker) => (
               <WorkerMiniCard
                 key={worker.id}
                 worker={worker}
@@ -532,11 +552,7 @@ export default function DashboardPage({
           ) : (
             <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 py-8 text-center">
               <p className="text-sm font-semibold text-slate-700">
-                No workers available right now
-              </p>
-
-              <p className="mt-1 text-xs text-slate-400">
-                Please try again later.
+                {recommendationMessage}
               </p>
             </div>
           )}

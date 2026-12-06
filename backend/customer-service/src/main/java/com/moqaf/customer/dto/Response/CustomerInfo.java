@@ -5,5 +5,6 @@ public record CustomerInfo (
     String firstname,
     String lastname,
     String email,
-    String phonenumber
+    String phonenumber,
+    String photo
 ){}

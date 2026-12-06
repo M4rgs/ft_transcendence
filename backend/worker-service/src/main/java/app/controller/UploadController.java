@@ -85,21 +85,16 @@ public class UploadController{
     @GetMapping("/profile/avatar/{filename:.+}")
     public ResponseEntity<Resource> getAvatar(@PathVariable String filename) throws IOException {
 
-        Path directory = Paths.get("/app/uploads/pfp/")
-                .toAbsolutePath()
-                .normalize();
+        Path directory = Paths.get("/app/uploads/pfp/").toAbsolutePath().normalize();
 
         Path file = directory.resolve(filename).normalize();
 
-        if (!file.startsWith(directory) || !Files.isRegularFile(file)) {
+        if (!file.startsWith(directory) || !Files.isRegularFile(file))
             return ResponseEntity.notFound().build();
-        }
 
         Resource resource = new UrlResource(file.toUri());
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_JPEG)
-                .body(resource);
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(resource);
     }
 
 }

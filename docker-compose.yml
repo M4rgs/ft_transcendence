@@ -1,11 +1,23 @@
 services:
 
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./frontend/dist:/usr/share/nginx/html:ro
+    depends_on:
+      - gateway
+    networks:
+      - my-back
+
   gateway:
     build: ./backend/gateway
     mem_limit: 384m
     cpus: 0.75
-    ports:
-      - "8080:8080"
     depends_on:
       gateway-db:
         condition: service_healthy
@@ -59,8 +71,6 @@ services:
     restart: always
     networks:
       - my-back
-    ports:
-      - "8889:8889"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://worker-db:5432/worker_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_WORKER_USER}
@@ -82,8 +92,6 @@ services:
     restart: always
     networks:
       - my-back
-    ports:
-      - "8890:8890"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://admin-db:5432/admin_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_ADMIN_USER}
@@ -105,8 +113,6 @@ services:
     restart: always
     networks:
       - my-back
-    ports:
-      - "8891:8891"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://customer-db:5432/customer_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_CUSTOMER_USER}
@@ -129,8 +135,6 @@ services:
     restart: always
     networks:
       - my-back
-    ports:
-      - "8892:8892"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://company-db:5432/company_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_COMPANY_USER}
@@ -150,8 +154,6 @@ services:
     restart: always
     networks:
       - my-back
-    ports:
-      - "8893:8893"
     volumes:
       - moqaf-uploads:/app/uploads/
     environment:
@@ -173,8 +175,6 @@ services:
     restart: always
     networks:
       - my-back
-    ports:
-      - "8894:8894"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://chat-db:5432/chat_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_CHAT_USER}

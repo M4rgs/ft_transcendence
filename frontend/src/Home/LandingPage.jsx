@@ -8,13 +8,14 @@ import LocalDiscovery from "./LocalDiscovery";
 import Reputation from "./Reputation";
 import Audience from "./Audience";
 
-export function Logo ({light = false }){
+export function Logo({ light = false, href = "/", onClick, label = "MOQAF home" }) {
 
     return (
         <a 
             className={`logo ${light ? "logo--light" : ""}`}
-            href="/"
-            aria-label="MOQAF home"
+            href={href}
+            onClick={onClick}
+            aria-label={label}
         >
             <span className="logo-mark">
                 <span className="logo-pin">
@@ -141,7 +142,18 @@ export default function App () {
                                     <div className="footer-col" key={col[0]}>
                                         <strong>{col[0]}</strong>
                                         {col.slice(1).map( item => 
-                                            <a href={item==="Home"?"#home":"#about"} key={item}>
+                                            <a
+                                                href={
+                                                    item === "Privacy"
+                                                        ? "/privacy-policy"
+                                                        : item === "Terms"
+                                                            ? "/terms-of-service"
+                                                            : item === "Home"
+                                                                ? "#home"
+                                                                : "#about"
+                                                }
+                                                key={item}
+                                            >
                                                 {item}
                                             </a>
                                         )}

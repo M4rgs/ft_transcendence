@@ -1,10 +1,11 @@
 
-import { Briefcase, Users, MapPin, ArrowUpRight} from "lucide-react";
+import { Users, MapPin, ArrowUpRight, CalendarDays } from "lucide-react";
 
 const statusStyles = {
   "In Progress": "bg-blue-100 text-blue-700",
   Planning: "bg-slate-100 text-slate-700",
   Completed: "bg-green-100 text-green-700",
+  Archived: "bg-slate-100 text-slate-700",
 };
 
 const formatNumber = (value) => {
@@ -15,7 +16,7 @@ const formatNumber = (value) => {
     : "—";
 };
 
-export default function ProjectCard({ project, onClick, onAddWorkers }) {
+export default function ProjectCard({ project, onClick, onBookWorkers }) {
   const completion = Math.min(
     100,
     Math.max(0, Number(project.completion) || 0)
@@ -92,9 +93,9 @@ export default function ProjectCard({ project, onClick, onAddWorkers }) {
         <div className="flex items-center gap-2">
           <Users size={17} className="text-slate-400" />
           <div>
-            <p className="text-xs text-slate-400">Workers</p>
+            <p className="text-xs text-slate-400">Booked workers</p>
             <p className="text-sm font-semibold text-slate-800">
-              {formatNumber(project.workers)}
+              {project.workers == null ? "—" : formatNumber(project.workers)}
             </p>
           </div>
         </div>
@@ -136,16 +137,19 @@ export default function ProjectCard({ project, onClick, onAddWorkers }) {
           View Jobs
         </button>
 
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onAddWorkers?.(project);
-          }}
-          className="flex-1 rounded-lg bg-violet-50 px-3 py-2 text-sm font-medium text-violet-700 hover:bg-violet-100"
-        >
-          Add Workers
-        </button>
+        {!project.archivedAt && project.status !== "Completed" && (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onBookWorkers?.(project);
+            }}
+            className="flex-1 rounded-lg bg-violet-50 px-3 py-2 text-sm font-medium text-violet-700 hover:bg-violet-100 flex items-center justify-center gap-2"
+          >
+            <CalendarDays size={14} />
+            <span>Book workers</span>
+          </button>
+        )}
       </div>
     </article>
   );

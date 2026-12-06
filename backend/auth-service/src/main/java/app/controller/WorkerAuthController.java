@@ -8,16 +8,32 @@ import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import app.model.WorkerRequest;
+import app.model.WorkerContactRequest;
 import org.springframework.http.ResponseEntity;
 import app.model.User;
 import app.model.LocationResponse;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpHeaders;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import java.io.IOException;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.MediaType;  
+import java.util.UUID;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.Files;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+
+import org.springframework.web.bind.annotation.CookieValue;
 
 import java.util.Map;
 import java.util.Set;
@@ -49,6 +65,21 @@ public class WorkerAuthController {
         this.jwtService = jwtService;
         this.restClientBuilder = restClientBuilder;
 
+    }
+
+    @PostMapping("/api/auth/worker/check-contact")
+    public ResponseEntity<String> checkContact(@Valid @RequestBody WorkerContactRequest req) {
+        StringBuilder conflicts = new StringBuilder();
+
+        if (userRepository.findByPhone(req.phone()) != null)
+            conflicts.append("Phone already in use. ");
+        if (userRepository.existsByEmailIgnoreCase(req.email().trim()))
+            conflicts.append("Email already in use.");
+
+        if (conflicts.length() > 0)
+            return ResponseEntity.status(409).body(conflicts.toString().trim());
+
+        return ResponseEntity.ok("Contact details are available.");
     }
 
     @SuppressWarnings("unchecked")
@@ -117,13 +148,15 @@ public class WorkerAuthController {
         double minimumRate = req.getMinimumRate();
         int experience = req.getExperience();
         LocalDate createdAt = LocalDate.now();
+        String certificatePath = req.getCertificate();
+        String nationalId = req.getNationalId();
 
         try 
         {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&email={email}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&email={email}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}&certificatePath={certificatePath}&nationalId={nationalId}",
                     user.getId(),
                     firstName,
                     lastName,
@@ -137,8 +170,9 @@ public class WorkerAuthController {
                     maximumRate,
                     minimumRate,
                     experience,
-                    createdAt
-
+                    createdAt,
+                    certificatePath,
+                    nationalId
                 )
                 .retrieve()
                 .toBodilessEntity();
@@ -146,7 +180,7 @@ public class WorkerAuthController {
         catch (Exception e) 
         {
             userRepository.delete(user);
-            return ResponseEntity.status(503).body("Worker initialization failed");
+            return ResponseEntity.status(400).body("Worker initialization failed");
         }
         
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
@@ -187,7 +221,7 @@ public class WorkerAuthController {
 
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body(e.getMessage());
+            return ResponseEntity.status(400).body(e.getMessage());
         }
     }
 
@@ -196,4 +230,74 @@ public class WorkerAuthController {
         return ResponseEntity.badRequest()
             .body(e.getBindingResult().getFieldError().getDefaultMessage());
     }
+
+    @PostMapping("/api/auth/changepass")
+    public ResponseEntity<String> changePassword(@RequestBody Map<String, String> requestBody, @CookieValue(value = "SESSION", required = false) String token) {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).body("Not authenticated");
+
+        String oldPassword = requestBody.get("oldPassword");
+        String newPassword = requestBody.get("newPassword");
+
+        Long userId = Long.parseLong(jwtService.getUserId(token));
+        User user = userRepository.findById(userId).orElse(null);
+
+        if (user == null)
+            return ResponseEntity.status(404).body("User not found");
+
+        if (!encoder.matches(oldPassword, user.getPassword()))
+            return ResponseEntity.status(400).body("Old password is incorrect");
+
+        if (encoder.matches(newPassword, user.getPassword()))
+            return ResponseEntity.status(400).body("New password cannot be the same as the old password");
+
+        user.setPassword(encoder.encode(newPassword));
+        userRepository.save(user);
+
+        return ResponseEntity.ok("Password changed successfully");
+    }
+
+    @PostMapping(value = "/api/auth/worker/certificate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> uploadCertificate(@RequestParam("file") MultipartFile file) throws IOException {
+    
+        if (file.isEmpty())
+            return ResponseEntity.badRequest().body("Please select a certificate!");
+    
+        if (!"application/pdf".equals(file.getContentType()))
+            return ResponseEntity.badRequest().body("Only PDF files are allowed");
+    
+        String filename = UUID.randomUUID() + ".pdf";
+        Path directory = Paths.get("/app/uploads/certificates/");
+        Files.createDirectories(directory);
+    
+        Path newPath = directory.resolve(filename);
+        Files.copy(file.getInputStream(), newPath);
+    
+        return ResponseEntity.ok("/api/auth/worker/certificate/" + filename);
+    }
+
+    @GetMapping("/api/auth/worker/certificate/{filename:.+}")
+    public ResponseEntity<Resource> getCertificate(@PathVariable String filename, @CookieValue(value = "SESSION", required = false) String token) throws IOException {
+
+        if (token == null || !jwtService.isValidateJwt(token))
+            return ResponseEntity.status(401).build();
+
+        String role = jwtService.getRole(token);
+
+        if (!"admin".equals(role))
+            return ResponseEntity.status(403).build();
+
+        Path directory = Paths.get("/app/uploads/certificates/").toAbsolutePath().normalize();
+
+        Path file = directory.resolve(filename).normalize();
+
+        if (!file.startsWith(directory) || !Files.isRegularFile(file))
+            return ResponseEntity.notFound().build();
+
+        Resource resource = new UrlResource(file.toUri());
+
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"").body(resource);
+    }
+
 }

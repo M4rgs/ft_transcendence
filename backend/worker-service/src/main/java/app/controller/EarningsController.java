@@ -7,6 +7,7 @@ import app.service.EarningsService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 
@@ -45,37 +46,15 @@ public class EarningsController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/addEarnings")
-    public ResponseEntity<?> addEarns(@CookieValue(value = "SESSION", required=false) String token, @RequestParam int amount){
-
-        if (token == null || !jwtService.isValidateJwt(token))
-            return ResponseEntity.status(401).body("Not authenticated");
-
-        Long id = Long.parseLong(jwtService.getUserId(token));
-
-        Worker worker = workerRepository.findById(id).orElse(null);
-
-        if (worker == null)
-            return ResponseEntity.status(404).body("Worker not found");
-        
-        if (worker.getVerified().equals("PENDING") || worker.getVerified().equals("REJECTED"))
-            return ResponseEntity.status(403).body("Worker is not Verified");
-
-        earningsService.addEarning(id, amount);
-        
-        return ResponseEntity.ok("added " + amount + " to the worker succefully !");
-    }
-
+    @Transactional
     @PostMapping("/internal/addEarnings")
-    public ResponseEntity<?> addEarnings(@RequestParam Long workerId, @RequestParam double amount) {
-        Worker worker = workerRepository.findById(workerId).orElse(null);
-    
-        if (worker == null)
-            return ResponseEntity.status(404).body("Worker not found");
-    
+    public ResponseEntity<Void> addEarnings(@RequestParam Long workerId,@RequestParam double amount) {
+        
+        if (workerRepository.incrementCompletedJobs(workerId) == 0)
+            return ResponseEntity.notFound().build();
+
         earningsService.addEarning(workerId, amount);
-        worker.setCompletedJobs(worker.getCompletedJobs() + 1);
-    
-        return ResponseEntity.ok("Earnings added successfully");
+
+        return ResponseEntity.noContent().build();
     }
 }

@@ -8,7 +8,7 @@ import {
 
 import StatCard from "../../../../components/common/StatCard";
 
-export default function StatsSection({ stats }) {
+export default function StatsSection({ stats, activeBookings}) {
   const spending = Number(stats?.totalSpending || 0);
 
   const cards = [
@@ -20,8 +20,8 @@ export default function StatsSection({ stats }) {
     },
     {
       title: "Active Bookings",
-      value: "--",
-      subtitle: "Data not connected yet",
+      value: activeBookings ?? 0,
+      subtitle: "Pending and ongoing bookings",
       icon: CalendarDays,
     },
     {
@@ -31,9 +31,9 @@ export default function StatsSection({ stats }) {
       icon: Wallet,
     },
     {
-      title: "Workers Hired",
+      title: "Booked Workers",
       value: stats?.workersHired ?? 0,
-      subtitle: "Unique workers assigned to your projects",
+      subtitle: "Unique workers booked for your projects",
       icon: Users,
     },
   ];

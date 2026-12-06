@@ -1,3 +1,8 @@
+import { getApiErrorMessage } from "../../../../services/apiError";
+
+export const MAX_PROJECT_DESCRIPTION_LENGTH = 500;
+export const MAX_PROJECT_BUDGET = 9_999_999_999.99;
+export const MAX_PROJECT_BUDGET_MESSAGE = "Maximum budget is 9,999,999,999.99 MAD.";
 
 export const getMyCompany = async () => {
   const response = await fetch("/api/company/profile/me", {
@@ -6,7 +11,9 @@ export const getMyCompany = async () => {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch company profile: ${response.status}`);
+    const error = new Error(`Failed to fetch company profile: ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
 
   return response.json();
@@ -122,6 +129,16 @@ export const getPlatformWorkers = async (page = 0, size = 10) => {
   return response.json();
 };
 
+export async function getAllPlatformWorkers(isCurrent) {
+  const firstPage = await getPlatformWorkers(0, 100);
+  const workers = [...firstPage.content];
+  for (let page = 1; page < firstPage.totalPages && isCurrent(); page += 1) {
+    const nextPage = await getPlatformWorkers(page, 100);
+    workers.push(...nextPage.content);
+  }
+  return workers;
+}
+
 export const createProject = async (projectData) => {
   const response = await fetch("/api/company/projects", {
     method: "POST",
@@ -134,7 +151,7 @@ export const createProject = async (projectData) => {
 
   if (!response.ok) {
     if (response.status === 400) {
-      throw new Error("Invalid project information. Please check your fields.");
+      throw new Error(await getApiErrorMessage(response, "Invalid project information. Please check your fields."));
     }
 
     if (response.status === 401) {
@@ -164,7 +181,7 @@ export const updateProject = async (projectId, projectData) => {
 
   if (!response.ok) {
     if (response.status === 400) {
-      throw new Error("Invalid project information. Please check your fields.");
+      throw new Error(await getApiErrorMessage(response, "Invalid project information. Please check your fields."));
     }
 
     if (response.status === 401) {
@@ -186,7 +203,7 @@ export const updateProject = async (projectId, projectData) => {
   return response.json();
 };
 
-export const deleteProject = async (projectId) => {
+export const archiveProject = async (projectId) => {
   const response = await fetch(`/api/company/projects/${projectId}`, {
     method: "DELETE",
     credentials: "include",
@@ -198,7 +215,7 @@ export const deleteProject = async (projectId) => {
     }
 
     if (response.status === 403) {
-      throw new Error("You are not authorized to delete this project.");
+      throw new Error("You are not authorized to archive this project.");
     }
 
     if (response.status === 404) {
@@ -206,47 +223,9 @@ export const deleteProject = async (projectId) => {
     }
 
     const errorText = await response.text();
-    throw new Error(errorText || `Failed to delete project: ${response.status}`);
+    throw new Error(errorText || `Failed to archive project: ${response.status}`);
   }
 };
-
-export const assignWorkerToProject = async (projectId, workerId) => {
-  const response = await fetch(`/api/company/projects/${projectId}/workers`, {
-    method: "POST", credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ workerId }),
-  });
-  if (!response.ok) {
-    const message = await response.text();
-    if (response.status === 409) throw new Error("This worker is already assigned to this project.");
-    if (response.status === 404) throw new Error("Project not found.");
-    if (response.status === 422) throw new Error(message || "This worker is not eligible for assignment.");
-    throw new Error(message || `Failed to assign worker: ${response.status}`);
-  }
-  return response.json();
-};
-
-export const getProjectWorkers = async (projectId) => {
-  const response = await fetch(`/api/company/projects/${projectId}/workers`, {
-    method: "GET", credentials: "include",
-  });
-  if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `Failed to fetch project workers: ${response.status}`);
-  }
-  return response.json();
-};
-
-export const removeWorkerFromProject = async (projectId, workerId) => {
-  const response = await fetch(`/api/company/projects/${projectId}/workers/${workerId}`, {
-    method: "DELETE", credentials: "include",
-  });
-  if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `Failed to remove worker: ${response.status}`);
-  }
-};
-
 
 // Project expenses
 const expenseRequest = async (url, options = {}) => {
@@ -282,7 +261,7 @@ export const updateProjectExpense = (expenseId, expenseData) =>
 export const deleteProjectExpense = (expenseId) =>
   expenseRequest(`/api/company/expenses/${expenseId}`, { method: "DELETE" });
 
-// Company booking: assign a worker to a project via the booking service.
+// Company bookings are linked to a project.
 // Booking status mapping shown in the project: NEW-REQUEST -> PENDING, IN-PROGRESS -> APPROVED
 export const createCompanyBooking = async (bookingData) => {
   const response = await fetch("/api/booking/create", {
@@ -294,10 +273,9 @@ export const createCompanyBooking = async (bookingData) => {
 
   if (!response.ok) {
     const message = await response.text();
-    console.log("test test" + message);
     if (response.status === 401) throw new Error("Your session has expired. Please log in again.");
     if (response.status === 403) throw new Error("You are not authorized to create this booking.");
-    if (response.status === 404) throw new Error("Worker not found.");
+    if (response.status === 404) throw new Error(message || "Project or worker not found.");
     if (response.status === 409) throw new Error(message || "Booking conflict.");
     throw new Error(message || `Failed to create booking: ${response.status}`);
   }
@@ -306,6 +284,21 @@ export const createCompanyBooking = async (bookingData) => {
   const text = await response.text();
   return text;
 };
+
+export const cancelCompanyBooking = async (bookingId, reason) => {
+  const response = await fetch(`/api/booking/company/${bookingId}/cancel`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reason }),
+  });
+
+  if (!response.ok) {
+    throw new Error(await getApiErrorMessage(response, "Unable to cancel this booking."));
+  }
+};
+
+export const canBookProject = (project) => !project.archivedAt && project.status !== "COMPLETED";
 
 export const getCompanyBookings = async () => {
   const response = await fetch("/api/booking/get/company", {
@@ -321,9 +314,32 @@ export const getCompanyBookings = async () => {
   return response.json();
 };
 
+const bookedWorkerStatuses = new Set(["NEW-REQUEST", "PENDING", "ACCEPTED", "IN-PROGRESS", "COMPLETED"]);
+
+export const getBookedWorkersByProject = async () => {
+  const bookings = await getCompanyBookings();
+  if (!Array.isArray(bookings)) throw new Error("Unexpected bookings response.");
+
+  const workersByProject = new Map();
+  for (const { projectId, workerId, worker, status } of bookings) {
+    if (projectId == null || workerId == null || !bookedWorkerStatuses.has(status)) continue;
+
+    const projectKey = String(projectId);
+    if (!workersByProject.has(projectKey)) workersByProject.set(projectKey, new Map());
+
+    const projectWorkers = workersByProject.get(projectKey);
+    const workerKey = String(workerId);
+    if (!projectWorkers.has(workerKey) || worker) {
+      projectWorkers.set(workerKey, { ...worker, id: workerId });
+    }
+  }
+  return workersByProject;
+};
+
 // Analytics
-export const getCompanyAnalytics = async () => {
-  const response = await fetch("/api/company/analytics", {
+export const getCompanyAnalytics = async (startDate, endDate) => {
+  const params = new URLSearchParams({ startDate, endDate });
+  const response = await fetch(`/api/company/analytics?${params}`, {
     method: "GET",
     credentials: "include",
   });

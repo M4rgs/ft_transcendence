@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import PageHeader from "../../../../components/common/PageHeader";
 import Button from "../../../../components/common/Button";
-import  DateRangeFilter  from "../Bookings/DateRangeFilter";
+import DateRangeFilter from "../Bookings/DateRangeFilter";
+import { getLocalDateKey } from "../Bookings/dateRange";
 
 
-export default function  ReviewsPage({onOpenWorker, worker, reviews}) {
+export default function ReviewsPage({ onOpenWorker, reviews, loading, error }) {
 
     const [dateRange, setDateRange] = useState({
         startDate: null,
@@ -13,26 +14,17 @@ export default function  ReviewsPage({onOpenWorker, worker, reviews}) {
     });
     const [search, setSearch] = useState("");
 
+    const searchText = search.trim().toLowerCase();
+    const { startDate, endDate } = dateRange;
     const filteredReviews = reviews.filter((review) => {
-    
-        const searchText = search.toLowerCase();
+        const matchesSearch = [review.worker.name, review.worker.profession, review.booking, review.text]
+            .some((value) => value?.toLowerCase().includes(searchText));
+        if (!matchesSearch || (!startDate && !endDate)) return matchesSearch;
 
-        const matchesSearch =
-        review.worker.name.toLowerCase().includes(searchText) ||
-        review.worker.profession.toLowerCase().includes(searchText) ||
-        review.text.toLowerCase().includes(searchText);
-
-        const reviewDate = new Date(review.date);
-
-        const matchesStart =
-        !dateRange.startDate ||
-        reviewDate >= new Date(`${dateRange.startDate}T00:00:00`);
-
-        const matchesEnd =
-        !dateRange.endDate ||
-        reviewDate <= new Date(`${dateRange.endDate}T23:59:59`);
-
-        return matchesSearch && matchesStart && matchesEnd;
+        const reviewDate = getLocalDateKey(review.date);
+        return Boolean(reviewDate
+            && (!startDate || reviewDate >= startDate)
+            && (!endDate || reviewDate <= endDate));
     });
 
     return (
@@ -40,7 +32,7 @@ export default function  ReviewsPage({onOpenWorker, worker, reviews}) {
             <PageHeader
                 title="My Reviews"
                 subtitle="Reviews you have submitted about workers after completed services."
-                action={<DateRangeFilter compact onApply={setDateRange} />}
+                action={<DateRangeFilter compact defaultPreset="All Time" onApply={setDateRange} />}
             />
 
             <div className="rounded-xl border border-teal-100 bg-teal-50 px-4 py-3 text-xs text-teal-800">
@@ -64,7 +56,11 @@ export default function  ReviewsPage({onOpenWorker, worker, reviews}) {
             </div>
 
             <div className="space-y-3">
-                {filteredReviews.length > 0 ? (
+                {loading || error ? (
+                    <p role="status" className="rounded-2xl border border-slate-100 bg-white p-5 text-sm text-slate-600">
+                        {loading ? "Loading your reviews…" : "Couldn’t load your reviews. Please try again."}
+                    </p>
+                ) : filteredReviews.length > 0 ? (
                     filteredReviews.map((review) => (
                     <div
                         key={review.id ?? review.booking}
@@ -85,29 +81,37 @@ export default function  ReviewsPage({onOpenWorker, worker, reviews}) {
                                     {review.worker.profession}
                                 </span>
 
-                                <span className="text-xs text-amber-500">
-                                    {"★".repeat(review.rating)}
-                                </span>
+                                {review.rating != null && (
+                                    <span className="text-xs text-amber-700">{review.rating} / 5 stars</span>
+                                )}
                             </div>
 
-                                <p className="mt-2 text-sm text-slate-600">
+                                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600">
                                 {review.text}
                                 </p>
 
                             <div className="mt-3 text-[10px] text-slate-400">
-                                {review.booking} · Submitted {review.date}
+                                {review.booking}
+                                {review.date && ` · ${review.reviewedAt ? "Submitted" : "Job completed"} ${new Date(review.date).toLocaleDateString("en-GB")}`}
                             </div>
                         </div>
 
                             <div className="flex flex-col gap-2">
                                 <Button
                                     className="!text-slate-500"
+                                    disabled={review.worker.id == null}
                                     onClick={() => onOpenWorker(review.worker)}
                                 >
                                     View Profile
                                 </Button>
 
-                                <Button primary>Book Again</Button>
+                                <Button
+                                    primary
+                                    disabled={review.worker.id == null}
+                                    onClick={() => { window.location.href = `/booking?id=${review.worker.id}`; }}
+                                >
+                                    Book Again
+                                </Button>
                             </div>
                         </div>
                     </div>
@@ -115,10 +119,10 @@ export default function  ReviewsPage({onOpenWorker, worker, reviews}) {
                 ) : (
                     <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-12 text-center">
                         <p className="text-sm font-semibold text-slate-600">
-                            No reviews found
+                            {reviews.length ? "No reviews match your filters" : "You haven’t submitted any reviews yet"}
                         </p>
                         <p className="mt-1 text-xs text-slate-400">
-                            Try changing your search or date range.
+                            {reviews.length ? "Try changing your search or date range." : "You can review a worker from a completed booking."}
                         </p>
                     </div>
                 )}

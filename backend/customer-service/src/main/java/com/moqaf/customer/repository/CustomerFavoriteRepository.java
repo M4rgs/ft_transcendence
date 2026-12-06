@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface CustomerFavoriteRepository extends JpaRepository<CustomerFavorite, Long> {
     
+    long countByCustomer_CustomerId(Long customerId);
+
     boolean existsByCustomer_CustomerIdAndWorkerId(
         Long customerId,
         Long workerId

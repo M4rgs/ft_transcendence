@@ -38,7 +38,7 @@ public class updateCustomerProfileService {
     public CustomerProfileResponse updateProfile( Long customerId, UpdateCustomerProfileRequest req) {
 
 
-        Customer customer = customerRepository.findById(customerId)
+        Customer customer = customerRepository.findByIdForUpdate(customerId)
             .orElseThrow(() ->
                 new CustomerNotFoundException("Customer was not found"));
 

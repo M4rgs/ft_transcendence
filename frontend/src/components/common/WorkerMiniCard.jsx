@@ -1,7 +1,6 @@
+import defaultAvatar from "../../assets/images/default.jpg";
 import { Trash2 } from "lucide-react";
 import Button from "./Button";
-
-const DEFAULT_AVATAR ="https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250";
 
 export default function WorkerMiniCard({ worker, onOpen, onRemove }) {
   if (!worker) return null;
@@ -11,10 +10,12 @@ export default function WorkerMiniCard({ worker, onOpen, onRemove }) {
       <div className="flex items-center gap-3">
         <div className="relative">
           <img
-            src={worker.avatar || worker.photo || DEFAULT_AVATAR}
+            src={worker.avatar || worker.photo || defaultAvatar}
             alt={worker.name || "Worker"}
             onError={(event) => {
-              event.currentTarget.src = DEFAULT_AVATAR;
+              if (event.currentTarget.getAttribute("src") !== defaultAvatar) {
+                event.currentTarget.src = defaultAvatar;
+              }
             }}
             className="h-12 w-12 rounded-xl object-cover"
           />

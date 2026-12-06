@@ -1,8 +1,6 @@
 package app.dto;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 public record BookingCompanyResponse(
@@ -19,5 +17,7 @@ public record BookingCompanyResponse(
     String urgency,
     String addressType,
     String currency,
-    List<String> photos
+    List<String> photos,
+    LocalDateTime cancelledAt,
+    String cancellationReason
 ) {}

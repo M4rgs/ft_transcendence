@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     LayoutDashboard, Settings, Bell, Briefcase, Calendar, User,
     DollarSign, LogOut, Star, ChevronDown, MessageSquare
@@ -8,7 +8,6 @@ import { Logo } from "../../../Home/LandingPage";
 
 import { CalendarSection } from "./sections/Calendar";
 import { DashboardSection } from "./sections/Dashboard";
-import { SettingSection } from "./sections/Setting";
 import { ProfileSection } from "./sections/Profile";
 import { EarningSection } from "./sections/Earnings";
 import { JobsSection } from "./sections/Jobs";
@@ -41,18 +40,31 @@ export default function WorkerDashboard() {
         calendar: CalendarSection,
         profile: ProfileSection,
         earnings: EarningSection,
-        settings: SettingSection,
         reviews: ReviewsSection,
         messages: MessageSection
     };
 
     const [profileOpen, setProfileOpen] = useState(false);
-    const [availability, setAvailability] = useState(false);
+    const profileMenuRef = useRef(null);
+    const [savingAvailability, setSavingAvailability] = useState(false);
+    const [availabilityError, setAvailabilityError] = useState("");
     const [currentNav, setCurrenteNav] = useState("dashboard");
     const [profile, setProfile, isLoading] = meApi();
+    const availability = profile?.available ?? false;
     const [selectedClientId, setSelectedClientId] = useState(null);
     const [tab, setTab] = useState("All");
     const [selectedEarningsYear, setSelectedEarningsYear] = useState(() => new Date().getFullYear());
+
+    useEffect(() => {
+        function closeOnOutsideClick(event) {
+            if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+                setProfileOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", closeOnOutsideClick);
+        return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+    }, []);
 
     const navItems = [
         { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -68,22 +80,23 @@ export default function WorkerDashboard() {
 
 
     const handleAvailabilityChange = async () => {
+        const nextAvailability = !availability;
+        setSavingAvailability(true);
+        setAvailabilityError("");
+
         try {
-            const response = await fetch(`/api/worker/profile/availablity?avaiable=${!availability}`, {
+            const response = await fetch(`/api/worker/profile/availablity?avaiable=${nextAvailability}`, {
                 method: "PUT",
                 credentials: "include",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ available: !availability })
             });
 
-            if (!response.ok)
-                throw new Error("Failed to update availability");
+            if (!response.ok) throw new Error("Failed to update availability");
 
-            setAvailability(!availability);
-        } catch (error) {
-            console.error(error);
+            setProfile((current) => ({ ...current, available: nextAvailability }));
+        } catch {
+            setAvailabilityError("Couldn’t update availability. Please try again.");
+        } finally {
+            setSavingAvailability(false);
         }
     };
 
@@ -119,9 +132,13 @@ export default function WorkerDashboard() {
                     <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-bold text-slate-700">Available now</span>
                         <button
+                            type="button"
+                            role="switch"
+                            aria-label="Available now"
+                            aria-checked={availability}
+                            disabled={savingAvailability}
                             onClick={handleAvailabilityChange}
-                            aria-label="Toggle availability"
-                            className={`relative w-9 h-5 rounded-full transition-colors ${availability ? "bg-amber-600" : "bg-slate-300"}`}
+                            className={`relative w-9 h-5 rounded-full transition-colors disabled:opacity-60 ${availability ? "bg-amber-600" : "bg-slate-300"}`}
                         >
                             <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${availability ? "translate-x-4" : "translate-x-0.5"}`} />
                         </button>
@@ -129,6 +146,7 @@ export default function WorkerDashboard() {
                     <p className={`text-[10px] ${availability ? "text-amber-600" : "text-slate-400"}`}>
                         {availability ? "Customers can find you on the map" : "You are not visible on the map"}
                     </p>
+                    {availabilityError && <p role="alert" className="mt-1 text-xs text-red-600">{availabilityError}</p>}
                 </div>
 
                 {/* Desktop Navigation */}
@@ -194,7 +212,7 @@ export default function WorkerDashboard() {
 
                         
 
-                        <div className="relative">
+                        <div className="relative" ref={profileMenuRef}>
                             <button
                                 onClick={() => setProfileOpen(!profileOpen)}
                                 className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"
@@ -248,8 +266,13 @@ export default function WorkerDashboard() {
                                           
                                         {/* Availability */}
                                         <button
+                                            type="button"
+                                            role="switch"
+                                            aria-label="Available now"
+                                            aria-checked={availability}
+                                            disabled={savingAvailability}
                                             onClick={handleAvailabilityChange}
-                                            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 hover:bg-slate-50"
+                                            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 hover:bg-slate-50 disabled:opacity-60"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className={`w-2 h-2 rounded-full ${availability ? "bg-amber-500" : "bg-slate-400"}`} />
@@ -262,6 +285,7 @@ export default function WorkerDashboard() {
                                                 <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${availability ? "translate-x-4" : "translate-x-0.5"}`} />
                                             </div>
                                         </button>
+                                        {availabilityError && <p role="alert" className="px-3 text-xs text-red-600">{availabilityError}</p>}
                                           
                                     </div>
                                           

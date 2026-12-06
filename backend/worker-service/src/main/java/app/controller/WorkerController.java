@@ -9,6 +9,7 @@ import app.repository.WorkerRepository;
 import app.repository.WorkerSlotRepository;
 import app.repository.PortfolioRepository;
 import app.service.JwtService;
+import app.service.JobsService;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -40,16 +41,18 @@ public class WorkerController{
     private final WorkerRepository workerRepository;
     private final WorkerSlotRepository workerSlotRepository;
     private final PortfolioRepository portfolioRepository;
+    private final JobsService jobsService;
 
-    public WorkerController(WorkerRepository workerRepository, JwtService jwtService, WorkerSlotRepository workerSlotRepository,PortfolioRepository portfolioRepository) {
+    public WorkerController(WorkerRepository workerRepository, JwtService jwtService, WorkerSlotRepository workerSlotRepository, PortfolioRepository portfolioRepository, JobsService jobsService) {
         this.jwtService = jwtService;
         this.workerRepository = workerRepository;
         this.workerSlotRepository = workerSlotRepository;
         this.portfolioRepository = portfolioRepository;
+        this.jobsService = jobsService;
     }
 
     @PostMapping("/initialize/{id}")
-    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String email,  @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience, @RequestParam LocalDate createdAt) {
+    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String email,  @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience, @RequestParam LocalDate createdAt, @RequestParam String certificatePath, @RequestParam String nationalId) {
 
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");
@@ -78,6 +81,8 @@ public class WorkerController{
         worker.setExperience(experience);
         worker.setCreatedAt(createdAt);
         worker.setAvatar(null);
+        worker.setCertificatePath(certificatePath);
+        worker.setNationalId(nationalId);
 
         workerRepository.save(worker);
 
@@ -97,11 +102,30 @@ public class WorkerController{
         if (worker == null)
             return ResponseEntity.status(404).body("worker not found");
 
-        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(), worker.getLastName(),worker.getPhone(), worker.getEmail(),  worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar(), worker.getCreatedAt() );
+        workerRepository.save(worker);
+
+        Integer reliability = worker.getReliability();
+        InfromationsRequest infos = new InfromationsRequest(worker.getFirstName(), worker.getLastName(),worker.getPhone(), worker.getEmail(),  worker.getProfession(), worker.getPrimarySkills(), worker.getLocation(), worker.getExperience(), worker.getCompletedJobs(), worker.getRating(),  worker.getMinimumRate(), worker.getMaximumRate(), worker.getEmergencyPrice(), worker.getVerified(), worker.getAbout(), worker.getAvatar(), worker.getCreatedAt(), worker.getAvaiable(), reliability == null ? 0 : reliability);
         
 
         return ResponseEntity.ok(infos);
     }
+
+    @PostMapping("/profile/internal/reliability")
+    public ResponseEntity<Void> updateReliability(@RequestParam Long workerId, @RequestBody List<String> bookingStatuses) {
+        
+        if (bookingStatuses == null)
+            return ResponseEntity.badRequest().build();
+
+        Worker worker = workerRepository.findById(workerId).orElse(null);
+        if (worker == null)
+            return ResponseEntity.notFound().build();
+
+        worker.setReliability(jobsService.calculateReliability(bookingStatuses));
+        workerRepository.save(worker);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/profile/fullinfos/{id}")
     public ResponseEntity<FullInfosRequest> getFullInfos(@PathVariable Long id) {
         
@@ -131,6 +155,7 @@ public class WorkerController{
             worker.getExperience(),
             worker.getCompletedJobs(),
             worker.getRating(),
+            worker.getReliability(),
             worker.getMinimumRate(),
             worker.getMaximumRate(),
             worker.getEmergencyPrice(),

@@ -5,8 +5,7 @@ import Button from "../../../../components/common/Button";
 import Field from "../../../../components/common/Field";
 import customerService from "../services/customerService";
 import defaultAvatar from "../../../../assets/images/default.jpg";
-
-
+import ChangePassword from "./ChangePassword";
 
 
 
@@ -25,34 +24,6 @@ const cloneProfile = (profile) => {
       preferences: { ...(profile.preferences || {}) },
       stats: { ...(profile.stats || {}) },
     };
-};
-
-export const calculateProfileCompletion = (profile) => {
-
-  if (!profile || !profile.personalInfo) 
-    return 0;
-
-
-  const info = profile.personalInfo;
-
-  const defaultAddress = profile.addresses?.find(
-    (address) => address.isDefault
-  );
-
-  const checks = [
-    Boolean(info.firstName?.trim()),
-    Boolean(info.lastName?.trim()),
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(info.email || ""),
-    Boolean(info.phone?.trim()),
-    Boolean(info.photo),
-    Boolean(info.preferredLanguage),
-    Boolean(defaultAddress),
-    Boolean(defaultAddress?.neighborhood?.trim()),
-  ];
-
-  const completedFields = checks.filter(Boolean).length;
-
-  return Math.round((completedFields / checks.length) * 100);
 };
 
 const formatMemberSince = (date) => {
@@ -92,6 +63,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
 
 
   const MAX_ADDRESSES = 3;
+  const completeAddressCount = saved?.addresses.filter(
+    (address) => address.city?.trim() && address.street?.trim()
+  ).length ?? 0;
   const MAX_PHOTO_SIZE = 2 * 1024 * 1024; // 2 MB
 
   const defaultAddress = draft?.addresses?.find(
@@ -304,11 +278,22 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
 
 
 
-    // Use saved information for the completion indicator.
-    const profileCompletion = calculateProfileCompletion(saved);
-
     const personalInfo = saved.personalInfo;
-    const stats = saved.stats;
+    const [summary, setSummary] = useState(null);
+    const [summaryError, setSummaryError] = useState(false);
+    const [summaryAttempt, setSummaryAttempt] = useState(0);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        customerService.getProfileSummary(controller.signal)
+            .then((data) => {
+                if (!controller.signal.aborted) setSummary(data);
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setSummaryError(true);
+            });
+        return () => controller.abort();
+    }, [summaryAttempt]);
 
     const preferenceFields = [
         {
@@ -329,17 +314,14 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
         },
     ];
 
-    const summaryFields = [
-        ["Total Bookings", stats.totalBookings],
-        ["Completed", stats.completedBookings],
-        ["Cancelled", stats.cancelledBookings],
-        [
-        "Total Spending",
-        `${stats.totalSpending.toLocaleString()} ${stats.currency}`,
-        ],
-        ["Favorites", stats.favorites],
-        ["Reviews", stats.reviews],
-    ];
+    const summaryFields = summary ? [
+        ["Total Bookings", summary.totalBookings],
+        ["Completed", summary.completedBookings],
+        ["Cancelled", summary.cancelledBookings],
+        ["Total Spending", `${summary.totalSpending.toLocaleString()} ${summary.currency}`],
+        ["Favorites", summary.favorites],
+        ["Reviews", summary.reviews],
+    ] : [];
 
     const handlePhotoChange = (event) => {
         const file = event.target.files?.[0];
@@ -525,7 +507,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
           <p className="mt-2 text-[10px] text-slate-400">
             {saved.profileCompletion === 100
               ? "Your profile is complete!"
-              : "Complete your profile to help workers serve you better."}
+              : completeAddressCount < MAX_ADDRESSES
+                ? `${completeAddressCount} of ${MAX_ADDRESSES} complete addresses saved`
+                : "Complete your profile to help workers serve you better."}
           </p>
         </div>
       </div>
@@ -638,6 +622,10 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                 <p className="mt-1 text-[10px] text-slate-400">
                   Choose a service address separately for every booking.
                 </p>
+                <p className="mt-1 text-xs text-slate-600">
+                  {Math.min(completeAddressCount, MAX_ADDRESSES)} of {MAX_ADDRESSES} complete addresses saved.
+                  Each address needs a city and street to count toward profile completion.
+                </p>
               </div>
 
                <Button
@@ -725,9 +713,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                             <div className="flex items-center gap-2 text-xs font-bold pr-5">
                                 <Home size={13} />
 
-                                {address.City || address.neighborhood
-                                ? `${address.city || ""}`
-                                : "Address not completed"}
+                                {address.city || "Address not completed"}
 
                                 {address.isDefault && (
                                     <span className="ml-auto text-[9px] font-medium text-teal-700">
@@ -737,9 +723,8 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                             </div>
 
                             <p className="mt-1 text-[10px] text-slate-500">
-                                {address.neighborhood && address.city
-                                ? `${address.neighborhood}, ${address.city}`
-                                : "Address not completed"}
+                                {[address.street, address.neighborhood].filter(Boolean).join(", ") ||
+                                    "Address not completed"}
                             </p>
                         </button>
                     );
@@ -763,6 +748,20 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
             <div className="text-sm font-bold">
               Account Summary
             </div>
+
+            {summaryError ? (
+              <div role="status" className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                Couldn’t load your account summary.
+                <Button onClick={() => {
+                  setSummaryError(false);
+                  setSummaryAttempt((attempt) => attempt + 1);
+                }}>
+                  Try again
+                </Button>
+              </div>
+            ) : !summary && (
+              <p role="status" className="mt-3 text-xs text-slate-500">Loading account summary…</p>
+            )}
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               {summaryFields.map(([label, value]) => (
@@ -826,6 +825,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
               />
             </div>
           </div>
+        </div>
+        <div className="xl:col-span-full">
+          <ChangePassword />
         </div>
       </div>
 

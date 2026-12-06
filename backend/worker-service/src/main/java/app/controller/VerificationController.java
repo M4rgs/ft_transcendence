@@ -18,15 +18,20 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.CookieValue;
+
+import app.service.JwtService;
 
 @RestController
 @RequestMapping("/api/worker")
 public class VerificationController{
 
     private final WorkerRepository workerRepository;
+    private final JwtService jwtService;
 
-    public VerificationController(WorkerRepository workerRepository) {
+    public VerificationController(WorkerRepository workerRepository, JwtService jwtService) {
         this.workerRepository = workerRepository;
+        this.jwtService = jwtService;
     }
 
     @PatchMapping("/verification/verify/{id}")
@@ -47,6 +52,7 @@ public class VerificationController{
     @PatchMapping("/verification/reject/{id}")
     public ResponseEntity<String> setRejecteddWorker(@PathVariable Long id){
 
+
         Worker worker =  workerRepository.findById(id).orElse(null);
 
         if (worker == null)
@@ -60,10 +66,7 @@ public class VerificationController{
     }
 
     @GetMapping("/getWorkers")
-    public ResponseEntity<?> getWorkers(
-            @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "50") int size) {
+    public ResponseEntity<?> getWorkers(@RequestParam(required = false) String status, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
 
         if (page < 0 || size <= 0)
             return ResponseEntity.badRequest().body("Invalid page or size parameters");

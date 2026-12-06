@@ -61,4 +61,18 @@ public interface ProjectExpenseRepository
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+    @Query("""
+        SELECT e.expenseDate, SUM(e.amount)
+        FROM ProjectExpense e
+        WHERE e.companyId = :companyId
+          AND e.expenseDate >= :startDate
+          AND e.expenseDate < :endDate
+        GROUP BY e.expenseDate
+        ORDER BY e.expenseDate
+        """)
+    List<Object[]> calculateDailySpending(
+            @Param("companyId") Long companyId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }

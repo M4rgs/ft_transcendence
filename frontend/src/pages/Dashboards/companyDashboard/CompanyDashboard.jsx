@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   getMyCompany,
@@ -17,14 +18,15 @@ import TopWorkers from "../companyDashboard/componentsDashboard/TopWorkers";
 import ProjectsPage from "./pages/ProjectsPage";
 import WorkersPage from "./pages/WorkersPage";
 import BookingsPage from "./pages/BookingsPage";
-import ReportsPage from "./pages/ReportsPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import SettingsPage from "./pages/SettingsPage";
 import MessagesPage from "./pages/MessagesPage";
+import BookingCalendar from "./componentsDashboard/BookingCalendar";
 
-import { Menu, X } from "lucide-react";
+import { getCompanyBookings } from "./services/companyService";
 
 export default function CompanyDashboard() {
+  const navigate = useNavigate();
   const [activePage, setActivePage] = useState("Dashboard");
 
   const [company, setCompany] = useState(null);
@@ -35,28 +37,69 @@ export default function CompanyDashboard() {
   const [statsError, setStatsError] = useState("");
 
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [bookingDraft, setBookingDraft] = useState(null);
+  const [bookingCreated, setBookingCreated] = useState(false);
+  const [chatWorkerId, setChatWorkerId] = useState(null);
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+// Inside CompanyDashboard:
+  const [activeBookings, setActiveBookings] = useState(0);
+
+  // Refresh bookings when returning to Dashboard
+  useEffect(() => {
+    const fetchBookings = async () => {
+      try {
+        const bookings = await getCompanyBookings();
+
+        const active = bookings.filter(
+          (booking) =>
+            booking.status === "NEW-REQUEST" ||
+            booking.status === "IN-PROGRESS"
+        );
+
+        setActiveBookings(active.length);
+      } catch (error) {
+        console.error("Failed to load active bookings:", error);
+      }
+    };
+
+    if (company && activePage === "Dashboard") {
+      fetchBookings();
+    }
+  }, [activePage, company]);
   // Load company profile once.
   useEffect(() => {
+    let active = true;
+
     const fetchCompany = async () => {
       try {
         const companyData = await getMyCompany();
-        setCompany(companyData);
+        if (active) setCompany(companyData);
       } catch (err) {
+        if (!active) return;
+
+        if (err.status === 404) {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "include",
+          }).catch(() => {});
+          if (active) navigate("/AuthPage/Welcome", { replace: true });
+          return;
+        }
+
         setError(err.message || "Failed to load company profile.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchCompany();
-  }, []);
+    return () => { active = false; };
+  }, [navigate]);
 
   // Refresh statistics whenever the Dashboard becomes active.
   useEffect(() => {
-    if (activePage !== "Dashboard") return;
+    if (!company || activePage !== "Dashboard") return;
 
     let cancelled = false;
 
@@ -82,11 +125,25 @@ export default function CompanyDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [activePage]);
+  }, [activePage, company]);
 
   const handleNavigate = (page) => {
-    setActivePage(page);
-    setIsSidebarOpen(false);
+    if (page !== "Bookings") setBookingCreated(false);
+    if (page !== "Messages") setChatWorkerId(null);
+    // Refresh dashboard data when navigating to Dashboard (including logo click)
+    if (page === "Dashboard") {
+      setActivePage("Dashboard");
+      // Force refresh of dashboard stats
+      setDashboardStats(null);
+    } else {
+      setActivePage(page);
+    }
+  };
+
+  const handleMessageWorker = (workerId) => {
+    setBookingDraft(null);
+    setChatWorkerId(workerId);
+    setActivePage("Messages");
   };
 
   if (loading) {
@@ -99,41 +156,17 @@ export default function CompanyDashboard() {
 
   return (
     <div className="flex h-screen bg-slate-50">
-      {/* Mobile backdrop */}
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/40 md:hidden"
-          onClick={() => setIsSidebarOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigate}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+        company={company}
       />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        {/* Mobile hamburger header */}
-        <div className="mb-4 flex items-center gap-3 md:hidden">
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(true)}
-            className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
-            aria-label="Open sidebar"
-          >
-            <Menu size={20} />
-          </button>
-          <h1 className="text-lg font-bold text-slate-900">
-            {activePage}
-          </h1>
-        </div>
+      <main className="min-w-0 flex-1 overflow-y-auto px-4 pb-14 pt-20 sm:px-6 md:pb-6 md:pt-8">
 
         {activePage === "Dashboard" && (
           <>
-            <DashboardHeader company={company} onNewBooking={() => setActivePage("Bookings")} />
+            <DashboardHeader company={company} onNewBooking={() => setBookingDraft({})} />
 
             {statsError && (
               <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
@@ -148,7 +181,8 @@ export default function CompanyDashboard() {
               </div>
             )}
 
-            <StatsSection stats={dashboardStats ?? {}} />
+            <StatsSection stats={dashboardStats ?? {}}
+                          activeBookings={activeBookings ?? 0} />
 
             <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
               <SpendingChart
@@ -167,22 +201,29 @@ export default function CompanyDashboard() {
         {activePage === "Projects" && (
           selectedProjectId ? (
             <ProjectDetailsPage
+              key={selectedProjectId}
               projectId={selectedProjectId}
               onBack={() => setSelectedProjectId(null)}
+              onBookWorkers={() => setBookingDraft({ projectId: selectedProjectId })}
             />
           ) : (
             <ProjectsPage
               onOpenProject={(projectId) =>
                 setSelectedProjectId(projectId)
               }
+              onBookWorkers={(project) => setBookingDraft({ projectId: project.id })}
             />
           )
         )}
 
-        {activePage === "Workers" && <WorkersPage />}
-        {activePage === "Bookings" && <BookingsPage />}
-        {activePage === "Reports" && <ReportsPage />}
-        {activePage === "Messages" && <MessagesPage />}
+        {activePage === "Workers" && (
+          <WorkersPage
+            onBookWorker={(workerId) => setBookingDraft({ workerId })}
+            onMessageWorker={handleMessageWorker}
+          />
+        )}
+        {activePage === "Bookings" && <BookingsPage bookingCreated={bookingCreated} />}
+        {activePage === "Messages" && <MessagesPage initialWorkerId={chatWorkerId} />}
         {activePage === "Analytics" && <AnalyticsPage />}
 
         {activePage === "Settings" && (
@@ -197,7 +238,6 @@ export default function CompanyDashboard() {
           "Projects",
           "Workers",
           "Bookings",
-          "Reports",
           "Analytics",
           "Messages",
           "Settings"
@@ -207,6 +247,18 @@ export default function CompanyDashboard() {
           </h1>
         )}
       </main>
+      {bookingDraft && (
+        <BookingCalendar
+          initialProjectId={bookingDraft.projectId}
+          initialWorkerId={bookingDraft.workerId}
+          onClose={() => setBookingDraft(null)}
+          onCreated={() => {
+            setBookingDraft(null);
+            setBookingCreated(true);
+            setActivePage("Bookings");
+          }}
+        />
+      )}
     </div>
   );
 }

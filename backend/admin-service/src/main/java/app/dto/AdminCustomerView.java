@@ -17,6 +17,7 @@ public record AdminCustomerView(
         String email,
         String phone,
         String photo,
+        String photoAdmin,
         String preferredLanguage,
         boolean verified,
         LocalDate memberSince

@@ -17,5 +17,7 @@ public record InfromationsRequest(String firstName,
                                 String verified,
                                 String about,
                                 String avatar,
-                                LocalDate createdAt
+                                LocalDate createdAt,
+                                Boolean avaiable,
+                                int reliability
                                 ) {}

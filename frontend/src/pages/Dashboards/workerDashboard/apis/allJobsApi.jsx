@@ -52,6 +52,7 @@ export const getFormattedJobs = async () => {
                         ? `${job.customer.firstname ?? ""} ${job.customer.lastname ?? ""}`.trim()
                         : "Unknown customer",
                     service: job.service,
+                    customerPhoto: job.customer?.photo || null,
                     date: formattedDate,
                     time: formattedTime,
                     location: job.location,

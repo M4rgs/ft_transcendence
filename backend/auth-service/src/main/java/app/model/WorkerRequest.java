@@ -27,7 +27,7 @@ public class WorkerRequest {
     @Email(message = "Wrong email format")
     private String email;
 
-    @Pattern(regexp = ".*[!@#$%^&*()_+\\-=].*", message = "Wrong password format")
+    @Pattern(regexp = ".*[!@#$%^&*()_+\\-/=].*", message = "Wrong password format")
     @Size(min = 8, max = 15, message = "Password must be 8-15 chars")
     private String password;
 
@@ -73,6 +73,12 @@ public class WorkerRequest {
     @DecimalMax("30")
     private int experience;
 
+    @NotBlank(message = "Certificate path is missing")
+    private String certificate;
+
+    @NotBlank(message = "National ID number is missing")
+    private String nationalId;
+
     public void setFirstname(String firstname) {this.firstname = firstname;}
     public void setLastname(String lastname) {this.lastname = lastname;}
     public void setPhone(String phone) {this.phone = phone;}
@@ -88,10 +94,13 @@ public class WorkerRequest {
     public void setMaximumRate(double maximumRate) {this.maximumRate = maximumRate;}
     public void setMinimumRate(double minimumRate) {this.minimumRate = minimumRate;}
     public void setExperience(int experience) {this.experience = experience;}
+    public void setGoogleId(String googleId) {this.googleId = googleId;}
+    public void setCertificate(String certificate) {this.certificate = certificate;}
+    public void setNationalId(String nationalId) {this.nationalId = nationalId;}
 
     public String getGoogleId() {return googleId;}
-    public void setGoogleId(String googleId) {this.googleId = googleId;}
-    
+    public String getCertificate() {return certificate;}
+    public String getNationalId() {return nationalId;}
     public String getFirstname() {return firstname;}
     public String getLastname() {return lastname;}
     public String getPhone() {return phone;}

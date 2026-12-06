@@ -8,9 +8,7 @@ import defaultAvatar from "../../../../assets/images/default.jpg";
 import {handlePortfolioUpload} from "../apis/portfolioApi"
 import {getPortfolio} from "../apis/portfolioApi";
 import {handlePortfolioDelete} from "../apis/portfolioApi";
-
-
-const Reliability = 46;
+import {changePassword} from "../apis/meApi";
 
 
 const emailVerified = true;
@@ -21,6 +19,15 @@ const professionalVerified = true;
 export function ProfileSection({profile, setProfile, jobsData}) {
 
     const [showPreview, setShowPreview] = useState(false);
+    const [showPasswordForm, setShowPasswordForm] = useState(false);
+    const [passwordForm, setPasswordForm] = useState({
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+    });
+    const [passwordError, setPasswordError] = useState("");
+    const [passwordSuccess, setPasswordSuccess] = useState("");
+    const [savingPassword, setSavingPassword] = useState(false);
     const [selectedPortfolioImage, setSelectedPortfolioImage] = useState(null);
     const fileInputRef = useRef(null);
     const [portfolio, setPortfolio] = getPortfolio();
@@ -37,6 +44,35 @@ export function ProfileSection({profile, setProfile, jobsData}) {
         const nextImage = portfolio[nextIndex];
         const nextImageUrl = `/api/worker/profile/portfolio/${nextImage.workerId}/${nextImage.imagePath.split('/').pop()}`;
         setSelectedPortfolioImage(nextImageUrl);
+    };
+
+    const handlePasswordSubmit = async (event) => {
+        event.preventDefault();
+
+        if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+            setPasswordError("New passwords do not match.");
+            return;
+        }
+
+        if (passwordForm.newPassword.length < 8) {
+            setPasswordError("New password must be at least 8 characters.");
+            return;
+        }
+
+        setSavingPassword(true);
+        setPasswordError("");
+        setPasswordSuccess("");
+
+        try {
+            await changePassword(passwordForm.oldPassword, passwordForm.newPassword);
+            setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+            setShowPasswordForm(false);
+            setPasswordSuccess("Password changed successfully.");
+        } catch (error) {
+            setPasswordError(error.message || "Failed to change password.");
+        } finally {
+            setSavingPassword(false);
+        }
     };
 
     const jobStats = (jobsData?.monthlyJobs || []).reduce(
@@ -122,7 +158,7 @@ export function ProfileSection({profile, setProfile, jobsData}) {
 
                     <div className="flex gap-5 mt-3 text-xs">
                         <span>★ {profile.rating} Rating</span>
-                        <span>{Reliability}% Reliability</span>
+                        <span>{profile.reliability ?? 0}% Reliability</span>
                         <span>{jobStats.completed} Jobs</span>
                     </div>
 
@@ -142,6 +178,78 @@ export function ProfileSection({profile, setProfile, jobsData}) {
                     <ProfileForm title="Professional Information" fields={['Professions', 'Skills', 'Service Area', 'Years of Experience']} values={[profile.profession, profile.primarySkills, profile.location, profile.experience]} endpoint="/api/worker/profile/profession" fieldKeys={['profession', 'primarySkills', 'serviceArea', 'experience']} setProfile={setProfile}/>
 
                     <ProfileForm title="Pricing" fields={['Minimum Price', 'Maximum Price', 'Emergency Price']} values={[profile.minimumRate, profile.maximumRate, profile.emergencyPrice]} endpoint="/api/worker/profile/pricing" fieldKeys={['minimumRate', 'maximumRate', 'emergencyPrice']} setProfile={setProfile}/>
+
+                    <div className="bg-white border border-slate-100 rounded-2xl p-5">
+                        {!showPasswordForm ? (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setPasswordError("");
+                                    setPasswordSuccess("");
+                                    setShowPasswordForm(true);
+                                }}
+                                className="rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-amber-600"
+                            >
+                                Change Password
+                            </button>
+                        ) : (
+                            <form onSubmit={handlePasswordSubmit} className="space-y-4">
+                                <h3 className="font-bold text-sm">Change Password</h3>
+                                {[
+                                    { name: "oldPassword", label: "Old password", autocomplete: "current-password" },
+                                    { name: "newPassword", label: "New password", autocomplete: "new-password" },
+                                    { name: "confirmPassword", label: "Confirm new password", autocomplete: "new-password" },
+                                ].map(({ name, label, autocomplete }) => (
+                                    <label key={name} className="block text-sm font-medium text-slate-700">
+                                        {label}
+                                        <input
+                                            type="password"
+                                            name={name}
+                                            autoComplete={autocomplete}
+                                            required
+                                            value={passwordForm[name]}
+                                            onChange={(event) => {
+                                                setPasswordForm((previous) => ({
+                                                    ...previous,
+                                                    [name]: event.target.value,
+                                                }));
+                                                setPasswordError("");
+                                                setPasswordSuccess("");
+                                            }}
+                                            className="mt-2 w-full rounded-lg border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-100"
+                                        />
+                                    </label>
+                                ))}
+
+                                {passwordError && <p role="alert" className="text-sm text-red-600">{passwordError}</p>}
+                                {passwordSuccess && <p role="status" className="text-sm text-emerald-600">{passwordSuccess}</p>}
+
+                                <div className="flex gap-3">
+                                    <button
+                                        type="submit"
+                                        disabled={savingPassword}
+                                        className="rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {savingPassword ? "Saving..." : "Save Password"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+                                            setPasswordError("");
+                                            setPasswordSuccess("");
+                                            setShowPasswordForm(false);
+                                        }}
+                                        disabled={savingPassword}
+                                        className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+                        {passwordSuccess && !showPasswordForm && (<p role="status" className="mt-3 text-sm text-emerald-600">{passwordSuccess}</p>)}
+                    </div>
                 </div>
 
                 {/* Right Column*/}

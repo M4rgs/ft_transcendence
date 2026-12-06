@@ -18,6 +18,8 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import app.dto.AuthUserResponse;
+import app.dto.CompanyBatchResponse;
+import app.dto.CompanyProfileResponse;
 import app.dto.ConversationPageResponse;
 import app.dto.ConversationResponse;
 import app.dto.CustomerBatchResponse;
@@ -41,19 +43,22 @@ public class ConversationService {
     private final AuthServiceClient authServiceClient;
     private final WorkerServiceClient workerServiceClient;
     private final CustomerServiceClient customerServiceClient;
+    private final CompanyServiceClient companyServiceClient;
 
     public ConversationService(
         ConversationRepository conversationRepository,
         MessageRepository messageRepository,
         AuthServiceClient authServiceClient,
         WorkerServiceClient workerServiceClient,
-        CustomerServiceClient customerServiceClient
+        CustomerServiceClient customerServiceClient,
+        CompanyServiceClient companyServiceClient
     ) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.authServiceClient = authServiceClient;
         this.workerServiceClient = workerServiceClient;
         this.customerServiceClient = customerServiceClient;
+        this.companyServiceClient = companyServiceClient;
     }
 
     @Transactional
@@ -214,6 +219,8 @@ public class ConversationService {
 
         List<Long> customerIds = participantIdsByRole
             .getOrDefault("customer", List.of());
+        List<Long> companyIds = participantIdsByRole
+            .getOrDefault("company", List.of());
 
         List<WorkerProfileResponse> workers = List.of();
 
@@ -277,7 +284,7 @@ public class ConversationService {
                     : customer.personalInfo().lastName();
                 String photo = customer.personalInfo() == null
                     ? null
-                    : customer.personalInfo().photo();
+                    : customer.personalInfo().photoAdmin();
 
                 profilesByUserId.put(
                     customer.userId(),
@@ -291,6 +298,35 @@ public class ConversationService {
                         ),
                         photo
                     )
+                );
+            }
+        }
+
+        if (!companyIds.isEmpty()) {
+            try {
+                CompanyBatchResponse companyBatch =
+                    companyServiceClient.getCompanies(companyIds);
+
+                if (companyBatch != null && companyBatch.companies() != null) {
+                    for (CompanyProfileResponse company : companyBatch.companies()) {
+                        profilesByUserId.put(
+                            company.userId(),
+                            new ParticipantProfileResponse(
+                                company.userId(),
+                                "company",
+                                company.name() == null || company.name().isBlank()
+                                    ? "User #" + company.userId()
+                                    : company.name().trim(),
+                                null
+                            )
+                        );
+                    }
+                }
+            } catch (RestClientException exception) {
+                logger.warn(
+                    "Company profiles could not be loaded for user IDs {}",
+                    companyIds,
+                    exception
                 );
             }
         }

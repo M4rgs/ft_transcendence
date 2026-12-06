@@ -55,14 +55,14 @@ public class AdminVerificationService {
         logRepo.save(entry);
     }
 
-    public String approveVerification(Long adminId, Long workerId)
+    public String approveVerification(Long adminId, Long workerId, String token)
     {
-        String result = workerClient.approveVerification(workerId);
+        String result = workerClient.approveVerification(workerId, token);
         log(adminId, "APPROVE_VERIFICATION", workerId, null);
         return result;
     }
 
-    public String rejectVerification(Long adminId, Long workerId, String reason) 
+    public String rejectVerification(Long adminId, Long workerId, String reason, String token)
     {
         if (reason == null || reason.isBlank()) 
         {
@@ -72,7 +72,7 @@ public class AdminVerificationService {
         {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"rejection reason must not exceed 1000 characters");
         }
-        String result = workerClient.rejectVerification(workerId);
+        String result = workerClient.rejectVerification(workerId, token);
         log(adminId, "REJECT_VERIFICATION", workerId, reason);
         return result;
     }
