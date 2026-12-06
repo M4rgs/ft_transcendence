@@ -8,6 +8,7 @@ import PhoneInput from 'react-phone-number-input'
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import EmailVerification from "../EmailVerification/EmailVerification.jsx";
+import { getApiErrorMessage } from "../../../services/apiError";
 
 import "../../../App.css";
 
@@ -81,7 +82,7 @@ export default function costumerSignup() {
               }),
           });
 
-          const text = await response.text();
+          const text = response.ok ? await response.text() : await getApiErrorMessage(response);
           setResult(text);
 
           if (response.ok) {

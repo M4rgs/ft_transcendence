@@ -6,6 +6,7 @@ import app.model.CompanyRequest;
 import app.model.User;
 import app.repository.UserRepository;
 import app.service.JwtService;
+import app.service.emailVerification.RegistrationVerificationTokenService;
 
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,20 +30,23 @@ public class CompanyAuthController {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private final JwtService jwtService;
+    private final RegistrationVerificationTokenService registrationTokens;
     private final RestClient.Builder restClientBuilder;
 
     public CompanyAuthController(
             UserRepository userRepository,
             JwtService jwtService,
-            RestClient.Builder restClientBuilder) {
+            RestClient.Builder restClientBuilder, RegistrationVerificationTokenService registrationTokens) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.registrationTokens = registrationTokens;
         this.restClientBuilder = restClientBuilder;
     }
 
     @PostMapping("/company/register")
     public ResponseEntity<String> register(
             @Valid @RequestBody CompanyRequest req,
+            @RequestHeader(value = "X-Registration-Token", required = false) String verificationToken,
             HttpServletRequest request) {
 
         Cookie[] cookies = request.getCookies();
@@ -67,6 +71,8 @@ public class CompanyAuthController {
         }
 
         // 1. Create the Auth user
+        registrationTokens.consume(verificationToken, req.getEmail());
+
         User user = new User(
                 req.getPhone(),
                 req.getEmail(),

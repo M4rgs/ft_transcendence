@@ -49,7 +49,7 @@ spring:
         - id: customer-service
           uri: http://customer-service:8891
           predicates:
-            - Path=/api/customer/**
+            - Path=/api/customer/dashboard,/api/customer/profile,/api/customer/profile/summary,/api/customer/profile/avatar/**,/api/customer/addresses/from-gps,/api/customer/initialize/addresses,/api/customer/favorites,/api/customer/favorites/{workerId},/api/customer/bookings,/api/customer/workers,/api/customer/workers/{id}
 
         - id: booking-service
           uri: http://booking-service:8893

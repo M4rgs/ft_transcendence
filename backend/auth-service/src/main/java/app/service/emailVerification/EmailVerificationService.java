@@ -1,128 +1,128 @@
 package app.service.emailVerification;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
+import java.util.UUID;
 
+import app.controller.forgotPassword.EmailService;
+import app.controller.forgotPassword.ForgotPassword;
+import app.model.User;
+import app.model.emailVerification.entity.EmailVerification;
+import app.repository.UserRepository;
+import app.repository.emailVerification.EmailVerificationRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import app.repository.UserRepository;
-import app.controller.forgotPassword.ForgotPassword;
-import app.repository.emailVerification.EmailVerificationRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import app.controller.forgotPassword.EmailService;
-import app.service.emailVerification.EmailVerificationService;
-
-import app.model.emailVerification.entity.EmailVerification;
-
-import java.util.List;
-
-
-import lombok.AllArgsConstructor;
 
 @Service
-@AllArgsConstructor 
+@RequiredArgsConstructor
 public class EmailVerificationService {
-    
+
+    private static final int MAX_ATTEMPTS = 5;
     private final EmailService emailService;
     private final UserRepository userRepository;
     private final ForgotPassword forgotPassword;
     private final EmailVerificationRepository emailVerificationRepository;
     private final RegistrationVerificationTokenService tokenService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
-    private static final int MAX_ATTEMPTS = 5;
 
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public void sendVerificationCode(String email) {
-        
-        if (userRepository.existsByEmailIgnoreCase(email.trim())) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "This email is already registered. Please log in instead."
-        );
-}
-
-        String VerifictionCode = forgotPassword.GenerateCode();
-
-        LocalDateTime createdAt = LocalDateTime.now();
-        LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(5);
-
-        String hashedCode = encoder.encode(VerifictionCode);
-
-        List<EmailVerification> existingVerifications = emailVerificationRepository.findAllByEmailAndUsedFalse(email);
-
-        for (EmailVerification verification : existingVerifications) {
-            verification.setUsed(true);
+        String address = normalizeEmail(email);
+        if (userRepository.existsByEmailIgnoreCase(address)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This email is already registered. Please log in instead.");
         }
-
-        EmailVerification emailVerification = new EmailVerification();
-        emailVerification.setEmail(email);
-        emailVerification.setCodeHash(hashedCode);
-        emailVerification.setUsed(false);
-        emailVerification.setCreatedAt(createdAt);
-        emailVerification.setExpiresAt(expiresAt);
-        emailVerification.setAttempts(0);
-        emailVerificationRepository.save(emailVerification);
-
-
-        try {
-                emailService.sendOtpEmail(email, VerifictionCode);
-        } catch (Exception e) {
-
-            emailVerification.setUsed(true);
-            emailVerificationRepository.save(emailVerification);
-
-            throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "Unable to send verification email. Please try again."
-            );
-        }
-
+        emailVerificationRepository.findAllByEmailAndLoginChallengeIsNullAndUsedFalse(address)
+                .forEach(verification -> verification.setUsed(true));
+        createAndSendCode(address, null, null);
     }
 
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public String startLoginChallenge(Long userId, String verifiedPasswordHash) {
+        User user = userRepository.findForLoginChallenge(userId)
+                .filter(account -> !account.isBanned() && verifiedPasswordHash.equals(account.getPassword()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in again."));
 
+        emailVerificationRepository.findTopByLoginUserIdOrderByCreatedAtDesc(userId)
+                .ifPresent(previous -> {
+                    if (previous.getCreatedAt().plusMinutes(1).isAfter(LocalDateTime.now()) && !previous.getUsed()) {
+                        throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                                "Wait one minute before requesting another sign-in code.");
+                    }
+                    previous.setUsed(true);
+                });
+
+        String challenge = UUID.randomUUID().toString();
+        createAndSendCode(normalizeEmail(user.getEmail()), challenge, userId);
+        return challenge;
+    }
+
+    @Transactional(noRollbackFor = ResponseStatusException.class)
     public String verifyOtp(String email, String otp) {
-        
+        String address = normalizeEmail(email);
         EmailVerification verification = emailVerificationRepository
-                .findTopByEmailAndUsedFalseOrderByCreatedAtDesc(email)
-                .orElseThrow(() -> new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "No verification request found."
-                ));
-        
-        if (verification.getExpiresAt().isBefore(LocalDateTime.now())) {
+                .findTopByEmailAndLoginChallengeIsNullAndUsedFalseOrderByCreatedAtDesc(address)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No verification request found."));
+        consumeCode(verification, otp);
+        return tokenService.createToken(address, verification.getId());
+    }
 
-            verification.setUsed(true);
-            emailVerificationRepository.save(verification);
-            throw new ResponseStatusException(
-                HttpStatus.GONE,
-                "Verification code has expired. Please request a new one."
-            );
-        }
-        
-        if (verification.getAttempts() >= MAX_ATTEMPTS) {
-            verification.setUsed(true);
-            emailVerificationRepository.save(verification);
-            throw new ResponseStatusException(
-                HttpStatus.TOO_MANY_REQUESTS,
-                "Maximum verification attempts exceeded. Please request a new code."
-            );
-        }
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public User verifyLoginChallenge(String challenge, String otp) {
+        EmailVerification verification = emailVerificationRepository.findByLoginChallenge(challenge)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                        "Sign-in verification is invalid. Please sign in again."));
+        consumeCode(verification, otp);
+        return userRepository.findById(verification.getLoginUserId())
+                .filter(user -> !user.isBanned() && normalizeEmail(user.getEmail()).equals(verification.getEmail()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please sign in again."));
+    }
 
-        if (!encoder.matches(otp, verification.getCodeHash())) {
-
-            verification.setAttempts(verification.getAttempts() + 1);
-            emailVerificationRepository.save(verification);
-            throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Invalid verification code."
-            );
-        }
-
-        verification.setUsed(true);
+    private void createAndSendCode(String email, String challenge, Long userId) {
+        LocalDateTime now = LocalDateTime.now();
+        String code = forgotPassword.GenerateCode();
+        EmailVerification verification = new EmailVerification();
+        verification.setEmail(email);
+        verification.setCodeHash(encoder.encode(code));
+        verification.setUsed(false);
+        verification.setCreatedAt(now);
+        verification.setExpiresAt(now.plusMinutes(5));
+        verification.setAttempts(0);
+        verification.setLoginChallenge(challenge);
+        verification.setLoginUserId(userId);
         emailVerificationRepository.save(verification);
 
-        return (tokenService.createToken(email));
+        try {
+            emailService.sendOtpEmail(email, code);
+        } catch (Exception error) {
+            verification.setUsed(true);
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Unable to send verification email. Please try again.");
+        }
     }
-    
+
+    private void consumeCode(EmailVerification verification, String otp) {
+        if (verification.getUsed() || !verification.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.GONE,
+                    "Verification code has expired or was already used. Request a new code.");
+        }
+        if (verification.getAttempts() >= MAX_ATTEMPTS) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Maximum verification attempts exceeded. Request a new code.");
+        }
+        if (!encoder.matches(otp, verification.getCodeHash())) {
+            verification.setAttempts(verification.getAttempts() + 1);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid verification code.");
+        }
+        verification.setUsed(true);
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
 }

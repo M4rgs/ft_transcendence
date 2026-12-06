@@ -8,6 +8,8 @@ import jakarta.transaction.Transactional;
 
 
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 
 
@@ -57,9 +59,6 @@ public class updateCustomerProfileService {
         if (personalInfo.preferredLanguage() != null)
             customer.setPreferredLanguage(personalInfo.preferredLanguage());
 
-        if (personalInfo.photo() != null)
-            customer.setPhoto(personalInfo.photo());
-
         customerRepository.save(customer);
 
         // 2. Update addresses
@@ -94,13 +93,7 @@ public class updateCustomerProfileService {
 
     private void updatePreferences( Long customerId, UpdateCustomerProfileRequest.PreferencesRequest req ) {
         
-        CustomerPreferences preferences =
-            customerPreferencesRepository.findByCustomerId(customerId)
-                .orElseThrow(() -> new IllegalStateException("Customer preferences not found"));
-        
-        if (preferences == null) {
-            throw new IllegalStateException("Customer preferences not found");
-        }
+        CustomerPreferences preferences = customerProfileService.getPreferencesOrDefaults(customerId);
 
         preferences.setEmailNotifications(req.emailNotifications());
         preferences.setBookingReminders(req.bookingReminders());
@@ -114,11 +107,11 @@ public class updateCustomerProfileService {
     private void updateAddresses( Customer customer, Long customerId, List<UpdateCustomerProfileRequest.AddressRequest> requestedAddresses ) {
         
         if (requestedAddresses == null) {
-            throw new IllegalArgumentException("Addresses cannot be null");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Addresses cannot be null");
         }
 
         if (requestedAddresses.stream().anyMatch(Objects::isNull)) {
-            throw new IllegalArgumentException("Address cannot be null");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Address cannot be null");
 }
         
         if (requestedAddresses.size() > 3) {
@@ -132,7 +125,7 @@ public class updateCustomerProfileService {
             .count();
 
         if (defaultCount > 1) {
-            throw new IllegalArgumentException(
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                 "Only one address can be the default"
             );
         }
@@ -157,13 +150,13 @@ public class updateCustomerProfileService {
                     .filter(a -> a.getId().equals(addressRequest.id()))
                     .findFirst()
                     .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new ResponseStatusException(HttpStatus.BAD_REQUEST,
                             "Address does not belong to this customer"
                         )
                     );
 
                 if (!submittedIds.add(address.getId())) {
-                    throw new IllegalArgumentException(
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Duplicate address ID: " + address.getId()
                     );
                 }

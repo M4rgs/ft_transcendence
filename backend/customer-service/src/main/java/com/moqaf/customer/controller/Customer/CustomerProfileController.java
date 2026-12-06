@@ -80,7 +80,7 @@ public class CustomerProfileController {
     }
 
     @PutMapping("/profile")
-    public ResponseEntity<?> updateCustomerProfile(@RequestBody UpdateCustomerProfileRequest requestDto, HttpServletRequest request) {
+    public ResponseEntity<?> updateCustomerProfile(@Valid @RequestBody UpdateCustomerProfileRequest requestDto, HttpServletRequest request) {
 
         Long customerId = securityUtils.extractCustomerId(request);
 

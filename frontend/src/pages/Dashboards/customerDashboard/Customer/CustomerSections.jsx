@@ -280,7 +280,7 @@ function FeedbackSection({ onOpenBooking }) {
   return <Workerfeedback bookings={bookings} loading={loading} error={error} onOpenBooking={onOpenBooking} />;
 }
 
-function ProfileSection({ startEditing, onEditingHandled, navigate, profile }) {
+function ProfileSection({ startEditing, onEditingHandled, profile }) {
   const { customerProfile: prof, loading, error, refetch, setCustomerProfile } = profile;
 
   if (!prof && (loading || !error)) {
@@ -312,7 +312,6 @@ function ProfileSection({ startEditing, onEditingHandled, navigate, profile }) {
       key={prof?.id || "profile"}
       startEditing={startEditing}
       onEditingHandled={onEditingHandled}
-      navigate={navigate}
       customerProfile={prof}
       onProfileUpdated={setCustomerProfile}
     />
@@ -394,7 +393,6 @@ export default function CustomerSections({
           <ProfileSection
             startEditing={isEditing}
             onEditingHandled={onEditingHandled}
-            navigate={navigate}
             profile={profile}
           />
         );

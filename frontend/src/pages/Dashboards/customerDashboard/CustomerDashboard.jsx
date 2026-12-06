@@ -10,7 +10,7 @@ import Header from "./Customer/Header";
 import customerService from "./services/customerService";
 import useCustomerLocation from "./hooks/useCustomerLocation";
 import useCustomerProfile from "./hooks/useCustomerProfile";
-import { BarChart3, BookOpen, Heart, LayoutDashboard, Map, MessageSquare, Star, User, UsersRound,} from "lucide-react";
+import { BarChart3, BookOpen, Ellipsis, Heart, LayoutDashboard, Map, MessageSquare, Star, User, UsersRound,} from "lucide-react";
 import defaultAvatar from "../../../assets/images/default.jpg";
 
 const navIthem = [
@@ -33,6 +33,8 @@ const mobileNavItems = [
   { id: "profile", label: "Profile", icon: User },
 ];
 
+const mobileMoreItems = navIthem.filter(({ id }) => !mobileNavItems.some((item) => item.id === id));
+
 
 
 
@@ -49,6 +51,7 @@ export default function CustomerDashboard (){
             : "dashboard"
     );
     const [profileOpen, setProfileOpen] = useState(false);
+    const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
     const [selectedWorker, setSelectedWorker] = useState(null);
     const [editProfileRequested, setEditProfileRequested] = useState(false);
 
@@ -85,6 +88,7 @@ export default function CustomerDashboard (){
     
 
     const go = (page, recipientId = null) => {
+        setMobileMoreOpen(false);
         setChatRecipientId(recipientId);
         setActive(page);
     };
@@ -194,11 +198,13 @@ export default function CustomerDashboard (){
                     />
                 </div>
                 
-                <nav className="flex shrink-0 items-center justify-around border-t border-slate-100 bg-white px-2 py-1 md:hidden">
+                <nav aria-label="Customer dashboard" className="relative z-30 flex shrink-0 items-center justify-around border-t border-slate-100 bg-white px-2 py-1 md:hidden">
                     {mobileNavItems.map(({ id, label, icon: Icon }) => (
                         <button
+                            type="button"
                             key={id}
                             onClick={() => go(id)}
+                            aria-current={active === id ? "page" : undefined}
                             className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
                                 active === id
                                 ? "!text-teal-700"
@@ -212,6 +218,30 @@ export default function CustomerDashboard (){
                             </span>
                         </button>
                     ))}
+                    <button
+                        type="button"
+                        aria-expanded={mobileMoreOpen}
+                        aria-controls="customer-mobile-more"
+                        onClick={() => setMobileMoreOpen((open) => !open)}
+                        className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 ${mobileMoreOpen || mobileMoreItems.some(({ id }) => id === active) ? "!text-teal-700" : "text-slate-400"}`}
+                    >
+                        <Ellipsis size={19} aria-hidden="true" />
+                        <span className="text-[10px] font-semibold">More</span>
+                    </button>
+                    <div id="customer-mobile-more" hidden={!mobileMoreOpen} className="absolute inset-x-2 bottom-full mb-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
+                        {mobileMoreItems.map(({ id, label, icon: Icon }) => (
+                            <button
+                                type="button"
+                                key={id}
+                                onClick={() => go(id)}
+                                aria-current={active === id ? "page" : undefined}
+                                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${active === id ? "bg-teal-50 !text-teal-700" : "text-slate-600 hover:bg-slate-50"}`}
+                            >
+                                <Icon size={18} aria-hidden="true" />
+                                {label}
+                            </button>
+                        ))}
+                    </div>
                 </nav>
             </main>
 

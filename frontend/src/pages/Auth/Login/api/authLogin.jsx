@@ -90,3 +90,17 @@ export default async function login (email, password){
     }
     return data;
 }
+
+export async function verifyLogin(challengeId, code) {
+    const response = await fetch("/api/auth/login/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ challengeId, code })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Unable to verify your sign-in.");
+    }
+    return data;
+}

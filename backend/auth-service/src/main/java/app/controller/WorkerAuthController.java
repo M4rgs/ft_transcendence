@@ -7,6 +7,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import app.model.WorkerRequest;
 import app.model.WorkerContactRequest;
 import org.springframework.http.ResponseEntity;
@@ -51,6 +52,7 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Cookie;
 import org.springframework.http.ResponseCookie;
 import app.service.JwtService;
+import app.service.emailVerification.RegistrationVerificationTokenService;
 
 @RestController
 public class WorkerAuthController {
@@ -58,11 +60,13 @@ public class WorkerAuthController {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
     private final JwtService jwtService;
+    private final RegistrationVerificationTokenService registrationTokens;
     private final RestClient.Builder restClientBuilder;
 
-    public WorkerAuthController(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
+    public WorkerAuthController(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder, RegistrationVerificationTokenService registrationTokens) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.registrationTokens = registrationTokens;
         this.restClientBuilder = restClientBuilder;
 
     }
@@ -84,7 +88,9 @@ public class WorkerAuthController {
 
     @SuppressWarnings("unchecked")
     @PostMapping("/api/auth/worker/register")
-    public ResponseEntity <String> register(@Valid @RequestBody WorkerRequest req, HttpServletRequest request, HttpSession session) {
+    public ResponseEntity <String> register(@Valid @RequestBody WorkerRequest req,
+            @RequestHeader(value = "X-Registration-Token", required = false) String verificationToken,
+            HttpServletRequest request, HttpSession session) {
 
         Cookie[] cookies = request.getCookies();
 
@@ -112,6 +118,10 @@ public class WorkerAuthController {
             return ResponseEntity.status(409).body("Phone already exists.");
         if (userRepository.findByEmail(email) != null)
             return ResponseEntity.status(409).body("Email already exists.");
+
+        if (!isOauth) {
+            registrationTokens.consume(verificationToken, email);
+        }
 
         User user = new User(
             req.getPhone(),

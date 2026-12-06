@@ -165,7 +165,6 @@ export default function BookingDetail({ booking, onClose, navigate, onReviewSubm
                         ["Date & time", formatSchedule(booking)],
                         ["Service address", booking.location || booking.address || "Address not provided"],
                         ["Service value", `${booking.price} DH`],
-                        ["Payment status", booking.status === "completed" ? "Paid" : "Not yet collected",],
                     ].map(([label, value]) => (
                         <div className="rounded-xl border border-slate-100 p-3" key={label} >
                             <div className="text-[10px] text-slate-400">

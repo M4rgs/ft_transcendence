@@ -2,7 +2,8 @@ import SignupSidebar from "../../../components/auth/SignupSidebar";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft,Eye, EyeOff} from "lucide-react";
 import { useState } from "react";
-import AuthLogin from "./api/authLogin";
+import AuthLogin, { verifyLogin } from "./api/authLogin";
+import NumberBox from "../EmailVerification/NumberBox";
 
 
 export function Input ( {lable, value, type = "text", placeholder, onChange }) {
@@ -52,37 +53,52 @@ export default function Login(){
     const [ password, setPassword ] = useState("");
     const [ Email, SetEmail ] = useState("");
     const [ Error,  setError ] = useState("");
+    const [challenge, setChallenge] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
 
     const navigate = useNavigate();
 
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        
+    const openDashboard = ({ role }) => {
+        const dashboards = {
+            customer: "/CustomerDashboard",
+            company: "/CompanyDashboard",
+            worker: "/workerdashboard",
+            admin: "/admin",
+        };
+        window.location.href = dashboards[role] ?? "/";
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setError("");
+        setSubmitting(true);
+
         try {
-
-            const data = await  AuthLogin(Email, password);
-
-            console.log("Login successful:", data);
-
-            if (data.role === "customer")
-                window.location.href = '/CustomerDashboard';
-            else if (data.role === "company"){
-                window.location.href = '/CompanyDashboard';
-            }else if (data.role === "worker"){
-                window.location.href = '/workerdashboard';
-            }else{
-                window.location.href = '/admin';
+            const data = await AuthLogin(Email, password);
+            if (data.challengeId) {
+                setChallenge({ id: data.challengeId, email: Email });
+                setPassword("");
+            } else {
+                openDashboard(data);
             }
-
         } catch (error) {
-            setError(error.message);  
+            setError(error.message || "Unable to sign in.");
+        } finally {
+            setSubmitting(false);
         }
-        
-    }
+    };
 
     return (
         <div className="min-h-screen bg-slate-50 flex">
+            {challenge && (
+                <NumberBox
+                    email={challenge.email}
+                    verifyLoginCode={(code) => verifyLogin(challenge.id, code)}
+                    onVerified={openDashboard}
+                    onclose={() => setChallenge(null)}
+                />
+            )}
             <div className="grid min-h-screen w-full lg:grid-cols-[30%_70%]">
                 <SignupSidebar role="Login" />
                 <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
@@ -113,7 +129,7 @@ export default function Login(){
                             {Error && (
                                 <p className="text-sm text-red-600 mb-4">{Error}</p>
                             )}
-                            <button  type="submit" className="mb-4 w-full button button--primary !font-semibold" > Login </button>
+                            <button type="submit" disabled={submitting || Boolean(challenge)} className="mb-4 w-full button button--primary !font-semibold">{submitting ? "Sending code…" : "Login"}</button>
 
                             <div className="flex items-center gap-3 my-1"> 
                                 <div className="flex-1 h-px bg-slate-200" /> 

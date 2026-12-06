@@ -106,9 +106,17 @@ public class CustomerInitializationController {
         
         long addressCount = customerAddressesRepository.countByCustomer_CustomerId(id);
 
-        if (addressCount >= MAX_ADDRESSES)
+        if (addressCount + request.addresses().size() > MAX_ADDRESSES)
             throw new AddressLimitExceededException("A customer cannot have more than 3 addresses");
 
+
+        long defaults = customerAddressesRepository.findByCustomer_CustomerId(id)
+                .stream().filter(CustomerAddresses::isDefault).count();
+        defaults += request.addresses().stream()
+                .filter(InitializeAddressesRequest.AddressRequest::isDefault).count();
+        if (defaults > 1) {
+            return ResponseEntity.badRequest().body("Only one address can be the default");
+        }
 
         List<CustomerAddresses> addresses = request.addresses()
             .stream()
