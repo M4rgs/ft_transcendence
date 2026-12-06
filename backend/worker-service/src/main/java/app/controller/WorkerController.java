@@ -52,7 +52,7 @@ public class WorkerController{
     }
 
     @PostMapping("/initialize/{id}")
-    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String email,  @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience, @RequestParam LocalDate createdAt) {
+    public ResponseEntity<String> initialize(@PathVariable Long id, @RequestParam String firstName, @RequestParam String lastName, @RequestParam String phone, @RequestParam String email,  @RequestParam String profession, @RequestParam String  location, @RequestParam double latitude, @RequestParam double longitude, @RequestParam String primarySkills, @RequestParam double maximumRate, @RequestParam double minimumRate, @RequestParam int experience, @RequestParam LocalDate createdAt, @RequestParam String certificatePath, @RequestParam String nationalId) {
 
         if (workerRepository.existsById(id))
             return ResponseEntity.ok("Already initialized");
@@ -81,6 +81,8 @@ public class WorkerController{
         worker.setExperience(experience);
         worker.setCreatedAt(createdAt);
         worker.setAvatar(null);
+        worker.setCertificatePath(certificatePath);
+        worker.setNationalId(nationalId);
 
         workerRepository.save(worker);
 

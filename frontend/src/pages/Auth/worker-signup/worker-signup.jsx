@@ -6,6 +6,7 @@ import { ArrowLeft, Eye, EyeOff, MapPin } from "lucide-react";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import { WorkerSteps, steps } from "./WorkerSteps";
 import EmailVerification from "../EmailVerification/EmailVerification";
+import { uploadCertificate } from "./WorkerSteps";
 
 export default function Workersignup() {
   const [searchParams] = useSearchParams();
@@ -35,6 +36,7 @@ export default function Workersignup() {
   const [onboardingError, setOnboardingError] = useState("");
   const [showEmailVerification, setShowEmailVerification] = useState(false);
   const [verificationToken, setVerificationToken] = useState(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const navigate = useNavigate();
 
@@ -210,71 +212,80 @@ export default function Workersignup() {
 
   async function completeRegistration(token = null) {
 
-    if (!oauthMode && !token) {
-      setOnboardingError("Please verify your email first.");
-      return;
-    }
     
-    if (
-      onboardingData.minimumRate !== undefined &&
-      onboardingData.maximumRate !== undefined &&
-      Number(onboardingData.minimumRate) > Number(onboardingData.maximumRate)
-    ) {
-      setOnboardingError(
-        "The minimum rate cannot be greater than the maximum rate."
-      );
-      setOnboardingStep(2);
-      return;
-    }
+      if (!oauthMode && !token) {
+          setOnboardingError("Please verify your email first.");
+          return;
+      }
 
-    setLoading(true);
-    setResult({});
-    setOnboardingError("");
+      if (
+          onboardingData.minimumRate !== undefined &&
+          onboardingData.maximumRate !== undefined &&
+          Number(onboardingData.minimumRate) > Number(onboardingData.maximumRate)
+      ) {
+          setOnboardingError(
+              "The minimum rate cannot be greater than the maximum rate."
+          );
+          setOnboardingStep(2);
+          return;
+      }
 
-    const workFlow = {
-      firstname: firstname.trim(),
-      lastname: lastname.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      profession: profession.trim(),
-      location: location.trim(),
-      latitude,
-      longitude,
-      ...onboardingData,
-      portfolio: undefined,
-      certificate: undefined,
-      ...(oauthMode ? {} : { password, confirmPassword })
-    };
+      setLoading(true);
+      setResult({});
+      setOnboardingError("");
 
-    try {
-      const response = await fetch("/api/auth/worker/register", {
-          method: "POST",
-          headers: {
-              "Content-Type": "application/json",
-              ...(token && {
-                  "X-Registration-Token": token
-              })
-          },
-          credentials: "include",
-          body: JSON.stringify(workFlow)
-      });
-    
-      const text = await response.text();
-      let message = text;
-    
       try {
-          const data = JSON.parse(text);
-          message = data && typeof data === "object"? Object.values(data).flat().join("\n"): String(data);
+          if (!onboardingData.certificate) {
+              setOnboardingError("Please upload your professional certificate.");
+              setOnboardingStep(3);
+              return;
+          }
+
+          const certificatePath = await uploadCertificate(onboardingData.certificate, setUploadProgress);
+
+          const workFlow = {
+              firstname: firstname.trim(),
+              lastname: lastname.trim(),
+              phone: phone.trim(),
+              email: email.trim(),
+              profession: profession.trim(),
+              location: location.trim(),
+              latitude,
+              longitude,
+              ...onboardingData,
+              certificate: certificatePath,
+              ...(oauthMode ? {} : { password, confirmPassword })
+          };
+
+          const response = await fetch("/api/auth/worker/register", {
+              method: "POST",
+              headers: {
+                  "Content-Type": "application/json",
+                  ...(token && {
+                      "X-Registration-Token": token
+                  })
+              },
+              credentials: "include",
+              body: JSON.stringify(workFlow)
+          });
+
+          const text = await response.text();
+          let message = text;
+
+          try {
+              const data = JSON.parse(text);
+              message = data && typeof data === "object" ? Object.values(data).flat().join("\n") : String(data);
           } catch {}
-        
+
           if (response.ok) {
               window.location.href = "/workerdashboard";
           } else {
               setOnboardingError(message || "Registration failed.");
           }
+
       } catch (error) {
           console.error(error);
-          setOnboardingError("Failed to connect to the server.");
+          setOnboardingError(error.message || "Failed to connect to the server.");
       } finally {
           setLoading(false);
       }
@@ -313,6 +324,7 @@ export default function Workersignup() {
                 onBack={handleOnboardingBack}
                 loading={loading}
                 error={onboardingError}
+                uploadProgress={uploadProgress}
               />
             ) : (
               <>

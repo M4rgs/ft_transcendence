@@ -1,3 +1,37 @@
+export const uploadCertificate = (file, onProgress) => {
+    return new Promise((resolve, reject) => {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.open("POST", "/api/auth/worker/certificate");
+        xhr.withCredentials = true;
+
+        xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) {
+                const progress = Math.round(
+                    (event.loaded / event.total) * 100
+                );
+
+                onProgress(progress);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                resolve(xhr.responseText);
+            } else {
+                reject(new Error(xhr.responseText || "Upload failed"));
+            }
+        };
+
+        xhr.onerror = () => reject(new Error("Upload failed"));
+
+        xhr.send(formData);
+    });
+};
+
 export const steps = [
   {
     title: "Your Profession And Skills",
@@ -39,32 +73,27 @@ export const steps = [
     ]
   },
   {
-    title: "Portfolio",
-    desc: "Showcase your best work.",
-    fields: [
-      {
-        name: "portfolio",
-        label: "Upload photos",
-        type: "file"
-      }
-    ]
-  },
-  {
     title: "Verification",
     desc: "Build trust with customers.",
     fields: [
-      { name: "nationalId", label: "National ID number" },
-      {
-        name: "certificate",
-        label: "Professional certificate",
-        type: "file"
-      }
+        {
+            name: "nationalId",
+            label: "National ID number",
+            required: true
+        },
+        {
+            name: "certificate",
+            label: "Professional certificate (PDF)",
+            type: "file",
+            accept: ".pdf,application/pdf",
+            required: true
+        }
     ]
   }
 ];
 
-export function WorkerSteps({ step, data, setData, onNext, onBack, loading, error}) {
-  
+export function WorkerSteps({ step, data, setData, onNext, onBack, loading, error, uploadProgress }) {
+
   const current = steps[step];
   
   function updateField(name, value) {
@@ -168,25 +197,14 @@ export function WorkerSteps({ step, data, setData, onNext, onBack, loading, erro
                   <option value="NEGOTIABLE">Negotiable</option>
                 </select>
               ) : field.type === "file" ? (
-                <input
-                  id={field.name}
-                  type="file"
-                  accept={
-                    field.name === "portfolio"
-                      ? "image/jpeg,image/png,image/webp"
-                      : undefined
-                  }
-                  multiple={field.name === "portfolio"}
-                  onChange={event =>
-                    updateField(
-                      field.name,
-                      field.name === "portfolio"
-                        ? Array.from(event.target.files)
-                        : event.target.files[0] || null
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"
-                />
+                  <input
+                      id={field.name}
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      required={field.required}
+                      onChange={e => updateField(field.name, e.target.files[0] || null)}
+                      className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"
+                  />
               ) : (
                 <input
                   id={field.name}
@@ -207,6 +225,21 @@ export function WorkerSteps({ step, data, setData, onNext, onBack, loading, erro
 
         {error && (
           <p className="mb-4 text-sm text-red-500">{error}</p>
+        )}
+        {step === steps.length - 1 && uploadProgress > 0 && (
+            <div className="mb-4">
+                <div className="mb-2 flex justify-between text-sm">
+                    <span className="text-slate-600">Uploading certificate...</span>
+                    <span className="font-semibold text-teal-700">{uploadProgress}%</span>
+                </div>
+                
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                        className="h-full rounded-full bg-teal-600 transition-all duration-200"
+                        style={{ width: `${uploadProgress}%` }}
+                    />
+                </div>
+            </div>
         )}
 
         <div className="flex gap-3">
