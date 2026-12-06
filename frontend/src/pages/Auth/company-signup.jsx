@@ -327,7 +327,7 @@ function CompanySignup() {
                         <p className="mt-6 text-center text-sm text-slate-500">
                             Already have an account?{" "}
                             <Link
-                                to="/login"
+                                onClick={() => navigate("/AuthPage/Welcome") }
                                 className="font-semibold text-[#087f77] hover:text-[#066b65]"
                             >
                                 Sign in

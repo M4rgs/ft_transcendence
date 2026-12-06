@@ -34,18 +34,20 @@ public class WorkerServiceClient
             .body(WorkerVerificationPageResponse.class);
     }
 
-    public String approveVerification(Long id)
+    public String approveVerification(Long id, String token)
     {
         return client.patch()
             .uri("/api/worker/verification/verify/{id}", id)
+            .cookie("SESSION", token)
             .retrieve()
             .body(String.class);
     }
 
-    public String rejectVerification(Long id)
+    public String rejectVerification(Long id, String token)
     {
         return client.patch()
             .uri("/api/worker/verification/reject/{id}", id)
+            .cookie("SESSION", token)
             .retrieve()
             .body(String.class);
     }

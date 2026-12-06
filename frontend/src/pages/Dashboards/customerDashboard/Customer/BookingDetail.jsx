@@ -29,6 +29,7 @@ export default function BookingDetail({ booking, onClose, navigate, onReviewSubm
     const canCancel = Boolean(onBookingCancelled) && canCancelBooking(booking);
     const canReview = Boolean(onReviewSubmitted) && canReviewBooking(booking);
     const worker = booking.worker;
+    const workerId = booking.workerId ?? worker?.id;
     const workerName = worker?.name || [worker?.firstName, worker?.lastName].filter(Boolean).join(" ") || "Worker";
 
     async function submitReview(event) {
@@ -149,10 +150,11 @@ export default function BookingDetail({ booking, onClose, navigate, onReviewSubm
                          {worker?.reliability != null && ` · ${worker.reliability}% reliability`}
                         </div>
                     </div>
-                    <Button 
+                    <Button
+                        disabled={!workerId}
                         onClick={() => { 
-                            navigate("messages");
-                            onClose(null);
+                            navigate("messages", workerId);
+                            onClose();
                         }}>
                         <MessageSquare size={13} /> Message
                     </Button>

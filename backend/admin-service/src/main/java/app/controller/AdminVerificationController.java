@@ -70,7 +70,7 @@ public class AdminVerificationController {
         adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
-        return ResponseEntity.ok(verificationService.approveVerification(adminId, id));
+        return ResponseEntity.ok(verificationService.approveVerification(adminId, id, token));
     }
 
     public static class RejectRequest 
@@ -95,7 +95,7 @@ public class AdminVerificationController {
         adminGuard.check(token);
         String adminIdStr = jwtService.getUserId(token);
         Long adminId = Long.parseLong(adminIdStr);
-        return ResponseEntity.ok(verificationService.rejectVerification(adminId, id, body.getReason()));
+        return ResponseEntity.ok(verificationService.rejectVerification(adminId, id, body.getReason(), token));
     }
     @GetMapping("/api/admin/verifications/stats")
     public ResponseEntity<WorkerVerificationStatsResponse> getStats(

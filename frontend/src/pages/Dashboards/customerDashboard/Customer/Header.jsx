@@ -144,7 +144,6 @@ export default function Header ({ go, customerProfile, locationStatus, retryLoca
                                     ["My Bookings", "bookings", BookOpen],
                                     ["Spending & Activity", "spending", BarChart3],
                                     ["favorites", "favorites", Heart],
-                                    ["Help & Support", "support", HelpCircle],
                                 ].map(([label, page, Icon]) => (
                                     <button
                                         key={label}

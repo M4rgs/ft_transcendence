@@ -25,6 +25,15 @@ public class BookingReplyService {
         this.bookingRatingService = bookingRatingService;
     }
 
+    public BookingResult<?> getWorkerProfileReviews(String token, Long workerId) {
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+        if (!"customer".equalsIgnoreCase(jwtService.getRole(token)))
+            return BookingResult.forbidden("Customer access required");
+
+        return BookingResult.ok(bookingRepository.findWorkerProfileReviews(workerId));
+    }
+
     public BookingResult<String> replyByWorker(
             String token,
             WorkerReplyRequest req) {

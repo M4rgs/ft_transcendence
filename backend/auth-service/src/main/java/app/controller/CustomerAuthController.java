@@ -1,6 +1,7 @@
 package app.controller;
 
 import app.model.CustomerRequest;
+import app.model.CustomerChangePasswordRequest;
 import app.model.User;
 import app.repository.UserRepository;
 import app.service.JwtService;
@@ -14,7 +15,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import org.springframework.web.bind.annotation.RestController;
@@ -106,6 +109,44 @@ public class CustomerAuthController {
         response.addHeader("Set-Cookie", cookie.toString());
 
         return ResponseEntity.ok("Registration completed!");
+    }
+
+    @PutMapping("/api/auth/customer/change-password")
+    public ResponseEntity<String> changePassword(
+            @CookieValue(value = "SESSION", required = false) String token,
+            @Valid @RequestBody CustomerChangePasswordRequest request) {
+                
+        if (token == null || !jwtService.isValidateJwt(token)) {
+            return ResponseEntity.status(401).body("Your session has expired. Please sign in again.");
+        }
+        if (!"customer".equals(jwtService.getRole(token))) {
+            return ResponseEntity.status(403).body("Customer access required.");
+        }
+
+        Long customerId = Long.parseLong(jwtService.getUserId(token));
+        User user = userRepository.findById(customerId).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(401).body("Your session has expired. Please sign in again.");
+        }
+        if (!"customer".equals(user.getRole()) || user.isBanned()) {
+            return ResponseEntity.status(403).body("Customer access required.");
+        }
+
+        String savedPassword = user.getPassword();
+        if (savedPassword == null || savedPassword.isBlank()) {
+            return ResponseEntity.status(409).body("This account does not have a password to change.");
+        }
+        if (!encoder.matches(request.currentPassword(), savedPassword)) {
+            return ResponseEntity.status(422).body("Your current password is incorrect.");
+        }
+        if (request.currentPassword().equals(request.newPassword())) {
+            return ResponseEntity.badRequest().body("Choose a password different from your current one.");
+        }
+
+        if (userRepository.updateCustomerPassword(customerId, savedPassword, encoder.encode(request.newPassword())) == 0) {
+            return ResponseEntity.status(409).body("Your account changed. Please try again.");
+        }
+        return ResponseEntity.ok("Password changed successfully.");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

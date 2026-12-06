@@ -105,11 +105,12 @@ public class BookingLifecycleService {
         if (!"NEW-REQUEST".equals(booking.getStatus()) && !"IN-PROGRESS".equals(booking.getStatus()))
             return BookingResult.badRequest("Booking cannot be cancelled");
       
-        if (reason == null || ( reason != null &&  reason.length() > 255)) 
-            return BookingResult.badRequest("Cancellation reason is invalid or too long");
+        String cancellationReason = reason == null ? "" : reason.strip();
+        if (cancellationReason.length() > 255)
+            return BookingResult.badRequest("Cancellation reason must be 255 characters or fewer");
 
         booking.setStatus("CANCELLED");
-        booking.setCancellation_reason(reason);
+        booking.setCancellation_reason(cancellationReason.isEmpty() ? "Cancelled by customer" : cancellationReason);
         booking.setCancelled_at(LocalDateTime.now());
         bookingRepository.save(booking);
         updateWorkerReliability(booking.getWorkerId());

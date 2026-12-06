@@ -1,3 +1,4 @@
+import defaultAvatar from "../../../../assets/images/default.jpg";
 import { useState } from "react";
 import { CalendarDays, CheckCircle2, WalletCards, Heart, Trash2, MapPin, CircleDollarSign, MessageSquare, ChevronRight } from "lucide-react";
 import Metric from "../../../../components/common/Metric";
@@ -21,9 +22,6 @@ export const statusStyles = {
   rejected: "bg-red-50 text-red-600",
   disputed: "bg-purple-50 text-purple-700",
 };
-
-const DEFAULT_AVATAR =
-  "https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250";
 
 function normalizeStatus(status) {
   return String(status || "pending")
@@ -135,7 +133,7 @@ export default function DashboardPage({
     customerProfile?.personalInfo?.firstName ||
     "there";
 
-  const workerId = upcomingBooking?.worker?.id || null;
+  const workerId = upcomingBooking?.workerId ?? upcomingBooking?.worker?.id;
 
   const recommendationMessage = {
     loading: "Finding available workers…",
@@ -250,11 +248,13 @@ export default function DashboardPage({
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <img
-                  src={upcomingWorker?.avatar || DEFAULT_AVATAR}
+                  src={upcomingWorker?.avatar || defaultAvatar}
                   alt={upcomingWorkerName}
                   onClick={() => window.location.href = `/customer/workers/${upcomingBooking.worker.id}`}
                   onError={(event) => {
-                    event.currentTarget.src = DEFAULT_AVATAR;
+                    if (event.currentTarget.getAttribute("src") !== defaultAvatar) {
+                      event.currentTarget.src = defaultAvatar;
+                    }
                   }}
                   className="h-16 w-16 rounded-2xl object-cover cursor-pointer"
                 />
@@ -314,7 +314,8 @@ export default function DashboardPage({
 
                   <Button
                     primary
-                    onClick={() => navigate?.("messages")}
+                    disabled={!workerId}
+                    onClick={() => navigate?.("messages", workerId)}
                   >
                     <MessageSquare size={13} />
                     Chat
@@ -421,10 +422,12 @@ export default function DashboardPage({
                       onClick={() => onOpenBooking?.(booking)}
                     >
                       <img
-                        src={worker?.avatar || DEFAULT_AVATAR}
+                        src={worker?.avatar || defaultAvatar}
                         alt={workerName}
                         onError={(event) => {
-                          event.currentTarget.src = DEFAULT_AVATAR;
+                          if (event.currentTarget.getAttribute("src") !== defaultAvatar) {
+                            event.currentTarget.src = defaultAvatar;
+                          }
                         }}
                         className="h-9 w-9 rounded-xl object-cover"
                       />

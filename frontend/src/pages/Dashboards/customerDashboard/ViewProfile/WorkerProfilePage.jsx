@@ -10,9 +10,19 @@ export default function WorkerProfilePage() {
     const [worker, setWorker] = useState(null);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+    const [reviewState, setReviewState] = useState(null);
 
     useEffect(() => {
+        const controller = new AbortController();
         let isMounted = true;
+        setReviewState(null);
+        workerService.getWorkerReviews(workerId, controller.signal)
+            .then((reviews) => {
+                if (isMounted) setReviewState({ reviews });
+            })
+            .catch(() => {
+                if (isMounted) setReviewState({ error: true });
+            });
         setLoading(true);
 
         workerService.getWorkerById(workerId)
@@ -23,8 +33,7 @@ export default function WorkerProfilePage() {
             })
             .catch(() => {
                 if (isMounted) {
-                    const fallback = mockWorkers.find((item) => String(item.id) === String(workerId));
-                    setWorker(fallback || null);
+                    setWorker(null);
                 }
             })
             .finally(() => {
@@ -35,6 +44,7 @@ export default function WorkerProfilePage() {
 
         return () => {
             isMounted = false;
+            controller.abort();
         };
     }, [workerId]);
 
@@ -66,6 +76,7 @@ export default function WorkerProfilePage() {
     return (
         <WorkerProfile
             worker={worker}
+            reviewState={reviewState}
             onBack={handleBack}
             onBook={handleBook}
             onChat={handleChat}

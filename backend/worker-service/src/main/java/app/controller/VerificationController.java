@@ -40,7 +40,7 @@ public class VerificationController{
         if (token == null || !jwtService.isValidateJwt(token))
             return ResponseEntity.status(401).body("Not authenticated");
 
-        if ("admin".equals(jwtService.getRole(token)))
+        if (!"admin".equals(jwtService.getRole(token)))
             return ResponseEntity.status(403).body("Not authorized");
 
         Worker worker =  workerRepository.findById(id).orElse(null);
