@@ -163,7 +163,7 @@ public class WorkerAuthController {
         catch (Exception e) 
         {
             userRepository.delete(user);
-            return ResponseEntity.status(503).body("Worker initialization failed");
+            return ResponseEntity.status(400).body("Worker initialization failed");
         }
         
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
@@ -204,7 +204,7 @@ public class WorkerAuthController {
 
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body(e.getMessage());
+            return ResponseEntity.status(400).body(e.getMessage());
         }
     }
 
