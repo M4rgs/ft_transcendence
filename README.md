@@ -158,35 +158,37 @@ already provides the expected network routing.
 
 | Module | Points | Status and implementation |
 | --- | ---: | --- |
-| Frontend and backend frameworks | 2 | **Implemented:** React frontend and Spring Boot backend services. |
-| Real-time features | 2 | **Implemented:** STOMP over WebSockets for chat, authenticated handshakes, heartbeats, reconnect behavior, persisted messages, and delivery to both participants. |
-| User-to-user interaction | 2 | **Implemented:** Users can chat, view profiles, add/remove friends, browse friend lists, and see online status. |
-| Secured, documented public API | 2 | **Implemented:** Five project endpoints, `X-API-Key`, key management, Redis rate limiting, and OpenAPI/Swagger documentation. |
-| Accessibility (WCAG 2.1 AA) | 2 | **Implemented:** Screen-reader support, keyboard navigation, and assistive-technology accessibility are built into the application to meet WCAG 2.1 AA. |
-| User management and authentication | 2 | **Implemented:** Users can register, authenticate, update profile information, upload avatars, and use default avatars; role-aware user-management flows are included. |
-| Advanced permissions | 2 | **Implemented:** User CRUD and role-based permissions provide different views and actions for administrators, users, guests, moderators, and other application roles. |
-| Organization system | 2 | **Implemented:** Organizations can be created, read, updated, and deleted; users can be added to/removed from organizations and perform organization-scoped actions. |
-| Backend microservices | 2 | **Implemented:** Auth, worker, customer, admin, company, booking, chat, and gateway services are separately built and deployed. |
-| Advanced analytics dashboard | 2 | **Implemented:** Interactive charts, real-time updates, configurable date ranges and filters, and CSV/PDF exports are provided. |
+| Frontend and backend frameworks | 2 | React frontend and Spring Boot backend services. |
+| Real-time features | 2 | STOMP over WebSockets for chat, authenticated handshakes, heartbeats, reconnect behavior, persisted messages, and delivery to both participants. |
+| User-to-user interaction | 2 | Users can chat, view profiles, add/remove friends, browse friend lists, and see online status. |
+| Secured, documented public API | 2 | Five project endpoints, `X-API-Key`, key management, Redis rate limiting, and OpenAPI/Swagger documentation. |
+| Accessibility (WCAG 2.1 AA) | 2 | Screen-reader support, keyboard navigation, and assistive-technology accessibility are built into the application to meet WCAG 2.1 AA. |
+| User management and authentication | 2 | Users can register, authenticate, update profile information, upload avatars, and use default avatars; role-aware user-management flows are included. |
+| Advanced permissions | 2 | User CRUD and role-based permissions provide different views and actions for administrators, users, guests, moderators, and other application roles. |
+| Organization system | 2 | Organizations can be created, read, updated, and deleted; users can be added to/removed from organizations and perform organization-scoped actions. |
+| Backend microservices | 2 | Auth, worker, customer, admin, company, booking, chat, and gateway services are separately built and deployed. |
+| Advanced analytics dashboard | 2 | Interactive charts, real-time updates, configurable date ranges and filters, and CSV/PDF exports are provided. |
+
 
 ### Minor modules — (7)
 
 | Module | Points | Status and implementation |
 | --- | ---: | --- |
-| ORM | 1 | **Implemented:** Spring Data JPA and Hibernate map service-owned entities to PostgreSQL. |
-| Reusable design system | 1 | **Implemented:** Shared React components, Tailwind styling, typography, and icon packages are present. |
-| Advanced search | 1 | **Implemented:** Search supports relevant filters, sorting, and pagination. |
-| Additional browser support | 1 | **Implemented:** The application is tested and supported in at least two additional browsers, with consistent behavior across supported browsers. |
-| Remote OAuth 2.0 | 1 | **Implemented:** Google and 42 Intra OAuth entry points are present. Provider credentials and callback setup are required. |
-| Complete 2FA | 1 | **Implemented:** A second authentication factor protects user sign-in. Implemented by Yhajji. |
-| User activity analytics | 1 | **Implemented:** User activity analytics and insights are available through the reporting dashboard. |
+| ORM | 1 | Spring Data JPA and Hibernate map service-owned entities to PostgreSQL. |
+| Reusable design system | 1 | Shared React components, Tailwind styling, typography, and icon packages are present. |
+| Advanced search | 1 | Search supports relevant filters, sorting, and pagination. |
+| Additional browser support | 1 | The application is tested and supported in at least two additional browsers, with consistent behavior across supported browsers. |
+| Remote OAuth 2.0 | 1 | Google and 42 Intra OAuth entry points are present. Provider credentials and callback setup are required. |
+| Complete 2FA | 1 | A second authentication factor protects user sign-in. Implemented by Yhajji. |
+| User activity analytics | 1 | User activity analytics and insights are available through the reporting dashboard. |
+| File upload and management system | 1 | Support multiple file types with Client-side and server-side validation and ability to preview or delete. |
 
 ### Modules of choice — (3)
 
 | Chosen module | category | Status and implementation |
 | --- | --- | --- |
-| Map-Based Worker Discovery | Major choice | **Implemented:** Customers discover and filter workers on a map using location-aware worker information. |
-| Worker Trust and Verification System | Minor choice | **Implemented:** Worker verification, trust information, and administrative review help customers assess worker reliability. |
+| Map-Based Worker Discovery | Major choice | Customers discover and filter workers on a map using location-aware worker information. |
+| Worker Trust and Verification System | Minor choice | Worker verification, trust information, and administrative review help customers assess worker reliability. |
 
 Total Points : 30
 ## Technical Stack
