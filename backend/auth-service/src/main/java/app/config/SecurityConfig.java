@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.ResponseCookie;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.io.IOException;
 import java.util.Map;
@@ -30,12 +31,18 @@ public class SecurityConfig {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final RestClient.Builder restClientBuilder;
+    private final String publicBaseUrl;
 
 
-    public SecurityConfig(UserRepository userRepository, JwtService jwtService, RestClient.Builder restClientBuilder) {
+    public SecurityConfig(
+            UserRepository userRepository,
+            JwtService jwtService,
+            RestClient.Builder restClientBuilder,
+            @Value("${PUBLIC_BASE_URL}") String publicBaseUrl) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
         this.restClientBuilder = restClientBuilder;
+        this.publicBaseUrl = publicBaseUrl;
     }
 
     @Bean
@@ -45,7 +52,7 @@ public class SecurityConfig {
                 .successHandler(oAuth2SuccessHandler())
                 .failureHandler((request, response, exception) -> {
                     exception.printStackTrace();
-                    response.sendRedirect("http://localhost:5173/");
+                    response.sendRedirect(publicBaseUrl + "/");
                 })
             );
 
@@ -98,7 +105,7 @@ public class SecurityConfig {
             return;
         }
         if (role == null) {
-            response.sendRedirect("http://localhost:5173/AuthPage/Welcome");
+            response.sendRedirect(publicBaseUrl + "/AuthPage/Welcome");
             return;
         }
 
@@ -113,7 +120,7 @@ public class SecurityConfig {
             "lastname", lastname == null ? "" : lastname,
             "googleId", googleId
         ));        
-        response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=google");
+        response.sendRedirect(publicBaseUrl + "/signup/" + role + "?oauth=google");
     }
 
     private void handleIntra(OAuth2User intraUser, HttpServletRequest request, HttpServletResponse response, String role) throws IOException {
@@ -129,7 +136,7 @@ public class SecurityConfig {
         }
 
         if (role == null) {
-            response.sendRedirect("http://localhost:5173/AuthPage/Welcome");
+            response.sendRedirect(publicBaseUrl + "/AuthPage/Welcome");
             return;
         }
 
@@ -144,7 +151,7 @@ public class SecurityConfig {
             "lastname", lastname == null ? "" : lastname
         ));
 
-        response.sendRedirect("http://localhost:5173/signup/" + role + "?oauth=intra");
+        response.sendRedirect(publicBaseUrl + "/signup/" + role + "?oauth=intra");
     }
 
     private void createSession( User user, HttpServletResponse response, String role) throws IOException{
@@ -158,7 +165,7 @@ public class SecurityConfig {
         ResponseCookie cookie =
             ResponseCookie.from("SESSION", token)
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .path("/")
                 .sameSite("Strict")
                 .maxAge(60 * 60 * 24)
@@ -166,7 +173,7 @@ public class SecurityConfig {
 
         response.addHeader("Set-Cookie",cookie.toString());
 
-        response.sendRedirect("http://localhost:5173/" + role + "dashboard");
+        response.sendRedirect(publicBaseUrl + "/" + role + "dashboard");
 
     }
 
