@@ -1,3 +1,19 @@
+export const uploadCertificate = async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await fetch("/api/auth/worker/certificate", {
+        method: "POST",
+        credentials: "include",
+        body: formData
+    });
+
+    if (!res.ok)
+        throw new Error("Certificate upload failed");
+
+    return await res.text();
+};
+
 export const steps = [
   {
     title: "Your Profession And Skills",
@@ -39,26 +55,21 @@ export const steps = [
     ]
   },
   {
-    title: "Portfolio",
-    desc: "Showcase your best work.",
-    fields: [
-      {
-        name: "portfolio",
-        label: "Upload photos",
-        type: "file"
-      }
-    ]
-  },
-  {
     title: "Verification",
     desc: "Build trust with customers.",
     fields: [
-      { name: "nationalId", label: "National ID number" },
-      {
-        name: "certificate",
-        label: "Professional certificate",
-        type: "file"
-      }
+        {
+            name: "nationalId",
+            label: "National ID number",
+            required: true
+        },
+        {
+            name: "certificate",
+            label: "Professional certificate (PDF)",
+            type: "file",
+            accept: ".pdf,application/pdf",
+            required: true
+        }
     ]
   }
 ];
@@ -168,25 +179,14 @@ export function WorkerSteps({ step, data, setData, onNext, onBack, loading, erro
                   <option value="NEGOTIABLE">Negotiable</option>
                 </select>
               ) : field.type === "file" ? (
-                <input
-                  id={field.name}
-                  type="file"
-                  accept={
-                    field.name === "portfolio"
-                      ? "image/jpeg,image/png,image/webp"
-                      : undefined
-                  }
-                  multiple={field.name === "portfolio"}
-                  onChange={event =>
-                    updateField(
-                      field.name,
-                      field.name === "portfolio"
-                        ? Array.from(event.target.files)
-                        : event.target.files[0] || null
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"
-                />
+                  <input
+                      id={field.name}
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      required={field.required}
+                      onChange={e => updateField(field.name, e.target.files[0] || null)}
+                      className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"
+                  />
               ) : (
                 <input
                   id={field.name}
