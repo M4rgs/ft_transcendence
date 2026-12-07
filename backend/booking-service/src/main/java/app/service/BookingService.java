@@ -1,6 +1,7 @@
 package app.service;
 
 import app.client.BookingClient;
+import app.dto.AdminBookingView;
 import app.dto.BookingRequest;
 import app.dto.BookingStatics;
 import app.entity.Booking;
@@ -17,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 
 @Service
 public class BookingService {
@@ -127,6 +130,9 @@ public class BookingService {
             booking.setCompanyId(userId);
             booking.setProjectId(req.projectId());
         }
+        
+        if (req.description() == null || (req.description() != null && (req.description().length() < 20 || req.description().length() > 200)))
+            return BookingResult.forbidden("invalid description");
 
         booking.setScheduledAt(req.scheduledAt());
         booking.setCreatedAt(LocalDateTime.now());
@@ -171,8 +177,10 @@ public class BookingService {
             return BookingResult.notFound("Worker not found");
 
         List<Booking> bookings = bookingRepository.findByWorkerId(workerId);
+        var companyNames = bookingClient.getCompanyNames(bookingIds(bookings, Booking::getCompanyId));
         return BookingResult.ok(bookings.stream()
-            .map(bookingMapper::toWorkerResponse)
+            .map(booking -> bookingMapper.toWorkerResponse(booking,
+                    booking.getCompanyId() == null ? null : companyNames.get(booking.getCompanyId())))
             .toList());
     }
 
@@ -217,7 +225,17 @@ public class BookingService {
 
         Page<Booking> result = status == null || status.isBlank() ? bookingRepository.findAll(pageable) : bookingRepository.findByFilters(status, pageable);
 
-        return BookingResult.ok(result);
+        var companyNames = bookingClient.getCompanyNames(bookingIds(result.getContent(), Booking::getCompanyId));
+        var customerNames = bookingClient.getCustomerNames(bookingIds(result.getContent(), Booking::getCustomerId));
+        var workerNames = bookingClient.getWorkerNames(bookingIds(result.getContent(), Booking::getWorkerId));
+        return BookingResult.ok(result.map(booking -> new AdminBookingView(booking,
+                booking.getCustomerId() == null ? null : customerNames.get(booking.getCustomerId()),
+                booking.getCompanyId() == null ? null : companyNames.get(booking.getCompanyId()),
+                booking.getWorkerId() == null ? null : workerNames.get(booking.getWorkerId()))));
+    }
+
+    private List<Long> bookingIds(List<Booking> bookings, Function<Booking, Long> getId) {
+        return bookings.stream().map(getId).filter(Objects::nonNull).distinct().toList();
     }
 
     public BookingResult<?> getBookingStatistics() {
@@ -225,8 +243,8 @@ public class BookingService {
         BookingStatics result = new BookingStatics(
             bookingRepository.countByStatus("NEW-REQUEST"),
             bookingRepository.countByStatus("IN-PROGRESS"),
-            bookingRepository.countByStatus("COMPLETED"),
-            bookingRepository.countByStatus("CANCELLED")
+            bookingRepository.countByStatus("CANCELLED"),
+            bookingRepository.countByStatus("COMPLETED")
         );
 
         return BookingResult.ok(result);
