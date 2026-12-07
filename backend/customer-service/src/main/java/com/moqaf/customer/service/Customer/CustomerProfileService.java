@@ -158,7 +158,7 @@ public class CustomerProfileService {
                 status.getTotalBookings(),
                 status.getCompletedBookings(),
                 status.getCancelledBookings(),
-                status.getTotalSpending(),
+                status.getTotalSpending() == null ? null : BigDecimal.valueOf(status.getTotalSpending()),
                 status.getFavorites(),
                 status.getReviews(),
                 status.getStatus() != null ? status.getStatus() : "DH"

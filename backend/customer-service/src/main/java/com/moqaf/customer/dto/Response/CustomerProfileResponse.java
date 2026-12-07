@@ -1,5 +1,6 @@
 package com.moqaf.customer.dto.Response;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -44,7 +45,7 @@ public record CustomerProfileResponse(
         Long totalBookings,
         Long completedBookings,
         Long cancelledBookings,
-        Long totalSpending,
+        BigDecimal totalSpending,
         Long favorites,
         Long reviews,
         String currency
