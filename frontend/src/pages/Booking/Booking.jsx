@@ -8,7 +8,7 @@ import { stepComponents } from "./steps";
 import { buildSchedule } from "./utils/slots";
 import { createBooking } from "./apis/bookApi";
 import customerService from "../Dashboards/customerDashboard/services/customerService";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 
 
 import {
@@ -54,6 +54,7 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
   const [role, setRole] = useState(null);
   const [savedAddresses, setSavedAddresses] = useState(null);
   const [addressLoadError, setAddressLoadError] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetch("/api/auth/me", {
@@ -216,7 +217,8 @@ export default function Booking({ onBack, onConfirm, onMessage }) {
       <header className="sticky top-0 z-30 border-b border-slate-100 bg-white">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <button
-            onClick={previous}
+            type="button"
+            onClick={step === 0 ? () => navigate(-1) : previous}
             className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50"
             aria-label={step === 0 ? "Return to worker profile" : "Previous booking step"}
           >

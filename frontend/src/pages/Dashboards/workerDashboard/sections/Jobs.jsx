@@ -3,7 +3,8 @@ import defaultAvatar from "../../../../assets/images/default.jpg";
 import defaultCompanyAvatar from "../../../../assets/images/company.jpg";
 import { Check, Phone, MessageSquare, Calendar, MapPin, Navigation, Wallet, CheckCircle, X } from "lucide-react";
 import {getFormattedJobs} from "../apis/allJobsApi";
-import {AcceptBooking} from "../apis/bookingApi"
+import {AcceptBooking} from "../apis/bookingApi";
+import {RejectBooking} from "../apis/bookingApi";
 import {CompleteBooking} from "../apis/bookingApi"
 import Pill from "../../../../components/common/Pill";
 
@@ -94,7 +95,7 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
 
                             <div className="flex-1 min-w-0">
                                 <h3 className="font-bold text-slate-900 text-sm">
-                                    {job.companyId != null ? `Company ${job.companyId}` : job.customer}
+                                    {job.customer}
                                 </h3>
                                 <p className="text-xs text-slate-400 mt-1">
                                     {job.companyId != null ? "Company booking" : "Customer"}

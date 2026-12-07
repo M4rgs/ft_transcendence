@@ -124,7 +124,7 @@ export default function WorkerDashboard() {
             <aside className="hidden md:flex w-56 bg-white border-r border-slate-100 flex-col shrink-0">
 
                 <div className="px-5 py-5 border-b border-slate-50">
-                    <Logo />
+                    <Logo color="amber" />
                 </div>
 
                 {/* Availability */}
