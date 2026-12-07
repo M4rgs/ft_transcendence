@@ -6,7 +6,6 @@ import { ArrowLeft, Eye, EyeOff, MapPin } from "lucide-react";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import { WorkerSteps, steps } from "./WorkerSteps";
 import EmailVerification from "../EmailVerification/EmailVerification";
-import { uploadCertificate } from "./WorkerSteps";
 
 export default function Workersignup() {
   const [searchParams] = useSearchParams();
@@ -235,13 +234,7 @@ export default function Workersignup() {
       setOnboardingError("");
 
       try {
-          if (!onboardingData.certificate) {
-              setOnboardingError("Please upload your professional certificate.");
-              setOnboardingStep(3);
-              return;
-          }
 
-          const certificatePath = await uploadCertificate(onboardingData.certificate, setUploadProgress);
 
           const workFlow = {
               firstname: firstname.trim(),
@@ -253,7 +246,6 @@ export default function Workersignup() {
               latitude,
               longitude,
               ...onboardingData,
-              certificate: certificatePath,
               ...(oauthMode ? {} : { password, confirmPassword })
           };
 

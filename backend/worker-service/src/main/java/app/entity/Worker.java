@@ -39,10 +39,6 @@ public class Worker {
 
     private String avatar;
 
-    private String certificatePath;
-
-    private String nationalId;
-
     public Worker() {}
 
     public Worker(Long id, String verified){
@@ -222,21 +218,5 @@ public class Worker {
     
     public String getAbout(){
         return this.about;
-    }
-
-    public String getCertificatePath() {
-        return certificatePath;
-    }
-
-    public void setCertificatePath(String certificatePath) {
-        this.certificatePath = certificatePath;
-    }
-
-    public String getNationalId() {
-        return nationalId;
-    }
-
-    public void setNationalId(String nationalId) {
-        this.nationalId = nationalId;
     }
 }

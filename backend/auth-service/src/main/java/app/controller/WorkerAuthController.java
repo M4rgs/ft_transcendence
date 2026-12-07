@@ -158,15 +158,13 @@ public class WorkerAuthController {
         double minimumRate = req.getMinimumRate();
         int experience = req.getExperience();
         LocalDate createdAt = LocalDate.now();
-        String certificatePath = req.getCertificate();
-        String nationalId = req.getNationalId();
 
         try 
         {
             restClientBuilder.build()
                 .post()
                 .uri(
-                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&email={email}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}&certificatePath={certificatePath}&nationalId={nationalId}",
+                    "http://worker-service:8889/api/worker/initialize/{id}?firstName={firstName}&lastName={lastName}&phone={phone}&email={email}&profession={profession}&location={location}&latitude={latitude}&longitude={longitude}&primarySkills={primarySkills}&maximumRate={maximumRate}&minimumRate={minimumRate}&experience={experience}&createdAt={createdAt}",
                     user.getId(),
                     firstName,
                     lastName,
@@ -180,9 +178,7 @@ public class WorkerAuthController {
                     maximumRate,
                     minimumRate,
                     experience,
-                    createdAt,
-                    certificatePath,
-                    nationalId
+                    createdAt
                 )
                 .retrieve()
                 .toBodilessEntity();
@@ -266,48 +262,6 @@ public class WorkerAuthController {
         userRepository.save(user);
 
         return ResponseEntity.ok("Password changed successfully");
-    }
-
-    @PostMapping(value = "/api/auth/worker/certificate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<String> uploadCertificate(@RequestParam("file") MultipartFile file) throws IOException {
-    
-        if (file.isEmpty())
-            return ResponseEntity.badRequest().body("Please select a certificate!");
-    
-        if (!"application/pdf".equals(file.getContentType()))
-            return ResponseEntity.badRequest().body("Only PDF files are allowed");
-    
-        String filename = UUID.randomUUID() + ".pdf";
-        Path directory = Paths.get("/app/uploads/certificates/");
-        Files.createDirectories(directory);
-    
-        Path newPath = directory.resolve(filename);
-        Files.copy(file.getInputStream(), newPath);
-    
-        return ResponseEntity.ok("/api/auth/worker/certificate/" + filename);
-    }
-
-    @GetMapping("/api/auth/worker/certificate/{filename:.+}")
-    public ResponseEntity<Resource> getCertificate(@PathVariable String filename, @CookieValue(value = "SESSION", required = false) String token) throws IOException {
-
-        if (token == null || !jwtService.isValidateJwt(token))
-            return ResponseEntity.status(401).build();
-
-        String role = jwtService.getRole(token);
-
-        if (!"admin".equals(role))
-            return ResponseEntity.status(403).build();
-
-        Path directory = Paths.get("/app/uploads/certificates/").toAbsolutePath().normalize();
-
-        Path file = directory.resolve(filename).normalize();
-
-        if (!file.startsWith(directory) || !Files.isRegularFile(file))
-            return ResponseEntity.notFound().build();
-
-        Resource resource = new UrlResource(file.toUri());
-
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"").body(resource);
     }
 
 }
