@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Check, Edit3, Settings, ShieldCheck, X, Home, Plus, MapPin, AlertCircle } from "lucide-react";
+import { Check, Edit3, ShieldCheck, X, Home, Plus, MapPin, AlertCircle } from "lucide-react";
 import PageHeader from "../../../../components/common/PageHeader";
 import Button from "../../../../components/common/Button";
 import Field from "../../../../components/common/Field";
 import customerService from "../services/customerService";
+import API_ENDPOINTS from "../Api/endpoints";
 import defaultAvatar from "../../../../assets/images/default.jpg";
 import ChangePassword from "./ChangePassword";
 
@@ -37,7 +38,7 @@ const formatMemberSince = (date) => {
     });
 };
 
-function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile, onProfileUpdated }) {
+function ProfilePage({ startEditing, onEditingHandled, customerProfile, onProfileUpdated }) {
   
   const [saved, setSaved] = useState(() =>
     cloneProfile(customerProfile)
@@ -197,7 +198,7 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                 personalInfo: {
                     firstName: draft.personalInfo.firstName,
                     lastName: draft.personalInfo.lastName,
-                    phone: draft.personalInfo.phone,
+                    phoneNumber: draft.personalInfo.phone,
                     preferredLanguage: draft.personalInfo.preferredLanguage,
                 },
 
@@ -220,19 +221,33 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                 },
             };
 
-            const updated = await customerService.updateProfile(payload);
+            let resolved = saved;
+            if (JSON.stringify(draft) !== JSON.stringify(saved)) {
+                resolved = await customerService.updateProfile(payload);
+                setSaved(cloneProfile(resolved));
+                setDraft(cloneProfile(resolved));
+            }
 
             if (photoFile) {
                 const formData = new FormData();
                 formData.append("file", photoFile);
 
-                await customerService.uploadAvatar(formData);
+                let filename;
+                try {
+                    ({ photo: filename } = await customerService.uploadAvatar(formData));
+                } catch {
+                    onProfileUpdated?.(resolved);
+                    setErrorMessage("Profile details are saved. The photo could not be uploaded. Try saving again to retry the photo.");
+                    return;
+                }
+
+                const photo = `${API_ENDPOINTS.CUSTOMER.AVATAR}/${encodeURIComponent(filename)}`;
+                const profileWithPhoto = {
+                    ...resolved,
+                    personalInfo: { ...resolved.personalInfo, photo },
+                };
+                resolved = await customerService.getProfile().catch(() => profileWithPhoto);
             }
-
-            
-            const refreshedProfile = await customerService.getProfile();
-
-            const resolved = refreshedProfile || updated || cloneProfile(draft);
 
             setSaved(cloneProfile(resolved));
             setDraft(cloneProfile(resolved));
@@ -250,7 +265,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
             window.setTimeout(() => setSuccess(false), 2600);
         } catch (err) {
             console.error("Failed to save profile changes:", err);
-            setErrorMessage("Failed to save changes to the server. Please try again.");
+            const response = err.response?.data;
+            const fieldError = Object.values(response?.validationErrors ?? {})[0];
+            setErrorMessage(fieldError || response?.message || "Failed to save changes to the server. Please try again.");
         } finally {
             setSaving(false);
         }
@@ -401,15 +418,9 @@ function ProfilePage({ startEditing, onEditingHandled, navigate, customerProfile
                 </Button>
               </>
             ) : (
-              <>
-                <Button onClick={() => setEditing(true)}>
-                  <Edit3 size={13} /> Edit Profile
-                </Button>
-
-                <Button onClick={() => navigate("settings")}>
-                  <Settings size={13} /> Account Settings
-                </Button>
-              </>
+              <Button onClick={() => setEditing(true)}>
+                <Edit3 size={13} /> Edit Profile
+              </Button>
             )}
           </div>
         }

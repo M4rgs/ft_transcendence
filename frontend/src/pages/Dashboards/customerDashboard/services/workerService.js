@@ -26,7 +26,7 @@ export const normalizeWorker = (w) => {
     email: w.email || "",
     profession: w.profession || "Specialist",
     rating: Number(w.rating || 0),
-    reviews: Number(w.reviews ?? w.completedJobs ?? 0),
+    reviews: w.reviews == null ? null : Number(w.reviews),
     photo: w.photo || defaultAvatar ,
     avatar: w.avatar || defaultAvatar ,
     price: Number(w.price ?? w.minimumRate ?? 0),
@@ -45,7 +45,7 @@ export const normalizeWorker = (w) => {
     jobsCompleted: Number(w.jobsCompleted ?? w.completedJobs ?? 0),
     completedJobs: Number(w.completedJobs ?? w.jobsCompleted ?? 0),
     skills,
-    reliability: Number(w.reliability ?? 95),
+    reliability: w.reliability == null ? null : Number(w.reliability),
     portfolio: (w.portfolio ?? []).filter(({ imagePath }) => imagePath).map((item, index) => ({
       id: item.id,
       image: item.imagePath,

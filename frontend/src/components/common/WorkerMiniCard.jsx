@@ -34,7 +34,7 @@ export default function WorkerMiniCard({ worker, onOpen, onRemove }) {
           </div>
           <div className="mt-1 flex flex-wrap gap-3 text-[10px] text-slate-500">
             <span>★ {Number(worker.rating || 0).toFixed(1)}</span>
-            <span>{Number(worker.reliability || 0)}% reliable</span>
+            {worker.reliability != null && <span>{worker.reliability}% reliable</span>}
             {worker.distance != null && <span>{worker.distance} km</span>}
           </div>
         </div>

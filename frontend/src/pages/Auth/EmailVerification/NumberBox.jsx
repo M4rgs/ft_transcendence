@@ -4,12 +4,13 @@ import { useRef, useState } from "react";
 import {verifyEmailOtp, sendEmailOtp } from "./api/emailVerificationService";
 
 
-export default function  NumberBox ({ email, onVerified,  onclose, setShowBox }) {
+export default function  NumberBox ({ email, onVerified,  onclose, setShowBox, verifyLoginCode }) {
 
     const inputRefs = useRef([]);
     const [code, setCode] = useState(Array(6).fill(""));
     const [Succ, setSucc] = useState("");
     const [Error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
 
 
 
@@ -18,6 +19,7 @@ export default function  NumberBox ({ email, onVerified,  onclose, setShowBox })
         setError("");
         setSucc("");
 
+        setBusy(true);
         try {
             const data = await sendEmailOtp(email);
 
@@ -28,6 +30,8 @@ export default function  NumberBox ({ email, onVerified,  onclose, setShowBox })
                 error.response?.data?.message ||
                 "Failed to resend verification code.";
             setError(message);
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -43,27 +47,23 @@ export default function  NumberBox ({ email, onVerified,  onclose, setShowBox })
             return;
         }
 
+        setBusy(true);
         try {
-            const data = await verifyEmailOtp(email, verificationCode);
-
-            if (data.verified && data.verificationToken) {
-                setSucc("Email verified successfully!");
-                onVerified(data.verificationToken);
-                setTimeout(() => {
-                    setShowBox(false);
-                }, 1500);
-
+            if (verifyLoginCode) {
+                onVerified(await verifyLoginCode(verificationCode));
             } else {
-                setError("Incorrect verification code.");
+                const data = await verifyEmailOtp(email, verificationCode);
+                if (!data.verified || !data.verificationToken) {
+                    setError("Incorrect verification code.");
+                    return;
+                }
+                onVerified(data.verificationToken);
+                setShowBox?.(false);
             }
-
         } catch (error) {
-            const message =
-                error.response?.data?.message ||
-                "Failed to resend verification code.";
-
-            setError(message);
-            
+            setError(error.response?.data?.message || error.message || "Failed to verify the code.");
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -82,7 +82,7 @@ export default function  NumberBox ({ email, onVerified,  onclose, setShowBox })
                 onClick={(e) => e.stopPropagation()}
                 className=" relative w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl p-8"
             >
-                <button type="button" onClick={onclose} className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-slate-700  hover:bg-slate-100 transition "
+                <button type="button" aria-label="Close verification" disabled={busy} onClick={onclose} className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-slate-700  hover:bg-slate-100 transition "
                 >
                      <X className="w-5 h-5" />
                 </button>
@@ -91,11 +91,11 @@ export default function  NumberBox ({ email, onVerified,  onclose, setShowBox })
                         <div className="h-3 w-3  bg-teal-600" />
                     </div>
                     <h2 className="text-xl font-bold text-slate-900">
-                        Verify your email
+                        {verifyLoginCode ? "Verify sign-in" : "Verify your email"}
                     </h2>
 
                     <p className="mt-2 text-sm text-slate-500">
-                        We sent an 6-digit verification code to
+                        We sent a 6-digit verification code to
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-teal-700">
@@ -118,6 +118,8 @@ export default function  NumberBox ({ email, onVerified,  onclose, setShowBox })
                             }}
                             type="text"
                             inputMode="numeric"
+                            aria-label={`Code digit ${index + 1}`}
+                            autoComplete={index === 0 ? "one-time-code" : "off"}
                             maxLength={1}
                             value={value}
 
@@ -186,20 +188,26 @@ export default function  NumberBox ({ email, onVerified,  onclose, setShowBox })
                 <button
                     type="button"
                     onClick={handleVerify}
+                    disabled={busy}
                     className=" mb-4 w-full button button--primary !font-semibold "
                 >
-                    Verify code
+                    {busy ? "Please wait…" : "Verify code"}
                 </button>
-                <p className="mt-5 text-center text-sm text-slate-500">
+                {verifyLoginCode ? (
+                    <p className="mt-5 text-center text-sm text-slate-500">
+                        Need a new code? Close this window and sign in again.
+                    </p>
+                ) : <p className="mt-5 text-center text-sm text-slate-500">
                     Didn't receive the code? {" "}
                     <button
                         type="button"
                         onClick={handleResendCode}
+                        disabled={busy}
                         className=" !text-teal-700 font-semibold hover:text-teal-800 hover:underline"
                     >
                         Resend code
                     </button>
-                </p>
+                </p>}
             </motion.div>
 
         </motion.div>

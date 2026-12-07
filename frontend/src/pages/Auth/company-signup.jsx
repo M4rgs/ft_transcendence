@@ -7,6 +7,7 @@ import SignUpBar from "../../components/auth/SignupSidebar.jsx";
 import PasswordStrength from "../../components/auth/PasswordStrength";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import EmailVerification from "./EmailVerification/EmailVerification";
+import { getApiErrorMessage } from "../../services/apiError";
 
 function CompanySignup() {
     const [companyName, setCompanyName] = useState("");
@@ -65,6 +66,7 @@ function CompanySignup() {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    "X-Registration-Token": token,
                 },
                 credentials: "include",
                 body: JSON.stringify({
@@ -79,7 +81,7 @@ function CompanySignup() {
                 }),
             });
 
-            const text = await response.text();
+            const text = response.ok ? await response.text() : await getApiErrorMessage(response);
             setResult(text);
             if (response.ok || text === "ALREADY_LOGGED_IN") {
                 window.location.href = "/CompanyDashboard"

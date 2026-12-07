@@ -68,6 +68,19 @@ public class CustomerProfileService {
                 customerFavoriteRepository.countByCustomer_CustomerId(customerId), reviews, "DH");
     }
 
+    CustomerPreferences getPreferencesOrDefaults(Long customerId) {
+        return customerPreferencesRepository.findByCustomerId(customerId).orElseGet(() -> {
+            CustomerPreferences preferences = new CustomerPreferences();
+            preferences.setCustomerId(customerId);
+            preferences.setEmailNotifications(true);
+            preferences.setBookingReminders(true);
+            preferences.setMessageNotifications(true);
+            preferences.setPromotionalNotifications(false);
+            preferences.setPreferredContactMethod("WhatsApp & in-app messages");
+            return preferences;
+        });
+    }
+
     @Transactional
     public CustomerProfileResponse getProfile(Long customerId) {
 
@@ -79,22 +92,7 @@ public class CustomerProfileService {
         List<CustomerAddresses> customerAddresses =
             customerAddressesRepository.findByCustomer_CustomerId(customerId);
 
-        CustomerPreferences preferences =
-            customerPreferencesRepository.findByCustomerId(customerId)
-                .orElseThrow(() -> new IllegalStateException("Customer preferences not found"));
-
-        if (preferences == null) {
-            preferences = new CustomerPreferences();
-            preferences.setCustomerId(customerId);
-            preferences.setEmailNotifications(true);
-            preferences.setBookingReminders(true);
-            preferences.setMessageNotifications(true);
-            preferences.setPromotionalNotifications(false);
-            preferences.setPreferredContactMethod("WhatsApp & in-app messages");
-            preferences = customerPreferencesRepository.save(preferences);
-        }
-
-        CustomerPreferences finalPreferences = preferences;
+        CustomerPreferences finalPreferences = getPreferencesOrDefaults(customerId);
         CustomerStatus status =
             customerStatusRepository.findById(customerId)
                 .orElseGet(() -> {
