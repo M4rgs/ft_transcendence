@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,9 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth/oauth2")
 public class OAuth2Controller {
-
-    @Value("${PUBLIC_BASE_URL}")
-    private String publicBaseUrl;
 
     @GetMapping("/start/{provider}")
     public void startOAuth( @PathVariable String provider, @RequestParam(required = false) String role, HttpServletRequest request, HttpServletResponse response )
@@ -56,7 +52,7 @@ public class OAuth2Controller {
         }
 
 
-        response.sendRedirect(publicBaseUrl + "/oauth2/authorization/" + provider);
+        response.sendRedirect("/api/auth/oauth2/authorization/" + provider);
     }
 
     @GetMapping("/pending")

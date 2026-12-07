@@ -49,6 +49,10 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
             .oauth2Login(oauth -> oauth
+                .authorizationEndpoint(authorization ->
+                    authorization.baseUri("/api/auth/oauth2/authorization"))
+                .redirectionEndpoint(redirection ->
+                    redirection.baseUri("/api/auth/oauth2/callback/*"))
                 .successHandler(oAuth2SuccessHandler())
                 .failureHandler((request, response, exception) -> {
                     exception.printStackTrace();
