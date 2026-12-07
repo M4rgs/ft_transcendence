@@ -168,7 +168,7 @@ export default function AnalyticsPage() {
         </ResponsiveContainer></div> : <p className="py-20 text-center text-sm text-slate-400">No spending data available</p>}
       </SectionCard>
 
-      <SectionCard title="Booking Status" subtitle={`By scheduled date · ${dateRangeLabel}`}>
+      <SectionCard title="Booking Status" subtitle={`By completion or scheduled date · ${dateRangeLabel}`}>
         {jobsByPeriod.length ? <div className="h-56 w-full"><ResponsiveContainer width="100%" height="100%">
           <BarChart data={jobsByPeriod} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
             <CartesianGrid stroke="#eef2f7" strokeDasharray="3 3" vertical={false} />
