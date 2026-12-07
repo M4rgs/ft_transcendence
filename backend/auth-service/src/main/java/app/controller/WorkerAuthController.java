@@ -178,7 +178,7 @@ public class WorkerAuthController {
                     maximumRate,
                     minimumRate,
                     experience,
-                    createdAt,
+                    createdAt
                 )
                 .retrieve()
                 .toBodilessEntity();
