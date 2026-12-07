@@ -114,7 +114,7 @@ public class BookingClient {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record CompanyBooking(Long workerId, Long projectId, String status, LocalDateTime scheduledAt,
-                                 BigDecimal price, String currency, BookedWorker worker) {
+                                 LocalDateTime completedAt, BigDecimal price, String currency, BookedWorker worker) {
         public boolean isBooked() {
             return status != null && BOOKED_WORKER_STATUSES.contains(status);
         }

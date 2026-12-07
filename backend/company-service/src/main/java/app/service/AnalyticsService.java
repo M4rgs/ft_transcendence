@@ -53,10 +53,9 @@ public class AnalyticsService {
                 .collect(Collectors.toMap(Project::getId, Project::getName));
 
         List<CompanyBooking> bookings = bookingClient.getCompanyBookingsForAnalytics(token).stream()
-                .filter(booking -> booking.scheduledAt() != null)
                 .filter(booking -> {
-                    LocalDate date = booking.scheduledAt().toLocalDate();
-                    return !date.isBefore(start) && !date.isAfter(end);
+                    LocalDate date = analyticsDate(booking);
+                    return date != null && !date.isBefore(start) && !date.isAfter(end);
                 })
                 .toList();
 
@@ -120,6 +119,12 @@ public class AnalyticsService {
         return "COMPLETED".equals(booking.status());
     }
 
+    private static LocalDate analyticsDate(CompanyBooking booking) {
+        var timestamp = isCompleted(booking) && booking.completedAt() != null
+                ? booking.completedAt() : booking.scheduledAt();
+        return timestamp == null ? null : timestamp.toLocalDate();
+    }
+
     private static Double completionRate(List<CompanyBooking> bookings, long completed) {
         long resolved = completed + bookings.stream().filter(booking ->
                 "CANCELLED".equals(booking.status()) || "NO-SHOW".equals(booking.status())).count();
@@ -176,7 +181,7 @@ public class AnalyticsService {
                                                       boolean daily) {
         if (bookings.isEmpty()) return List.of();
         Map<LocalDate, List<CompanyBooking>> byPeriod = bookings.stream().collect(Collectors.groupingBy(
-                booking -> periodStart(booking.scheduledAt().toLocalDate(), daily)));
+                booking -> periodStart(analyticsDate(booking), daily)));
 
         return periods(start, end, daily).stream().map(date -> {
             long completed = 0, pending = 0, inProgress = 0, cancelled = 0, other = 0;

@@ -33,15 +33,19 @@ public class SecurityUtils {
     }
 
     public void requireAdminOrWorker(HttpServletRequest request) {
-        String token = getSessionToken(request);
-        
-        if (token == null || token.isBlank() || !jwtService.isValidateJwt(token)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or missing session");
-        }
+        String token = requireSession(request);
         String role = jwtService.getRole(token);
         if (!"admin".equalsIgnoreCase(role) && !"worker".equalsIgnoreCase(role)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin or worker access required");
         }
+    }
+
+    public String requireSession(HttpServletRequest request) {
+        String token = getSessionToken(request);
+        if (token == null || token.isBlank() || !jwtService.isValidateJwt(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or missing session");
+        }
+        return token;
     }
 
     public String getSessionToken(HttpServletRequest request) {
