@@ -69,6 +69,7 @@ public class BookingMapper {
             booking.getAddressType(),
             booking.getCurrency(),
             booking.getPhotos(),
+            booking.getCompleted_at(),
             booking.getCancelled_at(),
             booking.getCancellation_reason()
         );

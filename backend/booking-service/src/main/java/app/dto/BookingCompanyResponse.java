@@ -18,6 +18,7 @@ public record BookingCompanyResponse(
     String addressType,
     String currency,
     List<String> photos,
+    LocalDateTime completedAt,
     LocalDateTime cancelledAt,
     String cancellationReason
 ) {}
