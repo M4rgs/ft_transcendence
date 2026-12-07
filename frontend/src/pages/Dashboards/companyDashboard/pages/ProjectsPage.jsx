@@ -29,7 +29,7 @@ const statusLabels = {
 
 const normalizeProject = (project) => ({
   ...project,
-  status: statusLabels[project.status] ?? project.status,
+  status: project.archivedAt ? "Archived" : (statusLabels[project.status] ?? project.status),
   budget: Number(project.budget) || 0,
   workers: null,
 });
@@ -68,7 +68,6 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
       }
 
       setProjects(data
-        .filter((project) => !project.archivedAt)
         .map((project) => ({
           ...normalizeProject(project),
           workers: workersByProject ? workersByProject.get(String(project.id))?.size ?? 0 : null,
@@ -334,6 +333,7 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
           <option value="Planning">Planning</option>
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
+          <option value="Archived">Archived</option>
         </select>
       </div>
 
