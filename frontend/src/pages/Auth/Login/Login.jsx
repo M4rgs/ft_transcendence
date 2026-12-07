@@ -142,7 +142,7 @@ export default function Login(){
                                 <button type="button"
                                     onClick={() => {
                                     window.location.href =
-                                        "http://localhost:8888/api/auth/oauth2/start/google";
+                                        "/api/auth/oauth2/start/google";
                                     }}
                                      className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50" > 
                                     <svg viewBox="0 0 24 24" className="w-4 h-4" > 
@@ -158,7 +158,7 @@ export default function Login(){
                                     type="button"
                                     onClick={() => {
                                     window.location.href =
-                                        "http://localhost:8888/api/auth/oauth2/start/intra";
+                                        "/api/auth/oauth2/start/intra";
                                     }}
                                     className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                                 >
