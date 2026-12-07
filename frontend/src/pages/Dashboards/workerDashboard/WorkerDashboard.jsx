@@ -125,6 +125,9 @@ export default function WorkerDashboard() {
 
                 <div className="px-5 py-5 border-b border-slate-50">
                     <Logo color="amber" />
+                    <div className="ml-0.5 mt-1 text-xs text-slate-400">
+                        Worker Portal
+                    </div>
                 </div>
 
                 {/* Availability */}
