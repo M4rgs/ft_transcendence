@@ -1,8 +1,6 @@
 package com.moqaf.customer.entity.Customer;
 
 
-import com.moqaf.customer.entity.Customer.CustomerAddresses;
-
 import jakarta.persistence.*;
 import java.time.LocalDate;
 

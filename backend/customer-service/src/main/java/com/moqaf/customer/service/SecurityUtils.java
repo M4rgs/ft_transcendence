@@ -1,7 +1,5 @@
 package com.moqaf.customer.service;
 
-import com.moqaf.customer.service.JwtService;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
