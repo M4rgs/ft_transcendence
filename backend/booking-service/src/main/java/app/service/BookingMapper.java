@@ -74,7 +74,7 @@ public class BookingMapper {
         );
     }
 
-   public BookingWorkerResponse toWorkerResponse(Booking booking) {
+   public BookingWorkerResponse toWorkerResponse(Booking booking, String companyName) {
     CustomerInfo customer = null;
 
     if (booking.getCustomerId() != null) {
@@ -91,6 +91,7 @@ public class BookingMapper {
         customer,
         booking.getProjectId(),
         booking.getCompanyId(),
+        companyName,
         booking.getScheduledAt(),
         booking.getScheduledAt().toLocalDate(),
         booking.getScheduledAt().toLocalTime(),

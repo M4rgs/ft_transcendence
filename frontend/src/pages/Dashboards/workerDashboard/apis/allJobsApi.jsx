@@ -50,7 +50,7 @@ export const getFormattedJobs = async () => {
                     clientId: job.customer?.userId ?? job.customerId ?? null,
                     customer: job.customer
                         ? `${job.customer.firstname ?? ""} ${job.customer.lastname ?? ""}`.trim()
-                        : `Company ${job.companyId}`,
+                        : job.companyName || (job.companyId != null ? `Company ${job.companyId}` : "Customer"),
                     service: job.service,
                     customerPhoto: job.customer?.photo || null,
                     date: formattedDate,

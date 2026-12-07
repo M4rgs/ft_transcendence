@@ -42,7 +42,7 @@ export default function SignupSidebar({ role }) {
       <div className="relative z-10 flex min-h-[calc(100vh-5rem)] flex-1 flex-col">
 
         <div>
-          <Logo light/>
+          <Logo onDark />
         </div>
 
         <div className="my-auto py-12">

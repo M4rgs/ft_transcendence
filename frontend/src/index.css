@@ -45,16 +45,18 @@ svg { display: block; }
 .topbar { position: fixed; z-index: 2000; top: 0; left: 0; right: 0; padding: 18px 0; transition: padding .35s ease, background .35s ease, box-shadow .35s ease; }
 .topbar--scrolled { padding: 10px 0; background: rgba(248,250,252,.84); box-shadow: 0 8px 28px rgba(15,23,42,.08); backdrop-filter: blur(18px); }
 .nav-wrap { width: min(1320px, calc(100% - 48px)); min-height: 64px; margin: auto; padding: 0 16px 0 20px; display: flex; align-items: center; gap: 30px; border: 1px solid rgba(255,255,255,.68); border-radius: 19px; background: rgba(255,255,255,.74); box-shadow: 0 10px 40px rgba(15,75,78,.09); backdrop-filter: blur(20px); }
-.logo { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.logo { --logo-accent: var(--teal); --logo-ink: var(--teal-dark); display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.logo[data-color="amber"] { --logo-accent: #b45309; --logo-ink: #78350f; }
+.logo[data-color="violet"] { --logo-accent: #7c3aed; --logo-ink: #4c1d95; }
 .logo-mark { position: relative; width: 42px; height: 42px; display: grid; place-items: center; color: white; }
-.logo-mark::before { content:""; position:absolute; inset:1px; background:var(--teal); clip-path:polygon(50% 0,92% 23%,92% 76%,50% 100%,8% 76%,8% 23%); }
+.logo-mark::before { content:""; position:absolute; inset:1px; background:var(--logo-accent); clip-path:polygon(50% 0,92% 23%,92% 76%,50% 100%,8% 76%,8% 23%); }
 .logo-mark::after { content:""; position:absolute; inset:8px; border:3px solid white; border-bottom-color:transparent; border-radius:50% 50% 42% 42%; }
 .logo-pin { position: relative; z-index: 1; margin-top: 10px; }
 .logo-type { display:flex; flex-direction:column; line-height:1; }
-.logo-type strong { color:var(--teal-dark); font-size:21px; letter-spacing:.04em; }
-.logo-type small { margin-top:4px; color:var(--teal); font-family:"Noto Sans Arabic",sans-serif; font-size:12px; }
-.logo--light .logo-type strong,.logo--light .logo-type small { color:white; }
-.logo--light .logo-mark::before { background:#25b8a8; }
+.logo-type strong { color:var(--logo-ink); font-size:21px; letter-spacing:.04em; }
+.logo-type small { margin-top:4px; color:var(--logo-accent); font-family:"Noto Sans Arabic",sans-serif; font-size:12px; }
+.logo--on-dark .logo-type strong,.logo--on-dark .logo-type small { color:white; }
+.logo--on-dark[data-color="green"] { --logo-accent: #25b8a8; }
 
 
 

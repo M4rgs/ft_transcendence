@@ -12,6 +12,7 @@ import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.moqaf.customer.dto.Response.BookingServiceResponse;
+import com.moqaf.customer.dto.Response.CustomerBookingTotals;
 import java.util.List;
 
 
@@ -23,6 +24,21 @@ public class BookingServiceClient {
 
     public BookingServiceClient(@Qualifier("bookingRestClient") RestClient bookingRestClient) {
         this.bookingRestClient = bookingRestClient;
+    }
+
+    public List<CustomerBookingTotals> getCustomerBookingTotals(List<Long> customerIds) {
+        if (customerIds.isEmpty()) {
+            return List.of();
+        }
+        try {
+            return bookingRestClient.post()
+                .uri("/api/booking/internal/customer-totals")
+                .body(customerIds)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<CustomerBookingTotals>>() {});
+        } catch (ResourceAccessException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Booking Service is currently unavailable", e);
+        }
     }
 
     public List<BookingServiceResponse> getCustomerBookings(String sessionCookie) {

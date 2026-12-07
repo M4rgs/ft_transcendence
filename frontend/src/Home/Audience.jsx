@@ -61,7 +61,7 @@ function AudienceMockup({ type }){
                 <b>Worker overview</b>
             </div>
             <div className="worker-dash">
-                <aside><Logo light />
+                <aside><Logo onDark />
                     <div className="worker-profile">
                     <div className="avatar avatar--amber">AE<span className="avatar-status" /></div><strong>Ahmed El Amrani</strong><small>Electrician · Casablanca</small>
                     </div>

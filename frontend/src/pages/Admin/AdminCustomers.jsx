@@ -29,7 +29,7 @@ const mapCustomer = (customer) => {
 
     location: defaultAddress?.city ?? 'Not provided',
     bookings: statsInfo.totalBookings ?? 0,
-    reviews: statsInfo.reviews ?? 0,
+    totalSpending: `${Number(statsInfo.totalSpending ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${statsInfo.currency ?? 'MAD'}`,
     joined: personalInfo.memberSince ?? '—',
 
     status: personalInfo.verified ? 'Verified' : 'Unverified',
@@ -39,7 +39,6 @@ const mapCustomer = (customer) => {
     personalInfo,
     addresses,
     preferencesInfo: customer.preferencesInfo ?? {},
-    statsInfo,
     profileCompletion: customer.profileCompletion ?? 0
   };
 };
@@ -284,8 +283,8 @@ const AdminCustomers = () => {
             <tr>
               <th className="p-4 pl-6">Customer</th>
               <th className="p-4">Location</th>
-              <th className="p-4">Bookings</th>
-              <th className="p-4">Reviews</th>
+              <th className="p-4">Total Bookings</th>
+              <th className="p-4">Total Spending</th>
               <th className="p-4">Joined</th>
               <th className="p-4">Status</th>
               <th className="p-4 pr-6 text-right">Actions</th>
@@ -318,7 +317,7 @@ const AdminCustomers = () => {
                   </td>
                   <td className="p-4 align-middle font-medium text-slate-700">{customer.location}</td>
                   <td className="p-4 align-middle tabular-nums text-slate-500">{customer.bookings}</td>
-                  <td className="p-4 align-middle text-slate-600">{customer.reviews}</td>
+                  <td className="p-4 align-middle tabular-nums text-slate-600">{customer.totalSpending}</td>
                   <td className="p-4 align-middle text-slate-500">{customer.joined}</td>
                   <td className="p-4 align-middle">
                     <span className={`px-2 py-0.5 text-[10px] font-bold rounded-md ${
@@ -456,25 +455,11 @@ const AdminCustomers = () => {
                 />
                 <ProfileField
                   label="Total Bookings"
-                  value={selectedCustomer.statsInfo.totalBookings ?? 0}
-                />
-                <ProfileField
-                  label="Completed Bookings"
-                  value={selectedCustomer.statsInfo.completedBookings ?? 0}
-                />
-                <ProfileField
-                  label="Cancelled Bookings"
-                  value={selectedCustomer.statsInfo.cancelledBookings ?? 0}
-                />
-                <ProfileField
-                  label="Reviews"
-                  value={selectedCustomer.statsInfo.reviews ?? 0}
+                  value={selectedCustomer.bookings}
                 />
                 <ProfileField
                   label="Total Spending"
-                  value={`${selectedCustomer.statsInfo.totalSpending ?? 0} ${
-                    selectedCustomer.statsInfo.currency ?? 'DH'
-                  }`}
+                  value={selectedCustomer.totalSpending}
                 />
                 <ProfileField
                   label="Preferred Contact"

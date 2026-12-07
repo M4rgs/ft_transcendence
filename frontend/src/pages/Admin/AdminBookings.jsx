@@ -128,7 +128,11 @@ const AdminBookings = () => {
     const searchableValues = [
       booking.id,
       booking.customerId,
+      booking.customerName,
+      booking.companyId,
+      booking.companyName,
       booking.workerId,
+      booking.workerName,
       booking.service
     ];
 
@@ -161,7 +165,7 @@ const AdminBookings = () => {
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
-              placeholder="Search ID, customer, worker, or service..."
+              placeholder="Search booking, customer, company, worker, or service..."
               aria-label="Search bookings on this page"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
@@ -236,8 +240,8 @@ const AdminBookings = () => {
               <thead className="border-b border-slate-100 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4 pl-6">Booking ID</th>
-                  <th className="p-4">Customer ID</th>
-                  <th className="p-4">Worker ID</th>
+                  <th className="p-4">Booked By</th>
+                  <th className="p-4">Worker</th>
                   <th className="p-4">Service</th>
                   <th className="p-4">Scheduled</th>
                   <th className="p-4">Amount</th>
@@ -248,8 +252,14 @@ const AdminBookings = () => {
                 {filteredBookings.length > 0 ? filteredBookings.map((booking) => (
                   <tr key={booking.id} className="text-xs text-slate-600 transition-colors hover:bg-slate-50/40">
                     <td className="p-4 pl-6 font-bold text-teal-700">#{booking.id}</td>
-                    <td className="p-4">#{booking.customerId ?? '—'}</td>
-                    <td className="p-4">#{booking.workerId ?? '—'}</td>
+                    <td className="p-4">
+                      {booking.companyId != null
+                        ? (booking.companyName || `Company #${booking.companyId}`)
+                        : (booking.customerName || (booking.customerId != null ? `Customer #${booking.customerId}` : '—'))}
+                    </td>
+                    <td className="p-4">
+                      {booking.workerName || (booking.workerId != null ? `Worker #${booking.workerId}` : '—')}
+                    </td>
                     <td className="p-4 font-medium text-slate-700">{booking.service || '—'}</td>
                     <td className="p-4 text-slate-500">{formatDate(booking.scheduledAt)}</td>
                     <td className="p-4 tabular-nums text-slate-600">
