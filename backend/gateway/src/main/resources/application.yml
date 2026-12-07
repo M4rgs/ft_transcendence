@@ -29,7 +29,7 @@ spring:
         - id: auth-service
           uri: http://auth-service:8888
           predicates:
-            - Path=/api/auth/me,/api/auth/login,/api/auth/login/verify,/api/auth/logout,/api/auth/forgot-pass/**,/api/auth/email/**,/api/auth/register,/api/auth/worker/check-contact,/api/auth/worker/register,/api/auth/worker/getCity,/api/auth/worker/certificate,/api/auth/worker/certificate/**,/api/auth/customer/register,/api/auth/customer/change-password,/api/auth/company/register,/api/auth/company/change-password,/api/auth/changepass,/api/auth/oauth2/**
+            - Path=/api/auth/me,/api/auth/login,/api/auth/login/verify,/api/auth/logout,/api/auth/forgot-pass/**,/api/auth/email/**,/api/auth/register,/api/auth/worker/check-contact,/api/auth/worker/register,/api/auth/worker/getCity,/api/auth/customer/register,/api/auth/customer/change-password,/api/auth/company/register,/api/auth/company/change-password,/api/auth/changepass,/api/auth/oauth2/**
 
         - id: worker-service
           uri: http://worker-service:8889

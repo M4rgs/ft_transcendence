@@ -73,11 +73,6 @@ public class WorkerRequest {
     @DecimalMax("30")
     private int experience;
 
-    @NotBlank(message = "Certificate path is missing")
-    private String certificate;
-
-    @NotBlank(message = "National ID number is missing")
-    private String nationalId;
 
     public void setFirstname(String firstname) {this.firstname = firstname;}
     public void setLastname(String lastname) {this.lastname = lastname;}
@@ -95,12 +90,8 @@ public class WorkerRequest {
     public void setMinimumRate(double minimumRate) {this.minimumRate = minimumRate;}
     public void setExperience(int experience) {this.experience = experience;}
     public void setGoogleId(String googleId) {this.googleId = googleId;}
-    public void setCertificate(String certificate) {this.certificate = certificate;}
-    public void setNationalId(String nationalId) {this.nationalId = nationalId;}
 
     public String getGoogleId() {return googleId;}
-    public String getCertificate() {return certificate;}
-    public String getNationalId() {return nationalId;}
     public String getFirstname() {return firstname;}
     public String getLastname() {return lastname;}
     public String getPhone() {return phone;}
