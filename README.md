@@ -128,7 +128,7 @@ docker compose down --volumes
 | Feature | What it does | Main contributors |
 | --- | --- | --- |
 | Authentication and account onboarding | Customer, worker, and company signup/login, session tokens, email verification, password recovery, OAuth, and two-factor authentication. | Abouabba; Yhajji for customer and 2FA flows |
-| User profiles and account management | Profile viewing and updates, avatar upload/default avatar, and role-aware account actions. | Abouabba; Yhajji |
+| User profiles and account management | Profile viewing and updates, avatar upload/default avatar, and role-aware account actions. | tamounir; Yhajji |
 | Friends and presence | Add/remove friends, view friend lists, and see online status. | Yhajji |
 | Customer service | Customer profile, addresses, preferences, status, saved worker favorites, and customer dashboard. | Yhajji |
 | Worker service | Worker profile, location/coordinates, availability slots, portfolio uploads, earnings, and verification state. | Tamounir |
@@ -261,10 +261,10 @@ reviewed migrations and backups.
 
 | Member | Assigned role(s) | Responsibilities |
 | --- | --- | --- |
-| `abouabba` | Product Owner (PO); Developer | Prioritize product requirements and own company service and company authentication flows. |
+| `yhajji` | Product Owner (PO); Developer | Prioritize product requirements and own customer service and 2FA authentication flows. |
 | `hrami` | Project Manager (PM); Developer | Coordinate project work and own chat and admin services. |
 | `tamounir` | Tech Lead; Developer | Guide technical implementation and own booking and worker services. |
-| `yhajji` | Developer | Own customer service and implemented two-factor authentication. |
+| `abouabba` | Developer | Own company service and implemented company authentication flows . |
 
 ## Project Management
 

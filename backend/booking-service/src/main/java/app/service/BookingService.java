@@ -134,8 +134,8 @@ public class BookingService {
             booking.setProjectId(req.projectId());
         }
         
-        if (req.description() == null || (req.description() != null && (req.description().length() < 20 || req.description().length() > 200)))
-            return BookingResult.forbidden("invalid description");
+        if (req.description() != null && (req.description().length() > 200))
+            return BookingResult.badRequest("invalid description");
 
         booking.setScheduledAt(req.scheduledAt());
         booking.setCreatedAt(LocalDateTime.now());

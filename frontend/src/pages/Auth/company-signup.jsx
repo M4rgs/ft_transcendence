@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import 'react-phone-number-input/style.css'
 import PhoneInput from 'react-phone-number-input'
@@ -17,6 +17,8 @@ function CompanySignup() {
     const [password, setPassword] = useState("");
     const [confirmpassword, setConfirmPassword] = useState("");
     const [location, setLocation] = useState("");
+    const [locationLookupFailed, setLocationLookupFailed] = useState(false);
+    const [locationAttempt, setLocationAttempt] = useState(0);
     const [companySize, setCompanySize] = useState("");
     const [agreedToTerms, setAgreedToTerms] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -28,9 +30,31 @@ function CompanySignup() {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function fillLocation() {
+            try {
+                const response = await fetch("/api/auth/worker/getCity", { signal: controller.signal });
+                if (!response.ok) throw new Error("Location lookup failed");
+                const { city } = await response.json();
+                if (typeof city !== "string" || !city.trim()) throw new Error("City unavailable");
+                if (!controller.signal.aborted) {
+                    setLocation(city.trim());
+                }
+            } catch {
+                if (!controller.signal.aborted) setLocationLookupFailed(true);
+            }
+        }
+
+        fillLocation();
+        return () => controller.abort();
+    }, [locationAttempt]);
+
     async function handleSubmit(event) 
     {
         event.preventDefault();
+        if (!location) return;
         setShowEmailVerification(true);
     }
 
@@ -251,17 +275,29 @@ function CompanySignup() {
 
                             {/* Location */}
                             <div className="mb-5">
-                                <label className="block text-sm font-medium text-slate-600 mb-2">
+                                <label htmlFor="company-location" className="block text-sm font-medium text-slate-600 mb-2">
                                     Location <span className="text-red-500">*</span>
                                 </label>
                                 <input
+                                    id="company-location"
                                     type="text"
-                                    placeholder="Casablanca, Maarif"
+                                    placeholder={locationLookupFailed ? "Location unavailable" : "Detecting your location..."}
                                     value={location}
-                                    onChange={(event) => setLocation(event.target.value)}
-                                    required
-                                    className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#087f77] focus:ring-2 focus:ring-teal-100"
+                                    readOnly
+                                    className="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-700"
                                 />
+                                {locationLookupFailed && (
+                                    <button
+                                        type="button"
+                                        className="mt-2 text-sm font-semibold text-teal-700 underline"
+                                        onClick={() => {
+                                            setLocationLookupFailed(false);
+                                            setLocationAttempt((attempt) => attempt + 1);
+                                        }}
+                                    >
+                                        Retry location lookup
+                                    </button>
+                                )}
                             </div>
 
                             {/* Company Size */}
@@ -311,7 +347,7 @@ function CompanySignup() {
                             {/* Submit */}
                             <button
                                 type="submit"
-                                disabled={loading}
+                                disabled={loading || !location}
                                 className="mb-4 w-full button button--primary disabled:opacity-50"
                             >
                                 {loading ? "Creating account..." : "Create Company Account"}
