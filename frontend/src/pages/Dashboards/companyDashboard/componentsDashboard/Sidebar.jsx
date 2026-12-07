@@ -117,7 +117,7 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
   return (
     <>
       <header className="fixed top-0 right-0 left-0 z-50 flex h-14 items-center justify-between border-b border-slate-100 bg-white px-4 md:hidden">
-        <Logo href="/CompanyDashboard" onClick={handleBrandClick} label="MOQAF company dashboard" />
+        <Logo color="violet" href="/CompanyDashboard" onClick={handleBrandClick} label="MOQAF company dashboard" />
 
         {/* Profile avatar on top right - click to show dropdown */}
         <div className="relative" ref={profileMenuRef}>
@@ -163,7 +163,7 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
         className={`hidden md:flex fixed md:static inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-100 bg-white transition-transform duration-300 ease-in-out md:z-auto md:w-56 xl:w-60 md:translate-x-0`}
       >
         <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
-          <Logo href="/CompanyDashboard" onClick={handleBrandClick} label="MOQAF company dashboard" />
+          <Logo color="violet" href="/CompanyDashboard" onClick={handleBrandClick} label="MOQAF company dashboard" />
         </div>
 
         {/* Navigation - Desktop */}
