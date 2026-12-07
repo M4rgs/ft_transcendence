@@ -1,7 +1,14 @@
 package app.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class ChangePasswordRequest {
+    @NotBlank(message = "password is required")
     private String currentPassword;
+
+    @NotBlank(message = "password is required")
+    @Size(min = 8, max = 15, message = "invalid password size")
     private String newPassword;
 
     public String getCurrentPassword() {

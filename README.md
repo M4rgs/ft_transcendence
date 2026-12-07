@@ -98,8 +98,9 @@ The frontend is available at [https://localhost](https://localhost). Browsers
 may show a trust warning for the self-signed certificate. The
 Gateway's host port is bound to localhost for development and troubleshooting;
 backend services and databases are private to the Docker network.
-The gateway's public API Swagger UI is at
-[http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
+The public API Swagger UI is available at
+[https://localhost/swagger-ui.html](https://localhost/swagger-ui.html).
+The [OpenAPI specification](https://localhost/v3/api-docs) is served over HTTPS.
 
 To follow logs:
 
