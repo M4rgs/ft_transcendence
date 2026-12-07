@@ -2,7 +2,6 @@ package app.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 import app.repository.UserRepository;
-import app.service.RestClientConfig;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
@@ -13,26 +12,10 @@ import app.model.WorkerContactRequest;
 import org.springframework.http.ResponseEntity;
 import app.model.User;
 import app.model.LocationResponse;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpHeaders;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.client.RestTemplate;
-import com.fasterxml.jackson.databind.JsonNode;
-
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.bind.annotation.PathVariable;
-
-import java.io.IOException;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.http.MediaType;  
-import java.util.UUID;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.Files;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 
 import org.springframework.web.bind.annotation.CookieValue;
 
@@ -40,7 +23,6 @@ import java.util.Map;
 import java.util.Set;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;

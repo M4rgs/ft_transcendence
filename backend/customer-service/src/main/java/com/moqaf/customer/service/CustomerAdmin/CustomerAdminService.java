@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import com.moqaf.customer.dto.Response.CustomerAdminBatchResponse;
 import com.moqaf.customer.dto.Response.CustomerAdminResponse;
-import com.moqaf.customer.dto.Response.CustomerBatchRequest;
 import com.moqaf.customer.dto.Response.CustomerPageResponse;
 import com.moqaf.customer.dto.Response.CustomerProfileResponse;
 import com.moqaf.customer.entity.Customer.Customer;

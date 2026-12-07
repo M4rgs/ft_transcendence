@@ -5,9 +5,6 @@ import app.repository.WorkerRepository;
 import app.service.JwtService;
 import app.service.JobsService;
 
-
-import java.util.stream.Collectors;
-
 import app.dto.BookingResponse;
 import app.client.BookingClient;
 

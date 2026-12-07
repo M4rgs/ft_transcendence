@@ -5,7 +5,6 @@ import com.moqaf.customer.dto.Request.InitializeAddressesRequest;
 import com.moqaf.customer.entity.Customer.Customer;
 import com.moqaf.customer.entity.Customer.CustomerAddresses;
 import com.moqaf.customer.repository.CustomerRepository;
-import com.moqaf.customer.service.JwtService;
 import com.moqaf.customer.exception.CustomerAlreadyExistsException;
 import com.moqaf.customer.exception.CustomerNotFoundException;
 import com.moqaf.customer.exception.AddressLimitExceededException;

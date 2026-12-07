@@ -18,20 +18,15 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.CookieValue;
-
-import app.service.JwtService;
 
 @RestController
 @RequestMapping("/api/worker")
 public class VerificationController{
 
     private final WorkerRepository workerRepository;
-    private final JwtService jwtService;
 
-    public VerificationController(WorkerRepository workerRepository, JwtService jwtService) {
+    public VerificationController(WorkerRepository workerRepository) {
         this.workerRepository = workerRepository;
-        this.jwtService = jwtService;
     }
 
     @PatchMapping("/verification/verify/{id}")

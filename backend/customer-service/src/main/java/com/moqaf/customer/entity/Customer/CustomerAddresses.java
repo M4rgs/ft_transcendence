@@ -1,8 +1,6 @@
 package com.moqaf.customer.entity.Customer;
 
 
-import com.moqaf.customer.entity.Customer.Customer;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
