@@ -85,26 +85,18 @@ configured in their respective provider consoles.
 
 ### Start the complete application
 
-Nginx serves the built frontend over HTTPS and redirects HTTP to HTTPS. Before
-starting Compose, provide a certificate and private key at
-`nginx/certs/fullchain.pem` and `nginx/certs/privkey.pem`. For local evaluation,
-you can create a trusted localhost certificate with `mkcert`:
-
-```sh
-mkdir -p nginx/certs
-mkcert -install
-mkcert -cert-file nginx/certs/fullchain.pem -key-file nginx/certs/privkey.pem localhost 127.0.0.1 ::1
-```
-
-For an intranet deployment, use a certificate valid for the intranet hostname.
-Then, from the repository root, start the application:
+Nginx serves the built frontend over HTTPS and redirects HTTP to HTTPS. The
+Nginx image build generates a self-signed localhost certificate. Start the
+application from the repository root:
 
 ```sh
 docker compose up --build -d
 docker compose ps
 ```
 
-The frontend is available at [https://localhost](https://localhost). The
+The frontend is available at [https://localhost](https://localhost). Browsers
+may show a trust warning for the self-signed certificate. See the
+[Nginx README](nginx/README.md) for using your own certificate. The
 Gateway's host port is bound to localhost for development and troubleshooting;
 backend services and databases are private to the Docker network.
 The gateway's public API Swagger UI is at
@@ -130,22 +122,6 @@ docker compose down --volumes
 ```
 
 **Warning:** `--volumes` permanently deletes local persistent data.
-
-### Frontend development commands
-
-From `frontend/`:
-
-```sh
-npm ci
-npm run dev
-npm run lint
-npm run build
-```
-
-The Compose stack provides backend services and the production-style Nginx
-frontend. For live frontend development, run `npm run dev`; its Vite proxy uses
-the Gateway on `localhost:8080`. Open the development frontend at
-[http://localhost:5173](http://localhost:5173).
 
 ## Features List
 
