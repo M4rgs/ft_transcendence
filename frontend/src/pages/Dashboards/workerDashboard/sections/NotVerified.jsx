@@ -1,9 +1,18 @@
 
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 export function NotVerified({status}){
-    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        try {
+            await fetch("/api/auth/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+        } finally {
+            window.location.href = "/";
+        }
+    };
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-amber-50 via-slate-50 to-emerald-50 px-4 py-10">
@@ -60,7 +69,7 @@ export function NotVerified({status}){
                 </p>
 
                 <button
-                    onClick={() => navigate("/")}
+                    onClick={handleLogout}
                     className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-amber-700 px-5 py-3 text-sm font-bold !text-white shadow-lg shadow-amber-700/20 transition hover:-translate-y-0.5 hover:bg-amber-800 hover:shadow-amber-700/30 active:translate-y-0"
                 >
                     <ArrowLeft size={16} />
