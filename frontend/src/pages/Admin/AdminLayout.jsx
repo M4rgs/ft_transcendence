@@ -107,7 +107,7 @@ const AdminLayout = () => {
             <aside className="sticky top-0 hidden h-screen w-56 shrink-0 self-start bg-slate-900 text-white lg:flex lg:flex-col">
                 <div className="border-b border-slate-800 p-5">
                     <Logo
-                        light
+                        onDark
                         href="/admin/overview"
                         onClick={handleLogoClick}
                         label="Go to Admin overview"

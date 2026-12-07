@@ -3,6 +3,8 @@ package app.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record BookingRequest(
     Long workerId,
     LocalDateTime scheduledAt,

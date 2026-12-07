@@ -1,6 +1,7 @@
 
 package app.service;
 
+import app.dto.CustomerBookingTotals;
 import app.repository.BookingEarningsRepository;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
@@ -15,6 +16,10 @@ public class BookingStatisticsService {
 
     public BookingStatisticsService(BookingEarningsRepository bookingEarningsRepository) {
         this.bookingEarningsRepository = bookingEarningsRepository;
+    }
+
+    public List<CustomerBookingTotals> getCustomerBookingTotals(List<Long> customerIds) {
+        return customerIds.isEmpty() ? List.of() : bookingEarningsRepository.findCustomerBookingTotals(customerIds);
     }
 
     public Map<String, Object> getBookingStatisticssGlobal() {

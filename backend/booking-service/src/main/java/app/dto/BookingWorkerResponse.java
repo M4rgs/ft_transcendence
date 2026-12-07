@@ -11,6 +11,7 @@ public record BookingWorkerResponse(
     CustomerInfo customer,
     Long projectId,
     Long companyId,
+    String companyName,
     LocalDateTime scheduledAt,
     LocalDate date,
     LocalTime time,

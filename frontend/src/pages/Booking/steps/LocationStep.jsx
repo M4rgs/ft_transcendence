@@ -175,14 +175,14 @@ export function LocationStep({
           value={description || ""}
           onChange={(e) => update({ description: e.target.value })}
           rows={5}
-          maxLength={500}
+          maxLength={200}
           placeholder="Explain the issue, where it is located and anything the worker should know."
           className="mt-2 w-full resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal leading-6 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20"
         />
         <span className="mt-1 flex justify-between text-[10px] font-normal">
           <span className="text-slate-400">Minimum 20 characters</span>
           <span className={(description || "").length < 20 ? "text-red-500" : "text-green-500"}>
-            {(description || "").length}/500
+            {(description || "").length}/200
           </span>
         </span>
       </label>

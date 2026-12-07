@@ -1,6 +1,7 @@
 package app.controller;
 
 import app.dto.BookingRequest;
+import app.dto.CustomerBookingTotals;
 import app.service.BookingResult;
 import app.service.BookingService;
 import app.service.BookingEarningsService;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/booking")
@@ -73,6 +75,11 @@ public class BookingController {
     @GetMapping("/admin/statistics")
     public ResponseEntity<?> getBookingStatisticss() {
         return ResponseEntity.ok(bookingStatisticsService.getBookingStatisticssGlobal());
+    }
+
+    @PostMapping("/internal/customer-totals")
+    public List<CustomerBookingTotals> getCustomerBookingTotals(@RequestBody List<Long> customerIds) {
+        return bookingStatisticsService.getCustomerBookingTotals(customerIds);
     }
 
     private ResponseEntity<?> toResponse(BookingResult<?> result) {
