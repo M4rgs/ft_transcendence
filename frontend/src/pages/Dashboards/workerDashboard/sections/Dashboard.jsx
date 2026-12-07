@@ -218,7 +218,7 @@ export function DashboardSection ({profile, dataEarning, jobsData, selectedEarni
                                   </div>
                       
                                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-xs text-slate-400">
-                                      👤 {job.companyId != null ? `Company #${job.companyId}` : job.customer}
+                                      👤 {job.companyId != null ? `Company ${job.companyId}` : job.customer}
                                       <span>📍 {job.distance} km</span>
                                       <span>🕐 {job.date} · {job.time}</span>
                                       <span className="font-mono text-amber-400 font-semibold">

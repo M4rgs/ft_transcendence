@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import defaultAvatar from "../../../../assets/images/default.jpg";
+import defaultCompanyAvatar from "../../../../assets/images/company.jpg";
 import { Check, Phone, MessageSquare, Calendar, MapPin, Navigation, Wallet, CheckCircle, X } from "lucide-react";
 import {getFormattedJobs} from "../apis/allJobsApi";
 import {AcceptBooking} from "../apis/bookingApi"
@@ -86,14 +87,14 @@ function JobDetail({ job, onClose, profile, setAllJobs, setCurrenteNav, setSelec
 
                         <div className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50/70">
                             <img
-                                src={job.customerPhoto || defaultAvatar}
-                                alt="Customer"
+                                src={job.customerPhoto || (job.companyId != null ? defaultCompanyAvatar : defaultAvatar)}
+                                alt={job.companyId != null ? "Company" : "Customer"}
                                 className="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm"
                             />
 
                             <div className="flex-1 min-w-0">
                                 <h3 className="font-bold text-slate-900 text-sm">
-                                    {job.companyId != null ? `Company #${job.companyId}` : job.customer}
+                                    {job.companyId != null ? `Company ${job.companyId}` : job.customer}
                                 </h3>
                                 <p className="text-xs text-slate-400 mt-1">
                                     {job.companyId != null ? "Company booking" : "Customer"}
@@ -351,7 +352,7 @@ export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId, se
 
                                     <div className="flex gap-3 items-center min-w-0">
                                         <img
-                                            src={job.customerPhoto || defaultAvatar}
+                                            src={job.customerPhoto || (job.companyId != null ? defaultCompanyAvatar : defaultAvatar)}
                                             alt=""
                                             className="w-10 h-10 rounded-xl object-cover shrink-0"
                                         />
@@ -396,7 +397,7 @@ export function  JobsSection ({profile , setCurrenteNav, setSelectedClientId, se
                                     {/* Customer */}
                                     <div className="flex items-center gap-3">
                                         <img
-                                            src={job.customerPhoto || defaultAvatar}
+                                            src={job.customerPhoto || (job.companyId != null ? defaultCompanyAvatar : defaultAvatar)}
                                             alt=""
                                             className="w-11 h-11 rounded-xl object-cover shrink-0"
                                         />
