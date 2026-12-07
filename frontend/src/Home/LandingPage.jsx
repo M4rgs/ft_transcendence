@@ -8,11 +8,12 @@ import LocalDiscovery from "./LocalDiscovery";
 import Reputation from "./Reputation";
 import Audience from "./Audience";
 
-export function Logo({ light = false, href = "/", onClick, label = "MOQAF home" }) {
+export function Logo({ color = "green", onDark = false, href = "/", onClick, label = "MOQAF home" }) {
 
     return (
         <a 
-            className={`logo ${light ? "logo--light" : ""}`}
+            className={onDark ? "logo logo--on-dark" : "logo"}
+            data-color={color}
             href={href}
             onClick={onClick}
             aria-label={label}
@@ -128,7 +129,7 @@ export default function App () {
                     <div className="container">
                         <div className="footer-top">
                             <div className="footer-brand">
-                                <Logo light/><p>Connecting Morocco’s skills<br/>with opportunity.</p>
+                                <Logo onDark /><p>Connecting Morocco’s skills<br/>with opportunity.</p>
                                 <div className="socials"><a href="#linkedin" aria-label="LinkedIn">in</a><a href="#instagram" aria-label="Instagram">◎</a><a href="#facebook" aria-label="Facebook">f</a>
                             </div>
                         </div>
