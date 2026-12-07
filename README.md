@@ -95,8 +95,7 @@ docker compose ps
 ```
 
 The frontend is available at [https://localhost](https://localhost). Browsers
-may show a trust warning for the self-signed certificate. See the
-[Nginx README](nginx/README.md) for using your own certificate. The
+may show a trust warning for the self-signed certificate. The
 Gateway's host port is bound to localhost for development and troubleshooting;
 backend services and databases are private to the Docker network.
 The gateway's public API Swagger UI is at
@@ -160,7 +159,7 @@ docker compose down --volumes
 | Advanced analytics dashboard | 2 | Interactive charts, real-time updates, configurable date ranges and filters, and CSV/PDF exports are provided. |
 
 
-### Minor modules — (7)
+### Minor modules — (8)
 
 | Module | Points | Status and implementation |
 | --- | ---: | --- |
@@ -180,7 +179,7 @@ docker compose down --volumes
 | Map-Based Worker Discovery | Major choice | Customers discover and filter workers on a map using location-aware worker information. |
 | Worker Trust and Verification System | Minor choice | Worker verification, trust information, and administrative review help customers assess worker reliability. |
 
-Total Points : 30
+Total Points : 31
 ## Technical Stack
 
 | Area | Technologies | Why they are used |
