@@ -75,7 +75,6 @@ public class ProjectService {
                     project.setDescription(request.getDescription());
                     project.setLocation(request.getLocation());
                     project.setCategory(request.getCategory());
-                    project.setBudget(request.getBudget());
                     project.setProgress(request.getProgress());
 
                     project.setStatus(

@@ -8,7 +8,9 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import java.time.LocalDate;
 
@@ -24,6 +26,17 @@ public interface ProjectExpenseRepository
             Long id,
             Long companyId
     );
+
+    @Query("SELECT e.projectId FROM ProjectExpense e WHERE e.id = :id AND e.companyId = :companyId")
+    Optional<Long> findProjectId(@Param("id") Long id, @Param("companyId") Long companyId);
+
+    @Query("SELECT e.projectId, SUM(e.amount) FROM ProjectExpense e WHERE e.companyId = :companyId GROUP BY e.projectId")
+    List<Object[]> sumExpensesByProject(@Param("companyId") Long companyId);
+
+    default Map<Long, BigDecimal> spendingByProject(Long companyId) {
+        return sumExpensesByProject(companyId).stream()
+                .collect(Collectors.toMap(row -> (Long) row[0], row -> (BigDecimal) row[1]));
+    }
 
     @Query("""
         SELECT COALESCE(SUM(e.amount), 0)

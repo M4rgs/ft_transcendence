@@ -1,8 +1,12 @@
 
 package app.controller;
 
+import app.client.BookingClient;
+import app.client.BookingClient.CompletedBookingCost;
 import app.dto.ProjectRequest;
 import app.dto.ProjectResponse;
+import app.entity.Project;
+import app.repository.ProjectExpenseRepository;
 import app.service.JwtService;
 import app.service.ProjectService;
 
@@ -12,9 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/company/projects")
@@ -22,12 +28,24 @@ public class ProjectController {
 
     private final ProjectService projectService;
     private final JwtService jwtService;
+    private final ProjectExpenseRepository expenseRepository;
+    private final BookingClient bookingClient;
 
     public ProjectController(
             ProjectService projectService,
-            JwtService jwtService) {
+            JwtService jwtService,
+            ProjectExpenseRepository expenseRepository,
+            BookingClient bookingClient) {
         this.projectService = projectService;
         this.jwtService = jwtService;
+        this.expenseRepository = expenseRepository;
+        this.bookingClient = bookingClient;
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleProjectFailure(ResponseStatusException error) {
+        return ResponseEntity.status(error.getStatusCode()).body(Map.of("message",
+                java.util.Objects.requireNonNullElse(error.getReason(), "The project request could not be completed.")));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -70,7 +88,7 @@ public class ProjectController {
 
         try {
             ProjectResponse response = new ProjectResponse(
-                    projectService.createProject(companyId, request));
+                    projectService.createProject(companyId, request), BigDecimal.ZERO, BigDecimal.ZERO);
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
@@ -87,10 +105,14 @@ public class ProjectController {
 
         Long companyId = getCompanyId(token);
 
+        var spending = expenseRepository.spendingByProject(companyId);
+        var bookingSpending = CompletedBookingCost.byProject(bookingClient.getCompletedBookingCosts(token));
         List<ProjectResponse> projects = projectService
                 .getCompanyProjects(companyId)
                 .stream()
-                .map(ProjectResponse::new)
+                .map(project -> new ProjectResponse(project,
+                        spending.getOrDefault(project.getId(), BigDecimal.ZERO),
+                        bookingSpending.getOrDefault(project.getId(), BigDecimal.ZERO)))
                 .toList();
 
         return ResponseEntity.ok(projects);
@@ -107,7 +129,8 @@ public class ProjectController {
         Long companyId = getCompanyId(token);
 
         return projectService.getProject(id, companyId)
-                .map(project -> ResponseEntity.ok(new ProjectResponse(project)))
+                .map(project -> ResponseEntity.ok(withSpending(project,
+                        CompletedBookingCost.byProject(bookingClient.getCompletedBookingCosts(token)))))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -122,8 +145,9 @@ public class ProjectController {
 
         Long companyId = getCompanyId(token);
 
+        var bookingSpending = CompletedBookingCost.byProject(bookingClient.getCompletedBookingCosts(token));
         return projectService.updateProject(id, companyId, request)
-                .map(project -> ResponseEntity.ok(new ProjectResponse(project)))
+                .map(project -> ResponseEntity.ok(withSpending(project, bookingSpending)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -142,5 +166,11 @@ public class ProjectController {
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    private ProjectResponse withSpending(Project project, Map<Long, BigDecimal> bookingSpending) {
+        return new ProjectResponse(project,
+                expenseRepository.calculateProjectSpending(project.getId(), project.getCompanyId()),
+                bookingSpending.getOrDefault(project.getId(), BigDecimal.ZERO));
     }
 }

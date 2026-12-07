@@ -1,3 +1,5 @@
+import { budgetSpentPercentage } from "../projectBudget";
+import BudgetBalance from "./BudgetBalance";
 
 import { Users, MapPin, ArrowUpRight, CalendarDays } from "lucide-react";
 
@@ -17,18 +19,7 @@ const formatNumber = (value) => {
 };
 
 export default function ProjectCard({ project, onClick, onBookWorkers }) {
-  const completion = Math.min(
-    100,
-    Math.max(0, Number(project.completion) || 0)
-  );
-
-  const budget = Number(project.budget) || 0;
-  const spent = Number(project.spent);
-
-  const spendingPercentage =
-    Number.isFinite(spent) && budget > 0
-      ? Math.min(100, Math.max(0, (spent / budget) * 100))
-      : null;
+  const spendingPercentage = budgetSpentPercentage(project);
 
   const handleKeyDown = (event) => {
     if (event.target !== event.currentTarget) return;
@@ -77,13 +68,13 @@ export default function ProjectCard({ project, onClick, onBookWorkers }) {
       <div className="mt-6">
         <div className="mb-2 flex justify-between text-sm">
           <span className="font-medium text-slate-600">Project Progress</span>
-          <span className="font-semibold text-slate-800">{completion}%</span>
+          <span className="font-semibold text-slate-800">{spendingPercentage == null ? "No budget set" : `${spendingPercentage}% of budget spent`}</span>
         </div>
 
         <div className="h-2 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-violet-600"
-            style={{ width: `${completion}%` }}
+            className={`h-full rounded-full ${project.remainingBudget < 0 ? "bg-red-600" : "bg-violet-600"}`}
+            style={{ width: `${Math.min(spendingPercentage ?? 0, 100)}%` }}
           />
         </div>
       </div>
@@ -109,20 +100,10 @@ export default function ProjectCard({ project, onClick, onBookWorkers }) {
           </span>
         </div>
 
-        {spendingPercentage !== null && (
-          <>
-            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-emerald-500"
-                style={{ width: `${spendingPercentage}%` }}
-              />
-            </div>
-
-            <p className="mt-2 text-xs text-slate-400">
-              Spent: {formatNumber(spent)} MAD
-            </p>
-          </>
-        )}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Spent: {formatNumber(project.spent)} MAD</span>
+          <BudgetBalance value={project.remainingBudget} />
+        </div>
       </div>
 
       <div className="mt-5 flex gap-3 border-t border-slate-100 pt-4">

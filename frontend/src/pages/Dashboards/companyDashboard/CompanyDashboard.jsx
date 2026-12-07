@@ -155,14 +155,14 @@ export default function CompanyDashboard() {
   }
 
   return (
-    <div className="flex h-screen bg-slate-50">
+    <div className="flex h-dvh overflow-hidden bg-slate-50">
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigate}
         company={company}
       />
 
-      <main className="min-w-0 flex-1 overflow-y-auto px-4 pb-14 pt-20 sm:px-6 md:pb-6 md:pt-8">
+      <main className="min-w-0 flex-1 overflow-y-auto px-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-18 md:p-6">
 
         {activePage === "Dashboard" && (
           <>

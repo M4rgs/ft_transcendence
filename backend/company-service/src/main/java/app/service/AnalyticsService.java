@@ -3,6 +3,7 @@ package app.service;
 import app.client.BookingClient;
 import app.client.BookingClient.BookedWorker;
 import app.client.BookingClient.CompanyBooking;
+import app.client.BookingClient.CompletedBookingCost;
 import app.dto.AnalyticsResponse;
 import app.dto.AnalyticsResponse.BookingPeriod;
 import app.dto.AnalyticsResponse.SpendingPeriod;
@@ -71,7 +72,7 @@ public class AnalyticsService {
                 .toList();
 
         long completed = bookings.stream().filter(AnalyticsService::isCompleted).count();
-        Double completion = completionRate(bookings, completed);
+        Double completion = bookings.isEmpty() ? null : completed * 100.0 / bookings.size();
         var ratingAverage = workers.stream().map(TopWorkerResponse::rating)
                 .filter(Objects::nonNull).mapToDouble(Double::doubleValue).average();
         Double rating = ratingAverage.isPresent() ? ratingAverage.getAsDouble() : null;
@@ -80,13 +81,22 @@ public class AnalyticsService {
         if (completion != null) performance.add(new PerformanceMetricResponse("Completion", completion));
         if (rating != null) performance.add(new PerformanceMetricResponse("Rating", rating * 20));
 
-        List<Object[]> expenses = expenseRepository.calculateDailySpending(companyId, start, end.plusDays(1));
+        var bookingCosts = bookingClient.getCompletedBookingCosts(token);
+        List<Object[]> expenses = new ArrayList<>(expenseRepository.calculateDailySpending(companyId, start, end.plusDays(1)));
+        for (var cost : bookingCosts) {
+            if (cost.date() != null && !cost.date().isBefore(start) && !cost.date().isAfter(end)) {
+                expenses.add(new Object[]{cost.date(), cost.amount()});
+            }
+        }
         BigDecimal totalSpending = expenses.stream()
                 .map(row -> (BigDecimal) row[1]).reduce(BigDecimal.ZERO, BigDecimal::add);
         boolean daily = ChronoUnit.DAYS.between(start, end) < 31;
+        var projectSpending = expenseRepository.spendingByProject(companyId);
+        var bookingSpending = CompletedBookingCost.byProject(bookingCosts);
+        var visibleProjects = projects.stream().filter(project -> project.getArchivedAt() == null).toList();
 
         return new AnalyticsResponse(
-                projects.stream().filter(project -> project.getArchivedAt() == null)
+                visibleProjects.stream()
                         .filter(project -> "IN_PROGRESS".equals(project.getStatus())
                                 || "PLANNING".equals(project.getStatus())).count(),
                 workers.size(),
@@ -96,8 +106,10 @@ public class AnalyticsService {
                 rating,
                 spendingPeriods(expenses, start, end, daily),
                 bookingPeriods(bookings, start, end, daily),
-                projects.stream().map(project -> new ProjectPerformanceResponse(
-                        project.getId(), project.getName(), project.getBudget(), project.getProgress())).toList(),
+                visibleProjects.stream().map(project -> new ProjectPerformanceResponse(
+                        project.getId(), project.getName(), project.getBudget(), project.getProgress(),
+                        project.getBudget().subtract(projectSpending.getOrDefault(project.getId(), BigDecimal.ZERO))
+                                .subtract(bookingSpending.getOrDefault(project.getId(), BigDecimal.ZERO)))).toList(),
                 professionDistribution(workers),
                 workers,
                 performance

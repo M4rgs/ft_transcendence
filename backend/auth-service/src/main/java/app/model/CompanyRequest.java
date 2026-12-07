@@ -6,13 +6,14 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class CompanyRequest {
+    public static final String PASSWORD_SPECIAL_CHARACTER_PATTERN = ".*[!@#$%^&*()_+\\-=].*";
 
     @NotBlank(message = "Email is required")
     @Email(message = "Email format is wrong")
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Pattern(regexp= ".*[!@#$%^&*()_+\\-=].*", message= "Wrong password format")
+    @Pattern(regexp = PASSWORD_SPECIAL_CHARACTER_PATTERN, message = "Wrong password format")
     @Size(min = 8, max = 15, message = "Password must be 8-15 chars")
     private String password;
 

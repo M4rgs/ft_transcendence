@@ -8,6 +8,7 @@ import app.service.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/company/dashboard")
@@ -40,8 +41,12 @@ public class DashboardController {
             @CookieValue(value = "SESSION", required = false) String token) {
         ResponseEntity<Void> authError = validateCompany(token);
         if (authError != null) return authError;
-        DashboardStatsResponse response = dashboardService.getDashboardStats(getCompanyId(token), token);
-        return ResponseEntity.ok(response);
+        try {
+            DashboardStatsResponse response = dashboardService.getDashboardStats(getCompanyId(token), token);
+            return ResponseEntity.ok(response);
+        } catch (ResponseStatusException error) {
+            return ResponseEntity.status(error.getStatusCode()).body(error.getReason());
+        }
     }
 
     @GetMapping("/platform-workers")

@@ -16,7 +16,7 @@ const getMessageFromBody = (body) => {
     body.message,
     body.detail,
     body.error?.message,
-    typeof body.error === "string" ? body.error : "",
+    typeof body.error === "string" && !(typeof body.status === "number" && typeof body.path === "string") ? body.error : "",
   ];
 
   return candidates.find(
@@ -37,7 +37,8 @@ export const getApiErrorMessage = async (
       try {
         bodyMessage = getMessageFromBody(JSON.parse(rawBody));
       } catch {
-        bodyMessage = rawBody.trim();
+        const plainText = rawBody.trim();
+        if (!plainText.startsWith("<")) bodyMessage = plainText;
       }
     }
   } catch {

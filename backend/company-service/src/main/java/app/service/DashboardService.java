@@ -70,6 +70,14 @@ public class DashboardService {
             monthlyAmounts[monthNumber - 1] = amount;
         }
 
+        for (var cost : bookingClient.getCompletedBookingCosts(token)) {
+            totalSpending = totalSpending.add(cost.amount());
+            if (cost.date() != null && cost.date().getYear() == currentYear) {
+                int index = cost.date().getMonthValue() - 1;
+                monthlyAmounts[index] = monthlyAmounts[index].add(cost.amount());
+            }
+        }
+
         // 6. Build monthly response
         List<MonthlySpendingResponse> monthlySpending =
                 new ArrayList<>();

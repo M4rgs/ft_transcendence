@@ -10,10 +10,17 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/company")
@@ -29,25 +36,46 @@ public class ProjectExpenseController {
         this.jwtService = jwtService;
     }
 
-    private ResponseEntity<Void> validateCompany(String token) {
-
+    private void validateCompany(String token) {
         if (token == null || !jwtService.isValidateJwt(token)) {
-            return ResponseEntity.status(
-                    HttpStatus.UNAUTHORIZED
-            ).build();
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Your session has expired. Please sign in again.");
         }
-
         if (!"company".equals(jwtService.getRole(token))) {
-            return ResponseEntity.status(
-                    HttpStatus.FORBIDDEN
-            ).build();
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "A company account is required to access project expenses.");
         }
-
-        return null;
     }
 
     private Long getCompanyId(String token) {
         return Long.parseLong(jwtService.getUserId(token));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidExpense(MethodArgumentNotValidException error) {
+        String message = error.getBindingResult().getFieldErrors().stream()
+                .map(field -> field.getDefaultMessage())
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining(". "));
+        return ResponseEntity.badRequest().body(Map.of("message",
+                message.isBlank() ? "Check the expense details and try again." : message + "."));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> handleUnreadableExpense() {
+        return ResponseEntity.badRequest().body(Map.of("message",
+                "The expense details could not be read. Check the amount and expense date and try again."));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidExpenseId() {
+        return ResponseEntity.badRequest().body(Map.of("message", "Use a valid project or expense ID."));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleExpenseFailure(ResponseStatusException error) {
+        return ResponseEntity.status(error.getStatusCode()).body(Map.of("message",
+                Objects.requireNonNullElse(error.getReason(), "The expense request could not be completed.")));
     }
 
     // CREATE EXPENSE
@@ -60,11 +88,7 @@ public class ProjectExpenseController {
 
             @Valid @RequestBody ProjectExpenseRequest request) {
 
-        ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
+        validateCompany(token);
 
         Long companyId = getCompanyId(token);
 
@@ -82,7 +106,7 @@ public class ProjectExpenseController {
                     .body(response);
 
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found.");
         }
     }
 
@@ -94,11 +118,7 @@ public class ProjectExpenseController {
 
             @PathVariable Long projectId) {
 
-        ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
+        validateCompany(token);
 
         Long companyId = getCompanyId(token);
 
@@ -114,7 +134,7 @@ public class ProjectExpenseController {
             return ResponseEntity.ok(expenses);
 
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found.");
         }
     }
 
@@ -126,11 +146,7 @@ public class ProjectExpenseController {
 
             @PathVariable Long expenseId) {
 
-        ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
+        validateCompany(token);
 
         Long companyId = getCompanyId(token);
 
@@ -140,9 +156,7 @@ public class ProjectExpenseController {
                                 new ProjectExpenseResponse(expense)
                         )
                 )
-                .orElseGet(() ->
-                        ResponseEntity.notFound().build()
-                );
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found."));
     }
 
     // UPDATE EXPENSE
@@ -155,11 +169,7 @@ public class ProjectExpenseController {
 
             @Valid @RequestBody ProjectExpenseRequest request) {
 
-        ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
+        validateCompany(token);
 
         Long companyId = getCompanyId(token);
 
@@ -171,9 +181,7 @@ public class ProjectExpenseController {
                 ResponseEntity.ok(
                         new ProjectExpenseResponse(expense)
                 )
-        ).orElseGet(() ->
-                ResponseEntity.notFound().build()
-        );
+        ).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found."));
     }
 
     // DELETE EXPENSE
@@ -184,16 +192,12 @@ public class ProjectExpenseController {
 
             @PathVariable Long expenseId) {
 
-        ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
+        validateCompany(token);
 
         Long companyId = getCompanyId(token);
 
         if (!expenseService.deleteExpense(expenseId, companyId)) {
-            return ResponseEntity.notFound().build();
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found.");
         }
 
         return ResponseEntity.noContent().build();
@@ -207,11 +211,7 @@ public class ProjectExpenseController {
 
             @PathVariable Long projectId) {
 
-        ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
+        validateCompany(token);
 
         Long companyId = getCompanyId(token);
 
@@ -224,7 +224,7 @@ public class ProjectExpenseController {
             return ResponseEntity.ok(total);
 
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found.");
         }
     }
 
@@ -234,11 +234,7 @@ public class ProjectExpenseController {
             @CookieValue(value = "SESSION", required = false)
             String token) {
 
-        ResponseEntity<Void> authError = validateCompany(token);
-
-        if (authError != null) {
-            return authError;
-        }
+        validateCompany(token);
 
         Long companyId = getCompanyId(token);
 

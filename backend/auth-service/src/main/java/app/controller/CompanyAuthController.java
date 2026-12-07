@@ -15,13 +15,16 @@ import jakarta.servlet.http.Cookie;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -130,31 +133,55 @@ public class CompanyAuthController {
     }
 
     @PutMapping("/company/change-password")
-    public ResponseEntity<?> changePassword(
+    public ResponseEntity<String> changePassword(
             @CookieValue(value = "SESSION", required = false) String token,
             @Valid @RequestBody ChangePasswordRequest req) {
 
         if (token == null || !jwtService.isValidateJwt(token)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Your session has expired. Please sign in again.");
         }
 
         if (!"company".equals(jwtService.getRole(token))) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Forbidden: Company access required");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("A company account is required to change this password.");
         }
 
         Long userId = Long.parseLong(jwtService.getUserId(token));
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        // Verify current password
-        if (!encoder.matches(req.getCurrentPassword(), user.getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect current password");
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Your session has expired. Please sign in again.");
+        }
+        if (!"company".equals(user.getRole()) || user.isBanned()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("A company account is required to change this password.");
         }
 
-        // Update password
-        user.setPassword(encoder.encode(req.getNewPassword()));
-        userRepository.save(user);
+        String savedPassword = user.getPassword();
+        if (savedPassword == null || savedPassword.isBlank()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("This account does not have a password to change.");
+        }
+        if (req.getCurrentPassword().getBytes(StandardCharsets.UTF_8).length > 72
+                || !encoder.matches(req.getCurrentPassword(), savedPassword)) {
+            return ResponseEntity.status(422).body("Your current password is incorrect.");
+        }
+        if (encoder.matches(req.getNewPassword(), savedPassword)) {
+            return ResponseEntity.badRequest().body("Choose a password different from your current one.");
+        }
+        if (userRepository.updateCompanyPassword(userId, savedPassword, encoder.encode(req.getNewPassword())) == 0) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Your password changed in another request. Please try again.");
+        }
 
-        return ResponseEntity.ok("Password changed successfully");
+        return ResponseEntity.ok("Password changed successfully.");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleCompanyValidation(MethodArgumentNotValidException error) {
+        var field = error.getBindingResult().getFieldError();
+        return ResponseEntity.badRequest().body(field == null
+                ? "Check your information and try again."
+                : field.getDefaultMessage());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<String> handleUnreadableCompanyRequest() {
+        return ResponseEntity.badRequest().body("The request could not be read. Check your information and try again.");
     }
 }

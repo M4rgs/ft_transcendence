@@ -78,15 +78,10 @@ public class ProjectExpenseService {
             Long companyId,
             ProjectExpenseRequest request) {
 
-        return expenseRepository.findByIdAndCompanyId(
-                expenseId,
-                companyId
-        ).map(expense -> {
-            requireEditableProject(expense.getProjectId(), companyId);
+        return findEditableExpense(expenseId, companyId).map(expense -> {
             expense.setAmount(request.getAmount());
             expense.setDescription(request.getDescription());
             expense.setExpenseDate(request.getExpenseDate());
-
             return expenseRepository.save(expense);
         });
     }
@@ -96,14 +91,11 @@ public class ProjectExpenseService {
             Long expenseId,
             Long companyId) {
 
-        return expenseRepository.findByIdAndCompanyId(
-                expenseId,
-                companyId
-        ).map(expense -> {
-            requireEditableProject(expense.getProjectId(), companyId);
-            expenseRepository.delete(expense);
-            return true;
-        }).orElse(false);
+        return findEditableExpense(expenseId, companyId)
+                .map(expense -> {
+                    expenseRepository.delete(expense);
+                    return true;
+                }).orElse(false);
     }
 
     public BigDecimal getProjectSpending(
@@ -124,6 +116,14 @@ public class ProjectExpenseService {
     public BigDecimal getCompanySpending(Long companyId) {
         return expenseRepository.calculateCompanySpending(companyId);
     }
+    private Optional<ProjectExpense> findEditableExpense(Long expenseId, Long companyId) {
+        // Load the expense only after locking its project so concurrent edits read the latest amount.
+        return expenseRepository.findProjectId(expenseId, companyId).flatMap(projectId -> {
+            requireEditableProject(projectId, companyId);
+            return expenseRepository.findByIdAndCompanyId(expenseId, companyId);
+        });
+    }
+
     private void requireEditableProject(Long projectId, Long companyId) {
         var project = projectRepository.findOwnedProjectForUpdate(projectId, companyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found."));

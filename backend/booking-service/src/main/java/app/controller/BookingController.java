@@ -51,6 +51,12 @@ public class BookingController {
         return toResponse(bookingService.getBookingsByCompany(token));
     }
 
+    @GetMapping("/company/completed-costs")
+    public ResponseEntity<?> getCompletedCompanyBookingCosts(
+            @CookieValue(value = "SESSION", required = false) String token) {
+        return toResponse(bookingService.getCompletedCompanyBookingCosts(token));
+    }
+
     @GetMapping("/getByStatus")
     public ResponseEntity<?> getBookingByStatus(@RequestParam(required = false) String status, @RequestParam(defaultValue = "0") int page,@RequestParam(defaultValue = "50") int size) {
         return toResponse(bookingService.getBookingsByStatus(status, page, size));
