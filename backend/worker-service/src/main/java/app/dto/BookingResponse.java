@@ -10,6 +10,7 @@ public record BookingResponse(
     Long customerId,
     Long projectId,
     Long companyId,
+    String companyName,
     String description,
     Long id,
     String location,
