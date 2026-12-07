@@ -2,6 +2,7 @@ package app.service;
 
 import app.client.BookingClient;
 import app.dto.BookingRequest;
+import app.dto.CompletedBookingCost;
 import app.dto.BookingStatics;
 import app.entity.Booking;
 import app.entity.BookingPhotoUpload;
@@ -16,6 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -206,6 +209,28 @@ public class BookingService {
         return BookingResult.ok(bookings.stream()
             .map(bookingMapper::toCompanyResponse)
             .toList());
+    }
+
+    public BookingResult<?> getCompletedCompanyBookingCosts(String token) {
+        if (token == null || !jwtService.isValidateJwt(token))
+            return BookingResult.unauthorized("Not authenticated");
+        if (!"company".equals(jwtService.getRole(token)))
+            return BookingResult.forbidden("Only companies can access these booking costs");
+
+        Long companyId = Long.parseLong(jwtService.getUserId(token));
+        var costs = bookingRepository.findByCompanyIdAndStatusAndProjectIdIsNotNull(companyId, "COMPLETED")
+                .stream()
+                .filter(booking -> booking.getCurrency() == null || "MAD".equals(booking.getCurrency()))
+                .filter(booking -> booking.getPrice() != null && Double.isFinite(booking.getPrice())
+                        && booking.getPrice() > 0)
+                .map(booking -> {
+                    var completedAt = booking.getCompleted_at() != null
+                            ? booking.getCompleted_at() : booking.getScheduledAt();
+                    return new CompletedBookingCost(booking.getProjectId(),
+                            BigDecimal.valueOf(booking.getPrice()).setScale(2, RoundingMode.HALF_UP),
+                            completedAt == null ? null : completedAt.toLocalDate());
+                }).toList();
+        return BookingResult.ok(costs);
     }
 
     public BookingResult<?> getBookingsByStatus(String status, int page, int size) {

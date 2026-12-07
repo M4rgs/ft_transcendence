@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { getMyProjects } from "../services/companyService";
+import { budgetSpentPercentage } from "../projectBudget";
+import BudgetBalance from "./BudgetBalance";
 
 export default function ProjectsProgress() {
   const [projects, setProjects] = useState([]);
@@ -34,7 +36,7 @@ export default function ProjectsProgress() {
           Project Progress
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Track your ongoing projects
+          Budget spent on ongoing projects
         </p>
       </div>
 
@@ -48,39 +50,44 @@ export default function ProjectsProgress() {
         </p>
       ) : (
         <div className="space-y-6">
-          {projects.map((project) => (
-            <div key={project.id}>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-800">
-                    {project.name}
-                  </p>
+          {projects.map((project) => {
+            const spendingPercentage = budgetSpentPercentage(project);
+            return (
+              <div key={project.id}>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-800">
+                      {project.name}
+                    </p>
 
-                  <p className="mt-1 text-xs text-slate-400">
-                    {project.category || project.location || "Project"}
-                  </p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {project.category || project.location || "Project"}
+                    </p>
+                  </div>
+
+                  <span className="text-sm font-semibold text-violet-700">
+                    {spendingPercentage == null ? "No budget set" : `${spendingPercentage}%`}
+                  </span>
                 </div>
 
-                <span className="text-sm font-semibold text-violet-700">
-                  {project.progress}%
-                </span>
-              </div>
-
-              <div
-                className="h-2 overflow-hidden rounded-full bg-slate-100"
-                role="progressbar"
-                aria-label={`${project.name} progress`}
-                aria-valuenow={project.progress}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
                 <div
-                  className="h-full rounded-full bg-violet-600 transition-all"
-                  style={{ width: `${project.progress}%` }}
-                />
+                  className="h-2 overflow-hidden rounded-full bg-slate-100"
+                  role="progressbar"
+                  aria-label={`${project.name} budget spent`}
+                  aria-valuenow={spendingPercentage == null ? undefined : Math.min(spendingPercentage, 100)}
+                  aria-valuetext={spendingPercentage == null ? "No budget set" : `${spendingPercentage}% of budget spent`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={`h-full rounded-full transition-all ${project.remainingBudget < 0 ? "bg-red-600" : "bg-violet-600"}`}
+                    style={{ width: `${Math.min(spendingPercentage ?? 0, 100)}%` }}
+                  />
+                </div>
+                <div className="mt-2"><BudgetBalance value={project.remainingBudget} /></div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

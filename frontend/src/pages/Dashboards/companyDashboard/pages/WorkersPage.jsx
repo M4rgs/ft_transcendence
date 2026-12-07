@@ -262,18 +262,6 @@ export default function WorkersPage({ onBookWorker, onMessageWorker }) {
               {profession}
             </button>
           ))}
-          {(activeFilter !== "All" || searchTerm) && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveFilter("All");
-                setSearchTerm("");
-              }}
-              className="rounded-full px-3 py-1.5 text-sm font-medium !text-violet-700 hover:bg-violet-50"
-            >
-              Clear filters
-            </button>
-          )}
         </div>
       </section>
 

@@ -12,10 +12,12 @@ import org.springframework.web.client.RestClientException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class BookingClient {
@@ -87,6 +89,27 @@ public class BookingClient {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Booking data is temporarily unavailable.", exception);
         }
         throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Booking data is temporarily unavailable.");
+    }
+
+    public List<CompletedBookingCost> getCompletedBookingCosts(String token) {
+        try {
+            List<CompletedBookingCost> costs = restClient.get()
+                    .uri("/api/booking/company/completed-costs")
+                    .header("Cookie", "SESSION=" + token)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<>() {});
+            if (costs != null) return costs;
+        } catch (RestClientException exception) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Completed booking costs are temporarily unavailable.", exception);
+        }
+        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Completed booking costs are temporarily unavailable.");
+    }
+
+    public record CompletedBookingCost(Long projectId, BigDecimal amount, LocalDate date) {
+        public static Map<Long, BigDecimal> byProject(List<CompletedBookingCost> costs) {
+            return costs.stream().collect(Collectors.toMap(
+                    CompletedBookingCost::projectId, CompletedBookingCost::amount, BigDecimal::add));
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

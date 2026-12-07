@@ -6,6 +6,8 @@ import {
   CartesianGrid, Tooltip, Legend,
 } from "recharts";
 import { getCompanyAnalytics } from "../services/companyService";
+import { budgetSpentPercentage } from "../projectBudget";
+import BudgetBalance from "../componentsDashboard/BudgetBalance";
 
 const periodDays = { "7 Days": 7, "30 Days": 30, "3 Months": 90, "1 Year": 365 };
 const periods = [...Object.keys(periodDays), "Custom"];
@@ -43,18 +45,17 @@ function ErrorState({ message, onRetry }) {
 }
 
 function ProjectProgress({ project }) {
-  const completion = project.completion == null ? null : Math.min(100, Math.max(0, project.completion));
+  const spendingPercentage = budgetSpentPercentage(project);
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-slate-700">{project.name}</span>
-        <span className="text-slate-500">Budget {money(project.budget)} <b className="ml-2 text-violet-700">{percentage(completion)}</b></span>
+        <span className="text-slate-500">Budget {money(project.budget)} <b className="ml-2 text-violet-700">{spendingPercentage == null ? "No budget set" : `${spendingPercentage}% spent`}</b></span>
       </div>
-      {completion != null && (
-        <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-violet-600" style={{ width: `${completion}%` }} />
-        </div>
-      )}
+      <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+        <div className={`h-full rounded-full ${project.remainingBudget < 0 ? "bg-red-600" : "bg-violet-600"}`} style={{ width: `${Math.min(spendingPercentage ?? 0, 100)}%` }} />
+      </div>
+      <BudgetBalance value={project.remainingBudget} />
     </div>
   );
 }
@@ -145,13 +146,12 @@ export default function AnalyticsPage() {
     {currentResult?.error && <ErrorState message={currentResult.error} onRetry={() => setRefreshKey((value) => value + 1)} />}
 
     {analytics && <>
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
       <MetricCard title="Active Projects" value={analytics?.activeProjects ?? 0} icon={FolderKanban} color="bg-blue-50 text-blue-600" note="Current total" />
       <MetricCard title="Booked Workers" value={analytics?.activeWorkers ?? 0} icon={Users} color="bg-teal-50 text-teal-600" />
       <MetricCard title="Completed Jobs" value={analytics?.completedJobs ?? 0} icon={CircleCheck} color="bg-emerald-50 text-emerald-600" />
       <MetricCard title="Total Spending" value={money(analytics?.totalSpending)} icon={Wallet} color="bg-amber-50 text-amber-600" />
-      <MetricCard title="Completion Rate" value={analytics.completionRate == null ? "No data yet" : percentage(analytics.completionRate)} icon={TrendingUp} color="bg-purple-50 text-purple-600" />
-      <MetricCard title="Avg Worker Rating" value={analytics.avgWorkerRating == null ? "No data yet" : `${analytics.avgWorkerRating.toFixed(1)} ★`} icon={Star} color="bg-indigo-50 text-indigo-600" note="Platform ratings of booked workers" />
+      <MetricCard title="Completion Rate" value={percentage(analytics.completionRate ?? 0)} icon={TrendingUp} color="bg-purple-50 text-purple-600" note={analytics.completionRate == null ? "No bookings in this period" : "Completed share of bookings"} />
     </div>
 
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -187,7 +187,7 @@ export default function AnalyticsPage() {
     </div>
 
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-      <SectionCard title="Project Progress" subtitle="Current recorded progress" className="xl:col-span-2">
+      <SectionCard title="Project Progress" subtitle="Budget spent per project" className="xl:col-span-2">
         {projectPerformance.length ? <div className="space-y-6">{projectPerformance.map((project, i) => <ProjectProgress key={project.id ?? project.name ?? i} project={project} />)}</div> : <p className="py-12 text-center text-sm text-slate-400">No project data available</p>}
       </SectionCard>
       <SectionCard title="Worker Performance" subtitle="From booking outcomes and worker ratings">

@@ -11,7 +11,6 @@ import {
   MAX_PROJECT_BUDGET,
   MAX_PROJECT_BUDGET_MESSAGE,
   getBookedWorkersByProject,
-  getProjectExpenseTotal,
 } from "../services/companyService";
 
 const emptyForm = {
@@ -30,11 +29,9 @@ const statusLabels = {
 
 const normalizeProject = (project) => ({
   ...project,
-  status: project.archivedAt ? "Archived" : statusLabels[project.status] ?? project.status,
-  completion: Number(project.progress) || 0,
+  status: statusLabels[project.status] ?? project.status,
   budget: Number(project.budget) || 0,
   workers: null,
-  spent: 0,
 });
 
 const inputClass =
@@ -70,22 +67,12 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
         throw new Error("Unexpected projects response.");
       }
 
-      const projectsWithDetails = await Promise.all(
-        data.map(async (project) => {
-          const spent = await getProjectExpenseTotal(project.id).catch((error) => {
-            console.error(`Failed to load expenses for project ${project.id}:`, error);
-            return 0;
-          });
-
-          return {
-            ...normalizeProject(project),
-            workers: workersByProject ? workersByProject.get(String(project.id))?.size ?? 0 : null,
-            spent: Number(spent) || 0,
-          };
-        })
-      );
-
-      setProjects(projectsWithDetails);
+      setProjects(data
+        .filter((project) => !project.archivedAt)
+        .map((project) => ({
+          ...normalizeProject(project),
+          workers: workersByProject ? workersByProject.get(String(project.id))?.size ?? 0 : null,
+        })));
     } catch (err) {
       console.error("Failed to load projects:", err);
       setError(err.message || "Failed to load projects.");
@@ -108,7 +95,7 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
         project.location?.toLowerCase().includes(search);
 
       const matchesStatus =
-        statusFilter === "All" ? !project.archivedAt : project.status === statusFilter;
+        statusFilter === "All" || project.status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -347,13 +334,12 @@ export default function ProjectsPage({ onOpenProject, onBookWorkers }) {
           <option value="Planning">Planning</option>
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
-          <option value="Archived">Archived</option>
         </select>
       </div>
 
       {/* Project count */}
       <p className="text-sm text-slate-500">
-        Showing {filteredProjects.length} of {projects.filter((project) => Boolean(project.archivedAt) === (statusFilter === "Archived")).length} projects
+        Showing {filteredProjects.length} of {projects.length} projects
       </p>
 
       {/* Loading */}

@@ -159,15 +159,13 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
       </header>
 
       {/* Desktop Sidebar */}
-      <aside
-        className={`hidden md:flex fixed md:static inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-100 bg-white transition-transform duration-300 ease-in-out md:z-auto md:w-56 xl:w-60 md:translate-x-0`}
-      >
-        <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-slate-100 bg-white md:flex">
+        <div className="flex shrink-0 items-center border-b border-slate-100 px-5 py-5">
           <Logo href="/CompanyDashboard" onClick={handleBrandClick} label="MOQAF company dashboard" />
         </div>
 
         {/* Navigation - Desktop */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Company dashboard" className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
           {navigation.map((item) => {
             const Icon = item.icon;
 
@@ -176,13 +174,17 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
                 key={item.id}
                 type="button"
                 onClick={() => handleNavigate(item.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+                aria-current={activePage === item.id ? "page" : undefined}
+                className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                   activePage === item.id
                     ? "bg-violet-50 font-medium text-violet-700"
                     : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <Icon size={17} className="shrink-0" />
+                {activePage === item.id && (
+                  <span aria-hidden="true" className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-r bg-violet-600" />
+                )}
+                <Icon size={16} className="shrink-0" />
 
                 <span className="min-w-0 flex-1 truncate text-left">
                   {item.label}
@@ -199,15 +201,15 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
         </nav>
 
         {/* Company profile - Desktop bottom */}
-        <div className="flex shrink-0 items-center gap-3 border-t border-slate-100 px-3 py-4">
-          <CompanyLogo className="h-9 w-9" />
+        <div className="flex shrink-0 items-center gap-2.5 border-t border-slate-100 p-3">
+          <CompanyLogo className="h-8 w-8 shrink-0" />
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-slate-800">
+            <p className="truncate text-xs font-bold text-slate-800">
               {company?.name || "Company"}
             </p>
 
-            <p className="text-xs leading-tight text-slate-500">
+            <p className="truncate text-[10px] leading-tight text-slate-500">
               {company?.type || "Construction"} · {company?.location || "Casablanca"}
             </p>
           </div>
@@ -223,8 +225,8 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
         </div>
       </aside>
 
-      {/* Mobile Bottom Navigation - Instagram style (fixed bottom, icons only) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 h-14 bg-white border-t border-slate-100 flex items-center justify-around">
+      {/* Mobile Bottom Navigation */}
+      <nav aria-label="Company dashboard" className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-slate-100 bg-white px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
         {mobileNav.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.id;
@@ -234,7 +236,7 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
               key={item.id}
               type="button"
               onClick={() => handleNavigate(item.id)}
-              className={`flex flex-col items-center gap-1 px-2 py-1.5 transition-colors ${
+              className={`flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2.5 transition-colors ${
                 isActive
                   ? "text-violet-600"
                   : "text-slate-400 active:text-slate-600"
@@ -242,8 +244,8 @@ export default function Sidebar({ activePage, onNavigate, isOpen, onClose, compa
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
             >
-              <Icon size={22} className="shrink-0" />
-              <span className="text-[9px] font-medium leading-none">
+              <Icon size={19} className="shrink-0" />
+              <span className="text-[9px] font-semibold leading-none">
                 {item.label}
               </span>
             </button>

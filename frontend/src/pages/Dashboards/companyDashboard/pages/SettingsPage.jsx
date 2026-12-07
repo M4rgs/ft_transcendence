@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { updateMyCompany } from "../../companyDashboard/services/companyService";
+import { getApiErrorMessage } from "../../../../services/apiError";
 
 const settingsItems = [
   { name: "Company Information", icon: Building2 },
@@ -110,14 +111,32 @@ export default function SettingsPage({ company, setCompany }) {
 
   const handlePasswordSave = async (event) => {
     event.preventDefault();
+    if (saving) return;
+    setSuccess("");
 
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setError("New passwords do not match.");
+    const { currentPassword, newPassword, confirmPassword } = passwordForm;
+    if (!currentPassword.trim()) {
+      setError("Enter your current password.");
       return;
     }
 
-    if (passwordForm.newPassword.length < 8) {
-      setError("New password must be at least 8 characters.");
+    if (newPassword.length < 8 || newPassword.length > 15) {
+      setError("Use 8 to 15 characters for your new password.");
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setError("Choose a password different from your current one.");
+      return;
+    }
+
+    if (!/[!@#$%^&*()_+=-]/.test(newPassword)) {
+      setError("Include at least one supported special character in your new password.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError("New passwords do not match.");
       return;
     }
 
@@ -132,15 +151,11 @@ export default function SettingsPage({ company, setCompany }) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          currentPassword: passwordForm.currentPassword,
-          newPassword: passwordForm.newPassword,
-        }),
+        body: JSON.stringify({ currentPassword, newPassword }),
       });
 
       if (!response.ok) {
-        const message = await response.text();
-        throw new Error(message || `Failed to change password: ${response.status}`);
+        throw new Error(await getApiErrorMessage(response, "Unable to change your password. Please try again."));
       }
 
       setPasswordForm(emptyPasswordForm);
@@ -394,6 +409,7 @@ export default function SettingsPage({ company, setCompany }) {
           ) : (
             <form
               onSubmit={handlePasswordSave}
+              noValidate
               className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm"
             >
               <div className="border-b border-slate-100 px-5 py-4">
@@ -409,7 +425,7 @@ export default function SettingsPage({ company, setCompany }) {
 
                 <div className="space-y-5">
                   <div>
-                    <label className={labelClass}>
+                    <label htmlFor="currentPassword" className={labelClass}>
                       Current Password
                     </label>
                     {passwordInputWrapper(showCurrentPassword, () => setShowCurrentPassword(!showCurrentPassword), {
@@ -423,7 +439,7 @@ export default function SettingsPage({ company, setCompany }) {
                   </div>
 
                   <div>
-                    <label className={labelClass}>
+                    <label htmlFor="newPassword" className={labelClass}>
                       New Password
                     </label>
                     {passwordInputWrapper(showNewPassword, () => setShowNewPassword(!showNewPassword), {
@@ -434,12 +450,16 @@ export default function SettingsPage({ company, setCompany }) {
                       required: true,
                       autoComplete: "new-password",
                       minLength: 8,
+                      maxLength: 15,
+                      "aria-describedby": "new-password-rules",
                     })}
-                    <p className="mt-1 text-xs text-slate-400">Must be at least 8 characters.</p>
+                    <p id="new-password-rules" className="mt-1 text-xs text-slate-500">
+                      Use 8 to 15 characters and a special character such as !, @, or #.
+                    </p>
                   </div>
 
                   <div>
-                    <label className={labelClass}>
+                    <label htmlFor="confirmPassword" className={labelClass}>
                       Confirm New Password
                     </label>
                     {passwordInputWrapper(showConfirmPassword, () => setShowConfirmPassword(!showConfirmPassword), {
@@ -455,7 +475,7 @@ export default function SettingsPage({ company, setCompany }) {
 
                 {/* Feedback */}
                 {error && (
-                  <p className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                  <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-600">
                     {error}
                   </p>
                 )}
@@ -471,7 +491,7 @@ export default function SettingsPage({ company, setCompany }) {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-3 text-sm font-medium text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 w-full sm:w-auto"
+                    className="flex items-center justify-center gap-2 rounded-lg bg-violet-700 px-4 py-3 text-sm font-medium !text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-45 w-full sm:w-auto"
                   >
                     <Check size={16} />
                     {saving ? "Saving..." : "Change Password"}

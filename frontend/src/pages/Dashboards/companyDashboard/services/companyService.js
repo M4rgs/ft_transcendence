@@ -52,7 +52,7 @@ export const getDashboardStats = async () => {
       throw new Error("You are not authorized to access this dashboard.");
     }
 
-    throw new Error(`Failed to load dashboard statistics: ${response.status}`);
+    throw new Error(await getApiErrorMessage(response, "Unable to load dashboard statistics."));
   }
 
   return response.json();
@@ -73,7 +73,7 @@ export const getMyProjects = async () => {
       throw new Error("You are not authorized to access these projects.");
     }
 
-    throw new Error(`Failed to fetch projects: ${response.status}`);
+    throw new Error(await getApiErrorMessage(response, "Unable to load projects."));
   }
 
   return response.json();
@@ -98,7 +98,7 @@ export const getProjectById = async (projectId) => {
       throw new Error("Project not found.");
     }
 
-    throw new Error(`Failed to fetch project: ${response.status}`);
+    throw new Error(await getApiErrorMessage(response, "Unable to load the project."));
   }
 
   return response.json();
@@ -196,8 +196,7 @@ export const updateProject = async (projectId, projectData) => {
       throw new Error("Project not found.");
     }
 
-    const errorText = await response.text();
-    throw new Error(errorText || `Failed to update project: ${response.status}`);
+    throw new Error(await getApiErrorMessage(response, "Unable to update the project."));
   }
 
   return response.json();
@@ -229,13 +228,16 @@ export const archiveProject = async (projectId) => {
 
 // Project expenses
 const expenseRequest = async (url, options = {}) => {
-  const response = await fetch(url, { credentials: "include", ...options });
+  const response = await fetch(url, { credentials: "include", ...options }).catch(() => {
+    throw new Error("Could not reach the expense service. Check your connection and try again.");
+  });
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `Expense request failed: ${response.status}`);
+    throw new Error(await getApiErrorMessage(response, "The expense request could not be completed. Please try again."));
   }
   if (response.status === 204) return null;
-  return response.json();
+  return response.json().catch(() => {
+    throw new Error("The expense service returned an unreadable response. Refresh the project to check whether the change was saved.");
+  });
 };
 
 export const getProjectExpenses = (projectId) =>

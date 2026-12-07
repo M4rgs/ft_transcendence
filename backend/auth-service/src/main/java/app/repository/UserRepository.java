@@ -31,6 +31,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
                                @Param("expectedPassword") String expectedPassword,
                                @Param("newPassword") String newPassword);
 
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE User u SET u.password = :newPassword
+        WHERE u.id = :id AND u.password = :expectedPassword AND u.role = 'company' AND u.isBanned = false
+    """)
+    int updateCompanyPassword(@Param("id") Long id,
+                              @Param("expectedPassword") String expectedPassword,
+                              @Param("newPassword") String newPassword);
+
     User findByPhone(String phone);
 
     User findByEmail(String email);

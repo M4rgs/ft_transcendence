@@ -31,6 +31,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("SELECT b FROM Booking b WHERE b.companyId = :companyId")
     List<Booking> findByCompanyId(Long companyId);
 
+    List<Booking> findByCompanyIdAndStatusAndProjectIdIsNotNull(Long companyId, String status);
+
 
     @Modifying
     @Transactional

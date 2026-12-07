@@ -27,7 +27,7 @@ export default function StatsSection({ stats, activeBookings}) {
     {
       title: "Total Spending",
       value: `${spending.toLocaleString("en-US")} MAD`,
-      subtitle: "Actual recorded expenses",
+      subtitle: "Expenses and completed bookings",
       icon: Wallet,
     },
     {
@@ -39,7 +39,7 @@ export default function StatsSection({ stats, activeBookings}) {
   ];
 
   return (
-    <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((card) => (
         <StatCard
           key={card.title}

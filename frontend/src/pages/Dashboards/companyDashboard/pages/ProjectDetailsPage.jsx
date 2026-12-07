@@ -1,5 +1,7 @@
 import CompanyPageHeader from "../componentsDashboard/CompanyPageHeader";
 import ProjectFormDialog from "../componentsDashboard/ProjectFormDialog";
+import { budgetSpentPercentage } from "../projectBudget";
+import BudgetBalance from "../componentsDashboard/BudgetBalance";
 import { useEffect, useState } from "react";
 import {
   Archive,
@@ -25,7 +27,6 @@ import {
   canBookProject,
   getBookedWorkersByProject,
   getProjectExpenses,
-  getProjectExpenseTotal,
   createProjectExpense,
   updateProjectExpense,
   deleteProjectExpense,
@@ -103,7 +104,6 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
   const [workersError, setWorkersError] = useState("");
 
   const [expenses, setExpenses] = useState([]);
-  const [expenseTotal, setExpenseTotal] = useState(0);
   const [expensesLoading, setExpensesLoading] = useState(false);
   const [expenseError, setExpenseError] = useState("");
   const [expenseMessage, setExpenseMessage] = useState("");
@@ -176,12 +176,18 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
     try {
       setExpensesLoading(true);
       setExpenseError("");
-      const [items, total] = await Promise.all([
+      const [items, latestProject] = await Promise.all([
         getProjectExpenses(projectId),
-        getProjectExpenseTotal(projectId),
+        getProjectById(projectId),
       ]);
       setExpenses(Array.isArray(items) ? items : []);
-      setExpenseTotal(Number(total) || 0);
+      setProject((current) => ({
+        ...current,
+        status: latestProject.status,
+        spent: latestProject.spent,
+        bookingSpent: latestProject.bookingSpent,
+        remainingBudget: latestProject.remainingBudget,
+      }));
     } catch (err) {
       setExpenseError(err.message || "Failed to load project expenses.");
     } finally {
@@ -195,7 +201,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
   };
 
   const handleExpenseSubmit = async () => {
-    if (expenseSaving) return;
+    if (expenseSaving || expensesLoading) return;
 
     try {
       setExpenseSaving(true);
@@ -216,12 +222,19 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
         throw new Error("Amount must be greater than zero.");
       }
 
+      if (payload.amount >= 10_000_000_000 || Number(payload.amount.toFixed(2)) !== payload.amount) {
+        throw new Error("Amount must have at most 10 integer digits and 2 decimal places.");
+      }
+
       if (!payload.expenseDate) {
         throw new Error("Expense date is required.");
       }
 
-      const wasEditing = editingExpenseId !== null;
+      if (payload.expenseDate > new Date().toISOString().slice(0, 10)) {
+        throw new Error("Expense date cannot be in the future.");
+      }
 
+      const wasEditing = editingExpenseId !== null;
       if (wasEditing) {
         await updateProjectExpense(editingExpenseId, payload);
       } else {
@@ -255,8 +268,10 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
   };
 
   const handleDeleteExpense = async (expenseId) => {
+    if (expenseSaving || expensesLoading) return;
     if (!window.confirm("Delete this expense?")) return;
     try {
+      setExpenseSaving(true);
       setExpenseError("");
       setExpenseMessage("");
       await deleteProjectExpense(expenseId);
@@ -265,6 +280,8 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
       setExpenseMessage("Expense deleted successfully.");
     } catch (err) {
       setExpenseError(err.message || "Unable to delete expense.");
+    } finally {
+      setExpenseSaving(false);
     }
   };
 
@@ -390,8 +407,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
       setError("");
 
       await archiveProject(projectId);
-      setProject((current) => ({ ...current, archivedAt: new Date().toISOString() }));
-      setSuccess("Project archived. Existing bookings are still available in Bookings.");
+      onBack?.();
     } catch (err) {
       setError(err.message || "Failed to archive project.");
     } finally {
@@ -434,7 +450,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
 
   const archived = Boolean(project.archivedAt);
   const status = archived ? "ARCHIVED" : project.status ?? "PLANNING";
-  const progress = Number(project.progress) || 0;
+  const spendingPercentage = budgetSpentPercentage(project);
 
   // -----------------------------------------
   // UI
@@ -566,7 +582,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
 
             <div>
               <label htmlFor="project-edit-budget" className={projectLabelClass}>
-                Budget (MAD) *
+                Original budget (MAD)
               </label>
 
               <input
@@ -577,15 +593,14 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
                 max={MAX_PROJECT_BUDGET}
                 step="0.01"
                 value={formData.budget}
-                onChange={handleChange}
-                required
+                readOnly
                 className={projectInputClass}
               />
             </div>
 
             <div>
               <label htmlFor="project-edit-progress" className={projectLabelClass}>
-                Progress (%) *
+                Work progress (%) *
               </label>
 
               <input
@@ -631,9 +646,19 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
                 </span>
                 <h3 id="project-expenses-title" className="text-base font-bold text-slate-900">Project Expenses</h3>
               </div>
-              <dl className="rounded-xl bg-violet-50 px-3 py-2 text-violet-800">
-                <dt className="text-xs font-medium">Total spent</dt>
-                <dd className="text-sm font-bold tabular-nums">{formatMoney(expenseTotal)}</dd>
+              <dl className="flex flex-wrap gap-4 rounded-xl bg-violet-50 px-3 py-2 text-violet-800">
+                <div>
+                  <dt className="text-xs font-medium">Total spent</dt>
+                  <dd className="text-sm font-bold tabular-nums">{formatMoney(project.spent)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium">Completed bookings</dt>
+                  <dd className="text-sm font-bold tabular-nums">{formatMoney(project.bookingSpent ?? 0)}</dd>
+                </div>
+                <div>
+                  <dt className="mb-1 text-xs font-medium">Budget balance</dt>
+                  <dd><BudgetBalance value={project.remainingBudget} /></dd>
+                </div>
               </dl>
             </div>
 
@@ -642,7 +667,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
                 <h4 className="mb-3 text-sm font-semibold text-slate-900">
                   {editingExpenseId === null ? "Add an expense" : "Edit expense"}
                 </h4>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <fieldset disabled={expenseSaving || expensesLoading} className="grid gap-3 sm:grid-cols-2">
                   <label className="min-w-0 sm:col-span-2">
                     <span className={projectLabelClass}>Description</span>
                     <input
@@ -676,7 +701,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
                       className={projectInputClass}
                     />
                   </label>
-                </div>
+                </fieldset>
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
                   {editingExpenseId !== null && (
                     <button
@@ -691,7 +716,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
                   <button
                     type="button"
                     onClick={handleExpenseSubmit}
-                    disabled={expenseSaving}
+                    disabled={expenseSaving || expensesLoading}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-3 py-2 text-sm font-semibold !text-white hover:bg-violet-800 disabled:opacity-45"
                   >
                     {editingExpenseId === null ? <Plus size={15} aria-hidden="true" /> : <Save size={15} aria-hidden="true" />}
@@ -755,7 +780,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
       {/* Project Information */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
+          <div className="min-w-0 wrap-anywhere">
             <div className="mb-3 flex flex-wrap items-center gap-3">
               <span
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
@@ -779,16 +804,16 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
             </p>
           </div>
 
-          <div className="rounded-xl bg-violet-50 p-4">
+          <div className="shrink-0 rounded-xl bg-violet-50 p-4">
             <FolderKanban className="text-violet-600" size={26} />
           </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2 lg:grid-cols-3">
           <div className="flex items-start gap-3">
-            <MapPin className="mt-1 text-slate-400" size={18} />
+            <MapPin className="mt-1 shrink-0 text-slate-400" size={18} />
 
-            <div>
+            <div className="min-w-0 wrap-anywhere">
               <p className="text-xs text-slate-400">Location</p>
               <p className="mt-1 text-sm font-medium text-slate-800">
                 {project.location || "Not specified"}
@@ -827,7 +852,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
             </h3>
 
             <span className="text-sm font-semibold text-violet-600">
-              {progress}%
+              {spendingPercentage == null ? "No budget set" : `${spendingPercentage}% of budget spent`}
             </span>
           </div>
 
@@ -838,13 +863,28 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
             </span>
           </p>
 
-          <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-2.5 overflow-hidden rounded-full bg-slate-100"
+            role="progressbar"
+            aria-label="Project budget spent"
+            aria-valuenow={spendingPercentage == null ? undefined : Math.min(spendingPercentage, 100)}
+            aria-valuetext={spendingPercentage == null ? "No budget set" : `${spendingPercentage}% of budget spent`}
+          >
             <div
-              className="h-full rounded-full bg-violet-600 transition-all"
+              className={`h-full rounded-full transition-all ${project.remainingBudget < 0 ? "bg-red-600" : "bg-violet-600"}`}
               style={{
-                width: `${Math.min(100, Math.max(0, progress))}%`,
+                width: `${Math.min(spendingPercentage ?? 0, 100)}%`,
               }}
             />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+            <div>
+              <span>Total spent <strong className="ml-1 font-semibold tabular-nums text-slate-900">{formatMoney(project.spent)}</strong></span>
+              {Number(project.bookingSpent) > 0 && (
+                <p className="mt-1 text-xs text-slate-500">Includes {formatMoney(project.bookingSpent)} in completed bookings</p>
+              )}
+            </div>
+            <BudgetBalance value={project.remainingBudget} />
           </div>
         </div>
       </div>
@@ -905,7 +945,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
               {expensesLoading ? <p role="status" className="text-slate-500">Loading expenses…</p>
                 : expenseError ? <p role="alert" className="text-red-700">{expenseError}</p>
                 : <>
-                    <p className="mb-2 font-semibold text-violet-800">Total spent {formatMoney(expenseTotal)}</p>
+                    <p className="mb-2 font-semibold text-violet-800">Total spent {formatMoney(project.spent)}</p>
                     {expenses.length ? (
                       <ul className="divide-y divide-slate-100">
                         {expenses.map((expense) => (
@@ -928,7 +968,7 @@ export default function ProjectDetailsPage({ projectId, onBack, onBookWorkers })
           Description
         </h3>
 
-        <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">
+        <p className="mt-3 whitespace-pre-wrap wrap-anywhere text-sm leading-7 text-slate-600">
           {project.description || "No description provided."}
         </p>
       </div>
